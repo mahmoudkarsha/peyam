@@ -1,27 +1,15 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module.js';
+import { buildOpenApiConfig } from './common/openapi.js';
 import { HttpExceptionFilter } from './common/http-exception.filter.js';
 import { loadEnv } from './config/env.js';
 import { loadDotenv } from './config/load-dotenv.js';
 import { RedisIoAdapter } from './realtime/redis-io.adapter.js';
-
-export function buildOpenApiConfig() {
-  return new DocumentBuilder()
-    .setTitle('Messenger API')
-    .setDescription(
-      'REST API of Messenger. Authentication endpoints live under /api/auth (Better Auth). ' +
-        'Web clients use session cookies; mobile clients send `Authorization: Bearer <token>`.',
-    )
-    .setVersion('1.0')
-    .addBearerAuth()
-    .addCookieAuth('messenger.session_token')
-    .build();
-}
 
 async function bootstrap() {
   loadDotenv();

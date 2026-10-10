@@ -82,7 +82,7 @@ export class PlatformController {
   @Post('orgs')
   @ApiZodBody(CreateOrgBody)
   @ApiZodOk(OrgSummary)
-  async create(@ZBody(CreateOrgBody) body: CreateOrgBody) {
+  async create(@ZBody(CreateOrgBody) body: z.infer<typeof CreateOrgBody>) {
     const email = body.ownerEmail.toLowerCase();
     const ctx = await this.auth.instance.$context;
     let owner = await this.authDb.findUserByEmail(email);
@@ -124,7 +124,7 @@ export class PlatformController {
   @Patch('orgs/:id')
   @ApiZodBody(UpdateOrgAdminBody)
   @ApiZodOk(OrgSummary)
-  async update(@Param('id') id: string, @ZBody(UpdateOrgAdminBody) body: UpdateOrgAdminBody) {
+  async update(@Param('id') id: string, @ZBody(UpdateOrgAdminBody) body: z.infer<typeof UpdateOrgAdminBody>) {
     const org = await this.authDb.findOrg(id);
     if (!org) throw new NotFoundException('Organization not found');
     const { name, ...state } = body;

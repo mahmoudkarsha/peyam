@@ -1,0 +1,53 @@
+{
+	# Set ACME_EMAIL for Let's Encrypt notices.
+	email {$ACME_EMAIL:admin@example.com}
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+# SITE_ADDRESS: your domain (automatic HTTPS), e.g. messenger.example.com
+# For local testing without TLS use  SITE_ADDRESS=http://localhost:8080
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+
+	# API + realtime: load-balanced across every `api` replica (Docker DNS returns all of
+	# them). The sticky cookie keeps Socket.IO long-polling fallback on one replica.
+	@backend path /api/* /socket.io/*
+	handle @backend {
+		reverse_proxy {
+			dynamic a {
+				name api
+				port 3000
+				refresh 5s
+			}
+			lb_policy cookie messenger_lb
+			health_uri /api/health/ready
+			health_interval 10s
+			flush_interval -1
+			transport http {
+				read_timeout 0
+			}
+		}
+	}
+
+	# Web app (SPA + PWA)
+	handle {
+		root * /srv/web
+		@immutable path /assets/*
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+		@sw path /sw.js /index.html /manifest.webmanifest
+		header @sw Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

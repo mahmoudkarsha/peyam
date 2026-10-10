@@ -71,7 +71,7 @@ export function createAuth(deps: AuthDeps) {
       window: 60,
       max: 120,
       customRules: {
-        '/sign-in/email': { window: 60, max: 10 },
+        '/sign-in/email': { window: 60, max: env.AUTH_SIGNIN_LIMIT_PER_MIN },
         '/request-password-reset': { window: 300, max: 5 },
       },
     },

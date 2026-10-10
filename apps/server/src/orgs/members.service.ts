@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { MemberProfile } from '@messenger/shared';
+import { avatarUrl } from './avatar-url.js';
 import { AuthDbService, type AuthMember } from '../auth/auth-db.service.js';
 import { MemberProfilesService } from './member-profiles.service.js';
 
@@ -29,7 +30,7 @@ export class MembersService {
           memberId: m.id,
           name: u.name,
           ...(includeEmail ? { email: u.email } : {}),
-          image: u.image?.startsWith('file:') ? `/api/avatars/${u.id}` : (u.image ?? null),
+          image: avatarUrl(u.id, u.image),
           handle: p?.handle ?? null,
           bio: p?.bio ?? null,
           role: m.role,

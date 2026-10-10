@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import {
   BadRequestException,
   ConflictException,
@@ -77,7 +78,7 @@ export class InvitationsController {
     @Param('token') token: string,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
-    @ZBody(AcceptInviteNewUserBody) body: AcceptInviteNewUserBody,
+    @ZBody(AcceptInviteNewUserBody) body: z.infer<typeof AcceptInviteNewUserBody>,
   ) {
     const inv = await this.load(token, req);
     const email = inv.email.toLowerCase();

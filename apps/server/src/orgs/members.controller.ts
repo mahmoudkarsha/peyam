@@ -9,12 +9,13 @@ import {
   Post,
   Query,
   Req,
+  Res,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ApiTags } from '@nestjs/swagger';
 import { AuthService } from '@thallesp/nestjs-better-auth';
 import { fromNodeHeaders } from 'better-auth/node';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import type { Model } from 'mongoose';
 import {
   MemberProfile,
@@ -70,7 +71,7 @@ export class MembersController {
   @UseOrg()
   @ApiZodQuery(VerifyContactQuery)
   @ApiZodOk(MemberProfile)
-  verify(@Org() org: OrgContext, @ZQuery(VerifyContactQuery) q: VerifyContactQuery) {
+  verify(@Org() org: OrgContext, @ZQuery(VerifyContactQuery) q: z.infer<typeof VerifyContactQuery>) {
     return this.members.byHandle(org.orgId, q.handle);
   }
 
@@ -105,7 +106,7 @@ export class MembersController {
     @Org() org: OrgContext,
     @Req() req: Request,
     @Param('userId') userId: string,
-    @ZBody(UpdateMemberAdminBody) body: UpdateMemberAdminBody,
+    @ZBody(UpdateMemberAdminBody) body: z.infer<typeof UpdateMemberAdminBody>,
   ) {
     const member = await this.authDb.findMember(org.orgId, userId);
     if (!member) throw new BadRequestException('Not a member');
@@ -174,7 +175,7 @@ export class MembersController {
   @OrgPermission({ orgSettings: ['update'] })
   @ApiZodBody(UpdateOrgSettingsBody)
   @ApiZodOk(OrgSettings)
-  async updateSettings(@Org() org: OrgContext, @ZBody(UpdateOrgSettingsBody) body: UpdateOrgSettingsBody) {
+  async updateSettings(@Org() org: OrgContext, @ZBody(UpdateOrgSettingsBody) body: z.infer<typeof UpdateOrgSettingsBody>) {
     const { suspended: _, ...settings } = await this.orgSettings.update(org.orgId, body);
     this.realtime.toOrg(org.orgId, 'org:settings', { orgId: org.orgId });
     return settings;
@@ -191,6 +192,28 @@ export class MembersController {
       this.messages.countDocuments({ orgId: org.orgId, createdAt: { $gte: since } }),
     ]);
     return { members: members.length, online, conversations, messages24h };
+  }
+
+  /**
+   * Streams the organization's data as NDJSON (one JSON record per line): org, members,
+   * conversations and messages. Owners only. Uses cursors, so memory stays flat.
+   */
+  @Get('org/export')
+  @OrgPermission({ orgSettings: ['update'] })
+  async export(@Org() org: OrgContext, @Res() res: Response) {
+    const stamp = new Date().toISOString().slice(0, 10);
+    res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="messenger-export-${stamp}.ndjson"`);
+    const write = (record: unknown) => res.write(JSON.stringify(record) + '\n');
+    write({ type: 'org', exportedAt: new Date().toISOString(), org: await this.authDb.findOrg(org.orgId) });
+    for (const m of await this.members.list(org.orgId, true)) write({ type: 'member', member: m });
+    for await (const c of this.conversations.find({ orgId: org.orgId }).lean().cursor()) {
+      write({ type: 'conversation', conversation: c });
+    }
+    for await (const m of this.messages.find({ orgId: org.orgId }).sort({ conversationId: 1, seq: 1 }).lean().cursor()) {
+      write({ type: 'message', message: m });
+    }
+    res.end();
   }
 
   /** Leave the active organization (owners must transfer ownership first). */

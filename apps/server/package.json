@@ -12,9 +12,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "bootstrap-admin": "node dist/scripts/bootstrap-admin.js",
-    "openapi": "node --import @swc-node/register/esm-register src/scripts/export-openapi.ts",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
-    "bootstrap-admin:dev": "node --import @swc-node/register/esm-register src/scripts/bootstrap-admin.ts"
+    "bootstrap-admin:dev": "node --import @swc-node/register/esm-register src/scripts/bootstrap-admin.ts",
+    "api-docs": "node --import @swc-node/register/esm-register src/scripts/export-api-docs.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1149.0",

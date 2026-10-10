@@ -278,6 +278,16 @@ describe('Messenger e2e', () => {
     expect((await ended).reason).toBe('ended');
   });
 
+  it('exports org data as NDJSON for owners only', async () => {
+    expect((await m1.member.get('/api/org/export')).status).toBe(403);
+    const r = await orgA.owner.get('/api/org/export');
+    expect(r.status).toBe(200);
+    const lines = String(r.data).trim().split(/\r?\n/).map((l) => JSON.parse(l));
+    expect(lines[0].type).toBe('org');
+    expect(lines.some((l: any) => l.type === 'member')).toBe(true);
+    expect(lines.some((l: any) => l.type === 'message')).toBe(true);
+  });
+
   it('exposes presence through Redis', async () => {
     const sock = sockets.find((s) => s.connected)!;
     const res = await emitAck(sock, 'presence:query', { userIds: [m1.userId, ownerId] });

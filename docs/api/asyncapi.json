@@ -1,0 +1,1968 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Messenger realtime API",
+    "version": "1.0.0",
+    "description": "Socket.IO v4 at path /socket.io. Authenticate the handshake with the session cookie (web) or `auth: { token: \"<bearer token>\" }` (mobile). Rooms are joined by the server; identity is never sent by clients. Acknowledgements return `{ ok: true, data? }` or `{ ok: false, error, code? }`."
+  },
+  "servers": {
+    "production": {
+      "host": "messenger.example.com",
+      "protocol": "wss",
+      "pathname": "/socket.io"
+    }
+  },
+  "channels": {
+    "server_message_new": {
+      "address": "message:new",
+      "messages": {
+        "server_message_new": {
+          "name": "message:new",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "uid": {
+                "type": "string"
+              },
+              "conversationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "senderId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "file",
+                  "image",
+                  "audio",
+                  "voice",
+                  "video",
+                  "like",
+                  "system"
+                ]
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "file": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "fileId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "mime": {
+                        "type": "string"
+                      },
+                      "size": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "fileId",
+                      "name",
+                      "mime",
+                      "size"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "replyTo": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "senderId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "file",
+                          "image",
+                          "audio",
+                          "voice",
+                          "video",
+                          "like",
+                          "system"
+                        ]
+                      },
+                      "text": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "senderId",
+                      "type",
+                      "text"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "editedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "deletedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "uid",
+              "conversationId",
+              "seq",
+              "senderId",
+              "type",
+              "text",
+              "file",
+              "replyTo",
+              "createdAt",
+              "updatedAt",
+              "editedAt",
+              "deletedAt"
+            ]
+          }
+        }
+      }
+    },
+    "server_message_updated": {
+      "address": "message:updated",
+      "messages": {
+        "server_message_updated": {
+          "name": "message:updated",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "uid": {
+                "type": "string"
+              },
+              "conversationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "senderId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "file",
+                  "image",
+                  "audio",
+                  "voice",
+                  "video",
+                  "like",
+                  "system"
+                ]
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "file": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "fileId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "mime": {
+                        "type": "string"
+                      },
+                      "size": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "fileId",
+                      "name",
+                      "mime",
+                      "size"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "replyTo": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "senderId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "file",
+                          "image",
+                          "audio",
+                          "voice",
+                          "video",
+                          "like",
+                          "system"
+                        ]
+                      },
+                      "text": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "senderId",
+                      "type",
+                      "text"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "editedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "deletedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "uid",
+              "conversationId",
+              "seq",
+              "senderId",
+              "type",
+              "text",
+              "file",
+              "replyTo",
+              "createdAt",
+              "updatedAt",
+              "editedAt",
+              "deletedAt"
+            ]
+          }
+        }
+      }
+    },
+    "server_receipt_update": {
+      "address": "receipt:update",
+      "messages": {
+        "server_receipt_update": {
+          "name": "receipt:update",
+          "payload": {
+            "type": "object",
+            "required": [
+              "conversationId",
+              "userId",
+              "deliveredSeq",
+              "readSeq"
+            ],
+            "properties": {
+              "conversationId": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "deliveredSeq": {
+                "type": "integer"
+              },
+              "readSeq": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_conversation_upsert": {
+      "address": "conversation:upsert",
+      "messages": {
+        "server_conversation_upsert": {
+          "name": "conversation:upsert",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "group",
+                  "channel"
+                ]
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "avatarFileId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "createdBy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "lastSeq": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "lastMessage": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "uid": {
+                        "type": "string"
+                      },
+                      "conversationId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "seq": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "senderId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "file",
+                          "image",
+                          "audio",
+                          "voice",
+                          "video",
+                          "like",
+                          "system"
+                        ]
+                      },
+                      "text": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "file": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "fileId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "mime": {
+                                "type": "string"
+                              },
+                              "size": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "fileId",
+                              "name",
+                              "mime",
+                              "size"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "replyTo": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "senderId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "text",
+                                  "file",
+                                  "image",
+                                  "audio",
+                                  "voice",
+                                  "video",
+                                  "like",
+                                  "system"
+                                ]
+                              },
+                              "text": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "senderId",
+                              "type",
+                              "text"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "updatedAt": {
+                        "type": "string"
+                      },
+                      "editedAt": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "deletedAt": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "uid",
+                      "conversationId",
+                      "seq",
+                      "senderId",
+                      "type",
+                      "text",
+                      "file",
+                      "replyTo",
+                      "createdAt",
+                      "updatedAt",
+                      "editedAt",
+                      "deletedAt"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lastMessageAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "myRole": {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "member"
+                ]
+              },
+              "unreadCount": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "members": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "admin",
+                        "member"
+                      ]
+                    },
+                    "deliveredSeq": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "readSeq": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "userId",
+                    "role",
+                    "deliveredSeq",
+                    "readSeq"
+                  ]
+                }
+              },
+              "memberCount": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "name",
+              "avatarFileId",
+              "createdBy",
+              "lastSeq",
+              "lastMessage",
+              "lastMessageAt",
+              "myRole",
+              "unreadCount",
+              "members",
+              "memberCount",
+              "createdAt",
+              "updatedAt"
+            ]
+          }
+        }
+      }
+    },
+    "server_conversation_removed": {
+      "address": "conversation:removed",
+      "messages": {
+        "server_conversation_removed": {
+          "name": "conversation:removed",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "conversationId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_typing": {
+      "address": "typing",
+      "messages": {
+        "server_typing": {
+          "name": "typing",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "conversationId": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "typing": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_poke": {
+      "address": "poke",
+      "messages": {
+        "server_poke": {
+          "name": "poke",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "conversationId": {
+                "type": "string"
+              },
+              "fromUserId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_presence": {
+      "address": "presence",
+      "messages": {
+        "server_presence": {
+          "name": "presence",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "userId": {
+                "type": "string"
+              },
+              "online": {
+                "type": "boolean"
+              },
+              "lastSeen": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_call_incoming": {
+      "address": "call:incoming",
+      "messages": {
+        "server_call_incoming": {
+          "name": "call:incoming",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "callId": {
+                "type": "string"
+              },
+              "conversationId": {
+                "type": "string"
+              },
+              "fromUserId": {
+                "type": "string"
+              },
+              "video": {
+                "type": "boolean"
+              },
+              "sdp": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_call_answered": {
+      "address": "call:answered",
+      "messages": {
+        "server_call_answered": {
+          "name": "call:answered",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "callId": {
+                "type": "string"
+              },
+              "sdp": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_call_ice": {
+      "address": "call:ice",
+      "messages": {
+        "server_call_ice": {
+          "name": "call:ice",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "callId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "candidate": {
+                "type": "object",
+                "properties": {
+                  "candidate": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "sdpMid": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sdpMLineIndex": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "candidate"
+                ]
+              }
+            },
+            "required": [
+              "callId",
+              "candidate"
+            ]
+          }
+        }
+      }
+    },
+    "server_call_ended": {
+      "address": "call:ended",
+      "messages": {
+        "server_call_ended": {
+          "name": "call:ended",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "callId": {
+                "type": "string"
+              },
+              "reason": {
+                "enum": [
+                  "ended",
+                  "rejected",
+                  "busy",
+                  "timeout",
+                  "answered-elsewhere",
+                  "failed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_session_force-logout": {
+      "address": "session:force-logout",
+      "messages": {
+        "server_session_force-logout": {
+          "name": "session:force-logout",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "enum": [
+                  "single-device",
+                  "revoked",
+                  "banned",
+                  "org-suspended",
+                  "admin"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_org_settings": {
+      "address": "org:settings",
+      "messages": {
+        "server_org_settings": {
+          "name": "org:settings",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "orgId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "client_message_send": {
+      "address": "message:send",
+      "messages": {
+        "client_message_send": {
+          "name": "message:send",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "uid": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 64
+              },
+              "conversationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "file",
+                  "image",
+                  "audio",
+                  "voice",
+                  "video",
+                  "like"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 10000
+              },
+              "fileId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "replyToId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "uid",
+              "conversationId",
+              "type"
+            ]
+          }
+        }
+      }
+    },
+    "client_message_delete": {
+      "address": "message:delete",
+      "messages": {
+        "client_message_delete": {
+          "name": "message:delete",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "messageId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "messageId"
+            ]
+          }
+        }
+      }
+    },
+    "client_message_edit": {
+      "address": "message:edit",
+      "messages": {
+        "client_message_edit": {
+          "name": "message:edit",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "messageId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 10000
+              }
+            },
+            "required": [
+              "messageId",
+              "text"
+            ]
+          }
+        }
+      }
+    },
+    "client_receipt_delivered": {
+      "address": "receipt:delivered",
+      "messages": {
+        "client_receipt_delivered": {
+          "name": "receipt:delivered",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "conversationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "conversationId",
+              "seq"
+            ]
+          }
+        }
+      }
+    },
+    "client_receipt_read": {
+      "address": "receipt:read",
+      "messages": {
+        "client_receipt_read": {
+          "name": "receipt:read",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "conversationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "conversationId",
+              "seq"
+            ]
+          }
+        }
+      }
+    },
+    "client_typing": {
+      "address": "typing",
+      "messages": {
+        "client_typing": {
+          "name": "typing",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "conversationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "typing": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "conversationId",
+              "typing"
+            ]
+          }
+        }
+      }
+    },
+    "client_poke": {
+      "address": "poke",
+      "messages": {
+        "client_poke": {
+          "name": "poke",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "conversationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "conversationId"
+            ]
+          }
+        }
+      }
+    },
+    "client_presence_query": {
+      "address": "presence:query",
+      "messages": {
+        "client_presence_query": {
+          "name": "presence:query",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "userIds": {
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              }
+            },
+            "required": [
+              "userIds"
+            ]
+          }
+        }
+      }
+    },
+    "client_call_invite": {
+      "address": "call:invite",
+      "messages": {
+        "client_call_invite": {
+          "name": "call:invite",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "conversationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "video": {
+                "type": "boolean"
+              },
+              "sdp": {
+                "type": "string",
+                "maxLength": 100000
+              }
+            },
+            "required": [
+              "conversationId",
+              "video",
+              "sdp"
+            ]
+          }
+        }
+      }
+    },
+    "client_call_answer": {
+      "address": "call:answer",
+      "messages": {
+        "client_call_answer": {
+          "name": "call:answer",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "callId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "sdp": {
+                "type": "string",
+                "maxLength": 100000
+              }
+            },
+            "required": [
+              "callId",
+              "sdp"
+            ]
+          }
+        }
+      }
+    },
+    "client_call_reject": {
+      "address": "call:reject",
+      "messages": {
+        "client_call_reject": {
+          "name": "call:reject",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "callId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "callId"
+            ]
+          }
+        }
+      }
+    },
+    "client_call_end": {
+      "address": "call:end",
+      "messages": {
+        "client_call_end": {
+          "name": "call:end",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "callId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "callId"
+            ]
+          }
+        }
+      }
+    },
+    "client_call_ice": {
+      "address": "call:ice",
+      "messages": {
+        "client_call_ice": {
+          "name": "call:ice",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "callId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "candidate": {
+                "type": "object",
+                "properties": {
+                  "candidate": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "sdpMid": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sdpMLineIndex": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "candidate"
+                ]
+              }
+            },
+            "required": [
+              "callId",
+              "candidate"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "operations": {
+    "receive_server_message_new": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_message_new"
+      },
+      "summary": "Server emits \"message:new\""
+    },
+    "receive_server_message_updated": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_message_updated"
+      },
+      "summary": "Server emits \"message:updated\""
+    },
+    "receive_server_receipt_update": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_receipt_update"
+      },
+      "summary": "Server emits \"receipt:update\""
+    },
+    "receive_server_conversation_upsert": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_conversation_upsert"
+      },
+      "summary": "Server emits \"conversation:upsert\""
+    },
+    "receive_server_conversation_removed": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_conversation_removed"
+      },
+      "summary": "Server emits \"conversation:removed\""
+    },
+    "receive_server_typing": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_typing"
+      },
+      "summary": "Server emits \"typing\""
+    },
+    "receive_server_poke": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_poke"
+      },
+      "summary": "Server emits \"poke\""
+    },
+    "receive_server_presence": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_presence"
+      },
+      "summary": "Server emits \"presence\""
+    },
+    "receive_server_call_incoming": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_call_incoming"
+      },
+      "summary": "Server emits \"call:incoming\""
+    },
+    "receive_server_call_answered": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_call_answered"
+      },
+      "summary": "Server emits \"call:answered\""
+    },
+    "receive_server_call_ice": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_call_ice"
+      },
+      "summary": "Server emits \"call:ice\""
+    },
+    "receive_server_call_ended": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_call_ended"
+      },
+      "summary": "Server emits \"call:ended\""
+    },
+    "receive_server_session_force-logout": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_session_force-logout"
+      },
+      "summary": "Server emits \"session:force-logout\""
+    },
+    "receive_server_org_settings": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_org_settings"
+      },
+      "summary": "Server emits \"org:settings\""
+    },
+    "send_client_message_send": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_message_send"
+      },
+      "summary": "Client emits \"message:send\" with an acknowledgement callback",
+      "reply": {
+        "address": {
+          "location": "$message.payload#/ack"
+        },
+        "channel": {
+          "$ref": "#/channels/client_message_send"
+        },
+        "x-ack-schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "message": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "uid": {
+                      "type": "string"
+                    },
+                    "conversationId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "seq": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "senderId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "text",
+                        "file",
+                        "image",
+                        "audio",
+                        "voice",
+                        "video",
+                        "like",
+                        "system"
+                      ]
+                    },
+                    "text": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "file": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "fileId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "mime": {
+                              "type": "string"
+                            },
+                            "size": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "fileId",
+                            "name",
+                            "mime",
+                            "size"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "replyTo": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "senderId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "text",
+                                "file",
+                                "image",
+                                "audio",
+                                "voice",
+                                "video",
+                                "like",
+                                "system"
+                              ]
+                            },
+                            "text": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "senderId",
+                            "type",
+                            "text"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "editedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "deletedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "uid",
+                    "conversationId",
+                    "seq",
+                    "senderId",
+                    "type",
+                    "text",
+                    "file",
+                    "replyTo",
+                    "createdAt",
+                    "updatedAt",
+                    "editedAt",
+                    "deletedAt"
+                  ]
+                }
+              },
+              "required": [
+                "ok",
+                "message"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "error": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "send_client_message_delete": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_message_delete"
+      },
+      "summary": "Client emits \"message:delete\" with an acknowledgement callback",
+      "reply": {
+        "address": {
+          "location": "$message.payload#/ack"
+        },
+        "channel": {
+          "$ref": "#/channels/client_message_delete"
+        },
+        "x-ack-schema": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "data": {}
+              },
+              "required": [
+                "ok"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "send_client_message_edit": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_message_edit"
+      },
+      "summary": "Client emits \"message:edit\" with an acknowledgement callback",
+      "reply": {
+        "address": {
+          "location": "$message.payload#/ack"
+        },
+        "channel": {
+          "$ref": "#/channels/client_message_edit"
+        },
+        "x-ack-schema": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "data": {}
+              },
+              "required": [
+                "ok"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "send_client_receipt_delivered": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_receipt_delivered"
+      },
+      "summary": "Client emits \"receipt:delivered\""
+    },
+    "send_client_receipt_read": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_receipt_read"
+      },
+      "summary": "Client emits \"receipt:read\""
+    },
+    "send_client_typing": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_typing"
+      },
+      "summary": "Client emits \"typing\""
+    },
+    "send_client_poke": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_poke"
+      },
+      "summary": "Client emits \"poke\" with an acknowledgement callback",
+      "reply": {
+        "address": {
+          "location": "$message.payload#/ack"
+        },
+        "channel": {
+          "$ref": "#/channels/client_poke"
+        },
+        "x-ack-schema": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "data": {}
+              },
+              "required": [
+                "ok"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "send_client_presence_query": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_presence_query"
+      },
+      "summary": "Client emits \"presence:query\" with an acknowledgement callback",
+      "reply": {
+        "address": {
+          "location": "$message.payload#/ack"
+        },
+        "channel": {
+          "$ref": "#/channels/client_presence_query"
+        },
+        "x-ack-schema": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "data": {}
+              },
+              "required": [
+                "ok"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "send_client_call_invite": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_call_invite"
+      },
+      "summary": "Client emits \"call:invite\" with an acknowledgement callback",
+      "reply": {
+        "address": {
+          "location": "$message.payload#/ack"
+        },
+        "channel": {
+          "$ref": "#/channels/client_call_invite"
+        },
+        "x-ack-schema": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "data": {}
+              },
+              "required": [
+                "ok"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "send_client_call_answer": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_call_answer"
+      },
+      "summary": "Client emits \"call:answer\" with an acknowledgement callback",
+      "reply": {
+        "address": {
+          "location": "$message.payload#/ack"
+        },
+        "channel": {
+          "$ref": "#/channels/client_call_answer"
+        },
+        "x-ack-schema": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "data": {}
+              },
+              "required": [
+                "ok"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "send_client_call_reject": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_call_reject"
+      },
+      "summary": "Client emits \"call:reject\""
+    },
+    "send_client_call_end": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_call_end"
+      },
+      "summary": "Client emits \"call:end\""
+    },
+    "send_client_call_ice": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_call_ice"
+      },
+      "summary": "Client emits \"call:ice\""
+    }
+  }
+}

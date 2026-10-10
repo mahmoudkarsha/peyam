@@ -53,6 +53,9 @@ export const EnvSchema = z.object({
   VAPID_PRIVATE_KEY: z.string().default(''),
   VAPID_SUBJECT: z.string().default('mailto:admin@localhost'),
 
+  /** Sign-in attempts per IP per minute (Better Auth rate limit). */
+  AUTH_SIGNIN_LIMIT_PER_MIN: z.coerce.number().int().min(1).default(10),
+
   DEFAULT_MAX_UPLOAD_MB: z.coerce.number().int().min(1).default(100),
 
   PLATFORM_ADMIN_EMAIL: z.string().email().optional(),

@@ -1,7 +1,36 @@
 # Plan: Messenger, a multi-tenant SaaS communication system
 
-Status: **decisions made (2026-10-10), ready to start Phase 0.**
+Status (2026-10-10): **Phases 0–7 implemented and tested; Phase 8 (Flutter) not started.** See "Implementation status" below.
 Phases are ordered so that each one ends in something runnable and testable. Items marked 🅳 are defaults I picked; tell me if you want them changed.
+
+## Implementation status
+
+| Phase | Status | Verified by |
+|---|---|---|
+| 0 Hygiene, rebrand, monorepo | ✅ Done. Legacy Electron app and Express server deleted (still in git history) | — |
+| 1 Server foundation | ✅ NestJS 12, health/readiness, dev compose | `/api/health/ready` |
+| 2 Auth & tenancy | ✅ Better Auth (org/admin/bearer), invite-only, multi-org, single-device policy | server e2e |
+| 3 Messaging core | ✅ seq + watermarks, idempotent sends, groups/channels, files, presence, calls signaling, push jobs | server e2e across **2 replicas** |
+| 4 Web app | ✅ Chat, contacts, groups, replies, edit/delete, voice notes, files, PWA, Web Push | Playwright |
+| 5 Features | ✅ Group management, channels, video calls + TURN, reply, bio/avatar, i18n ku/ar/tr/en. *History export: not built yet* | Playwright (real WebRTC call) |
+| 6 Admin consoles | ✅ `/admin` (members, invitations, policies, stats) and `/platform` (orgs, users, impersonation) | Playwright |
+| 7 Deployment | ✅ Images, prod compose (Caddy LB + replicas), coturn, CI, backups doc, k6 script | image builds |
+| 8 Flutter | ⏳ Contract ready in `docs/api` (OpenAPI + AsyncAPI), bearer auth enabled | — |
+
+### Deviations from the original plan (and why)
+
+- **SeaweedFS instead of MinIO.** MinIO no longer publishes Docker images. Any S3 provider still works via `S3_ENDPOINT`.
+- **Uploads and downloads stream through the API instead of using presigned URLs.** This needs no public S3 endpoint or bucket CORS, makes the magic-byte check enforceable, and supports Range requests. It's still stateless (streams only).
+- **Receipts are watermarks** (`deliveredSeq`/`readSeq` per conversation member) instead of a `Receipt` row per message per user. Cost is O(members) instead of O(messages × members).
+- **Server tests use Vitest**, not Jest. nestjs-zod was dropped because it does not support Nest 12; a small zod pipe plus `z.toJSONSchema` replace it.
+- **Contacts:** stored locally per device (Dexie) as decided, and verified by handle in the active org.
+
+### Open follow-ups
+
+- History export (user conversation export / org data export).
+- Native-speaker review of the ku/ar/tr translations (see notes in the translation PR).
+- A load test on real infrastructure to size replicas (`deploy/loadtest/k6-chat.js`).
+- Group calls (current calls are 1:1).
 
 ## Decisions
 

@@ -6,6 +6,7 @@ import type { Request } from 'express';
 import { UpdateMyProfileBody } from '@messenger/shared';
 import { z } from 'zod';
 import type { Auth } from '../auth/auth.factory.js';
+import { avatarUrl } from './avatar-url.js';
 import { AuthDbService } from '../auth/auth-db.service.js';
 import {
   CurrentSession,
@@ -77,11 +78,12 @@ export class MeController {
         id: s.user.id,
         name: s.user.name,
         email: s.user.email,
-        image: user?.image?.startsWith('file:') ? `/api/avatars/${s.user.id}` : (user?.image ?? null),
+        image: avatarUrl(s.user.id, user?.image ?? null),
         locale: user?.locale ?? 'ku',
         isPlatformAdmin: Boolean(s.user.role?.split(',').includes('admin')),
       },
       sessionId: s.session.id,
+      impersonatedBy: (s.session as { impersonatedBy?: string | null }).impersonatedBy ?? null,
       memberships: memberships
         .filter((m) => orgById.has(m.organizationId))
         .map((m) => ({
@@ -100,7 +102,7 @@ export class MeController {
   async updateProfile(
     @Org() org: OrgContext,
     @Req() req: Request,
-    @ZBody(UpdateMyProfileBody) body: UpdateMyProfileBody,
+    @ZBody(UpdateMyProfileBody) body: z.infer<typeof UpdateMyProfileBody>,
   ) {
     if (body.name !== undefined) {
       await this.auth.api.updateUser({ headers: fromNodeHeaders(req.headers), body: { name: body.name } });
@@ -119,7 +121,7 @@ export class MeController {
       headers: fromNodeHeaders(req.headers),
       body: { image: `file:${String(f._id)}` },
     });
-    return { image: `/api/avatars/${org.userId}` };
+    return { image: avatarUrl(org.userId, `file:${String(f._id)}`) };
   }
 
   @Delete('avatar')

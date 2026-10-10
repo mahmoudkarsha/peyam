@@ -41,14 +41,14 @@ export class ConversationsController {
   @Post('direct')
   @ApiZodBody(CreateDirectBody)
   @ApiZodOk(ConversationDto)
-  createDirect(@Org() org: OrgContext, @ZBody(CreateDirectBody) body: CreateDirectBody) {
+  createDirect(@Org() org: OrgContext, @ZBody(CreateDirectBody) body: z.infer<typeof CreateDirectBody>) {
     return this.convs.createDirect(org, body.userId);
   }
 
   @Post('groups')
   @ApiZodBody(CreateGroupBody)
   @ApiZodOk(ConversationDto)
-  createGroup(@Org() org: OrgContext, @ZBody(CreateGroupBody) body: CreateGroupBody) {
+  createGroup(@Org() org: OrgContext, @ZBody(CreateGroupBody) body: z.infer<typeof CreateGroupBody>) {
     return this.convs.createGroup(org, body);
   }
 
@@ -58,7 +58,7 @@ export class ConversationsController {
   update(
     @Org() org: OrgContext,
     @Param('id') id: string,
-    @ZBody(UpdateConversationBody) body: UpdateConversationBody,
+    @ZBody(UpdateConversationBody) body: z.infer<typeof UpdateConversationBody>,
   ) {
     return this.convs.update(org, id, body);
   }
@@ -72,7 +72,7 @@ export class ConversationsController {
   @Post(':id/members')
   @ApiZodBody(AddMembersBody)
   @ApiZodOk(ConversationDto)
-  addMembers(@Org() org: OrgContext, @Param('id') id: string, @ZBody(AddMembersBody) body: AddMembersBody) {
+  addMembers(@Org() org: OrgContext, @Param('id') id: string, @ZBody(AddMembersBody) body: z.infer<typeof AddMembersBody>) {
     return this.convs.addMembers(org, id, body.userIds);
   }
 
@@ -90,7 +90,7 @@ export class ConversationsController {
     @Org() org: OrgContext,
     @Param('id') id: string,
     @Param('userId') userId: string,
-    @ZBody(SetMemberRoleBody) body: SetMemberRoleBody,
+    @ZBody(SetMemberRoleBody) body: z.infer<typeof SetMemberRoleBody>,
   ) {
     return this.convs.setRole(org, id, userId, body.role);
   }
@@ -102,7 +102,7 @@ export class ConversationsController {
   @Get(':id/messages')
   @ApiZodQuery(MessagesQuery)
   @ApiZodOk(z.array(MessageDto))
-  history(@Org() org: OrgContext, @Param('id') id: string, @ZQuery(MessagesQuery) q: MessagesQuery) {
+  history(@Org() org: OrgContext, @Param('id') id: string, @ZQuery(MessagesQuery) q: z.infer<typeof MessagesQuery>) {
     return this.messages.history(org, id, q);
   }
 }

@@ -28,7 +28,7 @@ class PushController {
   @Post('subscriptions')
   @HttpCode(204)
   @ApiZodBody(PushSubscriptionBody)
-  async subscribe(@CurrentSession() s: RequestSession, @ZBody(PushSubscriptionBody) body: PushSubscriptionBody) {
+  async subscribe(@CurrentSession() s: RequestSession, @ZBody(PushSubscriptionBody) body: z.infer<typeof PushSubscriptionBody>) {
     await this.subs.updateOne(
       { endpoint: body.endpoint },
       { $set: { userId: s.user.id, p256dh: body.keys.p256dh, auth: body.keys.auth } },
