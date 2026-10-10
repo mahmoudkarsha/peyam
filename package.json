@@ -1,0 +1,33 @@
+{
+  "name": "messenger",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Messenger: multi-tenant SaaS chat, voice and video",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "npm run build -w @messenger/shared && npm run build -w @messenger/server && npm run build -w @messenger/web",
+    "build:shared": "npm run build -w @messenger/shared",
+    "dev:server": "npm run start:dev -w @messenger/server",
+    "dev:worker": "npm run start:worker:dev -w @messenger/server",
+    "dev:web": "npm run dev -w @messenger/web",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.12.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.9",
+    "typescript-eslint": "^8.71.1"
+  }
+}

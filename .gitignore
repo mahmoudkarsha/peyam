@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# env (keep examples)
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# local docker volumes
+deploy/data/
+
+# editors / OS
+.DS_Store
+Thumbs.db
+.idea/
