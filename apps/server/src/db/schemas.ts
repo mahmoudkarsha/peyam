@@ -158,6 +158,18 @@ export const PushSubscriptionSchema = new Schema(
 PushSubscriptionSchema.index({ userId: 1 });
 export type PushSubscriptionDoc = HydratedDocument<InferSchemaType<typeof PushSubscriptionSchema>>;
 
+// --- Mobile device tokens (FCM) ---------------------------------------------
+export const DeviceTokenSchema = new Schema(
+  {
+    userId: { type: String, required: true },
+    token: { type: String, required: true, unique: true },
+    platform: { type: String, enum: ['android', 'ios'], required: true },
+  },
+  opts,
+);
+DeviceTokenSchema.index({ userId: 1 });
+export type DeviceTokenDoc = HydratedDocument<InferSchemaType<typeof DeviceTokenSchema>>;
+
 // --- Invitation tokens (unguessable links for Better Auth invitations) --------
 export const InviteTokenSchema = new Schema(
   {
@@ -178,6 +190,7 @@ export const MODELS = {
   Message: 'Message',
   File: 'File',
   PushSubscription: 'PushSubscription',
+  DeviceToken: 'DeviceToken',
   InviteToken: 'InviteToken',
 } as const;
 
@@ -197,5 +210,6 @@ export const MODEL_DEFINITIONS = [
     schema: PushSubscriptionSchema,
     collection: 'push_subscriptions',
   },
+  { name: MODELS.DeviceToken, schema: DeviceTokenSchema, collection: 'device_tokens' },
   { name: MODELS.InviteToken, schema: InviteTokenSchema, collection: 'invite_tokens' },
 ];

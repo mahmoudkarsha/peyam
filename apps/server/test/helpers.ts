@@ -1,3 +1,4 @@
+import { request as httpRequest } from 'node:http';
 import { io, type Socket } from 'socket.io-client';
 import type { ClientToServerEvents, ServerToClientEvents } from '@messenger/shared';
 
@@ -137,3 +138,38 @@ export async function latestLinkFor(to: string, contains: string, timeoutMs = 15
 }
 
 export const rand = () => Math.random().toString(36).slice(2, 8);
+
+/**
+ * Request like a mobile app: plain HTTP without browser Fetch-Metadata headers
+ * (Node's fetch adds `sec-fetch-mode: cors`, which browsers-only checks react to).
+ */
+export function mobileRequest(
+  url: string,
+  method: string,
+  headers: Record<string, string> = {},
+  body?: unknown,
+): Promise<{ status: number; headers: Record<string, string | string[] | undefined>; json: any }> {
+  return new Promise((resolve, reject) => {
+    const data = body === undefined ? undefined : JSON.stringify(body);
+    const req = httpRequest(
+      url,
+      { method, headers: { ...(data ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } : {}), ...headers } },
+      (res) => {
+        let text = '';
+        res.on('data', (c) => (text += c));
+        res.on('end', () => {
+          let json: any = text;
+          try {
+            json = text ? JSON.parse(text) : undefined;
+          } catch {
+            /* not json */
+          }
+          resolve({ status: res.statusCode ?? 0, headers: res.headers, json });
+        });
+      },
+    );
+    req.on('error', reject);
+    if (data) req.write(data);
+    req.end();
+  });
+}

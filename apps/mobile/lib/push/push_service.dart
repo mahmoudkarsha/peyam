@@ -1,0 +1,137 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_callkit_incoming/entities/entities.dart';
+import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../state/calls.dart';
+import '../state/session.dart';
+
+/// Shows the native incoming-call UI for a `call` data push.
+Future<void> showIncomingCall(Map<String, dynamic> data) async {
+  await FlutterCallkitIncoming.showCallkitIncoming(CallKitParams(
+    id: data['callId'].toString(),
+    nameCaller: data['callerName']?.toString() ?? 'Messenger',
+    appName: 'Messenger',
+    handle: data['video'] == '1' ? 'Video' : 'Voice',
+    type: data['video'] == '1' ? 1 : 0,
+    duration: 45000,
+    extra: Map<String, dynamic>.from(data),
+    android: const AndroidParams(
+      isCustomNotification: true,
+      isShowLogo: false,
+      backgroundColor: '#0b1120',
+      actionColor: '#2563eb',
+      incomingCallNotificationChannelName: 'Calls',
+      isShowFullLockedScreen: true,
+      textAccept: 'Accept',
+      textDecline: 'Decline',
+    ),
+    ios: const IOSParams(handleType: 'generic', supportsVideo: true, audioSessionMode: 'voiceChat'),
+  ));
+}
+
+/// Background isolate handler (must be top-level).
+@pragma('vm:entry-point')
+Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+  final data = message.data;
+  if (data['type'] == 'call') await showIncomingCall(data);
+  if (data['type'] == 'call-ended') await FlutterCallkitIncoming.endCall(data['callId'].toString());
+}
+
+/// FCM + CallKit integration. Fully optional: if the app was built without Firebase
+/// config (google-services.json / GoogleService-Info.plist), push is simply disabled.
+class PushService {
+  PushService(this._container);
+
+  final ProviderContainer _container;
+  bool enabled = false;
+  String? _token;
+
+  /// Navigation requests from notification taps (conversation id).
+  final openConversation = StreamController<String>.broadcast();
+
+  /// Call accepted from the native UI.
+  final acceptedCall = StreamController<String>.broadcast();
+
+  Future<void> init() async {
+    try {
+      await Firebase.initializeApp();
+      enabled = true;
+    } catch (e) {
+      debugPrint('Push disabled (no Firebase config): $e');
+    }
+
+    FlutterCallkitIncoming.onEvent.listen((event) async {
+      if (event is CallEventActionCallAccept) {
+        final extra = Map<String, dynamic>.from(event.callKitParams.extra ?? {});
+        acceptedCall.add(extra['callId']?.toString() ?? event.callKitParams.id);
+      } else if (event is CallEventActionCallDecline) {
+        await _declineWhenConnected(event.callKitParams.id);
+      }
+    });
+
+    if (!enabled) return;
+    FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
+    await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);
+
+    FirebaseMessaging.onMessage.listen((m) {
+      // Foreground: the socket delivers messages and calls; only show the native call UI
+      // if the socket is not connected yet.
+      if (m.data['type'] == 'call' && _container.read(callProvider).status == CallStatus.idle) {
+        unawaited(showIncomingCall(m.data));
+      }
+    });
+    FirebaseMessaging.onMessageOpenedApp.listen((m) {
+      final id = m.data['conversationId']?.toString();
+      if (m.data['type'] == 'message' && id != null) openConversation.add(id);
+    });
+    final initial = await FirebaseMessaging.instance.getInitialMessage();
+    if (initial?.data['type'] == 'message') openConversation.add(initial!.data['conversationId'].toString());
+
+    FirebaseMessaging.instance.onTokenRefresh.listen((t) => unawaited(_register(t)));
+  }
+
+  /// Called after sign-in: registers this device for push.
+  Future<void> registerDevice() async {
+    if (!enabled) return;
+    try {
+      final t = await FirebaseMessaging.instance.getToken();
+      if (t != null) await _register(t);
+    } catch (e) {
+      debugPrint('FCM token error: $e');
+    }
+  }
+
+  Future<void> _register(String token) async {
+    _token = token;
+    final api = _container.read(sessionProvider).api;
+    if (api == null || _container.read(sessionProvider).status != SessionStatus.authenticated) return;
+    await api.post<dynamic>('/push/devices', body: {'token': token, 'platform': Platform.isIOS ? 'ios' : 'android'});
+  }
+
+  /// Called before sign-out.
+  Future<void> unregisterDevice() async {
+    final api = _container.read(sessionProvider).api;
+    if (!enabled || _token == null || api == null) return;
+    try {
+      await api.delete<dynamic>('/push/devices', body: {'token': _token});
+    } catch (_) {}
+  }
+
+  Future<void> _declineWhenConnected(String callId) async {
+    for (var i = 0; i < 20; i++) {
+      final calls = _container.read(callProvider.notifier);
+      if (_container.read(callProvider).callId == callId) {
+        calls.reject();
+        return;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+  }
+}

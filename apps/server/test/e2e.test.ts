@@ -12,6 +12,7 @@ import {
   type ChatClientSocket,
   emitAck,
   latestLinkFor,
+  mobileRequest,
   rand,
   sleep,
   waitFor,
@@ -261,6 +262,11 @@ describe('Messenger e2e', () => {
     const call = await incoming;
     expect(call.sdp).toBe('offer-sdp');
 
+    // A callee woken by push can fetch the ringing call's offer over REST.
+    const pending = await m1.member.get('/api/calls/pending');
+    expect(pending.data).toMatchObject({ callId: call.callId, sdp: 'offer-sdp', video: true });
+    expect((await orgA.owner.get('/api/calls/pending')).data).toEqual({});
+
     ownerSock.emit('call:ice', { callId: call.callId, candidate: { candidate: 'candidate:1', sdpMid: '0', sdpMLineIndex: 0 } });
     await sleep(200);
     const answered = waitFor(ownerSock, 'call:answered');
@@ -269,6 +275,9 @@ describe('Messenger e2e', () => {
     expect((await answered).sdp).toBe('answer-sdp');
     expect((await ice).candidate.candidate).toBe('candidate:1');
 
+    // Pending call lookup (used by phones woken by a push) is cleared once answered.
+    expect((await m1.member.get('/api/calls/pending')).data).toEqual({});
+
     // Busy while in a call.
     const busy = await emitAck(ownerSock, 'call:invite', { conversationId: conv.id, video: false, sdp: 'x' });
     expect(busy.ok).toBe(false);
@@ -276,6 +285,23 @@ describe('Messenger e2e', () => {
     const ended = waitFor(memberSock, 'call:ended');
     ownerSock.emit('call:end', { callId: call.callId });
     expect((await ended).reason).toBe('ended');
+  });
+
+  it('registers mobile devices for push (bearer auth)', async () => {
+    // Mobile clients authenticate with a bearer token and send no Origin / cookies.
+    const signIn = await mobileRequest(`${BASE}/api/auth/sign-in/email`, 'POST', {}, { email: m1.email, password: PW });
+    expect(signIn.status, JSON.stringify(signIn.json)).toBe(200);
+    const token = signIn.headers['set-auth-token'] as string;
+    expect(token).toBeTruthy();
+    const auth = { authorization: `Bearer ${token}` };
+    expect((await mobileRequest(`${BASE}/api/me`, 'GET', auth)).status).toBe(200);
+    const reg = await mobileRequest(`${BASE}/api/push/devices`, 'POST', auth, { token: 'fcm-token-1234567890', platform: 'android' });
+    expect(reg.status, JSON.stringify(reg.json)).toBe(204);
+    expect((await mobileRequest(`${BASE}/api/push/config`, 'GET', auth)).json.fcm).toEqual({ enabled: false });
+    // Better Auth endpoints used by the app (org switch) work with bearer + no Origin.
+    const active = await mobileRequest(`${BASE}/api/auth/organization/set-active`, 'POST', auth, { organizationId: orgA.orgId });
+    expect(active.status, JSON.stringify(active.json)).toBe(200);
+    expect((await mobileRequest(`${BASE}/api/push/devices`, 'DELETE', auth, { token: 'fcm-token-1234567890' })).status).toBe(204);
   });
 
   it('exports org data as NDJSON for owners only', async () => {

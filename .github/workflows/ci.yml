@@ -25,6 +25,30 @@ jobs:
       - run: npm run build -w @messenger/web
       - run: npm test -w @messenger/server
 
+  mobile:
+    name: Mobile app (Flutter)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Translations are in sync with the web app
+        run: node scripts/sync-mobile-locales.mjs && git diff --exit-code apps/mobile/assets/locales
+        working-directory: .
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: messenger-debug-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+
   e2e:
     name: End-to-end (2 api replicas + worker)
     runs-on: ubuntu-latest

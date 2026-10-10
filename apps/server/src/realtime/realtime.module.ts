@@ -19,6 +19,12 @@ class CallsController {
   turn(@Org() org: OrgContext) {
     return this.calls.turnCredentials(org.userId);
   }
+
+  /** The ringing incoming call (with the caller's SDP offer), or null. */
+  @Get('pending')
+  pending(@Org() org: OrgContext) {
+    return this.calls.pending(org).then((c) => c ?? {});
+  }
 }
 
 @Module({

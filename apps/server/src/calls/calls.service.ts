@@ -30,11 +30,14 @@ interface CallState {
   calleeSocket: string;
   video: string;
   status: 'ringing' | 'active';
+  /** caller's offer, kept so a callee woken by push can fetch it */
+  sdp: string;
 }
 
 const callKey = (id: string) => `call:${id}`;
 const iceKey = (id: string) => `call:${id}:ice`;
 const busyKey = (userId: string) => `call:busy:${userId}`;
+const ringingKey = (userId: string) => `call:ringing:${userId}`;
 
 /**
  * 1:1 WebRTC signaling. State lives in Redis so any replica can handle any event
@@ -46,6 +49,7 @@ export class CallsService {
     @Inject(REDIS) private readonly redis: Redis,
     @Inject(ENV) private readonly env: Env,
     @InjectQueue(QUEUES.calls) private readonly queue: Queue,
+    @InjectQueue(QUEUES.push) private readonly pushQueue: Queue,
     private readonly convs: ConversationsService,
     private readonly orgSettings: OrgSettingsService,
     private readonly realtime: RealtimeService,
@@ -99,10 +103,17 @@ export class CallsService {
       calleeSocket: '',
       video: p.video ? '1' : '0',
       status: 'ringing',
+      sdp: p.sdp,
     };
-    await this.redis.multi().hset(callKey(callId), state).expire(callKey(callId), CALL_TTL_S).exec();
+    await this.redis
+      .multi()
+      .hset(callKey(callId), state)
+      .expire(callKey(callId), CALL_TTL_S)
+      .set(ringingKey(calleeId), callId, 'PX', RING_TIMEOUT_MS + 5000)
+      .exec();
     await this.queue.add('ring-timeout', { callId }, { delay: RING_TIMEOUT_MS, removeOnComplete: true, removeOnFail: true });
 
+    await this.pushCall(state, 'ringing');
     this.realtime.toOrgUser(actor.orgId, calleeId, 'call:incoming', {
       callId,
       conversationId: p.conversationId,
@@ -124,6 +135,7 @@ export class CallsService {
       throw new BadRequestException({ message: 'Already in a call', code: 'ALREADY_IN_CALL' });
     }
     await this.redis.hset(callKey(callId), { status: 'active', calleeSocket: socketId });
+    await this.redis.del(ringingKey(actor.userId));
 
     this.realtime.toRooms(call.callerSocket, 'call:answered', { callId, sdp });
     // Other devices of the callee stop ringing.
@@ -148,6 +160,20 @@ export class CallsService {
     } else if (actor.userId === call.calleeId && socketId === call.calleeSocket) {
       this.realtime.toRooms(call.callerSocket, 'call:ice', p);
     }
+  }
+
+  /** The call currently ringing for this user (mobile apps woken by a push fetch the offer here). */
+  async pending(actor: Actor) {
+    const callId = await this.redis.get(ringingKey(actor.userId));
+    const call = callId ? await this.get(callId) : null;
+    if (!call || call.status !== 'ringing' || call.orgId !== actor.orgId || call.calleeId !== actor.userId) return null;
+    return {
+      callId: call.callId,
+      conversationId: call.conversationId,
+      fromUserId: call.callerId,
+      video: call.video === '1',
+      sdp: call.sdp,
+    };
   }
 
   async reject(actor: Actor, callId: string) {
@@ -179,15 +205,34 @@ export class CallsService {
     if (call.callerSocket === socketId || call.calleeSocket === socketId) await this.end(call, 'failed');
   }
 
+  /** Rings (or stops ringing) the callee's phones through FCM. */
+  private async pushCall(call: CallState, state: 'ringing' | 'ended') {
+    await this.pushQueue.add(
+      'call',
+      {
+        orgId: call.orgId,
+        callId: call.callId,
+        calleeId: call.calleeId,
+        callerId: call.callerId,
+        conversationId: call.conversationId,
+        video: call.video === '1',
+        state,
+      },
+      { removeOnComplete: true, removeOnFail: 100, attempts: 2 },
+    );
+  }
+
   private async end(call: CallState, reason: CallEndedEvent['reason']) {
     const deleted = await this.redis.del(callKey(call.callId));
     if (!deleted) return; // already ended by another replica
     await this.redis.del(iceKey(call.callId));
+    if ((await this.redis.get(ringingKey(call.calleeId))) === call.callId) await this.redis.del(ringingKey(call.calleeId));
     for (const userId of [call.callerId, call.calleeId]) {
       // Only clear the busy flag if it still points at this call.
       const current = await this.redis.get(busyKey(userId));
       if (current === call.callId) await this.redis.del(busyKey(userId));
     }
+    if (call.status === 'ringing') await this.pushCall(call, 'ended');
     const event = { callId: call.callId, reason };
     this.realtime.toOrgUser(call.orgId, call.callerId, 'call:ended', event);
     this.realtime.toOrgUser(call.orgId, call.calleeId, 'call:ended', event);

@@ -449,5 +449,32 @@
   "impersonation": {
     "banner": "{{name}} olarak giriş yaptınız (kimliğe bürünme).",
     "stop": "Kimliğe bürünmeyi durdur"
+  },
+  "mobile": {
+    "serverAddress": "Sunucu adresi",
+    "serverHint": "Örneğin https://messenger.example.com",
+    "serverInvalid": "Geçerli bir http(s) adresi girin.",
+    "serverUnreachable": "Sunucuya ulaşılamıyor. Adresi ve bağlantınızı kontrol edin.",
+    "changeServer": "Sunucuyu değiştir",
+    "joinWithInvite": "Davet bağlantısıyla katıl",
+    "pasteInvite": "E-postanızdaki davet bağlantısını yapıştırın",
+    "inviteLinkInvalid": "Bu bir davet bağlantısına benzemiyor.",
+    "continue": "Devam",
+    "settings": "Ayarlar",
+    "signOutConfirm": "Bu cihazdan çıkış yapılsın mı?",
+    "camera": "Kamera",
+    "gallery": "Fotoğraf veya video",
+    "document": "Belge",
+    "permissionMic": "Sesli mesaj kaydetmek ve arama yapmak için mikrofon erişimine izin verin.",
+    "permissionCamera": "Görüntülü aramalar ve fotoğraflar için kamera erişimine izin verin.",
+    "holdToRecord": "Kaydetmek için mikrofona dokunun",
+    "openSettings": "Ayarları aç",
+    "about": "Hakkında",
+    "version": "Sürüm {{version}}",
+    "tapToRetry": "Tekrar denemek için dokunun",
+    "speaker": "Hoparlör",
+    "switchCamera": "Kamerayı değiştir",
+    "notificationsChannel": "Mesajlar",
+    "callsChannel": "Aramalar"
   }
 }

@@ -10,6 +10,7 @@ import { RateLimitService } from '../common/rate-limit.service.js';
 import { PresenceService } from '../presence/presence.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
 import type { MailMessage } from './mail.service.js';
+import { FcmService } from './fcm.service.js';
 import { StorageService } from './storage.service.js';
 import { MONGO_CLIENT, QUEUES, REDIS } from './tokens.js';
 
@@ -83,6 +84,7 @@ export class InfraModule {
           useFactory: () => new Redis(env.REDIS_URL, { maxRetriesPerRequest: null }),
         },
         StorageService,
+        FcmService,
         RealtimeService,
         PresenceService,
         RateLimitService,
@@ -94,6 +96,7 @@ export class InfraModule {
         MONGO_CLIENT,
         REDIS,
         StorageService,
+        FcmService,
         RealtimeService,
         PresenceService,
         RateLimitService,

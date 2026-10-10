@@ -53,6 +53,9 @@ export const EnvSchema = z.object({
   VAPID_PRIVATE_KEY: z.string().default(''),
   VAPID_SUBJECT: z.string().default('mailto:admin@localhost'),
 
+  /** Firebase service account (JSON, or base64 of the JSON) for FCM push to mobile apps. */
+  FCM_SERVICE_ACCOUNT: z.string().default(''),
+
   /** Sign-in attempts per IP per minute (Better Auth rate limit). */
   AUTH_SIGNIN_LIMIT_PER_MIN: z.coerce.number().int().min(1).default(10),
 

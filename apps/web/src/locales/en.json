@@ -449,5 +449,32 @@
   "impersonation": {
     "banner": "You are signed in as {{name}} (impersonation).",
     "stop": "Stop impersonating"
+  },
+  "mobile": {
+    "serverAddress": "Server address",
+    "serverHint": "For example https://messenger.example.com",
+    "serverInvalid": "Enter a valid http(s) address.",
+    "serverUnreachable": "Cannot reach the server. Check the address and your connection.",
+    "changeServer": "Change server",
+    "joinWithInvite": "Join with an invitation link",
+    "pasteInvite": "Paste the invitation link from your email",
+    "inviteLinkInvalid": "This does not look like an invitation link.",
+    "continue": "Continue",
+    "settings": "Settings",
+    "signOutConfirm": "Sign out of this device?",
+    "camera": "Camera",
+    "gallery": "Photo or video",
+    "document": "Document",
+    "permissionMic": "Allow microphone access to record voice messages and make calls.",
+    "permissionCamera": "Allow camera access for video calls and photos.",
+    "holdToRecord": "Tap the microphone to record",
+    "openSettings": "Open settings",
+    "about": "About",
+    "version": "Version {{version}}",
+    "tapToRetry": "Tap to retry",
+    "speaker": "Speaker",
+    "switchCamera": "Switch camera",
+    "notificationsChannel": "Messages",
+    "callsChannel": "Calls"
   }
 }

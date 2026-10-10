@@ -449,5 +449,32 @@
   "impersonation": {
     "banner": "Tu wekî {{name}} ketiyî hundir (li şûna bikarhênerekî din).",
     "stop": "Vegere hesabê xwe"
+  },
+  "mobile": {
+    "serverAddress": "Navnîşana serverê",
+    "serverHint": "Mînak https://messenger.example.com",
+    "serverInvalid": "Navnîşaneke http(s) ya derbasdar binivîse.",
+    "serverUnreachable": "Server nayê gihîştin. Navnîşan û girêdana xwe kontrol bike.",
+    "changeServer": "Serverê biguherîne",
+    "joinWithInvite": "Bi lînka vexwendinê tevlî bibe",
+    "pasteInvite": "Lînka vexwendinê ji e-nameya xwe li vir bi cih bike",
+    "inviteLinkInvalid": "Ev wekî lînka vexwendinê xuya nake.",
+    "continue": "Bidomîne",
+    "settings": "Mîheng",
+    "signOutConfirm": "Ji vê cîhazê derkevî?",
+    "camera": "Kamera",
+    "gallery": "Wêne an vîdyo",
+    "document": "Belge",
+    "permissionMic": "Ji bo tomarkirina peyamên dengî û bangan destûra mîkrofonê bide.",
+    "permissionCamera": "Ji bo bangên vîdyoyî û wêneyan destûra kamerayê bide.",
+    "holdToRecord": "Ji bo tomarkirinê li mîkrofonê bitikîne",
+    "openSettings": "Mîhengan veke",
+    "about": "Derbarê",
+    "version": "Guherto {{version}}",
+    "tapToRetry": "Ji bo ceribandina dîsa bitikîne",
+    "speaker": "Bilindgo",
+    "switchCamera": "Kamerayê biguherîne",
+    "notificationsChannel": "Peyam",
+    "callsChannel": "Bang"
   }
 }

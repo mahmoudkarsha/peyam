@@ -16,7 +16,9 @@ import {
   MODELS,
   type MessageDoc,
   type PushSubscriptionDoc,
+  type DeviceTokenDoc,
 } from '../db/schemas.js';
+import { FcmService, type FcmPayload } from '../infra/fcm.service.js';
 import { MailService, type MailMessage } from '../infra/mail.service.js';
 import { StorageService } from '../infra/storage.service.js';
 import { QUEUES } from '../infra/tokens.js';
@@ -38,11 +40,25 @@ export class MailProcessor extends WorkerHost {
   }
 }
 
-/** Web Push for members with no live socket. FCM (Flutter) plugs in here later. */
+/** Push job for an incoming/ended call (mobile phones ring via FCM). */
+export interface CallPushJob {
+  orgId: string;
+  callId: string;
+  calleeId: string;
+  callerId: string;
+  conversationId: string;
+  video: boolean;
+  state: 'ringing' | 'ended';
+}
+
+/**
+ * Notifications for members with no live socket: Web Push (browsers) and FCM (mobile apps).
+ * Calls always push to the callee's phones (high priority, short TTL) so they ring.
+ */
 @Processor(QUEUES.push, { concurrency: 10 })
 export class PushProcessor extends WorkerHost {
   private readonly logger = new Logger(PushProcessor.name);
-  private readonly enabled: boolean;
+  private readonly webPushEnabled: boolean;
 
   constructor(
     @Inject(ENV) env: Env,
@@ -50,17 +66,23 @@ export class PushProcessor extends WorkerHost {
     @InjectModel(MODELS.Conversation) private readonly conversations: Model<ConversationDoc>,
     @InjectModel(MODELS.ConversationMember) private readonly members: Model<ConversationMemberDoc>,
     @InjectModel(MODELS.PushSubscription) private readonly subs: Model<PushSubscriptionDoc>,
+    @InjectModel(MODELS.DeviceToken) private readonly devices: Model<DeviceTokenDoc>,
     private readonly presence: PresenceService,
     private readonly authDb: AuthDbService,
+    private readonly fcm: FcmService,
   ) {
     super();
-    this.enabled = Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
-    if (this.enabled) webpush.setVapidDetails(env.VAPID_SUBJECT, env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY);
+    this.webPushEnabled = Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
+    if (this.webPushEnabled) webpush.setVapidDetails(env.VAPID_SUBJECT, env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY);
   }
 
-  async process(job: Job<PushJob>) {
-    if (!this.enabled) return;
-    const { orgId, conversationId, messageId } = job.data;
+  async process(job: Job<PushJob | CallPushJob>) {
+    if (job.name === 'call') return this.call(job.data as CallPushJob);
+    return this.message(job.data as PushJob);
+  }
+
+  private async message({ orgId, conversationId, messageId }: PushJob) {
+    if (!this.webPushEnabled && !this.fcm.enabled) return;
     const [msg, conv] = await Promise.all([
       this.messages.findOne({ _id: messageId, orgId }).lean(),
       this.conversations.findOne({ _id: conversationId, orgId }).lean(),
@@ -74,31 +96,62 @@ export class PushProcessor extends WorkerHost {
     const offline = status.filter((s) => !s.online).map((s) => s.userId);
     if (offline.length === 0) return;
 
-    const subs = await this.subs.find({ userId: { $in: offline } }).lean();
-    if (subs.length === 0) return;
     const sender = await this.authDb.findUser(msg.senderId);
-    const preview =
+    const title = conv.type === 'direct' ? (sender?.name ?? 'Messenger') : `${conv.name ?? 'Group'}: ${sender?.name ?? ''}`;
+    const body =
       msg.type === 'text' ? (msg.text ?? '').slice(0, 140) : msg.type === 'like' ? '👍' : '📎 ' + (msg.file?.name ?? '');
-    const payload = JSON.stringify({
-      title: conv.type === 'direct' ? (sender?.name ?? 'Messenger') : `${conv.name ?? 'Group'}: ${sender?.name ?? ''}`,
-      body: preview,
-      tag: conversationId,
-      data: { orgId, conversationId },
-    });
 
+    await Promise.all([
+      this.webPushEnabled ? this.webPush(offline, { title, body, tag: conversationId, data: { orgId, conversationId } }) : null,
+      this.fcm.enabled
+        ? this.mobilePush(offline, {
+            notification: { title, body },
+            data: { type: 'message', orgId, conversationId, messageId },
+            tag: conversationId,
+          })
+        : null,
+    ]);
+  }
+
+  private async call(j: CallPushJob) {
+    if (!this.fcm.enabled) return;
+    const caller = await this.authDb.findUser(j.callerId);
+    await this.mobilePush([j.calleeId], {
+      data: {
+        type: j.state === 'ringing' ? 'call' : 'call-ended',
+        orgId: j.orgId,
+        callId: j.callId,
+        conversationId: j.conversationId,
+        callerId: j.callerId,
+        callerName: caller?.name ?? '',
+        video: j.video ? '1' : '0',
+      },
+      tag: `call-${j.callId}`,
+      highPriority: true,
+      ttlSeconds: 45,
+    });
+  }
+
+  private async webPush(userIds: string[], payload: { title: string; body: string; tag: string; data: Record<string, string> }) {
+    const subs = await this.subs.find({ userId: { $in: userIds } }).lean();
+    const json = JSON.stringify(payload);
     await Promise.all(
       subs.map(async (s) => {
         try {
-          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, {
-            TTL: 3600,
-          });
+          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, json, { TTL: 3600 });
         } catch (err) {
           const code = (err as { statusCode?: number }).statusCode;
           if (code === 404 || code === 410) await this.subs.deleteOne({ endpoint: s.endpoint });
-          else this.logger.warn(`push failed (${code}): ${(err as Error).message}`);
+          else this.logger.warn(`web push failed (${code}): ${(err as Error).message}`);
         }
       }),
     );
+  }
+
+  private async mobilePush(userIds: string[], payload: FcmPayload) {
+    const devices = await this.devices.find({ userId: { $in: userIds } }, { token: 1 }).lean();
+    const invalid = await this.fcm.send(devices.map((d) => d.token), payload);
+    if (invalid.length) await this.devices.deleteMany({ token: { $in: invalid } });
   }
 }
 

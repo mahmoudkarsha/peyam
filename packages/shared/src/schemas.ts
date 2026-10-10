@@ -187,6 +187,12 @@ export const PushSubscriptionBody = z.object({
 });
 export type PushSubscriptionBody = z.infer<typeof PushSubscriptionBody>;
 
+export const RegisterDeviceBody = z.object({
+  token: z.string().min(10).max(4096),
+  platform: z.enum(['android', 'ios']),
+});
+export type RegisterDeviceBody = z.infer<typeof RegisterDeviceBody>;
+
 // ---------------------------------------------------------------------------
 // Platform admin
 // ---------------------------------------------------------------------------
