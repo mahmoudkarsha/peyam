@@ -30,7 +30,7 @@ Phases are ordered so that each one ends in something runnable and testable. Ite
 - History export (user conversation export / org data export).
 - Native-speaker review of the ku/ar/tr translations (see notes in the translation PR).
 - A load test on real infrastructure to size replicas (`deploy/loadtest/k6-chat.js`).
-- Group calls (current calls are 1:1).
+- Group calls (current calls are 1:1). Planned in [docs/plans/calls-sfu-recording.md](docs/plans/calls-sfu-recording.md): LiveKit SFU for group calls, moderation, screen sharing and owner-only automatic recording, with P2P kept for unrecorded 1:1 calls.
 
 ## Decisions
 
