@@ -18,7 +18,7 @@ function statusOf(inv: Invitation): string {
 
 function StatusPill({ status }: { status: string }) {
   const { t } = useTranslation();
-  const cls = status === 'accepted' ? 'pill ok' : status === 'pending' ? 'pill' : 'pill bad';
+  const cls = status === 'accepted' ? 'pill ok' : status === 'pending' ? 'pill warn' : 'pill bad';
   const known = ['pending', 'accepted', 'rejected', 'canceled', 'expired'].includes(status);
   return <span className={cls}>{known ? t(`admin.invitations.status.${status}`) : status}</span>;
 }

@@ -19,8 +19,8 @@ export default defineConfig({
         name: 'Messenger',
         short_name: 'Messenger',
         description: 'Team chat, voice and video',
-        theme_color: '#2563eb',
-        background_color: '#0f172a',
+        theme_color: '#0b1f4d',
+        background_color: '#f5f6f8',
         display: 'standalone',
         start_url: '/',
         icons: [

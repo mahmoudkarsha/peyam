@@ -24,8 +24,8 @@ Future<void> showIncomingCall(Map<String, dynamic> data) async {
     android: const AndroidParams(
       isCustomNotification: true,
       isShowLogo: false,
-      backgroundColor: '#0b1120',
-      actionColor: '#2563eb',
+      backgroundColor: '#101828',
+      actionColor: '#2451d6',
       incomingCallNotificationChannelName: 'Calls',
       isShowFullLockedScreen: true,
       textAccept: 'Accept',

@@ -45,7 +45,9 @@
       "banned": "Your account has been suspended.",
       "org-suspended": "Your organization has been suspended.",
       "admin": "An administrator signed you out."
-    }
+    },
+    "tagline": "Your team, one conversation away",
+    "taglineBody": "Chat, voice and video calls for your whole organization, private to your workspace."
   },
   "invite": {
     "title": "Invitation",

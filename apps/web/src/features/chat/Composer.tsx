@@ -226,7 +226,7 @@ export function Composer({
         <div className="composer-context">
           <Icon name={editing ? 'edit' : 'reply'} size={16} />
           <div className="body">
-            <div style={{ fontWeight: 700 }}>
+            <div style={{ fontWeight: 600 }}>
               {editing ? t('message.editing') : t('message.replyingTo', { name: members[contextMsg.senderId]?.name ?? '' })}
             </div>
             <div className="truncate muted">{messagePreview(contextMsg, t)}</div>

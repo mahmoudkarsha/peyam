@@ -45,7 +45,9 @@
       "banned": "Hesabê te hat rawestandin.",
       "org-suspended": "Rêxistina te hat rawestandin.",
       "admin": "Rêveberekî tu derxistî."
-    }
+    },
+    "tagline": "Tîma te, tenê axaftinek dûr",
+    "taglineBody": "Ji bo hemû rêxistina te sohbet, banga deng û vîdyoyê, taybet ji cihê xebata te re."
   },
   "invite": {
     "title": "Vexwendin",

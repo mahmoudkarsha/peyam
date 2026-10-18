@@ -120,13 +120,13 @@ export function UserRow({ user: u, isSelf }: { user: PlatformUser; isSelf: boole
       </td>
       <td>
         <div className="adm-pills">
-          {isAdmin && <span className="pill ok">{t('platform.users.platformAdmin')}</span>}
+          {isAdmin && <span className="pill info">{t('platform.users.platformAdmin')}</span>}
           {u.banned ? (
             <span className="pill bad" title={u.banReason ?? undefined}>
               {t('platform.users.bannedPill')}
             </span>
           ) : (
-            !isAdmin && <span className="pill">{t('platform.users.activePill')}</span>
+            !isAdmin && <span className="pill ok">{t('platform.users.activePill')}</span>
           )}
         </div>
       </td>

@@ -4,7 +4,16 @@ import { useTranslation } from 'react-i18next';
 import { useToasts } from '@/stores/toasts';
 import { Icon } from './Icon';
 
-const COLORS = ['#2563eb', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#0891b2', '#4f46e5', '#b45309'];
+const COLORS = [
+  '#1e40af',
+  '#067647',
+  '#b54708',
+  '#b42318',
+  '#2451d6',
+  '#05603a',
+  '#93370d',
+  '#475467',
+];
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -41,7 +50,11 @@ export function Avatar({
       style={{ width: size, height: size, fontSize: size * 0.38, background: `${color}22`, color }}
       title={name}
     >
-      {src && !failed ? <img src={src} alt="" loading="lazy" onError={() => setFailedSrc(src ?? null)} /> : (icon ?? initials(name))}
+      {src && !failed ? (
+        <img src={src} alt="" loading="lazy" onError={() => setFailedSrc(src ?? null)} />
+      ) : (
+        (icon ?? initials(name))
+      )}
       {online && <span className="dot" />}
     </div>
   );
@@ -99,7 +112,14 @@ export function Toaster() {
     <div className="toaster" role="status" aria-live="polite">
       {toasts.map((t) => (
         <div key={t.id} className={`toast ${t.kind}`} onClick={() => dismiss(t.id)}>
-          {t.text}
+          <span className="toast-icon" aria-hidden>
+            <Icon
+              name={t.kind === 'success' ? 'check' : t.kind === 'error' ? 'alert' : 'bell'}
+              size={12}
+            />
+          </span>
+          <span>{t.text}</span>
+          <Icon name="x" size={14} className="toast-close" />
         </div>
       ))}
     </div>
@@ -151,7 +171,10 @@ export function Confirm({
 }
 
 /** Human-readable error message for API / Better Auth errors. */
-export function errorMessage(err: unknown, t: (k: string, o?: Record<string, unknown>) => string): string {
+export function errorMessage(
+  err: unknown,
+  t: (k: string, o?: Record<string, unknown>) => string,
+): string {
   const e = err as { code?: string; message?: string; status?: number };
   if (e?.code) {
     const key = `errors.${e.code}`;

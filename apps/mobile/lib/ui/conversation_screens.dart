@@ -143,7 +143,7 @@ class _DirectInfo extends ConsumerWidget {
     return ListView(padding: const EdgeInsets.all(24), children: [
       Center(child: Avatar(name: p?.name ?? '?', url: p?.image, seed: peer, size: 104, online: presence?.online ?? false)),
       const SizedBox(height: 12),
-      Text(p?.name ?? '', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+      Text(p?.name ?? '', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
       if (p?.handle != null) Text('@${p!.handle}', textAlign: TextAlign.center),
       Text(lastSeenLabel(presence, t), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
       if (p?.bio != null) Padding(padding: const EdgeInsets.only(top: 16), child: Text(p!.bio!, textAlign: TextAlign.center)),

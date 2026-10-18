@@ -5,20 +5,17 @@ import 'package:intl/intl.dart';
 
 import '../core/models.dart';
 import '../state/session.dart';
+import 'theme.dart';
 
 typedef Tr = String Function(String key, [Map<String, Object?> args]);
 
-const _palette = [
-  Color(0xFF2563EB), Color(0xFF7C3AED), Color(0xFFDB2777), Color(0xFFEA580C),
-  Color(0xFF16A34A), Color(0xFF0891B2), Color(0xFF4F46E5), Color(0xFFB45309),
-];
 
 Color colorFor(String seed) {
   var h = 0;
   for (final c in seed.codeUnits) {
     h = (h * 31 + c) & 0x7fffffff;
   }
-  return _palette[h % _palette.length];
+  return Ledger.avatarPalette[h % Ledger.avatarPalette.length];
 }
 
 String initials(String name) {
@@ -49,7 +46,7 @@ class Avatar extends ConsumerWidget {
       decoration: BoxDecoration(color: color.withValues(alpha: 0.15), shape: BoxShape.circle),
       child: icon != null
           ? Icon(icon, color: color, size: size * 0.5)
-          : Text(initials(name), style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: size * 0.36)),
+          : Text(initials(name), style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: size * 0.36)),
     );
     final img = url == null || api == null
         ? fallback
@@ -77,7 +74,7 @@ class Avatar extends ConsumerWidget {
               width: size * 0.28,
               height: size * 0.28,
               decoration: BoxDecoration(
-                color: const Color(0xFF16A34A),
+                color: AppColors.of(context).success,
                 shape: BoxShape.circle,
                 border: Border.all(color: Theme.of(context).colorScheme.surface, width: 2),
               ),
@@ -195,19 +192,4 @@ Future<bool> confirm(BuildContext context, {required String title, String? body,
     ),
   );
   return ok ?? false;
-}
-
-ThemeData buildTheme(Brightness brightness) {
-  final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF2563EB), brightness: brightness);
-  return ThemeData(
-    useMaterial3: true,
-    colorScheme: scheme,
-    fontFamily: 'Cairo',
-    scaffoldBackgroundColor: brightness == Brightness.light ? const Color(0xFFF4F6FB) : const Color(0xFF0B1120),
-    appBarTheme: AppBarTheme(backgroundColor: scheme.surface, surfaceTintColor: Colors.transparent, elevation: 0.5),
-    inputDecorationTheme: InputDecorationTheme(
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    ),
-  );
 }

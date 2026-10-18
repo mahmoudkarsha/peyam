@@ -20,6 +20,7 @@ import '../state/calls.dart';
 import '../state/chat.dart';
 import '../state/session.dart';
 import 'common.dart';
+import 'theme.dart';
 import 'media.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
@@ -90,7 +91,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                Text(title, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                 Text(status, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: statusColor ?? Theme.of(context).hintColor)),
               ]),
             ),
@@ -212,9 +213,14 @@ class _MessageList extends ConsumerWidget {
           _DayRow(:final day) => Center(
               child: Container(
                 margin: const EdgeInsets.symmetric(vertical: 10),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-                decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(20)),
-                child: Text(dayLabel(day, locale, t), style: Theme.of(context).textTheme.labelSmall),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                ),
+                child: Text(dayLabel(day, locale, t),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ),
             ),
           _MsgRow(:final m, :final grouped) => MessageBubble(
@@ -249,7 +255,8 @@ class MessageBubble extends ConsumerWidget {
     final sender = ref.watch(chatProvider.select((s) => s.members[m.senderId]));
     final replySender = ref.watch(chatProvider.select((s) => m.replyTo == null ? null : s.members[m.replyTo!.senderId]));
     final scheme = Theme.of(context).colorScheme;
-    final bg = isMe ? scheme.primary : scheme.surface;
+    final colors = AppColors.of(context);
+    final bg = isMe ? scheme.primary : colors.bubbleOther;
     final fg = isMe ? scheme.onPrimary : scheme.onSurface;
     final like = m.type == 'like' && !m.deleted;
     final showSender = !isMe && !grouped && !conv.isDirect;
@@ -275,21 +282,27 @@ class MessageBubble extends ConsumerWidget {
 
     final bubble = Container(
       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
-      padding: like ? EdgeInsets.zero : const EdgeInsets.fromLTRB(11, 7, 11, 5),
-      decoration: like ? null : BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
+      padding: like ? EdgeInsets.zero : const EdgeInsets.fromLTRB(12, 8, 12, 6),
+      decoration: like
+          ? null
+          : BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(12),
+              border: isMe ? null : Border.all(color: colors.bubbleOtherBorder),
+            ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        if (showSender) Text(sender?.name ?? t('chat.unknownUser'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: colorFor(m.senderId))),
+        if (showSender) Text(sender?.name ?? t('chat.unknownUser'), style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: colorFor(m.senderId))),
         if (m.replyTo != null && !m.deleted)
           Container(
             margin: const EdgeInsets.only(bottom: 4),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.07),
+              color: fg.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(6),
               border: BorderDirectional(start: BorderSide(color: fg, width: 3)),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(replySender?.name ?? '', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: fg)),
+              Text(replySender?.name ?? '', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12, color: fg)),
               Text(m.replyTo!.text ?? '📎', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: fg.withValues(alpha: 0.85))),
             ]),
           ),
@@ -302,7 +315,7 @@ class MessageBubble extends ConsumerWidget {
             Icon(
               tick == 'sent' ? Icons.check : Icons.done_all,
               size: 14,
-              color: tick == 'read' ? (isMe ? const Color(0xFF7DD3FC) : scheme.primary) : (like ? scheme.onSurface : fg).withValues(alpha: 0.7),
+              color: tick == 'read' ? (isMe ? colors.readTickOnMe : scheme.primary) : (like ? scheme.onSurface : fg).withValues(alpha: 0.7),
             ),
           ],
         ]),
@@ -408,10 +421,10 @@ class _PendingBubble extends ConsumerWidget {
       child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
         Container(
           constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
-          padding: const EdgeInsets.fromLTRB(11, 7, 11, 5),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
           decoration: BoxDecoration(
             color: scheme.primary.withValues(alpha: 0.7),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             border: item.failed ? Border.all(color: scheme.error, width: 2) : null,
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -608,8 +621,8 @@ class _ComposerState extends ConsumerState<_Composer> {
                 margin: const EdgeInsets.only(bottom: 6),
                 padding: const EdgeInsets.fromLTRB(10, 4, 0, 4),
                 decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
+                  color: scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(6),
                   border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
                 ),
                 child: Row(children: [
@@ -618,7 +631,7 @@ class _ComposerState extends ConsumerState<_Composer> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(widget.editing != null ? t('message.editing') : t('message.replyingTo', {'name': members[context0.senderId]?.name ?? ''}),
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                       Text(messagePreview(context0, t), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
                     ]),
                   ),
@@ -633,10 +646,10 @@ class _ComposerState extends ConsumerState<_Composer> {
                 IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _stopRecording(send: false)),
                 Expanded(
                   child: Container(
-                    height: 44,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    height: 40,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     alignment: AlignmentDirectional.centerStart,
-                    decoration: BoxDecoration(color: scheme.errorContainer, borderRadius: BorderRadius.circular(22)),
+                    decoration: BoxDecoration(color: scheme.errorContainer, borderRadius: BorderRadius.circular(8)),
                     child: Text(
                       '● ${t('chat.recording')} ${_fmt(DateTime.now().difference(_recordingSince!))}',
                       style: TextStyle(color: scheme.onErrorContainer, fontWeight: FontWeight.w600),
@@ -659,9 +672,6 @@ class _ComposerState extends ConsumerState<_Composer> {
                     decoration: InputDecoration(
                       hintText: t('chat.typeMessage'),
                       counterText: '',
-                      filled: true,
-                      isDense: true,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
                     ),
                     onChanged: (_) {
                       if (widget.editing == null) _chat.typing(widget.conv.id, true);

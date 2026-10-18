@@ -45,7 +45,9 @@
       "banned": "Hesabınız askıya alındı.",
       "org-suspended": "Kuruluşunuz askıya alındı.",
       "admin": "Bir yönetici oturumunuzu kapattı."
-    }
+    },
+    "tagline": "Ekibiniz bir sohbet uzağınızda",
+    "taglineBody": "Tüm kuruluşunuz için sohbet, sesli ve görüntülü arama; yalnızca çalışma alanınıza özel."
   },
   "invite": {
     "title": "Davet",

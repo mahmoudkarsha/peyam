@@ -66,8 +66,8 @@ export function CallOverlay() {
         {!hasRemoteVideo && <Audio stream={c.remoteStream} />}
         {hasRemoteVideo && (
           <div style={{ position: 'absolute', top: 16, insetInlineStart: 16 }}>
-            <div style={{ fontWeight: 700 }}>{name}</div>
-            <div style={{ color: '#94a3b8' }}>{stateText}</div>
+            <div style={{ fontWeight: 600 }}>{name}</div>
+            <div style={{ color: 'var(--ink-400)' }}>{stateText}</div>
           </div>
         )}
         {c.video && c.localStream && <Video stream={c.localStream} className="local" muted />}

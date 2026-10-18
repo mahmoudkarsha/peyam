@@ -78,7 +78,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
             <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={(e) => e.target.files?.[0] && void changeAvatar(e.target.files[0])} />
           </label>
           <div>
-            <div style={{ fontWeight: 700 }}>{me.user.email}</div>
+            <div style={{ fontWeight: 600 }}>{me.user.email}</div>
             {me.active?.profile.handle && <div className="muted">@{me.active.profile.handle}</div>}
             {me.user.image && (
               <button type="button" className="btn sm ghost" onClick={() => void api('/me/avatar', { method: 'DELETE' }).then(load)}>

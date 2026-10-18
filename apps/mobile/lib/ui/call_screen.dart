@@ -8,6 +8,7 @@ import '../state/calls.dart';
 import '../state/chat.dart';
 import '../state/session.dart';
 import 'common.dart';
+import 'theme.dart';
 
 /// Full-screen call UI, shown above the app whenever a call is not idle.
 class CallOverlay extends ConsumerStatefulWidget {
@@ -68,7 +69,7 @@ class _CallOverlayState extends ConsumerState<CallOverlay> {
         ]);
 
     return Material(
-      color: const Color(0xFF0B1120),
+      color: Ledger.ink900,
       child: SafeArea(
         child: Stack(children: [
           if (hasRemoteVideo) Positioned.fill(child: RTCVideoView(calls.remoteRenderer, objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitContain)),
@@ -77,9 +78,9 @@ class _CallOverlayState extends ConsumerState<CallOverlay> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Avatar(name: name, url: peer?.image, seed: c.peerUserId, size: 120),
                 const SizedBox(height: 16),
-                Text(name, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700)),
+                Text(name, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
-                Text(stateText, style: const TextStyle(color: Color(0xFF94A3B8))),
+                Text(stateText, style: const TextStyle(color: Ledger.ink400)),
               ]),
             ),
           if (hasRemoteVideo)
@@ -87,8 +88,8 @@ class _CallOverlayState extends ConsumerState<CallOverlay> {
               top: 16,
               start: 16,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                Text(stateText, style: const TextStyle(color: Color(0xFF94A3B8))),
+                Text(name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                Text(stateText, style: const TextStyle(color: Ledger.ink400)),
               ]),
             ),
           if (c.video && calls.local != null && !c.cameraOff && c.status != CallStatus.incoming)
@@ -108,15 +109,15 @@ class _CallOverlayState extends ConsumerState<CallOverlay> {
             bottom: 24,
             child: c.status == CallStatus.incoming
                 ? Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                    btn(Icons.call_end, calls.reject, bg: const Color(0xFFDC2626), label: t('call.decline')),
-                    btn(c.video ? Icons.videocam : Icons.call, calls.accept, bg: const Color(0xFF16A34A), label: t('call.accept')),
+                    btn(Icons.call_end, calls.reject, bg: Ledger.danger600, label: t('call.decline')),
+                    btn(c.video ? Icons.videocam : Icons.call, calls.accept, bg: Ledger.success600, label: t('call.accept')),
                   ])
                 : Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                    btn(c.muted ? Icons.mic_off : Icons.mic, calls.toggleMute, bg: c.muted ? Colors.white : null, fg: c.muted ? Colors.black : Colors.white),
-                    if (c.video) btn(c.cameraOff ? Icons.videocam_off : Icons.videocam, calls.toggleCamera, bg: c.cameraOff ? Colors.white : null, fg: c.cameraOff ? Colors.black : Colors.white),
+                    btn(c.muted ? Icons.mic_off : Icons.mic, calls.toggleMute, bg: c.muted ? Colors.white : null, fg: c.muted ? Ledger.ink900 : Colors.white),
+                    if (c.video) btn(c.cameraOff ? Icons.videocam_off : Icons.videocam, calls.toggleCamera, bg: c.cameraOff ? Colors.white : null, fg: c.cameraOff ? Ledger.ink900 : Colors.white),
                     if (c.video) btn(Icons.cameraswitch_outlined, calls.switchCamera),
-                    if (!c.video) btn(c.speaker ? Icons.volume_up : Icons.hearing, calls.toggleSpeaker, bg: c.speaker ? Colors.white : null, fg: c.speaker ? Colors.black : Colors.white),
-                    btn(Icons.call_end, calls.hangup, bg: const Color(0xFFDC2626)),
+                    if (!c.video) btn(c.speaker ? Icons.volume_up : Icons.hearing, calls.toggleSpeaker, bg: c.speaker ? Colors.white : null, fg: c.speaker ? Ledger.ink900 : Colors.white),
+                    btn(Icons.call_end, calls.hangup, bg: Ledger.danger600),
                   ]),
           ),
         ]),

@@ -224,7 +224,7 @@ function GroupInfo({ conv, onClose }: { conv: ConversationDto; onClose: () => vo
                 </div>
                 {p?.handle && <div className="hint">@{p.handle}</div>}
               </div>
-              {m.role === 'admin' && <span className="pill">{t('groups.admin')}</span>}
+              {m.role === 'admin' && <span className="pill info">{t('groups.admin')}</span>}
               {isAdmin && !isMe && (
                 <>
                   <button

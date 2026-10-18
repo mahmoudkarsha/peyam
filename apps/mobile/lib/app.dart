@@ -14,9 +14,9 @@ import 'state/session.dart';
 import 'ui/auth_screens.dart';
 import 'ui/call_screen.dart';
 import 'ui/chat_screen.dart';
-import 'ui/common.dart';
 import 'ui/conversation_screens.dart';
 import 'ui/home_screen.dart';
+import 'ui/theme.dart';
 
 final pushServiceProvider = Provider<PushService>((ref) => throw UnimplementedError());
 

@@ -1,25 +1,33 @@
 /* Admin / platform console extras (logical properties only so RTL works). */
+/* Workspace block at the top of the navy sidebar (D02 "Company switcher"). */
 .adm-nav-title {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 12px 12px;
-  font-weight: 700;
+  min-height: 60px;
+  padding: 12px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  background: var(--nav-raised);
+  color: #fff;
+  font-weight: 600;
   min-width: 0;
 }
 .adm-nav-sep {
   flex: 1;
 }
 .adm-section {
-  padding: 18px;
-  margin-bottom: 18px;
+  padding: 20px 24px 24px;
+  margin-bottom: 24px;
 }
 .adm-section > h2 {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   font-size: 16px;
+  line-height: 24px;
 }
 .adm-section > .hint:first-of-type {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
+  font-size: 13px;
 }
 .adm-table-wrap {
   overflow-x: auto;
@@ -28,8 +36,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 .adm-toolbar .input,
 .adm-toolbar .select {
@@ -144,7 +152,7 @@
 }
 .adm-link:hover {
   text-decoration: none;
-  background: var(--surface-2);
+  background: var(--surface-subtle);
 }
 .adm-link .muted {
   font-size: 13px;
@@ -153,7 +161,7 @@
   cursor: pointer;
 }
 .adm-clickable:hover td {
-  background: var(--surface-2);
+  background: var(--surface-subtle);
 }
 .adm-input-prefix {
   display: flex;
@@ -174,27 +182,30 @@
 .admin-nav .adm-nav-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-2);
+  color: var(--nav-text);
   font: inherit;
-  font-weight: 600;
   text-align: start;
   cursor: pointer;
   white-space: nowrap;
 }
 .admin-nav .adm-nav-btn:hover {
-  background: var(--surface-2);
+  background: var(--nav-raised);
+  color: #fff;
 }
 @media (max-width: 760px) {
   .adm-nav-sep {
     display: none;
   }
   .adm-nav-title {
-    padding: 4px 8px;
+    min-height: 40px;
+    margin: 0;
+    padding: 4px 10px;
     flex-shrink: 0;
     max-inline-size: 160px;
   }

@@ -6,6 +6,7 @@ import '../core/models.dart';
 import '../state/chat.dart';
 import '../state/session.dart';
 import 'common.dart';
+import 'theme.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -35,7 +36,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(active.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17), overflow: TextOverflow.ellipsis),
+              Text(active.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16), overflow: TextOverflow.ellipsis),
               Text(
                 active.profile.handle != null ? '${me.name} · @${active.profile.handle}' : me.name,
                 style: Theme.of(context).textTheme.bodySmall,
@@ -51,21 +52,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with SingleTickerProvid
         if (!connected)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            color: const Color(0x22D97706),
-            child: Text(t('connection.connecting'), style: const TextStyle(color: Color(0xFFD97706))),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            color: AppColors.of(context).warningSoft,
+            child: Text(t('connection.connecting'),
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.of(context).warningText)),
           ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: TextField(
             controller: _search,
             onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.search),
               hintText: t('common.search'),
-              isDense: true,
-              filled: true,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+              fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+              ),
             ),
           ),
         ),
