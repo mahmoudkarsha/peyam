@@ -9,6 +9,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import type { Queue } from 'bullmq';
 import type { Model } from 'mongoose';
 import type {
+  CallSummary,
   EditMessagePayload,
   MessageDto,
   MessagesQuery,
@@ -149,6 +150,55 @@ export class MessagesService {
       { removeOnComplete: true, removeOnFail: 1000, attempts: 3, backoff: { type: 'exponential', delay: 2000 } },
     );
     return dto;
+  }
+
+  /**
+   * Posts a `call` log entry (missed / ended) through the normal pipeline: per-conversation
+   * seq, idempotent on uid `call:{callId}`, realtime fan-out. No push (the ring already was one).
+   */
+  async postCallMessage(orgId: string, conversationId: string, senderId: string, call: CallSummary): Promise<MessageDto | null> {
+    const uid = `call:${call.callId}`;
+    const existing = await this.messages.findOne({ orgId, uid }).lean();
+    if (existing) return toMessageDto(existing);
+    const now = new Date();
+    const counter = await this.conversations
+      .findOneAndUpdate(
+        { _id: conversationId, orgId },
+        { $inc: { lastSeq: 1 }, $set: { lastMessageAt: now } },
+        { new: true, projection: { lastSeq: 1 } },
+      )
+      .lean();
+    if (!counter) return null; // conversation deleted meanwhile
+    const seq = counter.lastSeq;
+    let doc;
+    try {
+      doc = (
+        await this.messages.create({ orgId, conversationId, seq, uid, senderId, type: 'call', text: null, call })
+      ).toObject();
+    } catch (err) {
+      if ((err as { code?: number }).code === 11000) {
+        const dup = await this.messages.findOne({ orgId, uid }).lean();
+        if (dup) return toMessageDto(dup);
+      }
+      throw err;
+    }
+    const messageId = String(doc._id);
+    await Promise.all([
+      this.conversations.updateOne({ _id: conversationId, orgId, lastSeq: seq }, { $set: { lastMessageId: messageId } }),
+      this.members.updateMany({ orgId, conversationId }, { $set: { lastMessageAt: now } }),
+      this.members.updateOne({ orgId, conversationId, userId: senderId }, { $max: { deliveredSeq: seq, readSeq: seq } }),
+    ]);
+    const dto = toMessageDto(doc);
+    this.realtime.toConversation(conversationId, 'message:new', dto);
+    return dto;
+  }
+
+  /** Marks a call's log entry as recorded (after the recording was finalized). */
+  async markCallRecorded(orgId: string, callId: string, recorded: boolean): Promise<void> {
+    const updated = await this.messages
+      .findOneAndUpdate({ orgId, uid: `call:${callId}`, 'call.recorded': { $ne: recorded } }, { $set: { 'call.recorded': recorded } }, { new: true })
+      .lean();
+    if (updated) this.realtime.toConversation(updated.conversationId, 'message:updated', toMessageDto(updated));
   }
 
   async history(actor: Actor, conversationId: string, q: MessagesQuery): Promise<MessageDto[]> {

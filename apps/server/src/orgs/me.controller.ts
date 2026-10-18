@@ -1,9 +1,9 @@
-import { Body, Controller, Delete, Get, HttpCode, Patch, Put, Req } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Patch, Post, Put, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuthService } from '@thallesp/nestjs-better-auth';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { Request } from 'express';
-import { UpdateMyProfileBody } from '@messenger/shared';
+import { AckRecordingNoticeBody, RecordingNotice, UpdateMyProfileBody } from '@messenger/shared';
 import { z } from 'zod';
 import type { Auth } from '../auth/auth.factory.js';
 import { avatarUrl } from './avatar-url.js';
@@ -15,7 +15,8 @@ import {
   type RequestSession,
   UseOrg,
 } from '../auth/org-context.js';
-import { ApiZodBody, ZBody, ZodPipe } from '../common/zod.js';
+import { recordingNoticeFor } from '../calls/call-policy.js';
+import { ApiZodBody, ApiZodOk, ZBody, ZodPipe } from '../common/zod.js';
 import { ConversationsService } from '../conversations/conversations.service.js';
 import { FilesService } from '../files/files.service.js';
 import { MemberProfilesService } from './member-profiles.service.js';
@@ -69,6 +70,12 @@ export class MeController {
           isOwner: activeMember.role.split(',').includes('owner'),
           canCreateGroups: await this.convs.canCreateGroups(actor),
         },
+        /** Non-null until the member acknowledges the current recording setting (POST /me/recording-notice/ack). */
+        recordingNotice: recordingNoticeFor(
+          settings,
+          await this.profiles.recordingNoticeAckAt(activeOrgId, s.user.id),
+          activeMember.createdAt ? new Date(activeMember.createdAt) : null,
+        ),
       };
     }
 
@@ -93,6 +100,28 @@ export class MeController {
           role: m.role,
         })),
       active,
+    };
+  }
+
+  /** Acknowledges the org's recording notice (the `changedAt` the member saw). Returns what is still pending. */
+  @Post('recording-notice/ack')
+  @HttpCode(200)
+  @UseOrg()
+  @ApiZodBody(AckRecordingNoticeBody)
+  @ApiZodOk(z.object({ recordingNotice: RecordingNotice.nullable() }))
+  async ackRecordingNotice(@Org() org: OrgContext, @ZBody(AckRecordingNoticeBody) body: z.infer<typeof AckRecordingNoticeBody>) {
+    const at = new Date(body.changedAt);
+    if (Number.isNaN(at.getTime())) throw new BadRequestException('Invalid changedAt');
+    const current = org.settings.recordCallsChangedAt ? new Date(org.settings.recordCallsChangedAt) : null;
+    // Never acknowledge ahead of the current change.
+    await this.profiles.ackRecordingNotice(org.orgId, org.userId, current && at > current ? current : at);
+    const member = await this.authDb.findMember(org.orgId, org.userId);
+    return {
+      recordingNotice: recordingNoticeFor(
+        org.settings,
+        await this.profiles.recordingNoticeAckAt(org.orgId, org.userId),
+        member?.createdAt ? new Date(member.createdAt) : null,
+      ),
     };
   }
 

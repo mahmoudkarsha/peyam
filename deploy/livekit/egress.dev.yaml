@@ -1,0 +1,12 @@
+# LiveKit Egress (call recording) for local development: profile `recording`
+#   docker compose -f deploy/docker-compose.dev.yml --profile recording up -d egress
+# Recordings are uploaded to SeaweedFS (set EGRESS_S3_ENDPOINT=http://s3:8333 in .env).
+api_key: devkey
+api_secret: secret
+ws_url: ws://livekit:7880
+insecure: true
+redis:
+  address: redis:6379
+  db: 1
+health_port: 8080
+log_level: info

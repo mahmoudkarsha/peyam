@@ -45,6 +45,7 @@ type Permission = { [K in keyof typeof statements]?: (typeof statements)[K][numb
 
 const ORG_PERMISSION = 'messenger:org-permission';
 const ORG_ADMIN = 'messenger:org-admin';
+const ORG_OWNER = 'messenger:org-owner';
 
 export function getRequestSession(req: Request): RequestSession {
   const s = (req as unknown as { session?: RequestSession }).session;
@@ -98,6 +99,12 @@ export class OrgGuard implements CanActivate {
         this.reflector.get<boolean>(ORG_ADMIN, context.getClass())) {
       if (!ctx.isOrgAdmin) throw new ForbiddenException('Organization admin only');
     }
+    if (this.reflector.get<boolean>(ORG_OWNER, context.getHandler()) ||
+        this.reflector.get<boolean>(ORG_OWNER, context.getClass())) {
+      if (!hasOrgRole(member.role, ['owner'])) {
+        throw new ForbiddenException({ message: 'Organization owner only', code: 'OWNER_ONLY' });
+      }
+    }
     const permission = this.reflector.get<Permission>(ORG_PERMISSION, context.getHandler());
     if (permission && !roleHasPermission(member.role, permission)) {
       throw new ForbiddenException('Missing organization permission');
@@ -120,6 +127,8 @@ export class PlatformAdminGuard implements CanActivate {
 /** Requires an active org membership; exposes it via @Org(). */
 export const UseOrg = () => UseGuards(OrgGuard);
 export const OrgAdminOnly = () => applyDecorators(SetMetadata(ORG_ADMIN, true), UseGuards(OrgGuard));
+/** Requires the active org role `owner` (checked against Better Auth's member row). */
+export const OrgOwnerOnly = () => applyDecorators(SetMetadata(ORG_OWNER, true), UseGuards(OrgGuard));
 export const OrgPermission = (permission: Permission) =>
   applyDecorators(SetMetadata(ORG_PERMISSION, permission), UseGuards(OrgGuard));
 export const PlatformAdmin = () => UseGuards(PlatformAdminGuard);

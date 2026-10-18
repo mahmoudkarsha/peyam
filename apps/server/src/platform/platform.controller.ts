@@ -17,7 +17,7 @@ import { AuthService } from '@thallesp/nestjs-better-auth';
 import type { Queue } from 'bullmq';
 import type { Redis } from 'ioredis';
 import type { Model } from 'mongoose';
-import { CreateOrgBody, OrgSettings, OrgSummary, rooms } from '@messenger/shared';
+import { CreateOrgBody, OrgSummary, UpdateOrgSettingsBody, rooms } from '@messenger/shared';
 import { z } from 'zod';
 import type { Auth } from '../auth/auth.factory.js';
 import { AuthDbService } from '../auth/auth-db.service.js';
@@ -26,11 +26,12 @@ import { ApiZodBody, ApiZodOk, ZBody } from '../common/zod.js';
 import { ENV, type Env } from '../config/env.js';
 import { MODELS, type MessageDoc } from '../db/schemas.js';
 import { QUEUES, REDIS } from '../infra/tokens.js';
+import { OrgSettingsUpdater } from '../calls/recording-settings.service.js';
 import { MemberProfilesService } from '../orgs/member-profiles.service.js';
 import { OrgSettingsService } from '../orgs/org-settings.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
 
-const UpdateOrgAdminBody = OrgSettings.partial().extend({
+const UpdateOrgAdminBody = UpdateOrgSettingsBody.extend({
   suspended: z.boolean().optional(),
   name: z.string().trim().min(2).max(80).optional(),
 });
@@ -47,6 +48,7 @@ export class PlatformController {
     private readonly orgSettings: OrgSettingsService,
     private readonly profiles: MemberProfilesService,
     private readonly realtime: RealtimeService,
+    private readonly settingsUpdater: OrgSettingsUpdater,
     @Inject(ENV) private readonly env: Env,
     @Inject(REDIS) private readonly redis: Redis,
     @InjectQueue(QUEUES.maintenance) private readonly maintenance: Queue,
@@ -132,7 +134,8 @@ export class PlatformController {
       const ctx = await this.auth.instance.$context;
       await ctx.adapter.update({ model: 'organization', where: [{ field: 'id', value: id }], update: { name } });
     }
-    if (Object.keys(state).length) await this.orgSettings.update(id, state);
+    // The platform admin may also change owner-only settings (recording), for support.
+    if (Object.keys(state).length) await this.settingsUpdater.apply(id, state, { kind: 'platform-admin' });
     if (state.suspended) this.realtime.disconnect(rooms.org(id));
     else this.realtime.toOrg(id, 'org:settings', { orgId: id });
     return this.summary(id);

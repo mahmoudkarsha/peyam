@@ -5,12 +5,12 @@ import globals from 'globals';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**', 'docs/**', '**/test-results/**'],
+    ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**', 'docs/**', '**/test-results/**', 'apps/mobile/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['apps/server/**/*.ts', 'packages/**/*.ts'],
+    files: ['apps/server/**/*.ts', 'packages/**/*.ts', 'scripts/**/*.mjs'],
     languageOptions: { globals: globals.node },
     rules: {
       '@typescript-eslint/no-unused-vars': [

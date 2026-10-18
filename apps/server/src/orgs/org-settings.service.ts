@@ -10,7 +10,13 @@ export interface OrgState extends OrgSettings {
   suspended: boolean;
 }
 
+/** Fields stored in Mongo (recordCallsChangedAt is a Date there, an ISO string in OrgState). */
+export type OrgStatePatch = Partial<Omit<OrgState, 'recordCallsChangedAt'>> & {
+  recordCallsChangedAt?: Date | null;
+};
+
 const CACHE_TTL = 30;
+const D = DEFAULT_ORG_SETTINGS;
 
 /** Org policies. Read on hot paths, so cached in Redis (shared by all replicas). */
 @Injectable()
@@ -29,28 +35,42 @@ export class OrgSettingsService {
     if (cached) return JSON.parse(cached) as OrgState;
     const doc = await this.model.findOne({ orgId }).lean();
     const state: OrgState = {
-      singleDevice: doc?.singleDevice ?? DEFAULT_ORG_SETTINGS.singleDevice,
-      maxUploadMB: doc?.maxUploadMB ?? DEFAULT_ORG_SETTINGS.maxUploadMB,
-      allowCalls: doc?.allowCalls ?? DEFAULT_ORG_SETTINGS.allowCalls,
-      allowVideo: doc?.allowVideo ?? DEFAULT_ORG_SETTINGS.allowVideo,
+      singleDevice: doc?.singleDevice ?? D.singleDevice,
+      maxUploadMB: doc?.maxUploadMB ?? D.maxUploadMB,
+      allowCalls: doc?.allowCalls ?? D.allowCalls,
+      allowVideo: doc?.allowVideo ?? D.allowVideo,
+      allowGroupCalls: doc?.allowGroupCalls ?? D.allowGroupCalls,
+      allowScreenShare: doc?.allowScreenShare ?? D.allowScreenShare,
+      maxCallParticipants: doc?.maxCallParticipants ?? D.maxCallParticipants,
+      recordCalls: doc?.recordCalls ?? D.recordCalls,
+      recordCallsChangedAt: doc?.recordCallsChangedAt ? new Date(doc.recordCallsChangedAt).toISOString() : null,
+      recordingRetentionDays: doc?.recordingRetentionDays ?? D.recordingRetentionDays,
       suspended: doc?.suspended ?? false,
     };
     await this.redis.set(this.key(orgId), JSON.stringify(state), 'EX', CACHE_TTL);
     return state;
   }
 
-  async update(orgId: string, patch: Partial<OrgState>): Promise<OrgState> {
+  async update(orgId: string, patch: OrgStatePatch): Promise<OrgState> {
     await this.model.updateOne({ orgId }, { $set: patch, $setOnInsert: { orgId } }, { upsert: true });
     await this.redis.del(this.key(orgId));
     return this.get(orgId);
   }
 
-  async ensure(orgId: string, initial: Partial<OrgState> = {}): Promise<void> {
+  async ensure(orgId: string, initial: OrgStatePatch = {}): Promise<void> {
     await this.model.updateOne(
       { orgId },
       { $setOnInsert: { orgId, ...initial } },
       { upsert: true },
     );
+  }
+
+  /** Orgs that delete recordings after a retention period (daily maintenance job). */
+  async listRetention(): Promise<{ orgId: string; days: number }[]> {
+    const docs = await this.model
+      .find({ recordingRetentionDays: { $ne: null } }, { orgId: 1, recordingRetentionDays: 1 })
+      .lean();
+    return docs.map((d) => ({ orgId: d.orgId, days: d.recordingRetentionDays as number }));
   }
 
   async remove(orgId: string): Promise<void> {

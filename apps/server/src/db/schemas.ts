@@ -1,9 +1,11 @@
 import { Schema, type InferSchemaType, type HydratedDocument } from 'mongoose';
 import {
+  CALL_MODES,
   CONVERSATION_ROLES,
   CONVERSATION_TYPES,
   DEFAULT_ORG_SETTINGS,
   MESSAGE_TYPES,
+  RECORDING_STATUSES,
 } from '@messenger/shared';
 
 /**
@@ -23,6 +25,12 @@ export const OrgSettingsSchema = new Schema(
     maxUploadMB: { type: Number, default: DEFAULT_ORG_SETTINGS.maxUploadMB },
     allowCalls: { type: Boolean, default: DEFAULT_ORG_SETTINGS.allowCalls },
     allowVideo: { type: Boolean, default: DEFAULT_ORG_SETTINGS.allowVideo },
+    allowGroupCalls: { type: Boolean, default: DEFAULT_ORG_SETTINGS.allowGroupCalls },
+    allowScreenShare: { type: Boolean, default: DEFAULT_ORG_SETTINGS.allowScreenShare },
+    maxCallParticipants: { type: Number, default: DEFAULT_ORG_SETTINGS.maxCallParticipants },
+    recordCalls: { type: Boolean, default: DEFAULT_ORG_SETTINGS.recordCalls },
+    recordCallsChangedAt: { type: Date, default: null },
+    recordingRetentionDays: { type: Number, default: null },
     suspended: { type: Boolean, default: false },
   },
   opts,
@@ -40,6 +48,8 @@ export const MemberProfileSchema = new Schema(
     bio: { type: String, default: null },
     canCreateGroups: { type: Boolean, default: false },
     lastSeen: { type: Date, default: null },
+    /** recordCallsChangedAt the member last acknowledged (recording notice) */
+    recordingNoticeAckAt: { type: Date, default: null },
   },
   opts,
 );
@@ -100,6 +110,19 @@ const FileRefSchema = new Schema(
   { _id: false },
 );
 
+/** Payload of `call` messages (CallSummary in shared). */
+const CallSummarySchema = new Schema(
+  {
+    callId: String,
+    mode: { type: String, enum: CALL_MODES },
+    video: Boolean,
+    status: { type: String, enum: ['missed', 'ended'] },
+    durationSec: Number,
+    recorded: Boolean,
+  },
+  { _id: false },
+);
+
 export const MessageSchema = new Schema(
   {
     orgId: { type: String, required: true },
@@ -111,6 +134,7 @@ export const MessageSchema = new Schema(
     type: { type: String, enum: MESSAGE_TYPES, required: true },
     text: { type: String, default: null },
     file: { type: FileRefSchema, default: null },
+    call: { type: CallSummarySchema, default: null },
     replyToId: { type: String, default: null },
     editedAt: { type: Date, default: null },
     deletedAt: { type: Date, default: null },
@@ -134,7 +158,8 @@ export const FileSchema = new Schema(
     size: { type: Number, required: true },
     purpose: {
       type: String,
-      enum: ['message', 'avatar', 'conversation-avatar'],
+      // 'recording': call recordings, served only by the recordings routes (owner / platform admin)
+      enum: ['message', 'avatar', 'conversation-avatar', 'recording'],
       default: 'message',
     },
     /** conversations whose members may download it (set when attached to a message) */
@@ -144,6 +169,79 @@ export const FileSchema = new Schema(
 );
 FileSchema.index({ orgId: 1, uploaderId: 1, createdAt: -1 });
 export type FileDoc = HydratedDocument<InferSchemaType<typeof FileSchema>>;
+
+// --- Calls (history, moderation audit, recordings) ----------------------------
+const CallParticipantSchema = new Schema(
+  { userId: String, joinedAt: Date, leftAt: { type: Date, default: null } },
+  { _id: false },
+);
+const CallScreenShareSchema = new Schema(
+  { userId: String, startedAt: Date, endedAt: { type: Date, default: null } },
+  { _id: false },
+);
+const CallModerationSchema = new Schema(
+  { actorId: String, action: String, targetId: { type: String, default: null }, at: Date },
+  { _id: false },
+);
+const CallRecordingSchema = new Schema(
+  {
+    egressId: { type: String, default: null },
+    fileId: { type: String, default: null },
+    key: { type: String, default: null },
+    startedAt: { type: Date, default: null },
+    endedAt: { type: Date, default: null },
+    status: { type: String, enum: RECORDING_STATUSES, default: 'active' },
+    size: { type: Number, default: null },
+    durationSec: { type: Number, default: null },
+    error: { type: String, default: null },
+  },
+  { _id: false },
+);
+
+export const CallSchema = new Schema(
+  {
+    /** callId (UUID); also used in the LiveKit room name org_{orgId}_call_{callId} */
+    _id: { type: String, required: true },
+    orgId: { type: String, required: true },
+    conversationId: { type: String, required: true },
+    conversationType: { type: String, enum: CONVERSATION_TYPES, required: true },
+    mode: { type: String, enum: CALL_MODES, required: true },
+    video: { type: Boolean, default: false },
+    startedBy: { type: String, required: true },
+    status: { type: String, enum: ['ringing', 'active', 'ended'], default: 'ringing' },
+    /** the org recorded calls when this call started */
+    recorded: { type: Boolean, default: false },
+    participants: { type: [CallParticipantSchema], default: [] },
+    screenShares: { type: [CallScreenShareSchema], default: [] },
+    startedAt: { type: Date, required: true },
+    answeredAt: { type: Date, default: null },
+    endedAt: { type: Date, default: null },
+    endReason: { type: String, default: null },
+    moderation: { type: [CallModerationSchema], default: [] },
+    recording: { type: CallRecordingSchema, default: null },
+  },
+  opts,
+);
+CallSchema.index({ orgId: 1, startedAt: -1 });
+CallSchema.index({ orgId: 1, conversationId: 1, startedAt: -1 });
+CallSchema.index({ orgId: 1, 'recording.egressId': 1 });
+export type CallDoc = HydratedDocument<InferSchemaType<typeof CallSchema>>;
+
+/** Audit of every playback, download and deletion of a recording. */
+export const RecordingAccessSchema = new Schema(
+  {
+    orgId: { type: String, required: true },
+    callId: { type: String, required: true },
+    actorId: { type: String, required: true },
+    actorKind: { type: String, enum: ['owner', 'platform-admin'], required: true },
+    action: { type: String, enum: ['play', 'download', 'delete'], required: true },
+    at: { type: Date, required: true },
+  },
+  { versionKey: false },
+);
+RecordingAccessSchema.index({ orgId: 1, at: -1 });
+RecordingAccessSchema.index({ orgId: 1, callId: 1, at: -1 });
+export type RecordingAccessDoc = HydratedDocument<InferSchemaType<typeof RecordingAccessSchema>>;
 
 // --- Web Push subscriptions ---------------------------------------------------
 export const PushSubscriptionSchema = new Schema(
@@ -192,6 +290,8 @@ export const MODELS = {
   PushSubscription: 'PushSubscription',
   DeviceToken: 'DeviceToken',
   InviteToken: 'InviteToken',
+  Call: 'Call',
+  RecordingAccess: 'RecordingAccess',
 } as const;
 
 export const MODEL_DEFINITIONS = [
@@ -212,4 +312,6 @@ export const MODEL_DEFINITIONS = [
   },
   { name: MODELS.DeviceToken, schema: DeviceTokenSchema, collection: 'device_tokens' },
   { name: MODELS.InviteToken, schema: InviteTokenSchema, collection: 'invite_tokens' },
+  { name: MODELS.Call, schema: CallSchema, collection: 'calls' },
+  { name: MODELS.RecordingAccess, schema: RecordingAccessSchema, collection: 'recording_access' },
 ];

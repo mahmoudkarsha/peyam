@@ -8,9 +8,20 @@ export const CONVERSATION_ROLES = ['admin', 'member'] as const;
 export const ConversationRole = z.enum(CONVERSATION_ROLES);
 export type ConversationRole = z.infer<typeof ConversationRole>;
 
-export const MESSAGE_TYPES = ['text', 'file', 'image', 'audio', 'voice', 'video', 'like', 'system'] as const;
+export const MESSAGE_TYPES = ['text', 'file', 'image', 'audio', 'voice', 'video', 'like', 'system', 'call'] as const;
 export const MessageType = z.enum(MESSAGE_TYPES);
 export type MessageType = z.infer<typeof MessageType>;
+
+/** p2p: media flows device to device (signaling only on the server). sfu: media goes through LiveKit. */
+export const CALL_MODES = ['p2p', 'sfu'] as const;
+export const CallMode = z.enum(CALL_MODES);
+export type CallMode = z.infer<typeof CallMode>;
+
+/**
+ * Call protocol a client speaks, sent in the socket handshake as `auth.callProtocol`.
+ * 1 (or absent) = P2P only; 2 = also SFU calls and P2P screen sharing.
+ */
+export const CALL_PROTOCOL_VERSION = 2;
 
 /** Org-level roles (Better Auth organization plugin). */
 export const ORG_ROLES = ['owner', 'admin', 'member'] as const;

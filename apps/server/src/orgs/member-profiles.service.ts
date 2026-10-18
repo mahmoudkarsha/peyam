@@ -89,6 +89,20 @@ export class MemberProfilesService {
     await this.update(orgId, userId, { handle: `${base}-${userId.slice(-6)}` });
   }
 
+  async recordingNoticeAckAt(orgId: string, userId: string): Promise<Date | null> {
+    const p = await this.model.findOne({ orgId, userId }, { recordingNoticeAckAt: 1 }).lean();
+    return p?.recordingNoticeAckAt ?? null;
+  }
+
+  /** Stores the acknowledged recordCallsChangedAt (monotonic). */
+  async ackRecordingNotice(orgId: string, userId: string, changedAt: Date): Promise<void> {
+    await this.model.updateOne(
+      { orgId, userId },
+      { $max: { recordingNoticeAckAt: changedAt }, $setOnInsert: { orgId, userId } },
+      { upsert: true },
+    );
+  }
+
   async setLastSeen(userId: string, orgIds: string[], at: Date): Promise<void> {
     if (orgIds.length === 0) return;
     await this.model.updateMany({ userId, orgId: { $in: orgIds } }, { $set: { lastSeen: at } });

@@ -3,7 +3,7 @@
   "info": {
     "title": "Messenger realtime API",
     "version": "1.0.0",
-    "description": "Socket.IO v4 at path /socket.io. Authenticate the handshake with the session cookie (web) or `auth: { token: \"<bearer token>\" }` (mobile). Rooms are joined by the server; identity is never sent by clients. Acknowledgements return `{ ok: true, data? }` or `{ ok: false, error, code? }`."
+    "description": "Socket.IO v4 at path /socket.io. Authenticate the handshake with the session cookie (web) or `auth: { token: \"<bearer token>\" }` (mobile). Rooms are joined by the server; identity is never sent by clients. Acknowledgements return `{ ok: true, data? }` or `{ ok: false, error, code? }`. Clients that support SFU calls and P2P screen sharing send `auth: { callProtocol: 2 }` in the handshake; others are treated as P2P-only (protocol 1) and get CLIENT_UPGRADE_REQUIRED where an SFU call is needed. Calls start with call:start (the server picks p2p or sfu); for p2p the client continues with call:invite."
   },
   "servers": {
     "production": {
@@ -55,7 +55,8 @@
                   "voice",
                   "video",
                   "like",
-                  "system"
+                  "system",
+                  "call"
                 ]
               },
               "text": {
@@ -98,6 +99,56 @@
                   }
                 ]
               },
+              "call": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "callId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "p2p",
+                          "sfu"
+                        ]
+                      },
+                      "video": {
+                        "type": "boolean"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "missed",
+                          "ended"
+                        ]
+                      },
+                      "durationSec": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "recorded": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "callId",
+                      "mode",
+                      "video",
+                      "status",
+                      "durationSec",
+                      "recorded"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "replyTo": {
                 "anyOf": [
                   {
@@ -123,7 +174,8 @@
                           "voice",
                           "video",
                           "like",
-                          "system"
+                          "system",
+                          "call"
                         ]
                       },
                       "text": {
@@ -225,7 +277,8 @@
                   "voice",
                   "video",
                   "like",
-                  "system"
+                  "system",
+                  "call"
                 ]
               },
               "text": {
@@ -268,6 +321,56 @@
                   }
                 ]
               },
+              "call": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "callId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "p2p",
+                          "sfu"
+                        ]
+                      },
+                      "video": {
+                        "type": "boolean"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "missed",
+                          "ended"
+                        ]
+                      },
+                      "durationSec": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "recorded": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "callId",
+                      "mode",
+                      "video",
+                      "status",
+                      "durationSec",
+                      "recorded"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "replyTo": {
                 "anyOf": [
                   {
@@ -293,7 +396,8 @@
                           "voice",
                           "video",
                           "like",
-                          "system"
+                          "system",
+                          "call"
                         ]
                       },
                       "text": {
@@ -466,7 +570,8 @@
                           "voice",
                           "video",
                           "like",
-                          "system"
+                          "system",
+                          "call"
                         ]
                       },
                       "text": {
@@ -509,6 +614,56 @@
                           }
                         ]
                       },
+                      "call": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "callId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "mode": {
+                                "type": "string",
+                                "enum": [
+                                  "p2p",
+                                  "sfu"
+                                ]
+                              },
+                              "video": {
+                                "type": "boolean"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "missed",
+                                  "ended"
+                                ]
+                              },
+                              "durationSec": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "recorded": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "callId",
+                              "mode",
+                              "video",
+                              "status",
+                              "durationSec",
+                              "recorded"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "replyTo": {
                         "anyOf": [
                           {
@@ -534,7 +689,8 @@
                                   "voice",
                                   "video",
                                   "like",
-                                  "system"
+                                  "system",
+                                  "call"
                                 ]
                               },
                               "text": {
@@ -771,6 +927,14 @@
           "name": "call:incoming",
           "payload": {
             "type": "object",
+            "description": "A ring. SFU rings (mode \"sfu\", empty sdp) only reach sockets that sent auth.callProtocol >= 2.",
+            "required": [
+              "callId",
+              "conversationId",
+              "fromUserId",
+              "video",
+              "sdp"
+            ],
             "properties": {
               "callId": {
                 "type": "string"
@@ -785,6 +949,33 @@
                 "type": "boolean"
               },
               "sdp": {
+                "type": "string",
+                "description": "P2P offer; empty for SFU calls"
+              },
+              "mode": {
+                "enum": [
+                  "p2p",
+                  "sfu"
+                ],
+                "description": "absent = p2p"
+              },
+              "recorded": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_call_ringing": {
+      "address": "call:ringing",
+      "messages": {
+        "server_call_ringing": {
+          "name": "call:ringing",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "callId": {
                 "type": "string"
               }
             }
@@ -871,6 +1062,11 @@
           "name": "call:ended",
           "payload": {
             "type": "object",
+            "description": "With conversationId (sent to the conversation room): the SFU call is over for everyone (drop the Join banner). Without it (sent to one user): that user stopped ringing or left (answered-elsewhere, rejected, timeout, removed), or a P2P call ended.",
+            "required": [
+              "callId",
+              "reason"
+            ],
             "properties": {
               "callId": {
                 "type": "string"
@@ -882,10 +1078,183 @@
                   "busy",
                   "timeout",
                   "answered-elsewhere",
-                  "failed"
+                  "failed",
+                  "ended-by-host",
+                  "removed"
                 ]
+              },
+              "conversationId": {
+                "type": "string"
               }
             }
+          }
+        }
+      }
+    },
+    "server_call_started": {
+      "address": "call:started",
+      "messages": {
+        "server_call_started": {
+          "name": "call:started",
+          "payload": {
+            "type": "object",
+            "description": "An SFU call started in a group (conversation room): show the Join banner.",
+            "required": [
+              "callId",
+              "conversationId",
+              "startedBy",
+              "video",
+              "recorded"
+            ],
+            "properties": {
+              "callId": {
+                "type": "string"
+              },
+              "conversationId": {
+                "type": "string"
+              },
+              "startedBy": {
+                "type": "string"
+              },
+              "video": {
+                "type": "boolean"
+              },
+              "recorded": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_call_participants": {
+      "address": "call:participants",
+      "messages": {
+        "server_call_participants": {
+          "name": "call:participants",
+          "payload": {
+            "type": "object",
+            "description": "Who is connected to an SFU call (conversation room), from LiveKit webhooks.",
+            "required": [
+              "callId",
+              "conversationId",
+              "participantIds"
+            ],
+            "properties": {
+              "callId": {
+                "type": "string"
+              },
+              "conversationId": {
+                "type": "string"
+              },
+              "participantIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_call_recording": {
+      "address": "call:recording",
+      "messages": {
+        "server_call_recording": {
+          "name": "call:recording",
+          "payload": {
+            "type": "object",
+            "description": "The recorder started (active: true) or stopped/failed (active: false). Show the indicator while active.",
+            "required": [
+              "callId",
+              "active"
+            ],
+            "properties": {
+              "callId": {
+                "type": "string"
+              },
+              "active": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_call_screen": {
+      "address": "call:screen",
+      "messages": {
+        "server_call_screen": {
+          "name": "call:screen",
+          "payload": {
+            "type": "object",
+            "description": "Someone started/stopped sharing their screen (SFU: conversation room, one sharer at a time; P2P: relayed to the peer).",
+            "required": [
+              "callId",
+              "userId",
+              "active"
+            ],
+            "properties": {
+              "callId": {
+                "type": "string"
+              },
+              "userId": {
+                "type": "string"
+              },
+              "active": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_call_recording-failed": {
+      "address": "call:recording-failed",
+      "messages": {
+        "server_call_recording-failed": {
+          "name": "call:recording-failed",
+          "payload": {
+            "type": "object",
+            "description": "Sent to the org owners' devices when a call could not be recorded.",
+            "required": [
+              "callId",
+              "conversationId"
+            ],
+            "properties": {
+              "callId": {
+                "type": "string"
+              },
+              "conversationId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "server_org_recording-notice": {
+      "address": "org:recording-notice",
+      "messages": {
+        "server_org_recording-notice": {
+          "name": "org:recording-notice",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "recordCalls": {
+                "type": "boolean"
+              },
+              "changedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "recordCalls",
+              "changedAt"
+            ],
+            "description": "Call recording was turned on/off in the org (org room). Show the notice; acknowledge with POST /api/me/recording-notice/ack."
           }
         }
       }
@@ -1317,6 +1686,167 @@
           }
         }
       }
+    },
+    "client_call_start": {
+      "address": "call:start",
+      "messages": {
+        "client_call_start": {
+          "name": "call:start",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "conversationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "video": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "conversationId",
+              "video"
+            ]
+          }
+        }
+      }
+    },
+    "client_call_join": {
+      "address": "call:join",
+      "messages": {
+        "client_call_join": {
+          "name": "call:join",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "callId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "callId"
+            ]
+          }
+        }
+      }
+    },
+    "client_call_screen": {
+      "address": "call:screen",
+      "messages": {
+        "client_call_screen": {
+          "name": "call:screen",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "callId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "active": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "callId",
+              "active"
+            ]
+          }
+        }
+      }
+    },
+    "client_call_mute": {
+      "address": "call:mute",
+      "messages": {
+        "client_call_mute": {
+          "name": "call:mute",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "callId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "userId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "audio",
+                  "video",
+                  "screen"
+                ]
+              }
+            },
+            "required": [
+              "callId",
+              "userId",
+              "kind"
+            ]
+          }
+        }
+      }
+    },
+    "client_call_remove": {
+      "address": "call:remove",
+      "messages": {
+        "client_call_remove": {
+          "name": "call:remove",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "callId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "userId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "callId",
+              "userId"
+            ]
+          }
+        }
+      }
+    },
+    "client_call_end-all": {
+      "address": "call:end-all",
+      "messages": {
+        "client_call_end-all": {
+          "name": "call:end-all",
+          "payload": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "callId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "callId"
+            ]
+          }
+        }
+      }
     }
   },
   "operations": {
@@ -1383,6 +1913,13 @@
       },
       "summary": "Server emits \"call:incoming\""
     },
+    "receive_server_call_ringing": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_call_ringing"
+      },
+      "summary": "Server emits \"call:ringing\""
+    },
     "receive_server_call_answered": {
       "action": "receive",
       "channel": {
@@ -1403,6 +1940,48 @@
         "$ref": "#/channels/server_call_ended"
       },
       "summary": "Server emits \"call:ended\""
+    },
+    "receive_server_call_started": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_call_started"
+      },
+      "summary": "Server emits \"call:started\""
+    },
+    "receive_server_call_participants": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_call_participants"
+      },
+      "summary": "Server emits \"call:participants\""
+    },
+    "receive_server_call_recording": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_call_recording"
+      },
+      "summary": "Server emits \"call:recording\""
+    },
+    "receive_server_call_screen": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_call_screen"
+      },
+      "summary": "Server emits \"call:screen\""
+    },
+    "receive_server_call_recording-failed": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_call_recording-failed"
+      },
+      "summary": "Server emits \"call:recording-failed\""
+    },
+    "receive_server_org_recording-notice": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/server_org_recording-notice"
+      },
+      "summary": "Server emits \"org:recording-notice\""
     },
     "receive_server_session_force-logout": {
       "action": "receive",
@@ -1477,7 +2056,8 @@
                         "voice",
                         "video",
                         "like",
-                        "system"
+                        "system",
+                        "call"
                       ]
                     },
                     "text": {
@@ -1520,6 +2100,56 @@
                         }
                       ]
                     },
+                    "call": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "callId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "p2p",
+                                "sfu"
+                              ]
+                            },
+                            "video": {
+                              "type": "boolean"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "missed",
+                                "ended"
+                              ]
+                            },
+                            "durationSec": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "recorded": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "callId",
+                            "mode",
+                            "video",
+                            "status",
+                            "durationSec",
+                            "recorded"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "replyTo": {
                       "anyOf": [
                         {
@@ -1545,7 +2175,8 @@
                                 "voice",
                                 "video",
                                 "like",
-                                "system"
+                                "system",
+                                "call"
                               ]
                             },
                             "text": {
@@ -1963,6 +2594,420 @@
         "$ref": "#/channels/client_call_ice"
       },
       "summary": "Client emits \"call:ice\""
+    },
+    "send_client_call_start": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_call_start"
+      },
+      "summary": "Client emits \"call:start\" with an acknowledgement callback",
+      "reply": {
+        "address": {
+          "location": "$message.payload#/ack"
+        },
+        "channel": {
+          "$ref": "#/channels/client_call_start"
+        },
+        "x-ack-schema": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "data": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "callId": {
+                      "type": "string"
+                    },
+                    "conversationId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "p2p",
+                        "sfu"
+                      ]
+                    },
+                    "video": {
+                      "type": "boolean"
+                    },
+                    "recorded": {
+                      "type": "boolean"
+                    },
+                    "sfu": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "token": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "token"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "callId",
+                    "conversationId",
+                    "mode",
+                    "video",
+                    "recorded",
+                    "sfu"
+                  ]
+                }
+              },
+              "required": [
+                "ok",
+                "data"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "callId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "send_client_call_join": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_call_join"
+      },
+      "summary": "Client emits \"call:join\" with an acknowledgement callback",
+      "reply": {
+        "address": {
+          "location": "$message.payload#/ack"
+        },
+        "channel": {
+          "$ref": "#/channels/client_call_join"
+        },
+        "x-ack-schema": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "data": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "callId": {
+                      "type": "string"
+                    },
+                    "conversationId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "p2p",
+                        "sfu"
+                      ]
+                    },
+                    "video": {
+                      "type": "boolean"
+                    },
+                    "recorded": {
+                      "type": "boolean"
+                    },
+                    "sfu": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "token": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "token"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "callId",
+                    "conversationId",
+                    "mode",
+                    "video",
+                    "recorded",
+                    "sfu"
+                  ]
+                }
+              },
+              "required": [
+                "ok",
+                "data"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "callId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "send_client_call_screen": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_call_screen"
+      },
+      "summary": "Client emits \"call:screen\" with an acknowledgement callback",
+      "reply": {
+        "address": {
+          "location": "$message.payload#/ack"
+        },
+        "channel": {
+          "$ref": "#/channels/client_call_screen"
+        },
+        "x-ack-schema": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "data": {}
+              },
+              "required": [
+                "ok"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "send_client_call_mute": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_call_mute"
+      },
+      "summary": "Client emits \"call:mute\" with an acknowledgement callback",
+      "reply": {
+        "address": {
+          "location": "$message.payload#/ack"
+        },
+        "channel": {
+          "$ref": "#/channels/client_call_mute"
+        },
+        "x-ack-schema": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "data": {}
+              },
+              "required": [
+                "ok"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "send_client_call_remove": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_call_remove"
+      },
+      "summary": "Client emits \"call:remove\" with an acknowledgement callback",
+      "reply": {
+        "address": {
+          "location": "$message.payload#/ack"
+        },
+        "channel": {
+          "$ref": "#/channels/client_call_remove"
+        },
+        "x-ack-schema": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "data": {}
+              },
+              "required": [
+                "ok"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "send_client_call_end-all": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/client_call_end-all"
+      },
+      "summary": "Client emits \"call:end-all\" with an acknowledgement callback",
+      "reply": {
+        "address": {
+          "location": "$message.payload#/ack"
+        },
+        "channel": {
+          "$ref": "#/channels/client_call_end-all"
+        },
+        "x-ack-schema": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "data": {}
+              },
+              "required": [
+                "ok"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          ]
+        }
+      }
     }
   }
 }

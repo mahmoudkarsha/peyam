@@ -1,5 +1,7 @@
 # Development infrastructure. Apps run on the host (`npm run dev:server`, `dev:worker`, `dev:web`).
 #   docker compose -f deploy/docker-compose.dev.yml up -d
+# Call recording (LiveKit Egress, CPU-heavy) is opt-in:
+#   docker compose -f deploy/docker-compose.dev.yml --profile recording up -d
 name: messenger-dev
 
 services:
@@ -42,6 +44,27 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports: ['8025:8025', '1025:1025']
+
+  # SFU for group calls, recorded calls and moderation (dev keys devkey/secret).
+  # Browsers on this machine reach it at ws://localhost:7880. For Egress or other devices,
+  # set LIVEKIT_NODE_IP to this machine's LAN IP.
+  livekit:
+    image: livekit/livekit-server:v1.13.7
+    command: ['--dev', '--config', '/etc/livekit.yaml', '--node-ip', '${LIVEKIT_NODE_IP:-127.0.0.1}']
+    ports: ['7880:7880', '7881:7881', '7882:7882/udp']
+    volumes: ['./livekit/livekit.dev.yaml:/etc/livekit.yaml:ro']
+    extra_hosts: ['host.docker.internal:host-gateway']
+    depends_on: [redis]
+
+  # Call recording (RoomComposite egress, headless Chrome) uploading to SeaweedFS.
+  egress:
+    image: livekit/egress:v1.14.1
+    profiles: ['recording']
+    environment:
+      EGRESS_CONFIG_FILE: /etc/egress.yaml
+    volumes: ['./livekit/egress.dev.yaml:/etc/egress.yaml:ro']
+    cap_add: [SYS_ADMIN]
+    depends_on: [redis, livekit, s3]
 
 volumes:
   mongo-data:

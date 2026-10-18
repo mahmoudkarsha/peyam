@@ -205,7 +205,8 @@ export class FilesService {
   async authorize(actor: Actor, fileId: string) {
     if (!Types.ObjectId.isValid(fileId)) throw new NotFoundException('File not found');
     const f = await this.files.findOne({ _id: fileId, orgId: actor.orgId }).lean();
-    if (!f) throw new NotFoundException('File not found');
+    // Recordings are served only by the recordings routes (org owner / platform admin).
+    if (!f || f.purpose === 'recording') throw new NotFoundException('File not found');
     if (f.uploaderId === actor.userId || f.purpose !== 'message') return f;
     if (f.conversationIds.length) {
       const member = await this.members.exists({

@@ -3,6 +3,7 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   HeadBucketCommand,
+  HeadObjectCommand,
   type GetObjectCommandOutput,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -60,6 +61,18 @@ export class StorageService implements OnModuleInit {
 
   get(key: string, range?: string): Promise<GetObjectCommandOutput> {
     return this.s3.send(new GetObjectCommand({ Bucket: this.bucket, Key: key, Range: range }));
+  }
+
+  /** Size of a stored object, or null if it doesn't exist. */
+  async size(key: string): Promise<number | null> {
+    try {
+      const r = await this.s3.send(new HeadObjectCommand({ Bucket: this.bucket, Key: key }));
+      return r.ContentLength ?? 0;
+    } catch (err) {
+      const status = (err as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
+      if (status === 404) return null;
+      throw err;
+    }
   }
 
   async delete(key: string): Promise<void> {

@@ -1,7 +1,14 @@
 import type { Locale } from '@messenger/shared';
 import type { MailMessage } from './mail.service.js';
 
-type TemplateId = 'invitation' | 'resetPassword' | 'verifyEmail' | 'ownerWelcome';
+type TemplateId =
+  | 'invitation'
+  | 'resetPassword'
+  | 'verifyEmail'
+  | 'ownerWelcome'
+  | 'recordingOn'
+  | 'recordingOff'
+  | 'recordingFailed';
 
 interface Strings {
   subject: string;
@@ -32,6 +39,21 @@ const T: Record<Locale, Record<TemplateId, Strings>> = {
       body: 'An account was created for you as the owner of {org}. Set your password to get started.',
       action: 'Set password',
     },
+    recordingOn: {
+      subject: 'Calls in {org} are now recorded',
+      body: 'The owner of {org} turned on call recording. From now on every call in {org} is recorded. Only the organization owner and the platform administrator can access recordings.',
+      action: 'Open Messenger',
+    },
+    recordingOff: {
+      subject: 'Calls in {org} are no longer recorded',
+      body: 'Call recording was turned off in {org}. New calls are not recorded.',
+      action: 'Open Messenger',
+    },
+    recordingFailed: {
+      subject: 'A call in {org} could not be recorded',
+      body: 'The recorder failed during a call in {org}. The call itself was not interrupted. Check the Recordings page for details.',
+      action: 'Open recordings',
+    },
   },
   ku: {
     invitation: {
@@ -53,6 +75,21 @@ const T: Record<Locale, Record<TemplateId, Strings>> = {
       subject: 'Rêxistina te {org} li ser Messenger amade ye',
       body: 'Hesabek ji te re wekî xwedîyê {org} hate çêkirin. Ji bo destpêkirinê şîfreya xwe diyar bike.',
       action: 'Şîfreyê diyar bike',
+    },
+    recordingOn: {
+      subject: 'Bangên di {org} de êdî tên tomarkirin',
+      body: 'Xwedîyê {org} tomarkirina bangan vekir. Ji niha û pê ve her bangek di {org} de tê tomarkirin. Tenê xwedîyê rêxistinê û rêveberê platformê dikarin tomaran bibînin.',
+      action: 'Messenger veke',
+    },
+    recordingOff: {
+      subject: 'Bangên di {org} de êdî nayên tomarkirin',
+      body: 'Tomarkirina bangan di {org} de hate girtin. Bangên nû nayên tomarkirin.',
+      action: 'Messenger veke',
+    },
+    recordingFailed: {
+      subject: 'Bangek di {org} de nehate tomarkirin',
+      body: 'Di dema bangekê de li {org} tomarker têk çû. Bang bi xwe qut nebû. Ji bo hûrguliyan rûpela Tomaran binêre.',
+      action: 'Tomaran veke',
     },
   },
   ar: {
@@ -76,6 +113,21 @@ const T: Record<Locale, Record<TemplateId, Strings>> = {
       body: 'تم إنشاء حساب لك بصفتك مالك {org}. عيّن كلمة المرور للبدء.',
       action: 'تعيين كلمة المرور',
     },
+    recordingOn: {
+      subject: 'يتم الآن تسجيل المكالمات في {org}',
+      body: 'قام مالك {org} بتفعيل تسجيل المكالمات. من الآن فصاعدًا يتم تسجيل كل مكالمة في {org}. لا يمكن الوصول إلى التسجيلات إلا لمالك المؤسسة ومسؤول المنصة.',
+      action: 'فتح Messenger',
+    },
+    recordingOff: {
+      subject: 'لم تعد المكالمات في {org} تُسجَّل',
+      body: 'تم إيقاف تسجيل المكالمات في {org}. لن تُسجَّل المكالمات الجديدة.',
+      action: 'فتح Messenger',
+    },
+    recordingFailed: {
+      subject: 'تعذّر تسجيل مكالمة في {org}',
+      body: 'تعطّل المسجّل أثناء مكالمة في {org}. لم تنقطع المكالمة نفسها. راجع صفحة التسجيلات للتفاصيل.',
+      action: 'فتح التسجيلات',
+    },
   },
   tr: {
     invitation: {
@@ -97,6 +149,21 @@ const T: Record<Locale, Record<TemplateId, Strings>> = {
       subject: "{org} kuruluşunuz Messenger'da hazır",
       body: '{org} sahibi olarak sizin için bir hesap oluşturuldu. Başlamak için şifrenizi belirleyin.',
       action: 'Şifre belirle',
+    },
+    recordingOn: {
+      subject: '{org} kuruluşundaki aramalar artık kaydediliyor',
+      body: '{org} sahibi arama kaydını açtı. Bundan sonra {org} içindeki her arama kaydedilir. Kayıtlara yalnızca kuruluş sahibi ve platform yöneticisi erişebilir.',
+      action: "Messenger'ı aç",
+    },
+    recordingOff: {
+      subject: '{org} kuruluşundaki aramalar artık kaydedilmiyor',
+      body: '{org} kuruluşunda arama kaydı kapatıldı. Yeni aramalar kaydedilmez.',
+      action: "Messenger'ı aç",
+    },
+    recordingFailed: {
+      subject: '{org} kuruluşunda bir arama kaydedilemedi',
+      body: '{org} kuruluşundaki bir arama sırasında kayıt cihazı başarısız oldu. Aramanın kendisi kesilmedi. Ayrıntılar için Kayıtlar sayfasına bakın.',
+      action: 'Kayıtları aç',
     },
   },
 };
@@ -132,4 +199,12 @@ export function renderMail(
 <p><a href="${escapeHtml(vars.url)}" style="display:inline-block;padding:10px 18px;background:#2563eb;color:#fff;border-radius:6px;text-decoration:none">${escapeHtml(s.action)}</a></p>
 <p style="color:#666;font-size:12px">${escapeHtml(vars.url)}</p></div>`,
   };
+}
+
+/** Subject and body of a template, filled in (used as push notification title/body). */
+export function templateText(id: TemplateId, locale: Locale | string | undefined, vars: { org?: string }): { title: string; body: string } {
+  const lang: Locale = (['ku', 'ar', 'tr', 'en'] as const).includes(locale as Locale) ? (locale as Locale) : 'en';
+  const s = T[lang][id];
+  const v = { org: vars.org ?? '', inviter: '', url: '' };
+  return { title: fill(s.subject, v), body: fill(s.body, v) };
 }

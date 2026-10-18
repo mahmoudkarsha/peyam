@@ -7,6 +7,8 @@ export const QUEUES = {
   mail: 'mail',
   maintenance: 'maintenance',
   calls: 'calls',
+  /** recording notice emails/pushes, finalize-recording, recording-failed */
+  recordings: 'recordings',
 } as const;
 
 /** Redis stream shared by the Socket.IO adapter and the cluster emitter. */

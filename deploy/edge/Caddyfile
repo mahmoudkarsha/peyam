@@ -15,8 +15,8 @@
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
-		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' {$RTC_CONNECT_SRC:}; font-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 		-Server
 	}
 
@@ -33,6 +33,18 @@
 			lb_policy cookie messenger_lb
 			health_uri /api/health/ready
 			health_interval 10s
+			flush_interval -1
+			transport http {
+				read_timeout 0
+			}
+		}
+	}
+
+	# LiveKit signaling (SFU calls). Clients connect to LIVEKIT_PUBLIC_URL=wss://<domain>; the SDK
+	# adds /rtc. Media itself goes over WebRTC to LiveKit's 7881/tcp and 7882/udp.
+	@livekit path /rtc /rtc/*
+	handle @livekit {
+		reverse_proxy {$LIVEKIT_UPSTREAM:livekit:7880} {
 			flush_interval -1
 			transport http {
 				read_timeout 0

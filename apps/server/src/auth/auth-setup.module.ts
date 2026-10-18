@@ -62,7 +62,8 @@ export class AuthSupportModule {}
         }),
         // CORS is configured in main.ts (dev only; prod is same-origin behind Caddy).
         disableTrustedOriginsCors: true,
-        bodyParser: { json: { limit: '1mb' }, urlencoded: { limit: '1mb', extended: true } },
+        // rawBody: signed webhooks (LiveKit) verify the exact bytes.
+        bodyParser: { json: { limit: '1mb' }, urlencoded: { limit: '1mb', extended: true }, rawBody: true },
       }),
     }),
   ],

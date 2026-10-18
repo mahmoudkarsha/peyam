@@ -1,4 +1,7 @@
+import { createHash } from 'node:crypto';
 import { request as httpRequest } from 'node:http';
+import { AccessToken } from 'livekit-server-sdk';
+import { expect } from 'vitest';
 import { io, type Socket } from 'socket.io-client';
 import type { ClientToServerEvents, ServerToClientEvents } from '@messenger/shared';
 
@@ -76,11 +79,13 @@ export class Client {
     return r.data;
   }
 
-  socket(base = this.base): Promise<ChatClientSocket> {
+  /** callProtocol: 2 = a client that can join SFU calls (omit = shipped P2P-only clients). */
+  socket(base = this.base, opts: { callProtocol?: number } = {}): Promise<ChatClientSocket> {
     return new Promise((resolve, reject) => {
       const s: ChatClientSocket = io(base, {
         path: '/socket.io',
         transports: ['websocket'],
+        auth: opts.callProtocol ? { callProtocol: opts.callProtocol } : {},
         extraHeaders: { cookie: this.cookieHeader, origin: ORIGIN },
         reconnection: false,
         forceNew: true,
@@ -172,4 +177,61 @@ export function mobileRequest(
     if (data) req.write(data);
     req.end();
   });
+}
+
+export const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? 'admin@example.com';
+export const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? 'Admin12345!';
+export const PW = 'Passw0rd!x';
+
+export async function createOrgWithOwner(admin: Client, name: string) {
+  const slug = `${name.toLowerCase()}-${rand()}`;
+  const ownerEmail = `owner-${slug}@example.com`;
+  const r = await admin.post('/api/platform/orgs', { name, slug, ownerEmail, ownerName: `${name} Owner` });
+  expect(r.status, JSON.stringify(r.data)).toBe(201);
+  const link = await latestLinkFor(ownerEmail, 'reset-password');
+  const token = new URL(link).pathname.split('/').pop()!;
+  const reset = await new Client().post('/api/auth/reset-password', { newPassword: PW, token });
+  expect(reset.status, JSON.stringify(reset.data)).toBe(200);
+  const owner = new Client();
+  await owner.signIn(ownerEmail, PW);
+  return { orgId: r.data.id as string, owner, ownerEmail };
+}
+
+export async function inviteAndRegister(owner: Client, orgId: string, base = BASE) {
+  const email = `member-${rand()}@example.com`;
+  const inv = await owner.post('/api/auth/organization/invite-member', { email, role: 'member', organizationId: orgId });
+  expect(inv.status, JSON.stringify(inv.data)).toBe(200);
+  const link = await latestLinkFor(email, '/invite/');
+  const token = link.split('/invite/')[1]!;
+  const member = new Client(base);
+  const info = await member.get(`/api/invitations/${token}`);
+  expect(info.status).toBe(200);
+  expect(info.data.email).toBe(email);
+  expect(info.data.userExists).toBe(false);
+  const reg = await member.post(`/api/invitations/${token}/register`, { name: `Member ${email}`, password: PW });
+  expect(reg.status, JSON.stringify(reg.data)).toBe(201);
+  const me = await member.get('/api/me');
+  return { member, email, userId: me.data.user.id as string, me: me.data };
+}
+
+// --- LiveKit webhooks (signed like LiveKit does, with the api's LIVEKIT_API_KEY/SECRET) ------
+export const LIVEKIT_KEY = process.env.E2E_LIVEKIT_KEY ?? 'devkey';
+export const LIVEKIT_SECRET = process.env.E2E_LIVEKIT_SECRET ?? 'secret';
+
+export async function postWebhook(base: string, event: Record<string, unknown>, opts: { secret?: string; tamper?: boolean } = {}) {
+  const body = JSON.stringify({ id: `EV_${rand()}${rand()}`, createdAt: String(Math.floor(Date.now() / 1000)), ...event });
+  const at = new AccessToken(LIVEKIT_KEY, opts.secret ?? LIVEKIT_SECRET);
+  at.sha256 = createHash('sha256').update(body).digest('base64');
+  const res = await fetch(`${base}/api/calls/livekit/webhook`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/webhook+json', authorization: await at.toJwt() },
+    body: opts.tamper ? body.replace('"event"', '"event" ') : body,
+  });
+  const text = await res.text();
+  return { status: res.status, data: text ? JSON.parse(text) : undefined, body };
+}
+
+/** Claims of a LiveKit JWT (not verified; the server signed it). */
+export function jwtClaims(token: string): any {
+  return JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString('utf8'));
 }

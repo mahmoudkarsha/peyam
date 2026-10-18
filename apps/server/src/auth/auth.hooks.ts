@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import {
   AfterCreate,
   AfterDelete,
@@ -8,6 +9,7 @@ import {
   DatabaseHook,
 } from '@thallesp/nestjs-better-auth';
 import { rooms } from '@messenger/shared';
+import { SfuCallsService } from '../calls/sfu-calls.service.js';
 import { OrgSettingsService } from '../orgs/org-settings.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
 import type { Auth } from './auth.factory.js';
@@ -25,7 +27,8 @@ interface SessionRow {
  * - a new session starts with the user's first org active (multi-org users switch later)
  * - single-device policy: if the active org has `singleDevice`, creating a session or
  *   switching into that org revokes the user's other sessions
- * - deleted/revoked sessions are disconnected from realtime on every replica
+ * - deleted/revoked sessions are disconnected from realtime on every replica and lose
+ *   their seat in a live SFU call
  */
 @Injectable()
 @DatabaseHook()
@@ -37,7 +40,18 @@ export class AuthHooks {
     private readonly orgSettings: OrgSettingsService,
     private readonly realtime: RealtimeService,
     private readonly auth: AuthService<Auth>,
+    private readonly moduleRef: ModuleRef,
   ) {}
+
+  /** Removes the session's user from a live SFU call it joined (resolved lazily: no module cycle). */
+  private async evictFromCalls(userId: string, sessionId: string) {
+    try {
+      const sfu = this.moduleRef.get(SfuCallsService, { strict: false });
+      await sfu.evictSession(userId, sessionId);
+    } catch (err) {
+      this.logger.warn(`call eviction for session ${sessionId} failed: ${(err as Error).message}`);
+    }
+  }
 
   @BeforeCreate('session')
   async defaultActiveOrg(session: SessionRow) {
@@ -63,6 +77,7 @@ export class AuthHooks {
     const sid = String(session.id);
     this.realtime.toRooms(rooms.session(sid), 'session:force-logout', { reason: 'revoked' });
     this.realtime.disconnect(rooms.session(sid));
+    await this.evictFromCalls(String(session.userId), sid);
   }
 
   private async enforceSingleDevice(session: SessionRow): Promise<void> {
@@ -86,6 +101,7 @@ export class AuthHooks {
       this.realtime.toRooms(rooms.session(s.id), 'session:force-logout', { reason });
       this.realtime.disconnect(rooms.session(s.id));
       await ctx.internalAdapter.deleteSession(s.token);
+      await this.evictFromCalls(userId, s.id);
       revoked++;
     }
     if (revoked) this.logger.log(`Revoked ${revoked} session(s) for user ${userId} (${reason})`);

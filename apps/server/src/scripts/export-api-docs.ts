@@ -37,20 +37,84 @@ const serverPayloads: Record<string, unknown> = {
   presence: { type: 'object', properties: { userId: { type: 'string' }, online: { type: 'boolean' }, lastSeen: { type: ['string', 'null'] } } },
   'call:incoming': {
     type: 'object',
-    properties: { callId: { type: 'string' }, conversationId: { type: 'string' }, fromUserId: { type: 'string' }, video: { type: 'boolean' }, sdp: { type: 'string' } },
+    description: 'A ring. SFU rings (mode "sfu", empty sdp) only reach sockets that sent auth.callProtocol >= 2.',
+    required: ['callId', 'conversationId', 'fromUserId', 'video', 'sdp'],
+    properties: {
+      callId: { type: 'string' },
+      conversationId: { type: 'string' },
+      fromUserId: { type: 'string' },
+      video: { type: 'boolean' },
+      sdp: { type: 'string', description: 'P2P offer; empty for SFU calls' },
+      mode: { enum: ['p2p', 'sfu'], description: 'absent = p2p' },
+      recorded: { type: 'boolean' },
+    },
   },
+  'call:ringing': { type: 'object', properties: { callId: { type: 'string' } } },
   'call:answered': { type: 'object', properties: { callId: { type: 'string' }, sdp: { type: 'string' } } },
   'call:ice': schema(shared.CallIcePayload),
   'call:ended': {
     type: 'object',
+    description:
+      'With conversationId (sent to the conversation room): the SFU call is over for everyone (drop the Join banner). ' +
+      'Without it (sent to one user): that user stopped ringing or left (answered-elsewhere, rejected, timeout, removed), or a P2P call ended.',
+    required: ['callId', 'reason'],
     properties: {
       callId: { type: 'string' },
-      reason: { enum: ['ended', 'rejected', 'busy', 'timeout', 'answered-elsewhere', 'failed'] },
+      reason: { enum: ['ended', 'rejected', 'busy', 'timeout', 'answered-elsewhere', 'failed', 'ended-by-host', 'removed'] },
+      conversationId: { type: 'string' },
     },
+  },
+  'call:started': {
+    type: 'object',
+    description: 'An SFU call started in a group (conversation room): show the Join banner.',
+    required: ['callId', 'conversationId', 'startedBy', 'video', 'recorded'],
+    properties: { callId: { type: 'string' }, conversationId: { type: 'string' }, startedBy: { type: 'string' }, video: { type: 'boolean' }, recorded: { type: 'boolean' } },
+  },
+  'call:participants': {
+    type: 'object',
+    description: 'Who is connected to an SFU call (conversation room), from LiveKit webhooks.',
+    required: ['callId', 'conversationId', 'participantIds'],
+    properties: { callId: { type: 'string' }, conversationId: { type: 'string' }, participantIds: { type: 'array', items: { type: 'string' } } },
+  },
+  'call:recording': {
+    type: 'object',
+    description: 'The recorder started (active: true) or stopped/failed (active: false). Show the indicator while active.',
+    required: ['callId', 'active'],
+    properties: { callId: { type: 'string' }, active: { type: 'boolean' } },
+  },
+  'call:screen': {
+    type: 'object',
+    description: 'Someone started/stopped sharing their screen (SFU: conversation room, one sharer at a time; P2P: relayed to the peer).',
+    required: ['callId', 'userId', 'active'],
+    properties: { callId: { type: 'string' }, userId: { type: 'string' }, active: { type: 'boolean' } },
+  },
+  'call:recording-failed': {
+    type: 'object',
+    description: "Sent to the org owners' devices when a call could not be recorded.",
+    required: ['callId', 'conversationId'],
+    properties: { callId: { type: 'string' }, conversationId: { type: 'string' } },
+  },
+  'org:recording-notice': {
+    ...schema(shared.RecordingNotice),
+    description: 'Call recording was turned on/off in the org (org room). Show the notice; acknowledge with POST /api/me/recording-notice/ack.',
   },
   'session:force-logout': { type: 'object', properties: { reason: { enum: ['single-device', 'revoked', 'banned', 'org-suspended', 'admin'] } } },
   'org:settings': { type: 'object', properties: { orgId: { type: 'string' } } },
 };
+
+/** Ack with a typed `data` (failure: { ok: false, error, code?, callId? }). */
+function ack(data: z.ZodType) {
+  return {
+    oneOf: [
+      { type: 'object', properties: { ok: { const: true }, data: schema(data) }, required: ['ok', 'data'] },
+      {
+        type: 'object',
+        properties: { ok: { const: false }, error: { type: 'string' }, code: { type: 'string' }, callId: { type: 'string' } },
+        required: ['ok', 'error'],
+      },
+    ],
+  };
+}
 
 const clientPayloads: Record<string, { schema: z.ZodType; ack?: unknown }> = {
   'message:send': { schema: shared.SendMessagePayload, ack: schema(shared.SendMessageAck) },
@@ -66,6 +130,12 @@ const clientPayloads: Record<string, { schema: z.ZodType; ack?: unknown }> = {
   'call:reject': { schema: shared.CallIdPayload },
   'call:end': { schema: shared.CallIdPayload },
   'call:ice': { schema: shared.CallIcePayload },
+  'call:start': { schema: shared.CallStartPayload, ack: ack(shared.CallJoinResponse) },
+  'call:join': { schema: shared.CallIdPayload, ack: ack(shared.CallJoinResponse) },
+  'call:screen': { schema: shared.CallScreenPayload, ack: true },
+  'call:mute': { schema: shared.CallMutePayload, ack: true },
+  'call:remove': { schema: shared.CallRemovePayload, ack: true },
+  'call:end-all': { schema: shared.CallIdPayload, ack: true },
 };
 
 function asyncApi() {
@@ -100,7 +170,10 @@ function asyncApi() {
       description:
         'Socket.IO v4 at path /socket.io. Authenticate the handshake with the session cookie (web) ' +
         'or `auth: { token: "<bearer token>" }` (mobile). Rooms are joined by the server; identity ' +
-        'is never sent by clients. Acknowledgements return `{ ok: true, data? }` or `{ ok: false, error, code? }`.',
+        'is never sent by clients. Acknowledgements return `{ ok: true, data? }` or `{ ok: false, error, code? }`. ' +
+        'Clients that support SFU calls and P2P screen sharing send `auth: { callProtocol: 2 }` in the handshake; ' +
+        'others are treated as P2P-only (protocol 1) and get CLIENT_UPGRADE_REQUIRED where an SFU call is needed. ' +
+        'Calls start with call:start (the server picks p2p or sfu); for p2p the client continues with call:invite.',
     },
     servers: { production: { host: 'messenger.example.com', protocol: 'wss', pathname: '/socket.io' } },
     channels,

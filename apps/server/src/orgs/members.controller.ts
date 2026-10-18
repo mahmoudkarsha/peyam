@@ -29,6 +29,7 @@ import { z } from 'zod';
 import type { Auth } from '../auth/auth.factory.js';
 import { AuthDbService } from '../auth/auth-db.service.js';
 import { AuthHooks } from '../auth/auth.hooks.js';
+import { OrgSettingsUpdater } from '../calls/recording-settings.service.js';
 import {
   Org,
   OrgAdminOnly,
@@ -62,6 +63,7 @@ export class MembersController {
     private readonly realtime: RealtimeService,
     private readonly convs: ConversationsService,
     private readonly hooks: AuthHooks,
+    private readonly settingsUpdater: OrgSettingsUpdater,
     @InjectModel(MODELS.Conversation) private readonly conversations: Model<ConversationDoc>,
     @InjectModel(MODELS.Message) private readonly messages: Model<MessageDoc>,
   ) {}
@@ -170,13 +172,17 @@ export class MembersController {
     return settings;
   }
 
-  /** Owners (orgSettings:update) change org policies such as single-device login. */
+  /**
+   * Owners (orgSettings:update) change org policies such as single-device login.
+   * recordCalls / recordingRetentionDays are owner-only (OWNER_ONLY) and turning recording on
+   * needs Egress (RECORDING_UNAVAILABLE); a recording change alerts every member.
+   */
   @Patch('org/settings')
   @OrgPermission({ orgSettings: ['update'] })
   @ApiZodBody(UpdateOrgSettingsBody)
   @ApiZodOk(OrgSettings)
   async updateSettings(@Org() org: OrgContext, @ZBody(UpdateOrgSettingsBody) body: z.infer<typeof UpdateOrgSettingsBody>) {
-    const { suspended: _, ...settings } = await this.orgSettings.update(org.orgId, body);
+    const { suspended: _, ...settings } = await this.settingsUpdater.apply(org.orgId, body, { kind: 'member', role: org.role });
     this.realtime.toOrg(org.orgId, 'org:settings', { orgId: org.orgId });
     return settings;
   }

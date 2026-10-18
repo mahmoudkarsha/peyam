@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { MessageType } from './enums.js';
-import { ConversationDto, MessageDto } from './schemas.js';
+import { type CallMode, MessageType } from './enums.js';
+import { type CallJoinResponse, ConversationDto, MessageDto, type RecordingNotice } from './schemas.js';
 
 /**
  * Socket.IO event contract (documented in docs/api/asyncapi.yaml).
@@ -19,7 +19,7 @@ export const SendMessagePayload = z
     /** Client-generated id (UUID). Makes retries idempotent. */
     uid: z.string().min(8).max(64),
     conversationId: id,
-    type: MessageType.exclude(['system']),
+    type: MessageType.exclude(['system', 'call']),
     text: z.string().max(10_000).optional(),
     fileId: id.optional(),
     replyToId: id.optional(),
@@ -53,7 +53,7 @@ export type PokePayload = z.infer<typeof PokePayload>;
 export const PresenceQueryPayload = z.object({ userIds: z.array(id).max(500) });
 export type PresenceQueryPayload = z.infer<typeof PresenceQueryPayload>;
 
-// Calls (1:1, WebRTC signaling)
+// Calls, P2P path (1:1 WebRTC signaling through the server)
 export const CallInvitePayload = z.object({
   conversationId: id,
   video: z.boolean(),
@@ -76,6 +76,26 @@ export const CallIcePayload = z.object({
   }),
 });
 export type CallIcePayload = z.infer<typeof CallIcePayload>;
+
+/** P2P path: the sender started/stopped sharing its screen on its video sender (replaceTrack, no renegotiation). */
+export const CallScreenPayload = z.object({ callId: id, active: z.boolean() });
+export type CallScreenPayload = z.infer<typeof CallScreenPayload>;
+
+// Calls, entry point. The server picks the path and acks a CallJoinResponse.
+// mode 'p2p': the client continues with call:invite (its SDP offer). mode 'sfu': it connects to LiveKit.
+export const CallStartPayload = z.object({ conversationId: id, video: z.boolean() });
+export type CallStartPayload = z.infer<typeof CallStartPayload>;
+
+// Calls, SFU moderation (call host, group admins, org owners/admins in the call)
+export const CallMutePayload = z.object({
+  callId: id,
+  userId: id,
+  kind: z.enum(['audio', 'video', 'screen']),
+});
+export type CallMutePayload = z.infer<typeof CallMutePayload>;
+
+export const CallRemovePayload = z.object({ callId: id, userId: id });
+export type CallRemovePayload = z.infer<typeof CallRemovePayload>;
 
 // ---------------------------------------------------------------------------
 // Server -> client payloads
@@ -106,7 +126,37 @@ export interface CallIncomingEvent {
   conversationId: string;
   fromUserId: string;
   video: boolean;
+  /** P2P offer; empty for SFU calls. */
   sdp: string;
+  /** Absent means 'p2p'. */
+  mode?: CallMode;
+  recorded?: boolean;
+}
+
+/** An SFU call started in a group (sent to the conversation room; drives the "Join" banner). */
+export interface CallStartedEvent {
+  callId: string;
+  conversationId: string;
+  startedBy: string;
+  video: boolean;
+  recorded: boolean;
+}
+
+export interface CallParticipantsEvent {
+  callId: string;
+  conversationId: string;
+  participantIds: string[];
+}
+
+export interface CallRecordingEvent {
+  callId: string;
+  active: boolean;
+}
+
+export interface CallScreenEvent {
+  callId: string;
+  userId: string;
+  active: boolean;
 }
 
 export interface CallAnsweredEvent {
@@ -116,7 +166,19 @@ export interface CallAnsweredEvent {
 
 export interface CallEndedEvent {
   callId: string;
-  reason: 'ended' | 'rejected' | 'busy' | 'timeout' | 'answered-elsewhere' | 'failed';
+  reason:
+    | 'ended'
+    | 'rejected'
+    | 'busy'
+    | 'timeout'
+    | 'answered-elsewhere'
+    | 'failed'
+    /** A moderator ended the call for everyone. */
+    | 'ended-by-host'
+    /** A moderator removed this user from the call. */
+    | 'removed';
+  /** Set on SFU calls so clients can drop the conversation's "Join" banner. */
+  conversationId?: string;
 }
 
 export interface CallIceEvent {
@@ -128,7 +190,18 @@ export interface ForceLogoutEvent {
   reason: 'single-device' | 'revoked' | 'banned' | 'org-suspended' | 'admin';
 }
 
-export type Ack<T = unknown> = (res: { ok: true; data?: T } | { ok: false; error: string }) => void;
+export type Ack<T = unknown> = (
+  res:
+    | { ok: true; data?: T }
+    /** `code` is a stable error code; `callId` is set with CALL_IN_PROGRESS (join that call instead). */
+    | { ok: false; error: string; code?: string; callId?: string },
+) => void;
+
+/** Sent to the org owners' devices when a call recording could not be made. */
+export interface CallRecordingFailedEvent {
+  callId: string;
+  conversationId: string;
+}
 
 export interface ServerToClientEvents {
   'message:new': (m: MessageDto) => void;
@@ -144,6 +217,12 @@ export interface ServerToClientEvents {
   'call:answered': (c: CallAnsweredEvent) => void;
   'call:ice': (c: CallIceEvent) => void;
   'call:ended': (c: CallEndedEvent) => void;
+  'call:started': (c: CallStartedEvent) => void;
+  'call:participants': (c: CallParticipantsEvent) => void;
+  'call:recording': (c: CallRecordingEvent) => void;
+  'call:screen': (c: CallScreenEvent) => void;
+  'call:recording-failed': (c: CallRecordingFailedEvent) => void;
+  'org:recording-notice': (n: RecordingNotice) => void;
   'session:force-logout': (p: ForceLogoutEvent) => void;
   'org:settings': (p: { orgId: string }) => void;
 }
@@ -162,6 +241,12 @@ export interface ClientToServerEvents {
   'call:reject': (p: CallIdPayload) => void;
   'call:end': (p: CallIdPayload) => void;
   'call:ice': (p: CallIcePayload) => void;
+  'call:start': (p: CallStartPayload, ack: Ack<CallJoinResponse>) => void;
+  'call:join': (p: CallIdPayload, ack: Ack<CallJoinResponse>) => void;
+  'call:screen': (p: CallScreenPayload, ack: Ack) => void;
+  'call:mute': (p: CallMutePayload, ack: Ack) => void;
+  'call:remove': (p: CallRemovePayload, ack: Ack) => void;
+  'call:end-all': (p: CallIdPayload, ack: Ack) => void;
 }
 
 /** Room naming, shared so server code never hand-builds strings. */
@@ -169,6 +254,8 @@ export const rooms = {
   org: (orgId: string) => `org:${orgId}`,
   user: (userId: string) => `user:${userId}`,
   orgUser: (orgId: string, userId: string) => `org:${orgId}:user:${userId}`,
+  /** The user's sockets in an org that speak CALL_PROTOCOL_VERSION >= 2 (SFU rings go here). */
+  orgUserSfu: (orgId: string, userId: string) => `org:${orgId}:user:${userId}:sfu`,
   session: (sessionId: string) => `session:${sessionId}`,
   conversation: (conversationId: string) => `conv:${conversationId}`,
 };

@@ -13,6 +13,7 @@ import type { MailMessage } from './mail.service.js';
 import { FcmService } from './fcm.service.js';
 import { StorageService } from './storage.service.js';
 import { MONGO_CLIENT, QUEUES, REDIS } from './tokens.js';
+import { LiveKitService } from '../calls/livekit/livekit.service.js';
 
 @Injectable()
 export class MailProducer {
@@ -89,6 +90,7 @@ export class InfraModule {
         PresenceService,
         RateLimitService,
         MailProducer,
+        LiveKitService,
         ConnectionsShutdown,
       ],
       exports: [
@@ -101,6 +103,7 @@ export class InfraModule {
         PresenceService,
         RateLimitService,
         MailProducer,
+        LiveKitService,
         MongooseModule,
         BullModule,
       ],

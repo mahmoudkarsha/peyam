@@ -14,6 +14,10 @@ const csv = z
       .filter(Boolean),
   );
 
+/** Optional URL; an empty string (compose `${VAR:-}`) counts as unset. */
+const optionalUrl = z.preprocess((v) => (v === '' ? undefined : v), z.string().url().optional());
+const optionalString = z.preprocess((v) => (v === '' ? undefined : v), z.string().optional());
+
 export const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().default(3000),
@@ -48,6 +52,28 @@ export const EnvSchema = z.object({
   TURN_URLS: csv,
   STUN_URLS: csv,
   TURN_TTL_SECONDS: z.coerce.number().int().default(3600),
+
+  /**
+   * LiveKit SFU (group calls, recorded calls, moderation). Unset = SFU calls report
+   * SFU_UNAVAILABLE and 1:1 P2P calls keep working.
+   * LIVEKIT_URL is the internal API base (http://livekit:7880); LIVEKIT_PUBLIC_URL is what
+   * clients connect to (wss://messenger.example.com; the SDK adds /rtc). Defaults to LIVEKIT_URL as ws(s).
+   */
+  LIVEKIT_URL: optionalUrl,
+  LIVEKIT_PUBLIC_URL: optionalUrl,
+  LIVEKIT_API_KEY: z.string().default(''),
+  LIVEKIT_API_SECRET: z.string().default(''),
+  /** LiveKit Egress is deployed (required before an owner can turn on call recording). */
+  EGRESS_ENABLED: bool.default(false),
+  /**
+   * S3 endpoint and credentials Egress uploads recordings with (into S3_BUCKET). Default to
+   * the S3_* values; set them when Egress reaches storage under another address (e.g. a
+   * container hostname) or should use credentials limited to the recordings prefix.
+   */
+  EGRESS_S3_ENDPOINT: optionalUrl,
+  EGRESS_S3_REGION: optionalString,
+  EGRESS_S3_ACCESS_KEY: optionalString,
+  EGRESS_S3_SECRET_KEY: optionalString,
 
   VAPID_PUBLIC_KEY: z.string().default(''),
   VAPID_PRIVATE_KEY: z.string().default(''),

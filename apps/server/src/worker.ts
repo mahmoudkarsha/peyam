@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
 import { loggerModule } from './app.module.js';
 import { AuthSupportModule } from './auth/auth-setup.module.js';
-import { CallsService } from './calls/calls.service.js';
+import { CallsCoreModule } from './calls/calls-core.module.js';
 import { type Env, loadEnv } from './config/env.js';
 import { loadDotenv } from './config/load-dotenv.js';
 import { ConversationsModule } from './conversations/conversations.module.js';
@@ -14,6 +14,7 @@ import {
   MailProcessor,
   MaintenanceProcessor,
   PushProcessor,
+  RecordingsProcessor,
 } from './worker/processors.js';
 
 /** The `worker` process: BullMQ consumers only, no HTTP. Run M replicas. */
@@ -22,8 +23,8 @@ class WorkerModule {
   static forRoot(env: Env): DynamicModule {
     return {
       module: WorkerModule,
-      imports: [loggerModule(env), InfraModule.forRoot(env), AuthSupportModule, ConversationsModule],
-      providers: [CallsService, MailProcessor, PushProcessor, CallsProcessor, MaintenanceProcessor],
+      imports: [loggerModule(env), InfraModule.forRoot(env), AuthSupportModule, ConversationsModule, CallsCoreModule],
+      providers: [MailProcessor, PushProcessor, CallsProcessor, MaintenanceProcessor, RecordingsProcessor],
     };
   }
 }

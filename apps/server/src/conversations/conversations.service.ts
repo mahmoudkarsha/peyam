@@ -57,6 +57,16 @@ export class ConversationsService {
     if (me.role !== 'admin') throw new ForbiddenException('Conversation admin only');
   }
 
+  /** Member user ids of a conversation (calls: who to ring). */
+  async listMemberIds(orgId: string, conversationId: string, limit = 1000): Promise<string[]> {
+    const rows = await this.members.find({ orgId, conversationId }, { userId: 1 }).limit(limit).lean();
+    return rows.map((r) => r.userId);
+  }
+
+  async findConversation(orgId: string, conversationId: string) {
+    return this.conversations.findOne({ _id: conversationId, orgId }).lean();
+  }
+
   async listConversationIdsForUser(orgId: string, userId: string): Promise<string[]> {
     const rows = await this.members.find({ orgId, userId }, { conversationId: 1 }).lean();
     return rows.map((r) => r.conversationId);

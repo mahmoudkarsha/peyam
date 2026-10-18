@@ -13,10 +13,15 @@ import { AuthService } from '@thallesp/nestjs-better-auth';
 import type { Server, Socket } from 'socket.io';
 import type { z } from 'zod';
 import {
+  CALL_PROTOCOL_VERSION,
   CallAnswerPayload,
   CallIcePayload,
   CallIdPayload,
   CallInvitePayload,
+  CallMutePayload,
+  CallRemovePayload,
+  CallScreenPayload,
+  CallStartPayload,
   type ClientToServerEvents,
   DeleteMessagePayload,
   EditMessagePayload,
@@ -31,7 +36,10 @@ import {
 import { ORG_ADMIN_ROLES, hasOrgRole } from '../auth/access.js';
 import type { Auth } from '../auth/auth.factory.js';
 import { AuthDbService } from '../auth/auth-db.service.js';
-import { CallsService } from '../calls/calls.service.js';
+import { parseCallProtocol } from '../calls/call-policy.js';
+import { type CallClient, CallsService } from '../calls/calls.service.js';
+import { SfuCallsService } from '../calls/sfu-calls.service.js';
+import { SocketDirectory } from '../calls/socket-directory.js';
 import { RateLimitService } from '../common/rate-limit.service.js';
 import type { Actor } from '../conversations/actor.js';
 import { ConversationsService } from '../conversations/conversations.service.js';
@@ -42,9 +50,11 @@ import { PRESENCE_HEARTBEAT_MS, PresenceService } from '../presence/presence.ser
 
 interface SocketData extends Actor {
   sessionId: string;
+  /** handshake `auth.callProtocol` (1 = P2P-only clients) */
+  callProtocol: number;
 }
 type ChatSocket = Socket<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>;
-type Result<T = unknown> = { ok: true; data?: T } | { ok: false; error: string; code?: string };
+type Result<T = unknown> = { ok: true; data?: T } | { ok: false; error: string; code?: string; callId?: string };
 
 /**
  * Realtime entry point. Authenticates the handshake once (cookie for web, bearer token
@@ -67,11 +77,14 @@ export class ChatGateway
     private readonly convs: ConversationsService,
     private readonly messages: MessagesService,
     private readonly calls: CallsService,
+    private readonly sfu: SfuCallsService,
+    private readonly socketDirectory: SocketDirectory,
     private readonly presence: PresenceService,
     private readonly rateLimit: RateLimitService,
   ) {}
 
   afterInit(server: Server) {
+    this.socketDirectory.attach(server);
     server.use((socket, next) => {
       this.authenticate(socket as ChatSocket).then(
         () => next(),
@@ -90,7 +103,8 @@ export class ChatGateway
     const headers = new Headers();
     const { cookie } = socket.handshake.headers;
     if (cookie) headers.set('cookie', cookie);
-    const token = (socket.handshake.auth as { token?: string } | undefined)?.token;
+    const auth = socket.handshake.auth as { token?: string; callProtocol?: unknown } | undefined;
+    const token = auth?.token;
     if (token) headers.set('authorization', `Bearer ${token}`);
 
     const s = await this.auth.api.getSession({ headers });
@@ -107,6 +121,7 @@ export class ChatGateway
       role: member.role,
       isOrgAdmin: hasOrgRole(member.role, ORG_ADMIN_ROLES),
       sessionId: s.session.id,
+      callProtocol: parseCallProtocol(auth?.callProtocol),
     };
   }
 
@@ -120,6 +135,8 @@ export class ChatGateway
       rooms.org(orgId),
       rooms.session(sessionId),
       ...convIds.map(rooms.conversation),
+      // SFU rings only reach clients that can join SFU calls.
+      ...(socket.data.callProtocol >= CALL_PROTOCOL_VERSION ? [rooms.orgUserSfu(orgId, userId)] : []),
     ]);
     if (await this.presence.connect(userId, socket.id)) {
       this.server.to(rooms.org(orgId)).emit('presence', { userId, online: true, lastSeen: null });
@@ -175,10 +192,10 @@ export class ChatGateway
       return { ok: true, data };
     } catch (err) {
       if (err instanceof HttpException) {
-        const r = err.getResponse() as { message?: string; code?: string } | string;
+        const r = err.getResponse() as { message?: string; code?: string; callId?: string } | string;
         return typeof r === 'string'
           ? { ok: false, error: r }
-          : { ok: false, error: r.message ?? err.message, code: r.code };
+          : { ok: false, error: r.message ?? err.message, code: r.code, ...(r.callId ? { callId: r.callId } : {}) };
       }
       this.logger.error(err);
       return { ok: false, error: 'Internal error', code: 'INTERNAL' };
@@ -282,7 +299,7 @@ export class ChatGateway
       socket,
       CallInvitePayload,
       payload,
-      (p: z.infer<typeof CallInvitePayload>) => this.calls.invite(socket.data, socket.id, p),
+      (p: z.infer<typeof CallInvitePayload>) => this.calls.invite(socket.data, socket.id, p, socket.data.callProtocol),
       { key: 'call', max: 10, window: 60 },
     );
   }
@@ -317,5 +334,69 @@ export class ChatGateway
     await this.run(socket, CallIdPayload, payload, (p: z.infer<typeof CallIdPayload>) =>
       this.calls.hangup(socket.data, p.callId),
     );
+  }
+
+  private client(socket: ChatSocket): CallClient {
+    return { sessionId: socket.data.sessionId, socketId: socket.id, protocol: socket.data.callProtocol };
+  }
+
+  /** Entry point for new clients: the server picks P2P or SFU (CallJoinResponse ack). */
+  @SubscribeMessage('call:start')
+  onCallStart(@ConnectedSocket() socket: ChatSocket, @MessageBody() payload: unknown) {
+    return this.run(
+      socket,
+      CallStartPayload,
+      payload,
+      (p: z.infer<typeof CallStartPayload>) => this.calls.start(socket.data, this.client(socket), p),
+      { key: 'call-start', max: 20, window: 60 },
+    );
+  }
+
+  @SubscribeMessage('call:join')
+  onCallJoin(@ConnectedSocket() socket: ChatSocket, @MessageBody() payload: unknown) {
+    return this.run(
+      socket,
+      CallIdPayload,
+      payload,
+      (p: z.infer<typeof CallIdPayload>) => this.calls.join(socket.data, this.client(socket), p.callId),
+      { key: 'call-join', max: 20, window: 60 },
+    );
+  }
+
+  /** P2P screen share on/off, relayed to the peer (SFU shares are LiveKit tracks). */
+  @SubscribeMessage('call:screen')
+  onCallScreen(@ConnectedSocket() socket: ChatSocket, @MessageBody() payload: unknown) {
+    return this.run(
+      socket,
+      CallScreenPayload,
+      payload,
+      (p: z.infer<typeof CallScreenPayload>) => this.calls.screen(socket.data, socket.id, p),
+      { key: 'call-screen', max: 30, window: 10 },
+    );
+  }
+
+  @SubscribeMessage('call:mute')
+  onCallMute(@ConnectedSocket() socket: ChatSocket, @MessageBody() payload: unknown) {
+    return this.run(socket, CallMutePayload, payload, (p: z.infer<typeof CallMutePayload>) => this.sfu.mute(socket.data, p), {
+      key: 'call-mod',
+      max: 60,
+      window: 60,
+    });
+  }
+
+  @SubscribeMessage('call:remove')
+  onCallRemove(@ConnectedSocket() socket: ChatSocket, @MessageBody() payload: unknown) {
+    return this.run(
+      socket,
+      CallRemovePayload,
+      payload,
+      (p: z.infer<typeof CallRemovePayload>) => this.sfu.remove(socket.data, p.callId, p.userId),
+      { key: 'call-mod', max: 60, window: 60 },
+    );
+  }
+
+  @SubscribeMessage('call:end-all')
+  onCallEndAll(@ConnectedSocket() socket: ChatSocket, @MessageBody() payload: unknown) {
+    return this.run(socket, CallIdPayload, payload, (p: z.infer<typeof CallIdPayload>) => this.sfu.endAll(socket.data, p.callId));
   }
 }

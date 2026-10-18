@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ConversationRole, ConversationType, MessageType } from './enums.js';
+import { CallMode, ConversationRole, ConversationType, MessageType } from './enums.js';
 
 const id = z.string().min(1).max(64);
 const isoDate = z.string();
@@ -13,11 +13,23 @@ export const OrgSettings = z.object({
   maxUploadMB: z.number().int().min(1).max(2048).default(100),
   allowCalls: z.boolean().default(true),
   allowVideo: z.boolean().default(true),
+  allowGroupCalls: z.boolean().default(true),
+  allowScreenShare: z.boolean().default(true),
+  maxCallParticipants: z.number().int().min(2).max(200).default(50),
+  /** Every call is recorded (and so routed through the SFU). Only the org owner or the platform admin changes it. */
+  recordCalls: z.boolean().default(false),
+  /** Set by the server whenever recordCalls changes; drives the member alert. */
+  recordCallsChangedAt: z.string().nullable().default(null),
+  /** null = keep recordings forever. Owner only. */
+  recordingRetentionDays: z.number().int().min(1).max(3650).nullable().default(null),
 });
 export type OrgSettings = z.infer<typeof OrgSettings>;
 export const DEFAULT_ORG_SETTINGS: OrgSettings = OrgSettings.parse({});
 
-export const UpdateOrgSettingsBody = OrgSettings.partial();
+/** Settings only the org owner (or the platform admin) may change. */
+export const OWNER_ONLY_SETTINGS = ['recordCalls', 'recordingRetentionDays'] as const;
+
+export const UpdateOrgSettingsBody = OrgSettings.omit({ recordCallsChangedAt: true }).partial();
 export type UpdateOrgSettingsBody = z.infer<typeof UpdateOrgSettingsBody>;
 
 export const Handle = z
@@ -63,6 +75,17 @@ export const FileRef = z.object({
 });
 export type FileRef = z.infer<typeof FileRef>;
 
+/** Payload of a `call` message: the conversation's call log entry. Never links to a recording. */
+export const CallSummary = z.object({
+  callId: id,
+  mode: CallMode,
+  video: z.boolean(),
+  status: z.enum(['missed', 'ended']),
+  durationSec: z.number().int().nonnegative(),
+  recorded: z.boolean(),
+});
+export type CallSummary = z.infer<typeof CallSummary>;
+
 export const MessageDto = z.object({
   id,
   uid: z.string(),
@@ -72,6 +95,8 @@ export const MessageDto = z.object({
   type: MessageType,
   text: z.string().nullable(),
   file: FileRef.nullable(),
+  /** Set only on `call` messages. */
+  call: CallSummary.nullable().optional(),
   replyTo: z
     .object({ id, senderId: id, type: MessageType, text: z.string().nullable() })
     .nullable(),
@@ -192,6 +217,104 @@ export const RegisterDeviceBody = z.object({
   platform: z.enum(['android', 'ios']),
 });
 export type RegisterDeviceBody = z.infer<typeof RegisterDeviceBody>;
+
+export const SfuJoinInfo = z.object({
+  /** LiveKit signaling URL the client connects to. */
+  url: z.string(),
+  /** Short-lived LiveKit access token (join within ~10 minutes). */
+  token: z.string(),
+});
+export type SfuJoinInfo = z.infer<typeof SfuJoinInfo>;
+
+/** Result of call:start / call:join. `sfu` is set when mode is 'sfu'. */
+export const CallJoinResponse = z.object({
+  /** Empty for a p2p start: the call id comes from call:invite. */
+  callId: z.string(),
+  conversationId: id,
+  mode: CallMode,
+  video: z.boolean(),
+  /** The call is recorded: show the notice before publishing media. */
+  recorded: z.boolean(),
+  sfu: SfuJoinInfo.nullable(),
+});
+export type CallJoinResponse = z.infer<typeof CallJoinResponse>;
+
+/** An SFU call in progress in one of the caller's conversations (drives the "Join" banner). */
+export const ActiveCallDto = z.object({
+  callId: id,
+  conversationId: id,
+  startedBy: id,
+  video: z.boolean(),
+  recorded: z.boolean(),
+  participantIds: z.array(id),
+  screenSharerId: id.nullable(),
+  startedAt: isoDate,
+});
+export type ActiveCallDto = z.infer<typeof ActiveCallDto>;
+
+// ---------------------------------------------------------------------------
+// Call recordings (org owner in /admin, platform admin in /platform)
+// ---------------------------------------------------------------------------
+
+export const RECORDING_STATUSES = ['active', 'ready', 'failed', 'expired'] as const;
+export const RecordingStatus = z.enum(RECORDING_STATUSES);
+export type RecordingStatus = z.infer<typeof RecordingStatus>;
+
+export const RecordingDto = z.object({
+  callId: id,
+  conversationId: id,
+  conversationType: ConversationType,
+  /** Group name; null for direct calls (show the participants instead). */
+  conversationName: z.string().nullable(),
+  mode: CallMode,
+  video: z.boolean(),
+  startedBy: id,
+  participantIds: z.array(id),
+  startedAt: isoDate,
+  endedAt: isoDate.nullable(),
+  durationSec: z.number().int().nonnegative(),
+  status: RecordingStatus,
+  size: z.number().int().nonnegative().nullable(),
+  mime: z.string().nullable(),
+});
+export type RecordingDto = z.infer<typeof RecordingDto>;
+
+export const RecordingsQuery = z.object({
+  from: isoDate.optional(),
+  to: isoDate.optional(),
+  conversationId: id.optional(),
+  userId: id.optional(),
+  /** Paging: recordings that started before this ISO time. */
+  before: isoDate.optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(30),
+});
+export type RecordingsQuery = z.infer<typeof RecordingsQuery>;
+
+export const RecordingsPage = z.object({
+  items: z.array(RecordingDto),
+  nextBefore: isoDate.nullable(),
+});
+export type RecordingsPage = z.infer<typeof RecordingsPage>;
+
+export const RecordingAccessDto = z.object({
+  callId: id,
+  actorId: id,
+  actorName: z.string(),
+  actorKind: z.enum(['owner', 'platform-admin']),
+  action: z.enum(['play', 'download', 'delete']),
+  at: isoDate,
+});
+export type RecordingAccessDto = z.infer<typeof RecordingAccessDto>;
+
+/** Non-null in GET /api/me (active org) until the member acknowledges the current recording setting. */
+export const RecordingNotice = z.object({
+  recordCalls: z.boolean(),
+  changedAt: isoDate,
+});
+export type RecordingNotice = z.infer<typeof RecordingNotice>;
+
+export const AckRecordingNoticeBody = z.object({ changedAt: isoDate });
+export type AckRecordingNoticeBody = z.infer<typeof AckRecordingNoticeBody>;
 
 // ---------------------------------------------------------------------------
 // Platform admin

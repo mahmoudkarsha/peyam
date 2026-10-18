@@ -6,8 +6,13 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+  ADMIN_EMAIL,
+  ADMIN_PASSWORD,
   BASE,
   Client,
+  PW,
+  createOrgWithOwner,
+  inviteAndRegister,
   REPLICAS,
   type ChatClientSocket,
   emitAck,
@@ -17,41 +22,6 @@ import {
   sleep,
   waitFor,
 } from './helpers.js';
-
-const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? 'admin@example.com';
-const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? 'Admin12345!';
-const PW = 'Passw0rd!x';
-
-async function createOrgWithOwner(admin: Client, name: string) {
-  const slug = `${name.toLowerCase()}-${rand()}`;
-  const ownerEmail = `owner-${slug}@example.com`;
-  const r = await admin.post('/api/platform/orgs', { name, slug, ownerEmail, ownerName: `${name} Owner` });
-  expect(r.status, JSON.stringify(r.data)).toBe(201);
-  const link = await latestLinkFor(ownerEmail, 'reset-password');
-  const token = new URL(link).pathname.split('/').pop()!;
-  const reset = await new Client().post('/api/auth/reset-password', { newPassword: PW, token });
-  expect(reset.status, JSON.stringify(reset.data)).toBe(200);
-  const owner = new Client();
-  await owner.signIn(ownerEmail, PW);
-  return { orgId: r.data.id as string, owner, ownerEmail };
-}
-
-async function inviteAndRegister(owner: Client, orgId: string, base = BASE) {
-  const email = `member-${rand()}@example.com`;
-  const inv = await owner.post('/api/auth/organization/invite-member', { email, role: 'member', organizationId: orgId });
-  expect(inv.status, JSON.stringify(inv.data)).toBe(200);
-  const link = await latestLinkFor(email, '/invite/');
-  const token = link.split('/invite/')[1]!;
-  const member = new Client(base);
-  const info = await member.get(`/api/invitations/${token}`);
-  expect(info.status).toBe(200);
-  expect(info.data.email).toBe(email);
-  expect(info.data.userExists).toBe(false);
-  const reg = await member.post(`/api/invitations/${token}/register`, { name: `Member ${email}`, password: PW });
-  expect(reg.status, JSON.stringify(reg.data)).toBe(201);
-  const me = await member.get('/api/me');
-  return { member, email, userId: me.data.user.id as string, me: me.data };
-}
 
 describe('Messenger e2e', () => {
   const admin = new Client();

@@ -17,6 +17,18 @@ export function toMessageDto(m: any, replyTo?: any | null): MessageDto {
       deleted || !m.file?.fileId
         ? null
         : { fileId: m.file.fileId, name: m.file.name, mime: m.file.mime, size: m.file.size },
+    ...(m.type === 'call' && m.call
+      ? {
+          call: {
+            callId: m.call.callId,
+            mode: m.call.mode,
+            video: Boolean(m.call.video),
+            status: m.call.status,
+            durationSec: m.call.durationSec ?? 0,
+            recorded: Boolean(m.call.recorded),
+          },
+        }
+      : {}),
     replyTo: replyTo
       ? {
           id: String(replyTo._id),

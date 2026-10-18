@@ -1,240 +1,145 @@
-import { InjectQueue } from '@nestjs/bullmq';
-import { BadRequestException, ForbiddenException, Inject, Injectable } from '@nestjs/common';
-import type { Queue } from 'bullmq';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { Redis } from 'ioredis';
-import { createHmac, randomUUID } from 'node:crypto';
-import {
-  type CallEndedEvent,
-  type CallIcePayload,
-  type CallInvitePayload,
-  type TurnCredentials,
-  rooms,
+import type {
+  CallIcePayload,
+  CallInvitePayload,
+  CallJoinResponse,
+  CallScreenPayload,
+  CallStartPayload,
+  ConversationType,
 } from '@messenger/shared';
-import { ENV, type Env } from '../config/env.js';
 import type { Actor } from '../conversations/actor.js';
 import { ConversationsService } from '../conversations/conversations.service.js';
-import { QUEUES, REDIS } from '../infra/tokens.js';
+import { REDIS } from '../infra/tokens.js';
 import { OrgSettingsService } from '../orgs/org-settings.service.js';
-import { RealtimeService } from '../realtime/realtime.service.js';
+import { callError } from './call-errors.js';
+import { callKeys } from './call-keys.js';
+import { selectCallPath } from './call-policy.js';
+import { LiveKitService } from './livekit/livekit.service.js';
+import { P2pCallsService, type P2pCallState } from './p2p-calls.service.js';
+import { SfuCallsService, type SfuCallState, type SfuSession } from './sfu-calls.service.js';
 
-export const RING_TIMEOUT_MS = 45_000;
-const CALL_TTL_S = 4 * 3600;
-
-interface CallState {
-  callId: string;
-  orgId: string;
-  conversationId: string;
-  callerId: string;
-  calleeId: string;
-  callerSocket: string;
-  calleeSocket: string;
-  video: string;
-  status: 'ringing' | 'active';
-  /** caller's offer, kept so a callee woken by push can fetch it */
-  sdp: string;
+export interface CallClient extends SfuSession {
+  /** CALL_PROTOCOL_VERSION of the client (1 = shipped P2P-only apps) */
+  protocol: number;
 }
 
-const callKey = (id: string) => `call:${id}`;
-const iceKey = (id: string) => `call:${id}:ice`;
-const busyKey = (userId: string) => `call:busy:${userId}`;
-const ringingKey = (userId: string) => `call:ringing:${userId}`;
-
 /**
- * 1:1 WebRTC signaling. State lives in Redis so any replica can handle any event
- * (horizontal-scaling rule 1). Signals are routed to socket-id rooms through the adapter.
+ * Entry point for calls: picks the media path at start (selectCallPath) and routes later
+ * events to the P2P or SFU implementation by the call's stored mode.
  */
 @Injectable()
 export class CallsService {
   constructor(
     @Inject(REDIS) private readonly redis: Redis,
-    @Inject(ENV) private readonly env: Env,
-    @InjectQueue(QUEUES.calls) private readonly queue: Queue,
-    @InjectQueue(QUEUES.push) private readonly pushQueue: Queue,
+    private readonly p2p: P2pCallsService,
+    private readonly sfu: SfuCallsService,
+    private readonly livekit: LiveKitService,
     private readonly convs: ConversationsService,
     private readonly orgSettings: OrgSettingsService,
-    private readonly realtime: RealtimeService,
   ) {}
 
-  turnCredentials(userId: string): TurnCredentials {
-    const ttl = this.env.TURN_TTL_SECONDS;
-    const iceServers: TurnCredentials['iceServers'] = [];
-    if (this.env.STUN_URLS.length) iceServers.push({ urls: this.env.STUN_URLS });
-    if (this.env.TURN_URLS.length && this.env.TURN_SECRET) {
-      // coturn "use-auth-secret" (TURN REST API) credentials.
-      const username = `${Math.floor(Date.now() / 1000) + ttl}:${userId}`;
-      const credential = createHmac('sha1', this.env.TURN_SECRET).update(username).digest('base64');
-      iceServers.push({ urls: this.env.TURN_URLS, username, credential });
-    }
-    return { iceServers, ttlSeconds: ttl };
+  private async load(callId: string): Promise<{ p2p: P2pCallState } | { sfu: SfuCallState } | null> {
+    const h = await this.redis.hgetall(callKeys.call(callId));
+    if (!h.callId) return null;
+    return h.mode === 'sfu' ? { sfu: h as unknown as SfuCallState } : { p2p: h as unknown as P2pCallState };
   }
 
-  private async get(callId: string): Promise<CallState | null> {
-    const h = await this.redis.hgetall(callKey(callId));
-    return h.callId ? (h as unknown as CallState) : null;
+  turnCredentials(userId: string) {
+    return this.p2p.turnCredentials(userId);
   }
 
-  async invite(actor: Actor, socketId: string, p: CallInvitePayload): Promise<{ callId: string }> {
+  pending(actor: Actor) {
+    return this.p2p.pending(actor);
+  }
+
+  active(actor: Actor) {
+    return this.sfu.active(actor);
+  }
+
+  /** call:start. For 'p2p' the client continues with call:invite (its SDP offer). */
+  async start(actor: Actor, client: CallClient, p: CallStartPayload): Promise<CallJoinResponse> {
     const settings = await this.orgSettings.get(actor.orgId);
-    if (!settings.allowCalls) throw new ForbiddenException({ message: 'Calls are disabled', code: 'CALLS_DISABLED' });
-    if (p.video && !settings.allowVideo) {
-      throw new ForbiddenException({ message: 'Video calls are disabled', code: 'VIDEO_DISABLED' });
+    let conv;
+    try {
+      conv = (await this.convs.requireMembership(actor, p.conversationId)).conv;
+    } catch (err) {
+      if (err instanceof NotFoundException) throw callError('CALL_NOT_FOUND');
+      throw err;
     }
-    const { conv } = await this.convs.requireMembership(actor, p.conversationId);
-    if (conv.type !== 'direct' || !conv.directKey) throw new BadRequestException('Calls are 1:1 only');
-    const calleeId = conv.directKey.split(':').find((id) => id !== actor.userId);
-    if (!calleeId) throw new BadRequestException('Invalid conversation');
-
-    const callId = randomUUID();
-    // Caller must not already be in a call; callee busy => immediate "busy".
-    const callerFree = await this.redis.set(busyKey(actor.userId), callId, 'EX', CALL_TTL_S, 'NX');
-    if (!callerFree) throw new BadRequestException({ message: 'Already in a call', code: 'ALREADY_IN_CALL' });
-    if (await this.redis.exists(busyKey(calleeId))) {
-      await this.redis.del(busyKey(actor.userId));
-      throw new BadRequestException({ message: 'User is busy', code: 'BUSY' });
-    }
-
-    const state: CallState = {
-      callId,
-      orgId: actor.orgId,
-      conversationId: p.conversationId,
-      callerId: actor.userId,
-      calleeId,
-      callerSocket: socketId,
-      calleeSocket: '',
-      video: p.video ? '1' : '0',
-      status: 'ringing',
-      sdp: p.sdp,
-    };
-    await this.redis
-      .multi()
-      .hset(callKey(callId), state)
-      .expire(callKey(callId), CALL_TTL_S)
-      .set(ringingKey(calleeId), callId, 'PX', RING_TIMEOUT_MS + 5000)
-      .exec();
-    await this.queue.add('ring-timeout', { callId }, { delay: RING_TIMEOUT_MS, removeOnComplete: true, removeOnFail: true });
-
-    await this.pushCall(state, 'ringing');
-    this.realtime.toOrgUser(actor.orgId, calleeId, 'call:incoming', {
-      callId,
-      conversationId: p.conversationId,
-      fromUserId: actor.userId,
+    const path = selectCallPath({
+      settings,
+      conversationType: conv.type as ConversationType,
       video: p.video,
-      sdp: p.sdp,
+      sfuAvailable: this.livekit.enabled,
+      egressAvailable: this.livekit.egressEnabled,
+      clientProtocol: client.protocol,
     });
-    return { callId };
+    if (!path.ok) throw callError(path.code);
+    if (path.mode === 'p2p') {
+      return { callId: '', conversationId: p.conversationId, mode: 'p2p', video: p.video, recorded: false, sfu: null };
+    }
+    return this.sfu.start(actor, client, conv, p.video, settings);
   }
 
-  async answer(actor: Actor, socketId: string, callId: string, sdp: string): Promise<void> {
-    const call = await this.get(callId);
-    if (!call || call.calleeId !== actor.userId || call.orgId !== actor.orgId) {
-      throw new BadRequestException('Call not found');
-    }
-    if (call.status !== 'ringing') throw new BadRequestException('Call already answered');
-    const claimed = await this.redis.set(busyKey(actor.userId), callId, 'EX', CALL_TTL_S, 'NX');
-    if (!claimed && (await this.redis.get(busyKey(actor.userId))) !== callId) {
-      throw new BadRequestException({ message: 'Already in a call', code: 'ALREADY_IN_CALL' });
-    }
-    await this.redis.hset(callKey(callId), { status: 'active', calleeSocket: socketId });
-    await this.redis.del(ringingKey(actor.userId));
-
-    this.realtime.toRooms(call.callerSocket, 'call:answered', { callId, sdp });
-    // Other devices of the callee stop ringing.
-    this.realtime.toRoomExcept(rooms.orgUser(call.orgId, call.calleeId), socketId, 'call:ended', {
-      callId,
-      reason: 'answered-elsewhere',
-    });
-    // Deliver caller ICE candidates gathered before the answer.
-    const buffered = await this.redis.lrange(iceKey(callId), 0, -1);
-    await this.redis.del(iceKey(callId));
-    for (const c of buffered) this.realtime.toRooms(socketId, 'call:ice', { callId, candidate: JSON.parse(c) });
+  /** call:join or POST /calls/:id/join (SFU calls only). */
+  async join(actor: Actor, client: CallClient, callId: string): Promise<CallJoinResponse> {
+    const c = await this.load(callId);
+    if (!c || !('sfu' in c) || c.sfu.orgId !== actor.orgId) throw callError('CALL_NOT_FOUND');
+    if (client.protocol < 2) throw callError('CLIENT_UPGRADE_REQUIRED');
+    if (!this.livekit.enabled) throw callError('SFU_UNAVAILABLE');
+    return this.sfu.join(actor, client, callId);
   }
 
-  async ice(actor: Actor, socketId: string, p: CallIcePayload): Promise<void> {
-    const call = await this.get(p.callId);
-    if (!call || call.orgId !== actor.orgId) return;
-    if (actor.userId === call.callerId && socketId === call.callerSocket) {
-      if (call.calleeSocket) this.realtime.toRooms(call.calleeSocket, 'call:ice', p);
-      else {
-        await this.redis.multi().rpush(iceKey(p.callId), JSON.stringify(p.candidate)).expire(iceKey(p.callId), 120).exec();
-      }
-    } else if (actor.userId === call.calleeId && socketId === call.calleeSocket) {
-      this.realtime.toRooms(call.callerSocket, 'call:ice', p);
-    }
+  invite(actor: Actor, socketId: string, p: CallInvitePayload, protocol: number) {
+    return this.p2p.invite(actor, socketId, p, protocol);
   }
 
-  /** The call currently ringing for this user (mobile apps woken by a push fetch the offer here). */
-  async pending(actor: Actor) {
-    const callId = await this.redis.get(ringingKey(actor.userId));
-    const call = callId ? await this.get(callId) : null;
-    if (!call || call.status !== 'ringing' || call.orgId !== actor.orgId || call.calleeId !== actor.userId) return null;
-    return {
-      callId: call.callId,
-      conversationId: call.conversationId,
-      fromUserId: call.callerId,
-      video: call.video === '1',
-      sdp: call.sdp,
-    };
+  answer(actor: Actor, socketId: string, callId: string, sdp: string) {
+    return this.p2p.answer(actor, socketId, callId, sdp);
+  }
+
+  ice(actor: Actor, socketId: string, p: CallIcePayload) {
+    return this.p2p.ice(actor, socketId, p);
+  }
+
+  /** P2P only: on SFU calls screen shares are LiveKit tracks (see the webhooks). */
+  async screen(actor: Actor, socketId: string, p: CallScreenPayload) {
+    const c = await this.load(p.callId);
+    if (!c || !('p2p' in c)) throw callError('CALL_NOT_FOUND');
+    return this.p2p.screen(actor, socketId, p);
   }
 
   async reject(actor: Actor, callId: string) {
-    const call = await this.get(callId);
-    if (!call || call.calleeId !== actor.userId) return;
-    await this.end(call, 'rejected');
+    const c = await this.load(callId);
+    if (!c) return;
+    if ('sfu' in c) await this.sfu.reject(actor, c.sfu);
+    else await this.p2p.reject(actor, c.p2p);
   }
 
   async hangup(actor: Actor, callId: string) {
-    const call = await this.get(callId);
-    if (!call || (call.callerId !== actor.userId && call.calleeId !== actor.userId)) return;
-    await this.end(call, 'ended');
+    const c = await this.load(callId);
+    if (!c) return;
+    if ('sfu' in c) await this.sfu.hangup(actor, c.sfu);
+    else await this.p2p.hangup(actor, c.p2p);
   }
 
   async ringTimeout(callId: string) {
-    const call = await this.get(callId);
-    if (call?.status === 'ringing') await this.end(call, 'timeout');
+    const c = await this.load(callId);
+    if (!c) return;
+    if ('sfu' in c) await this.sfu.ringTimeout(c.sfu);
+    else await this.p2p.ringTimeout(c.p2p);
   }
 
-  /** A participant's socket dropped: end calls bound to that socket. */
+  /** A socket dropped. P2P calls bound to it end; SFU calls rely on LiveKit's own detection. */
   async onSocketGone(userId: string, socketId: string) {
-    const callId = await this.redis.get(busyKey(userId));
+    const callId = await this.redis.get(callKeys.busy(userId));
     if (!callId) return;
-    const call = await this.get(callId);
-    if (!call) {
-      await this.redis.del(busyKey(userId));
+    const c = await this.load(callId);
+    if (!c) {
+      await this.redis.del(callKeys.busy(userId));
       return;
     }
-    if (call.callerSocket === socketId || call.calleeSocket === socketId) await this.end(call, 'failed');
-  }
-
-  /** Rings (or stops ringing) the callee's phones through FCM. */
-  private async pushCall(call: CallState, state: 'ringing' | 'ended') {
-    await this.pushQueue.add(
-      'call',
-      {
-        orgId: call.orgId,
-        callId: call.callId,
-        calleeId: call.calleeId,
-        callerId: call.callerId,
-        conversationId: call.conversationId,
-        video: call.video === '1',
-        state,
-      },
-      { removeOnComplete: true, removeOnFail: 100, attempts: 2 },
-    );
-  }
-
-  private async end(call: CallState, reason: CallEndedEvent['reason']) {
-    const deleted = await this.redis.del(callKey(call.callId));
-    if (!deleted) return; // already ended by another replica
-    await this.redis.del(iceKey(call.callId));
-    if ((await this.redis.get(ringingKey(call.calleeId))) === call.callId) await this.redis.del(ringingKey(call.calleeId));
-    for (const userId of [call.callerId, call.calleeId]) {
-      // Only clear the busy flag if it still points at this call.
-      const current = await this.redis.get(busyKey(userId));
-      if (current === call.callId) await this.redis.del(busyKey(userId));
-    }
-    if (call.status === 'ringing') await this.pushCall(call, 'ended');
-    const event = { callId: call.callId, reason };
-    this.realtime.toOrgUser(call.orgId, call.callerId, 'call:ended', event);
-    this.realtime.toOrgUser(call.orgId, call.calleeId, 'call:ended', event);
+    if ('p2p' in c) await this.p2p.onSocketGone(c.p2p, socketId);
   }
 }

@@ -265,6 +265,74 @@
         ]
       }
     },
+    "/api/me/recording-notice/ack": {
+      "post": {
+        "operationId": "MeController_ackRecordingNotice",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "changedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "changedAt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "recordingNotice": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "recordCalls": {
+                              "type": "boolean"
+                            },
+                            "changedAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "recordCalls",
+                            "changedAt"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "recordingNotice"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/me/profile": {
       "patch": {
         "operationId": "MeController_updateProfile",
@@ -652,6 +720,44 @@
                     "allowVideo": {
                       "default": true,
                       "type": "boolean"
+                    },
+                    "allowGroupCalls": {
+                      "default": true,
+                      "type": "boolean"
+                    },
+                    "allowScreenShare": {
+                      "default": true,
+                      "type": "boolean"
+                    },
+                    "maxCallParticipants": {
+                      "default": 50,
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 200
+                    },
+                    "recordCalls": {
+                      "default": false,
+                      "type": "boolean"
+                    },
+                    "recordCallsChangedAt": {
+                      "default": null,
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "recordingRetentionDays": {
+                      "default": null,
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 3650
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   }
                 }
@@ -691,6 +797,37 @@
                   "allowVideo": {
                     "default": true,
                     "type": "boolean"
+                  },
+                  "allowGroupCalls": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "allowScreenShare": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "maxCallParticipants": {
+                    "default": 50,
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 200
+                  },
+                  "recordCalls": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "recordingRetentionDays": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3650
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               }
@@ -723,6 +860,44 @@
                     "allowVideo": {
                       "default": true,
                       "type": "boolean"
+                    },
+                    "allowGroupCalls": {
+                      "default": true,
+                      "type": "boolean"
+                    },
+                    "allowScreenShare": {
+                      "default": true,
+                      "type": "boolean"
+                    },
+                    "maxCallParticipants": {
+                      "default": 50,
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 200
+                    },
+                    "recordCalls": {
+                      "default": false,
+                      "type": "boolean"
+                    },
+                    "recordCallsChangedAt": {
+                      "default": null,
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "recordingRetentionDays": {
+                      "default": null,
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 3650
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   }
                 }
@@ -1012,7 +1187,8 @@
                                   "voice",
                                   "video",
                                   "like",
-                                  "system"
+                                  "system",
+                                  "call"
                                 ]
                               },
                               "text": {
@@ -1055,6 +1231,56 @@
                                   }
                                 ]
                               },
+                              "call": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "callId": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64
+                                      },
+                                      "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                          "p2p",
+                                          "sfu"
+                                        ]
+                                      },
+                                      "video": {
+                                        "type": "boolean"
+                                      },
+                                      "status": {
+                                        "type": "string",
+                                        "enum": [
+                                          "missed",
+                                          "ended"
+                                        ]
+                                      },
+                                      "durationSec": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "recorded": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "callId",
+                                      "mode",
+                                      "video",
+                                      "status",
+                                      "durationSec",
+                                      "recorded"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
                               "replyTo": {
                                 "anyOf": [
                                   {
@@ -1080,7 +1306,8 @@
                                           "voice",
                                           "video",
                                           "like",
-                                          "system"
+                                          "system",
+                                          "call"
                                         ]
                                       },
                                       "text": {
@@ -1330,7 +1557,8 @@
                                 "voice",
                                 "video",
                                 "like",
-                                "system"
+                                "system",
+                                "call"
                               ]
                             },
                             "text": {
@@ -1373,6 +1601,56 @@
                                 }
                               ]
                             },
+                            "call": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "callId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "p2p",
+                                        "sfu"
+                                      ]
+                                    },
+                                    "video": {
+                                      "type": "boolean"
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "enum": [
+                                        "missed",
+                                        "ended"
+                                      ]
+                                    },
+                                    "durationSec": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "recorded": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "callId",
+                                    "mode",
+                                    "video",
+                                    "status",
+                                    "durationSec",
+                                    "recorded"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "replyTo": {
                               "anyOf": [
                                 {
@@ -1398,7 +1676,8 @@
                                         "voice",
                                         "video",
                                         "like",
-                                        "system"
+                                        "system",
+                                        "call"
                                       ]
                                     },
                                     "text": {
@@ -1675,7 +1954,8 @@
                                 "voice",
                                 "video",
                                 "like",
-                                "system"
+                                "system",
+                                "call"
                               ]
                             },
                             "text": {
@@ -1718,6 +1998,56 @@
                                 }
                               ]
                             },
+                            "call": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "callId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "p2p",
+                                        "sfu"
+                                      ]
+                                    },
+                                    "video": {
+                                      "type": "boolean"
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "enum": [
+                                        "missed",
+                                        "ended"
+                                      ]
+                                    },
+                                    "durationSec": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "recorded": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "callId",
+                                    "mode",
+                                    "video",
+                                    "status",
+                                    "durationSec",
+                                    "recorded"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "replyTo": {
                               "anyOf": [
                                 {
@@ -1743,7 +2073,8 @@
                                         "voice",
                                         "video",
                                         "like",
-                                        "system"
+                                        "system",
+                                        "call"
                                       ]
                                     },
                                     "text": {
@@ -2025,7 +2356,8 @@
                                 "voice",
                                 "video",
                                 "like",
-                                "system"
+                                "system",
+                                "call"
                               ]
                             },
                             "text": {
@@ -2068,6 +2400,56 @@
                                 }
                               ]
                             },
+                            "call": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "callId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "p2p",
+                                        "sfu"
+                                      ]
+                                    },
+                                    "video": {
+                                      "type": "boolean"
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "enum": [
+                                        "missed",
+                                        "ended"
+                                      ]
+                                    },
+                                    "durationSec": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "recorded": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "callId",
+                                    "mode",
+                                    "video",
+                                    "status",
+                                    "durationSec",
+                                    "recorded"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "replyTo": {
                               "anyOf": [
                                 {
@@ -2093,7 +2475,8 @@
                                         "voice",
                                         "video",
                                         "like",
-                                        "system"
+                                        "system",
+                                        "call"
                                       ]
                                     },
                                     "text": {
@@ -2372,7 +2755,8 @@
                                 "voice",
                                 "video",
                                 "like",
-                                "system"
+                                "system",
+                                "call"
                               ]
                             },
                             "text": {
@@ -2415,6 +2799,56 @@
                                 }
                               ]
                             },
+                            "call": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "callId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "p2p",
+                                        "sfu"
+                                      ]
+                                    },
+                                    "video": {
+                                      "type": "boolean"
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "enum": [
+                                        "missed",
+                                        "ended"
+                                      ]
+                                    },
+                                    "durationSec": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "recorded": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "callId",
+                                    "mode",
+                                    "video",
+                                    "status",
+                                    "durationSec",
+                                    "recorded"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "replyTo": {
                               "anyOf": [
                                 {
@@ -2440,7 +2874,8 @@
                                         "voice",
                                         "video",
                                         "like",
-                                        "system"
+                                        "system",
+                                        "call"
                                       ]
                                     },
                                     "text": {
@@ -2715,7 +3150,8 @@
                                 "voice",
                                 "video",
                                 "like",
-                                "system"
+                                "system",
+                                "call"
                               ]
                             },
                             "text": {
@@ -2758,6 +3194,56 @@
                                 }
                               ]
                             },
+                            "call": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "callId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "p2p",
+                                        "sfu"
+                                      ]
+                                    },
+                                    "video": {
+                                      "type": "boolean"
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "enum": [
+                                        "missed",
+                                        "ended"
+                                      ]
+                                    },
+                                    "durationSec": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "recorded": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "callId",
+                                    "mode",
+                                    "video",
+                                    "status",
+                                    "durationSec",
+                                    "recorded"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "replyTo": {
                               "anyOf": [
                                 {
@@ -2783,7 +3269,8 @@
                                         "voice",
                                         "video",
                                         "like",
-                                        "system"
+                                        "system",
+                                        "call"
                                       ]
                                     },
                                     "text": {
@@ -3094,7 +3581,8 @@
                                 "voice",
                                 "video",
                                 "like",
-                                "system"
+                                "system",
+                                "call"
                               ]
                             },
                             "text": {
@@ -3137,6 +3625,56 @@
                                 }
                               ]
                             },
+                            "call": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "callId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "mode": {
+                                      "type": "string",
+                                      "enum": [
+                                        "p2p",
+                                        "sfu"
+                                      ]
+                                    },
+                                    "video": {
+                                      "type": "boolean"
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "enum": [
+                                        "missed",
+                                        "ended"
+                                      ]
+                                    },
+                                    "durationSec": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "recorded": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "callId",
+                                    "mode",
+                                    "video",
+                                    "status",
+                                    "durationSec",
+                                    "recorded"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "replyTo": {
                               "anyOf": [
                                 {
@@ -3162,7 +3700,8 @@
                                         "voice",
                                         "video",
                                         "like",
-                                        "system"
+                                        "system",
+                                        "call"
                                       ]
                                     },
                                     "text": {
@@ -3405,7 +3944,8 @@
                           "voice",
                           "video",
                           "like",
-                          "system"
+                          "system",
+                          "call"
                         ]
                       },
                       "text": {
@@ -3448,6 +3988,56 @@
                           }
                         ]
                       },
+                      "call": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "callId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "mode": {
+                                "type": "string",
+                                "enum": [
+                                  "p2p",
+                                  "sfu"
+                                ]
+                              },
+                              "video": {
+                                "type": "boolean"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "missed",
+                                  "ended"
+                                ]
+                              },
+                              "durationSec": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "recorded": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "callId",
+                              "mode",
+                              "video",
+                              "status",
+                              "durationSec",
+                              "recorded"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "replyTo": {
                         "anyOf": [
                           {
@@ -3473,7 +4063,8 @@
                                   "voice",
                                   "video",
                                   "like",
-                                  "system"
+                                  "system",
+                                  "call"
                                 ]
                               },
                               "text": {
@@ -3730,6 +4321,61 @@
         ]
       }
     },
+    "/api/push/devices": {
+      "post": {
+        "operationId": "DevicesController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 4096
+                  },
+                  "platform": {
+                    "type": "string",
+                    "enum": [
+                      "android",
+                      "ios"
+                    ]
+                  }
+                },
+                "required": [
+                  "token",
+                  "platform"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "push"
+        ]
+      },
+      "delete": {
+        "operationId": "DevicesController_unregister",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "push"
+        ]
+      }
+    },
     "/api/platform/orgs": {
       "get": {
         "operationId": "PlatformController_list",
@@ -3779,6 +4425,44 @@
                           "allowVideo": {
                             "default": true,
                             "type": "boolean"
+                          },
+                          "allowGroupCalls": {
+                            "default": true,
+                            "type": "boolean"
+                          },
+                          "allowScreenShare": {
+                            "default": true,
+                            "type": "boolean"
+                          },
+                          "maxCallParticipants": {
+                            "default": 50,
+                            "type": "integer",
+                            "minimum": 2,
+                            "maximum": 200
+                          },
+                          "recordCalls": {
+                            "default": false,
+                            "type": "boolean"
+                          },
+                          "recordCallsChangedAt": {
+                            "default": null,
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "recordingRetentionDays": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 3650
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         }
                       },
@@ -3896,6 +4580,44 @@
                         "allowVideo": {
                           "default": true,
                           "type": "boolean"
+                        },
+                        "allowGroupCalls": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "allowScreenShare": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "maxCallParticipants": {
+                          "default": 50,
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 200
+                        },
+                        "recordCalls": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "recordCallsChangedAt": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "recordingRetentionDays": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 3650
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       }
                     },
@@ -3983,6 +4705,44 @@
                         "allowVideo": {
                           "default": true,
                           "type": "boolean"
+                        },
+                        "allowGroupCalls": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "allowScreenShare": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "maxCallParticipants": {
+                          "default": 50,
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 200
+                        },
+                        "recordCalls": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "recordCallsChangedAt": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "recordingRetentionDays": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 3650
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       }
                     },
@@ -4051,6 +4811,37 @@
                     "default": true,
                     "type": "boolean"
                   },
+                  "allowGroupCalls": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "allowScreenShare": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "maxCallParticipants": {
+                    "default": 50,
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 200
+                  },
+                  "recordCalls": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "recordingRetentionDays": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 3650
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "suspended": {
                     "type": "boolean"
                   },
@@ -4107,6 +4898,44 @@
                         "allowVideo": {
                           "default": true,
                           "type": "boolean"
+                        },
+                        "allowGroupCalls": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "allowScreenShare": {
+                          "default": true,
+                          "type": "boolean"
+                        },
+                        "maxCallParticipants": {
+                          "default": 50,
+                          "type": "integer",
+                          "minimum": 2,
+                          "maximum": 200
+                        },
+                        "recordCalls": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "recordCallsChangedAt": {
+                          "default": null,
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "recordingRetentionDays": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 3650
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       }
                     },
@@ -4233,6 +5062,1023 @@
         },
         "tags": [
           "calls"
+        ]
+      }
+    },
+    "/api/calls/pending": {
+      "get": {
+        "operationId": "CallsController_pending",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/api/calls/active": {
+      "get": {
+        "operationId": "CallsController_active",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "callId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "conversationId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "startedBy": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "video": {
+                        "type": "boolean"
+                      },
+                      "recorded": {
+                        "type": "boolean"
+                      },
+                      "participantIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        }
+                      },
+                      "screenSharerId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "startedAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "callId",
+                      "conversationId",
+                      "startedBy",
+                      "video",
+                      "recorded",
+                      "participantIds",
+                      "screenSharerId",
+                      "startedAt"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/api/calls/{id}/join": {
+      "post": {
+        "operationId": "CallsController_join",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "callId": {
+                      "type": "string"
+                    },
+                    "conversationId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "p2p",
+                        "sfu"
+                      ]
+                    },
+                    "video": {
+                      "type": "boolean"
+                    },
+                    "recorded": {
+                      "type": "boolean"
+                    },
+                    "sfu": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "token": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "token"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "callId",
+                    "conversationId",
+                    "mode",
+                    "video",
+                    "recorded",
+                    "sfu"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/api/calls/{id}/mute": {
+      "post": {
+        "operationId": "CallsController_mute",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "audio",
+                      "video",
+                      "screen"
+                    ]
+                  }
+                },
+                "required": [
+                  "userId",
+                  "kind"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/api/calls/{id}/remove": {
+      "post": {
+        "operationId": "CallsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "userId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/api/calls/{id}/end-all": {
+      "post": {
+        "operationId": "CallsController_endAll",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/api/org/recordings": {
+      "get": {
+        "operationId": "OrgRecordingsController_list",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string"
+            }
+          },
+          {
+            "name": "conversationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "default": 30,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "callId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "conversationId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "conversationType": {
+                            "type": "string",
+                            "enum": [
+                              "direct",
+                              "group",
+                              "channel"
+                            ]
+                          },
+                          "conversationName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "p2p",
+                              "sfu"
+                            ]
+                          },
+                          "video": {
+                            "type": "boolean"
+                          },
+                          "startedBy": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "participantIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            }
+                          },
+                          "startedAt": {
+                            "type": "string"
+                          },
+                          "endedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "durationSec": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "active",
+                              "ready",
+                              "failed",
+                              "expired"
+                            ]
+                          },
+                          "size": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "mime": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "callId",
+                          "conversationId",
+                          "conversationType",
+                          "conversationName",
+                          "mode",
+                          "video",
+                          "startedBy",
+                          "participantIds",
+                          "startedAt",
+                          "endedAt",
+                          "durationSec",
+                          "status",
+                          "size",
+                          "mime"
+                        ]
+                      }
+                    },
+                    "nextBefore": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextBefore"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "recordings"
+        ]
+      }
+    },
+    "/api/org/recordings/access-log": {
+      "get": {
+        "operationId": "OrgRecordingsController_accessLog",
+        "parameters": [
+          {
+            "name": "callId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "callId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "actorId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "actorName": {
+                        "type": "string"
+                      },
+                      "actorKind": {
+                        "type": "string",
+                        "enum": [
+                          "owner",
+                          "platform-admin"
+                        ]
+                      },
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "play",
+                          "download",
+                          "delete"
+                        ]
+                      },
+                      "at": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "callId",
+                      "actorId",
+                      "actorName",
+                      "actorKind",
+                      "action",
+                      "at"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "recordings"
+        ]
+      }
+    },
+    "/api/org/recordings/{callId}/file": {
+      "get": {
+        "operationId": "OrgRecordingsController_file",
+        "parameters": [
+          {
+            "name": "callId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "download",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "1"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "recordings"
+        ]
+      }
+    },
+    "/api/org/recordings/{callId}": {
+      "delete": {
+        "operationId": "OrgRecordingsController_remove",
+        "parameters": [
+          {
+            "name": "callId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "recordings"
+        ]
+      }
+    },
+    "/api/platform/orgs/{orgId}/recordings": {
+      "get": {
+        "operationId": "PlatformRecordingsController_list",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string"
+            }
+          },
+          {
+            "name": "conversationId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "default": 30,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "callId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "conversationId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "conversationType": {
+                            "type": "string",
+                            "enum": [
+                              "direct",
+                              "group",
+                              "channel"
+                            ]
+                          },
+                          "conversationName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "p2p",
+                              "sfu"
+                            ]
+                          },
+                          "video": {
+                            "type": "boolean"
+                          },
+                          "startedBy": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "participantIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            }
+                          },
+                          "startedAt": {
+                            "type": "string"
+                          },
+                          "endedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "durationSec": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "active",
+                              "ready",
+                              "failed",
+                              "expired"
+                            ]
+                          },
+                          "size": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "mime": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "callId",
+                          "conversationId",
+                          "conversationType",
+                          "conversationName",
+                          "mode",
+                          "video",
+                          "startedBy",
+                          "participantIds",
+                          "startedAt",
+                          "endedAt",
+                          "durationSec",
+                          "status",
+                          "size",
+                          "mime"
+                        ]
+                      }
+                    },
+                    "nextBefore": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextBefore"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/platform/orgs/{orgId}/recordings/access-log": {
+      "get": {
+        "operationId": "PlatformRecordingsController_accessLog",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "callId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "callId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "actorId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "actorName": {
+                        "type": "string"
+                      },
+                      "actorKind": {
+                        "type": "string",
+                        "enum": [
+                          "owner",
+                          "platform-admin"
+                        ]
+                      },
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "play",
+                          "download",
+                          "delete"
+                        ]
+                      },
+                      "at": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "callId",
+                      "actorId",
+                      "actorName",
+                      "actorKind",
+                      "action",
+                      "at"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/platform/orgs/{orgId}/recordings/{callId}/file": {
+      "get": {
+        "operationId": "PlatformRecordingsController_file",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "callId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "download",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "1"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/platform/orgs/{orgId}/recordings/{callId}": {
+      "delete": {
+        "operationId": "PlatformRecordingsController_remove",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "callId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "platform"
         ]
       }
     }
