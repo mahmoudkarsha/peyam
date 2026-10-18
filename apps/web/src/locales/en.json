@@ -199,7 +199,55 @@
       "busy": "The user is busy",
       "timeout": "No answer",
       "answered-elsewhere": "Answered on another device",
-      "failed": "Call dropped"
+      "failed": "Call dropped",
+      "ended-by-host": "The call was ended for everyone",
+      "removed": "You were removed from the call"
+    },
+    "groupVoice": "Group voice call",
+    "groupVideo": "Group video call",
+    "groupCall": "Group call",
+    "incomingGroupVoice": "{{name}} started a voice call…",
+    "incomingGroupVideo": "{{name}} started a video call…",
+    "recordedHint": "Calls are recorded",
+    "recordedNotice": "This call is recorded. Only the organization owner and the platform administrator can access recordings.",
+    "recordingActive": "Recording",
+    "recordingNotice": "This call is being recorded",
+    "prejoinTitle": "This call is recorded",
+    "prejoinContinue": "Join call",
+    "shareScreen": "Share screen",
+    "stopShare": "Stop sharing",
+    "shareUnavailable": "Screen sharing is not available in this call",
+    "youAreSharing": "You are sharing your screen. Everyone in the call can see it.",
+    "userIsSharing": "{{name}} is sharing their screen",
+    "sharing": "Sharing screen",
+    "participants_one": "{{count}} participant",
+    "participants_other": "{{count}} participants",
+    "participantsTitle": "Participants",
+    "micOn": "Microphone on",
+    "micOff": "Microphone off",
+    "leave": "Leave call",
+    "inProgress": "Call in progress",
+    "join": "Join",
+    "mod": {
+      "mute": "Mute {{name}}",
+      "camera": "Turn off the camera of {{name}}",
+      "stopShare": "Stop the screen share of {{name}}",
+      "remove": "Remove {{name}} from the call",
+      "removeTitle": "Remove {{name}} from the call?",
+      "removeBody": "They leave the call and cannot rejoin it.",
+      "removeConfirm": "Remove",
+      "endAll": "End call for everyone",
+      "endAllTitle": "End the call for everyone?",
+      "endAllBody": "Every participant is disconnected."
+    },
+    "log": {
+      "voice": "Voice call",
+      "video": "Video call",
+      "missedVoice": "Missed voice call",
+      "missedVideo": "Missed video call",
+      "noAnswerVoice": "Voice call, no answer",
+      "noAnswerVideo": "Video call, no answer",
+      "recorded": "Recorded"
     }
   },
   "profile": {
@@ -244,7 +292,22 @@
     "ACCOUNT_EXISTS": "An account with this email exists. Sign in to accept.",
     "ORG_SUSPENDED": "Your organization is suspended.",
     "NOT_MEMBER": "You are not a member of this organization.",
-    "NO_ACTIVE_ORG": "Choose an organization first."
+    "NO_ACTIVE_ORG": "Choose an organization first.",
+    "CALLS_NOT_ALLOWED": "Calls are not available in channels.",
+    "CALL_IN_PROGRESS": "A call is already running in this conversation.",
+    "SFU_UNAVAILABLE": "Group calls are not available on this server.",
+    "CLIENT_UPGRADE_REQUIRED": "The other person needs to update the app.",
+    "CALL_FULL": "This call is full.",
+    "RECORDING_UNAVAILABLE": "Call recording is not available on this server.",
+    "SCREEN_SHARE_DISABLED": "Screen sharing is disabled in your organization.",
+    "SCREEN_SHARE_UNSUPPORTED": "Screen sharing is not available in this call.",
+    "GROUP_CALLS_DISABLED": "Group calls are disabled in your organization.",
+    "SFU_REQUIRED": "Calls in this organization are recorded. Please update the app and try again.",
+    "CALL_NOT_FOUND": "This call has already ended.",
+    "CALL_REMOVED": "You were removed from this call.",
+    "FORBIDDEN": "You are not allowed to do that.",
+    "NOT_IN_CALL": "Join the call first.",
+    "OWNER_ONLY": "Only the organization owner can change this setting."
   },
   "admin": {
     "title": "Organization admin",
@@ -252,7 +315,8 @@
       "overview": "Overview",
       "members": "Members",
       "invitations": "Invitations",
-      "settings": "Settings"
+      "settings": "Settings",
+      "recordings": "Recordings"
     },
     "overview": {
       "title": "{{org}}",
@@ -344,7 +408,31 @@
       "forceLogoutDone_other": "{{count}} sessions ended",
       "exportTitle": "Export data",
       "exportHint": "Download all members, conversations and messages of this organization (NDJSON).",
-      "exportButton": "Export organization data"
+      "exportButton": "Export organization data",
+      "allowGroupCalls": "Allow group calls",
+      "allowGroupCallsHint": "Members can start voice and video calls in groups.",
+      "allowScreenShare": "Allow screen sharing",
+      "allowScreenShareHint": "Members can share their screen in 1:1 and group calls.",
+      "maxCallParticipants": "Maximum call participants",
+      "maxCallParticipantsHint": "Largest number of people in one call, from 2 to 200.",
+      "maxCallParticipantsInvalid": "The participant limit must be a whole number between 2 and 200."
+    },
+    "recording": {
+      "title": "Call recording",
+      "ownerOnly": "Only organization owners can see and change these settings.",
+      "onSince": "Recording is on since {{date}}.",
+      "recordCalls": "Record every call",
+      "recordCallsHint": "All calls in the organization are recorded automatically, 1:1 calls included. Members cannot turn it off. Every member is alerted when you change this.",
+      "autoDelete": "Delete recordings automatically",
+      "autoDeleteHint": "Otherwise recordings are kept until you delete them.",
+      "retentionDays": "Keep recordings for (days)",
+      "retentionDaysHint": "From 1 to 3650 days.",
+      "retentionInvalid": "The retention must be a whole number of days between 1 and 3650.",
+      "legalNote": "Your organization is responsible for informing participants and getting any consent the law requires. Only owners and the platform administrator can access recordings.",
+      "costNote": "With recording on, every call goes through the server and the recorder uses significant resources. Check with your provider before enabling it for a large organization.",
+      "confirmTitle": "Record every call?",
+      "confirmBody": "From now on every new call in the organization is recorded. All members are notified in the app and by email.",
+      "confirmButton": "Turn on recording"
     }
   },
   "platform": {
@@ -407,7 +495,11 @@
       "deleteBody": "This cannot be undone. All conversations, messages and files of this organization will be deleted.",
       "deleteTypeSlug": "Type <code>{{slug}}</code> to confirm",
       "deleteConfirm": "Delete permanently",
-      "deleted": "{{name}} was deleted"
+      "deleted": "{{name}} was deleted",
+      "tabSettings": "Settings",
+      "tabRecordings": "Recordings",
+      "recordingOverride": "As platform admin you can override the owner’s recording settings. Members are alerted when recording changes.",
+      "recordingsBanner": "Your access to recordings is logged and visible to the organization owner."
     },
     "users": {
       "title": "Users",
@@ -478,5 +570,64 @@
     "switchCamera": "Switch camera",
     "notificationsChannel": "Messages",
     "callsChannel": "Calls"
+  },
+  "units": {
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds"
+  },
+  "recordingNotice": {
+    "onTitle": "Calls are now recorded",
+    "offTitle": "Calls are no longer recorded",
+    "onBody": "Calls in {{org}} are now recorded. Only the org owner and the platform administrator can access recordings.",
+    "offBody": "Calls in {{org}} are no longer recorded. Earlier recordings are kept according to the organization’s policy.",
+    "ack": "I understand"
+  },
+  "recordings": {
+    "title": "Recordings",
+    "ownerHint": "Recordings are visible only to owners and the platform administrator. They are never posted in conversations.",
+    "empty": "No recordings yet.",
+    "date": "Date",
+    "conversation": "Conversation",
+    "participants": "Participants",
+    "participant": "Participant",
+    "duration": "Duration",
+    "status": "Status",
+    "statuses": {
+      "ready": "Ready",
+      "active": "Recording",
+      "failed": "Failed",
+      "expired": "Expired"
+    },
+    "from": "From",
+    "to": "To",
+    "all": "All",
+    "clearFilters": "Clear filters",
+    "play": "Play",
+    "download": "Download",
+    "delete": "Delete recording",
+    "deleteTitle": "Delete this recording?",
+    "deleteBody": "The file is deleted permanently. The deletion is written to the access log.",
+    "deleted": "Recording deleted",
+    "loadMore": "Load more",
+    "accessLog": "Access log",
+    "accessLogHint": "Every playback, download and deletion, including access by the platform administrator.",
+    "accessEmpty": "No one has opened a recording yet.",
+    "when": "When",
+    "who": "Who",
+    "action": "Action",
+    "recording": "Recording",
+    "actorKind": {
+      "owner": "Owner",
+      "platform-admin": "Platform admin"
+    },
+    "actions": {
+      "play": "Played",
+      "download": "Downloaded",
+      "delete": "Deleted"
+    }
   }
 }

@@ -1,6 +1,8 @@
 import dayjs from 'dayjs';
 import type { ReactNode } from 'react';
-import type { ConversationDto, MemberProfile, MessageDto } from '@messenger/shared';
+import type { CallSummary, ConversationDto, MemberProfile, MessageDto } from '@messenger/shared';
+
+type T = (k: string, o?: Record<string, unknown>) => string;
 
 export function peerId(c: ConversationDto, me: string | null): string | null {
   if (c.type !== 'direct') return null;
@@ -55,7 +57,27 @@ export function fileSize(bytes: number): string {
   return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`;
 }
 
-export function messagePreview(m: MessageDto | null, t: (k: string) => string): string {
+/** "3 minutes 20 seconds", at most two units (plural forms per locale). */
+export function formatDuration(totalSec: number, t: T): string {
+  const sec = Math.max(0, Math.round(totalSec));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (h > 0) return [t('units.hours', { count: h }), m ? t('units.minutes', { count: m }) : ''].filter(Boolean).join(' ');
+  if (m > 0) return [t('units.minutes', { count: m }), s ? t('units.seconds', { count: s }) : ''].filter(Boolean).join(' ');
+  return t('units.seconds', { count: s });
+}
+
+/** Text of a `call` message: "Missed video call", "Voice call · 2 minutes". Never mentions where a recording is. */
+export function callLabel(call: CallSummary, isMe: boolean, t: T): string {
+  if (call.status === 'missed') {
+    if (isMe) return t(call.video ? 'call.log.noAnswerVideo' : 'call.log.noAnswerVoice');
+    return t(call.video ? 'call.log.missedVideo' : 'call.log.missedVoice');
+  }
+  return `${t(call.video ? 'call.log.video' : 'call.log.voice')} · ${formatDuration(call.durationSec, t)}`;
+}
+
+export function messagePreview(m: MessageDto | null, t: T, me?: string | null): string {
   if (!m) return '';
   if (m.deletedAt) return t('message.deleted');
   switch (m.type) {
@@ -72,6 +94,8 @@ export function messagePreview(m: MessageDto | null, t: (k: string) => string): 
       return `🎬 ${t('message.video')}`;
     case 'system':
       return m.text ?? '';
+    case 'call':
+      return m.call ? `📞 ${callLabel(m.call, m.senderId === me, t)}` : `📞 ${t('call.title')}`;
     default:
       return `📎 ${m.file?.name ?? t('message.file')}`;
   }

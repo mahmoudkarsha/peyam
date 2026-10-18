@@ -11,7 +11,7 @@ import { useClickOutside } from '@/lib/hooks';
 import { emitWithAck } from '@/lib/socket';
 import { useChat } from '@/stores/chat';
 import { toast } from '@/stores/toasts';
-import { fileSize, linkify, messagePreview } from './helpers';
+import { callLabel, fileSize, linkify, messagePreview } from './helpers';
 
 export type Tick = 'pending' | 'sent' | 'delivered' | 'read';
 
@@ -90,6 +90,18 @@ export const MessageBubble = memo(function MessageBubble({
 
   if (m.type === 'system') {
     return <div className="day-sep">{m.text}</div>;
+  }
+  if (m.type === 'call') {
+    const call = m.call;
+    const missed = call?.status === 'missed';
+    return (
+      <div className={`call-log${missed ? ' missed' : ''}`} data-mid={m.id} data-call-status={call?.status}>
+        <Icon name={missed ? 'phoneOff' : call?.video ? 'video' : 'phone'} size={16} />
+        <span>{call ? callLabel(call, isMe, t) : t('call.title')}</span>
+        {call?.recorded && <span className="pill warn call-log-rec">{t('call.log.recorded')}</span>}
+        <span className="call-log-time">{dayjs(m.createdAt).format('HH:mm')}</span>
+      </div>
+    );
   }
 
   const deleted = Boolean(m.deletedAt);

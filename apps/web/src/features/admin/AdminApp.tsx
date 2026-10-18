@@ -5,6 +5,7 @@ import { useSession } from '@/stores/session';
 import { InvitationsPage } from './InvitationsPage';
 import { MembersPage } from './MembersPage';
 import { OverviewPage } from './OverviewPage';
+import { RecordingsPage } from './RecordingsPage';
 import { SettingsPage } from './SettingsPage';
 import './admin.css';
 
@@ -13,6 +14,7 @@ export default function AdminApp() {
   const { t } = useTranslation();
   const orgName = useSession((s) => s.me?.active?.org?.name ?? '');
   const isPlatformAdmin = useSession((s) => s.me?.user.isPlatformAdmin ?? false);
+  const isOwner = useSession((s) => s.me?.active?.permissions.isOwner ?? false);
 
   return (
     <div className="admin">
@@ -37,6 +39,12 @@ export default function AdminApp() {
           <Icon name="settings" />
           {t('admin.nav.settings')}
         </NavLink>
+        {isOwner && (
+          <NavLink to="/admin/recordings">
+            <Icon name="film" />
+            {t('admin.nav.recordings')}
+          </NavLink>
+        )}
         <div className="adm-nav-sep" />
         {isPlatformAdmin && (
           <NavLink to="/platform">
@@ -55,6 +63,7 @@ export default function AdminApp() {
           <Route path="members" element={<MembersPage />} />
           <Route path="invitations" element={<InvitationsPage />} />
           <Route path="settings" element={<SettingsPage />} />
+          <Route path="recordings" element={isOwner ? <RecordingsPage /> : <Navigate to="/admin" replace />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
       </main>

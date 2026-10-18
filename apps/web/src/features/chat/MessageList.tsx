@@ -98,6 +98,7 @@ export function MessageList({
         prev !== null &&
         prev.senderId === m.senderId &&
         prev.type !== 'system' &&
+        prev.type !== 'call' &&
         +new Date(m.createdAt) - +new Date(prev.createdAt) < GROUP_WINDOW_MS;
       out.push({ m, newDay, grouped });
       prevDay = day;

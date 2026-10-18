@@ -5,7 +5,8 @@ import { Icon } from '@/components/Icon';
 import { useRealtime } from '@/realtime/useRealtime';
 import { useChat } from '@/stores/chat';
 import { useSession } from '@/stores/session';
-import { CallOverlay } from '../calls/CallOverlay';
+import { CallLayer } from '../calls/CallLayer';
+import { RecordingNoticeModal } from '../calls/RecordingNoticeModal';
 import { ChatView } from './ChatView';
 import { Sidebar } from './Sidebar';
 
@@ -52,7 +53,8 @@ export function ChatPage() {
           </div>
         )}
       </main>
-      <CallOverlay />
+      <CallLayer />
+      <RecordingNoticeModal />
     </div>
   );
 }

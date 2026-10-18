@@ -190,11 +190,13 @@ const ConversationItem = memo(function ConversationItem({ c, active }: { c: Conv
       : null;
   const last = c.lastMessage;
   const senderPrefix =
-    last && c.type !== 'direct' && !last.deletedAt
-      ? `${last.senderId === userId ? t('chat.you') : (members[last.senderId]?.name ?? '').split(' ')[0]}: `
-      : last && last.senderId === userId && !last.deletedAt
-        ? `${t('chat.you')}: `
-        : '';
+    last && (last.type === 'call' || last.type === 'system')
+      ? ''
+      : last && c.type !== 'direct' && !last.deletedAt
+        ? `${last.senderId === userId ? t('chat.you') : (members[last.senderId]?.name ?? '').split(' ')[0]}: `
+        : last && last.senderId === userId && !last.deletedAt
+          ? `${t('chat.you')}: `
+          : '';
 
   return (
     <button className={`list-item${active ? ' active' : ''}`} onClick={() => navigate(`/c/${c.id}`)}>
@@ -217,7 +219,7 @@ const ConversationItem = memo(function ConversationItem({ c, active }: { c: Conv
           ) : (
             <span className="preview truncate">
               {failed && <Icon name="alert" size={14} style={{ color: 'var(--danger)', verticalAlign: -2, marginInlineEnd: 4 }} />}
-              {last ? senderPrefix + messagePreview(last, t) : t('chat.noMessages')}
+              {last ? senderPrefix + messagePreview(last, t, userId) : t('chat.noMessages')}
             </span>
           )}
           {c.unreadCount > 0 && !active && <span className="badge">{c.unreadCount > 99 ? '99+' : c.unreadCount}</span>}

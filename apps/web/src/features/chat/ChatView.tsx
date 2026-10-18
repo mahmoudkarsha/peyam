@@ -26,7 +26,10 @@ export function ChatView({ conversationId }: { conversationId: string }) {
   const typingUsers = useChat(useShallow((s) => Object.keys(s.typing[conversationId] ?? {})));
   const settings = useSession((s) => s.me?.active?.settings);
   const callStatus = useCall((s) => s.status);
+  const myCallId = useCall((s) => s.callId);
   const startCall = useCall((s) => s.start);
+  const joinCall = useCall((s) => s.join);
+  const activeCall = useCall((s) => s.active[conversationId]);
   const [replyTo, setReplyTo] = useState<MessageDto | null>(null);
   const [editing, setEditing] = useState<MessageDto | null>(null);
   const [showInfo, setShowInfo] = useState(false);
@@ -52,11 +55,14 @@ export function ChatView({ conversationId }: { conversationId: string }) {
     };
   }
 
-  const canCall = conv.type === 'direct' && settings?.allowCalls && peer && callStatus === 'idle';
-  const call = (video: boolean) => {
-    if (!peer) return;
-    void startCall(conversationId, peer, video);
-  };
+  // No calls in channels. Group calls need allowGroupCalls (older servers omit it: treat as on).
+  const callsShown =
+    Boolean(settings?.allowCalls) &&
+    (conv.type === 'direct' || (conv.type === 'group' && settings?.allowGroupCalls !== false));
+  const canCall = callsShown && (conv.type !== 'direct' || Boolean(peer)) && callStatus === 'idle';
+  const recordedHint = settings?.recordCalls ? ` · ${t('call.recordedHint')}` : '';
+  const call = (video: boolean) => void startCall(conversationId, video);
+  const showJoinBanner = conv.type === 'group' && activeCall && activeCall.callId !== myCallId;
   const poke = async () => {
     try {
       await emitWithAck('poke', { conversationId });
@@ -84,16 +90,34 @@ export function ChatView({ conversationId }: { conversationId: string }) {
           <div className="name truncate">{title}</div>
           <div className={`status truncate ${status.cls}`}>{status.text}</div>
         </div>
-        {conv.type === 'direct' && (
+        {callsShown && (
           <>
-            <button className="icon-btn" onClick={() => call(false)} disabled={!canCall} aria-label={t('call.voice')} title={t('call.voice')}>
+            <button
+              className="icon-btn"
+              data-call="voice"
+              onClick={() => call(false)}
+              disabled={!canCall}
+              aria-label={t(conv.type === 'group' ? 'call.groupVoice' : 'call.voice')}
+              title={t(conv.type === 'group' ? 'call.groupVoice' : 'call.voice') + recordedHint}
+            >
               <Icon name="phone" />
             </button>
             {settings?.allowVideo && (
-              <button className="icon-btn" onClick={() => call(true)} disabled={!canCall} aria-label={t('call.video')} title={t('call.video')}>
+              <button
+                className="icon-btn"
+                data-call="video"
+                onClick={() => call(true)}
+                disabled={!canCall}
+                aria-label={t(conv.type === 'group' ? 'call.groupVideo' : 'call.video')}
+                title={t(conv.type === 'group' ? 'call.groupVideo' : 'call.video') + recordedHint}
+              >
                 <Icon name="video" />
               </button>
             )}
+          </>
+        )}
+        {conv.type === 'direct' && (
+          <>
             <button className="icon-btn" onClick={() => void poke()} aria-label={t('chat.poke')} title={t('chat.poke')}>
               <Icon name="bell" />
             </button>
@@ -104,6 +128,29 @@ export function ChatView({ conversationId }: { conversationId: string }) {
         </button>
       </header>
 
+      {showJoinBanner && (
+        <div className="call-banner" role="status">
+          <span className="call-banner-icon">
+            <Icon name={activeCall.video ? 'video' : 'phone'} size={18} />
+          </span>
+          <span className="spacer">
+            <strong>{t('call.inProgress')}</strong>
+            <span className="muted">
+              {' · '}
+              {t('call.participants', { count: activeCall.participantIds.length })}
+              {(activeCall.recorded || settings?.recordCalls) && ` · ${t('call.recordedHint')}`}
+            </span>
+          </span>
+          <button
+            className="btn sm"
+            data-action="join-call"
+            disabled={callStatus !== 'idle'}
+            onClick={() => void joinCall(activeCall.callId, { conversationId })}
+          >
+            {t('call.join')}
+          </button>
+        </div>
+      )}
       <MessageList
         conversationId={conversationId}
         onReply={(m) => {

@@ -1,24 +1,31 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { OrgSettings } from '@messenger/shared';
+import type { OrgSettings, UpdateOrgSettingsBody } from '@messenger/shared';
 import { Icon } from '@/components/Icon';
 import { Confirm, errorMessage } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useSession } from '@/stores/session';
 import { toast } from '@/stores/toasts';
 import { adminKeys, useOrgSettings } from './api';
-import { ErrorState, Loading, PageHeader, PolicyFields, validUploadMB } from './shared';
+import {
+  ErrorState,
+  Loading,
+  PageHeader,
+  PolicyFields,
+  RecordingFields,
+  settingsPatch,
+  validCallParticipants,
+  validRetention,
+  validUploadMB,
+  withDefaults,
+} from './shared';
 
-function SettingsForm({ initial, readOnly }: { initial: OrgSettings; readOnly: boolean }) {
+function useSaveSettings() {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const [value, setValue] = useState<OrgSettings>(initial);
-  const dirty = (Object.keys(initial) as (keyof OrgSettings)[]).some((k) => initial[k] !== value[k]);
-  const valid = validUploadMB(value.maxUploadMB);
-
-  const save = useMutation({
-    mutationFn: (body: OrgSettings) => api<OrgSettings>('/org/settings', { method: 'PATCH', body }),
+  return useMutation({
+    mutationFn: (body: UpdateOrgSettingsBody) => api<OrgSettings>('/org/settings', { method: 'PATCH', body }),
     onSuccess: (data) => {
       qc.setQueryData(adminKeys.settings, data);
       toast(t('admin.settings.saved'), 'success');
@@ -26,10 +33,21 @@ function SettingsForm({ initial, readOnly }: { initial: OrgSettings; readOnly: b
     },
     onError: (err) => toast(errorMessage(err, t), 'error'),
   });
+}
+
+function SettingsForm({ initial, readOnly }: { initial: OrgSettings; readOnly: boolean }) {
+  const { t } = useTranslation();
+  const [value, setValue] = useState<OrgSettings>(initial);
+  const patch = settingsPatch(initial, value, 'policies');
+  const dirty = Object.keys(patch).length > 0;
+  const validUpload = validUploadMB(value.maxUploadMB);
+  const validCall = validCallParticipants(value.maxCallParticipants);
+  const valid = validUpload && validCall;
+  const save = useSaveSettings();
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!readOnly && valid) save.mutate(value);
+    if (!readOnly && valid && dirty) save.mutate(patch);
   };
 
   return (
@@ -42,7 +60,8 @@ function SettingsForm({ initial, readOnly }: { initial: OrgSettings; readOnly: b
         </p>
       )}
       <PolicyFields value={value} disabled={readOnly} onChange={(p) => setValue((v) => ({ ...v, ...p }))} />
-      {!valid && <p className="error-text">{t('admin.settings.maxUploadInvalid')}</p>}
+      {!validUpload && <p className="error-text">{t('admin.settings.maxUploadInvalid')}</p>}
+      {!validCall && <p className="error-text">{t('admin.settings.maxCallParticipantsInvalid')}</p>}
       {!readOnly && (
         <div className="modal-actions">
           <button type="button" className="btn secondary" disabled={!dirty} onClick={() => setValue(initial)}>
@@ -52,6 +71,60 @@ function SettingsForm({ initial, readOnly }: { initial: OrgSettings; readOnly: b
             {t('common.save')}
           </button>
         </div>
+      )}
+    </form>
+  );
+}
+
+/** Owner only: automatic call recording and retention. */
+function RecordingSection({ initial }: { initial: OrgSettings }) {
+  const { t } = useTranslation();
+  const [value, setValue] = useState<OrgSettings>(initial);
+  const [confirmOn, setConfirmOn] = useState(false);
+  const patch = settingsPatch(initial, value, 'recording');
+  const dirty = Object.keys(patch).length > 0;
+  const valid = validRetention(value.recordingRetentionDays);
+  const save = useSaveSettings();
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!dirty || !valid) return;
+    // Turning recording on alerts every member: confirm first.
+    if (patch.recordCalls === true) setConfirmOn(true);
+    else save.mutate(patch);
+  };
+
+  return (
+    <form className="card adm-section" onSubmit={submit} data-section="recording">
+      <h2 className="row">
+        <Icon name="film" size={18} />
+        {t('admin.recording.title')}
+      </h2>
+      <p className="hint row">
+        <Icon name="shield" size={16} />
+        {t('admin.recording.ownerOnly')}
+      </p>
+      {initial.recordCalls && initial.recordCallsChangedAt && (
+        <p className="hint">{t('admin.recording.onSince', { date: new Date(initial.recordCallsChangedAt).toLocaleString() })}</p>
+      )}
+      <RecordingFields value={value} onChange={(p) => setValue((v) => ({ ...v, ...p }))} />
+      {!valid && <p className="error-text">{t('admin.recording.retentionInvalid')}</p>}
+      <div className="modal-actions">
+        <button type="button" className="btn secondary" disabled={!dirty} onClick={() => setValue(initial)}>
+          {t('common.discard')}
+        </button>
+        <button type="submit" className="btn" disabled={!dirty || !valid || save.isPending}>
+          {t('common.save')}
+        </button>
+      </div>
+      {confirmOn && (
+        <Confirm
+          title={t('admin.recording.confirmTitle')}
+          body={t('admin.recording.confirmBody')}
+          confirmLabel={t('admin.recording.confirmButton')}
+          onConfirm={() => save.mutateAsync(patch).then(() => undefined, () => undefined)}
+          onClose={() => setConfirmOn(false)}
+        />
       )}
     </form>
   );
@@ -128,7 +201,10 @@ export function SettingsPage() {
       ) : settings.isError ? (
         <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
       ) : (
-        <SettingsForm key={JSON.stringify(settings.data)} initial={settings.data} readOnly={!isOwner} />
+        <>
+          <SettingsForm key={JSON.stringify(settings.data)} initial={withDefaults(settings.data)} readOnly={!isOwner} />
+          {isOwner && <RecordingSection key={`rec-${JSON.stringify(settings.data)}`} initial={withDefaults(settings.data)} />}
+        </>
       )}
       {isOwner && <DataExport />}
       <DangerZone />

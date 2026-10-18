@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { MessageDto } from '@messenger/shared';
+import { callLabel } from '@/features/chat/helpers';
 import { socket } from '@/lib/socket';
 import { sounds } from '@/lib/sounds';
 import { useCall } from '@/stores/calls';
@@ -8,8 +9,9 @@ import { useChat } from '@/stores/chat';
 import { useSession } from '@/stores/session';
 import { toast } from '@/stores/toasts';
 
-function previewText(m: MessageDto, t: (k: string) => string): string {
+function previewText(m: MessageDto, t: (k: string, o?: Record<string, unknown>) => string, me: string): string {
   if (m.type === 'text') return m.text ?? '';
+  if (m.type === 'call' && m.call) return callLabel(m.call, m.senderId === me, t);
   if (m.type === 'like') return '👍';
   if (m.type === 'image') return t('message.photo');
   if (m.type === 'voice' || m.type === 'audio') return t('message.voice');
@@ -39,6 +41,8 @@ export function useRealtime(orgId: string | null, userId: string | null) {
 
     const onConnect = () => {
       useChat.getState().setConnection('online');
+      // Calls running in my conversations (the "Join" banner) after load or reconnect.
+      void useCall.getState().loadActive();
       void useChat.getState().syncAfterReconnect().catch(() => undefined);
     };
     const onDisconnect = () => useChat.getState().setConnection('offline');
@@ -61,7 +65,7 @@ export function useRealtime(orgId: string | null, userId: string | null) {
         const sender = s.members[m.senderId]?.name ?? '';
         const conv = s.conversations[m.conversationId];
         const n = new Notification(conv?.type === 'direct' ? sender : `${conv?.name ?? ''} · ${sender}`, {
-          body: previewText(m, t),
+          body: previewText(m, t, userId),
           tag: m.conversationId,
           icon: '/icons/icon-192.png',
         });
@@ -95,6 +99,11 @@ export function useRealtime(orgId: string | null, userId: string | null) {
     socket.on('call:answered', (e) => void useCall.getState().onAnswered(e));
     socket.on('call:ice', (e) => void useCall.getState().onIce({ callId: e.callId, candidate: e.candidate as RTCIceCandidateInit }));
     socket.on('call:ended', (e) => useCall.getState().onEnded(e));
+    socket.on('call:started', (e) => useCall.getState().onStarted(e));
+    socket.on('call:participants', (e) => useCall.getState().onParticipants(e));
+    socket.on('call:recording', (e) => useCall.getState().onRecording(e));
+    socket.on('call:screen', (e) => useCall.getState().onScreen(e));
+    socket.on('org:recording-notice', (n) => useSession.getState().setRecordingNotice(n));
 
     const onVisible = () => {
       const s = useChat.getState();
@@ -123,6 +132,7 @@ export function useRealtime(orgId: string | null, userId: string | null) {
       document.removeEventListener('visibilitychange', onVisible);
       clearInterval(typingTimer);
       useChat.getState().reset();
+      useCall.setState({ active: {} });
     };
   }, [orgId, userId, t]);
 }

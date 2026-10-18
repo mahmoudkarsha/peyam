@@ -213,3 +213,58 @@
     white-space: nowrap;
   }
 }
+
+/* call policies, recording and recordings pages */
+.adm-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 10px 0 0;
+}
+.adm-note svg {
+  flex-shrink: 0;
+  margin-block-start: 2px;
+}
+.adm-tabs {
+  display: inline-flex;
+  margin-block-end: 16px;
+}
+.rec-filters {
+  align-items: flex-end;
+}
+.rec-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 0 1 200px;
+  min-inline-size: 0;
+}
+.adm-toolbar .rec-filter .input,
+.adm-toolbar .rec-filter .select {
+  inline-size: 100%;
+  max-inline-size: none;
+  flex: none;
+}
+.rec-player {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 70vh;
+  background: #000;
+  border-radius: var(--radius-sm);
+}
+.rec-platform-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-block-end: 16px;
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+.rec-platform-banner svg {
+  flex-shrink: 0;
+}
+.rec-access-platform td {
+  background: var(--warning-soft);
+}

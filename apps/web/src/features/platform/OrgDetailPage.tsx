@@ -7,7 +7,19 @@ import type { OrgSettings, OrgSummary } from '@messenger/shared';
 import { Icon } from '@/components/Icon';
 import { Confirm, errorMessage } from '@/components/ui';
 import { toast } from '@/stores/toasts';
-import { ErrorState, Loading, PageHeader, PolicyFields, validUploadMB } from '../admin/shared';
+import {
+  ErrorState,
+  Loading,
+  PageHeader,
+  PolicyFields,
+  RecordingFields,
+  settingsPatch,
+  validCallParticipants,
+  validRetention,
+  validUploadMB,
+  withDefaults,
+} from '../admin/shared';
+import { RecordingsBrowser } from '../recordings/RecordingsBrowser';
 import { platformKeys, updateOrg, type UpdateOrgBody, useOrg } from './api';
 import { DeleteOrgModal } from './DeleteOrgModal';
 
@@ -28,17 +40,26 @@ function useUpdateOrg(org: OrgSummary) {
 function OrgForm({ org }: { org: OrgSummary }) {
   const { t } = useTranslation();
   const [name, setName] = useState(org.name);
-  const [settings, setSettings] = useState<OrgSettings>(org.settings);
+  const initial = withDefaults(org.settings);
+  const [settings, setSettings] = useState<OrgSettings>(initial);
+  const [confirmRecording, setConfirmRecording] = useState(false);
   const update = useUpdateOrg(org);
 
-  const settingsDirty = (Object.keys(org.settings) as (keyof OrgSettings)[]).some((k) => org.settings[k] !== settings[k]);
-  const dirty = name.trim() !== org.name || settingsDirty;
-  const valid = name.trim().length >= 2 && validUploadMB(settings.maxUploadMB);
+  // The platform admin may override every setting, recording included.
+  const patch = settingsPatch(initial, settings, 'all');
+  const dirty = name.trim() !== org.name || Object.keys(patch).length > 0;
+  const validName = name.trim().length >= 2;
+  const validUpload = validUploadMB(settings.maxUploadMB);
+  const validCall = validCallParticipants(settings.maxCallParticipants);
+  const validRet = validRetention(settings.recordingRetentionDays);
+  const valid = validName && validUpload && validCall && validRet;
+  const body = { ...(name.trim() !== org.name ? { name: name.trim() } : {}), ...patch };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!dirty || !valid) return;
-    update.mutate({ ...(name.trim() !== org.name ? { name: name.trim() } : {}), ...settings });
+    if (patch.recordCalls === true) setConfirmRecording(true);
+    else update.mutate(body);
   };
 
   return (
@@ -56,9 +77,18 @@ function OrgForm({ org }: { org: OrgSummary }) {
       </div>
       <h2 style={{ fontSize: 16, margin: '18px 0 0' }}>{t('admin.settings.policies')}</h2>
       <PolicyFields value={settings} onChange={(p) => setSettings((s) => ({ ...s, ...p }))} />
+      <h2 style={{ fontSize: 16, margin: '18px 0 0' }}>{t('admin.recording.title')}</h2>
+      <p className="hint">{t('platform.org.recordingOverride')}</p>
+      <RecordingFields value={settings} onChange={(p) => setSettings((s) => ({ ...s, ...p }))} />
       {!valid && (
         <p className="error-text">
-          {name.trim().length < 2 ? t('platform.orgs.invalid.name') : t('admin.settings.maxUploadInvalid')}
+          {!validName
+            ? t('platform.orgs.invalid.name')
+            : !validUpload
+              ? t('admin.settings.maxUploadInvalid')
+              : !validCall
+                ? t('admin.settings.maxCallParticipantsInvalid')
+                : t('admin.recording.retentionInvalid')}
         </p>
       )}
       <div className="modal-actions">
@@ -68,7 +98,7 @@ function OrgForm({ org }: { org: OrgSummary }) {
           disabled={!dirty}
           onClick={() => {
             setName(org.name);
-            setSettings(org.settings);
+            setSettings(initial);
           }}
         >
           {t('common.discard')}
@@ -77,6 +107,15 @@ function OrgForm({ org }: { org: OrgSummary }) {
           {t('common.save')}
         </button>
       </div>
+      {confirmRecording && (
+        <Confirm
+          title={t('admin.recording.confirmTitle')}
+          body={t('admin.recording.confirmBody')}
+          confirmLabel={t('admin.recording.confirmButton')}
+          onConfirm={() => update.mutateAsync(body).then(() => undefined, () => undefined)}
+          onClose={() => setConfirmRecording(false)}
+        />
+      )}
     </form>
   );
 }
@@ -135,10 +174,25 @@ function StatusSection({ org }: { org: OrgSummary }) {
   );
 }
 
+/** Recordings of one org, opened by the platform admin (support and legal requests). */
+function OrgRecordings({ orgId }: { orgId: string }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <div className="rec-platform-banner" role="note">
+        <Icon name="shield" size={18} />
+        <span>{t('platform.org.recordingsBanner')}</span>
+      </div>
+      <RecordingsBrowser scope={{ kind: 'platform', orgId }} />
+    </>
+  );
+}
+
 export function OrgDetailPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams();
   const org = useOrg(id);
+  const [tab, setTab] = useState<'settings' | 'recordings'>('settings');
 
   return (
     <>
@@ -168,8 +222,22 @@ export function OrgDetailPage() {
             <span dir="ltr">{org.data.slug}</span> · {t('platform.orgs.memberCount', { count: org.data.memberCount })} ·{' '}
             {t('platform.org.createdOn', { date: dayjs(org.data.createdAt).format('YYYY-MM-DD') })}
           </p>
-          <OrgForm key={JSON.stringify([org.data.name, org.data.settings])} org={org.data} />
-          <StatusSection org={org.data} />
+          <div className="segmented adm-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={tab === 'settings'} className={tab === 'settings' ? 'active' : ''} onClick={() => setTab('settings')}>
+              {t('platform.org.tabSettings')}
+            </button>
+            <button type="button" role="tab" aria-selected={tab === 'recordings'} className={tab === 'recordings' ? 'active' : ''} onClick={() => setTab('recordings')}>
+              {t('platform.org.tabRecordings')}
+            </button>
+          </div>
+          {tab === 'settings' ? (
+            <>
+              <OrgForm key={JSON.stringify([org.data.name, org.data.settings])} org={org.data} />
+              <StatusSection org={org.data} />
+            </>
+          ) : (
+            <OrgRecordings orgId={org.data.id} />
+          )}
         </>
       )}
     </>

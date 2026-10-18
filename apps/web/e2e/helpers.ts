@@ -84,3 +84,32 @@ export async function newPage(browser: Browser) {
   const ctx = await browser.newContext();
   return { ctx, page: await ctx.newPage() };
 }
+
+/** Invites and registers one more member of the seeded org (via the API). */
+export async function addMember(owner: Http, orgId: string, name: string) {
+  const email = `m-${rand()}-${Date.now()}@example.com`;
+  const since = Date.now();
+  await owner.req('POST', '/api/auth/organization/invite-member', { email, role: 'member', organizationId: orgId });
+  const inviteToken = (await linkFor(email, '/invite/', since)).split('/invite/')[1]!;
+  const http = new Http();
+  const reg = await http.req('POST', `/api/invitations/${inviteToken}/register`, { name, password: PW });
+  expect(reg.status).toBe(201);
+  const me = (await http.req('GET', '/api/me')).data;
+  return { email, http, me, id: me.user.id as string };
+}
+
+/** Creates a group owned by `owner` with the given members (via the API). */
+export async function createGroup(owner: Http, name: string, memberIds: string[]) {
+  const res = await owner.req('POST', '/api/conversations/groups', { type: 'group', name, memberIds });
+  expect(res.status).toBe(201);
+  return res.data as { id: string };
+}
+
+/** Acknowledges the org call-recording notice if it is showing. */
+export async function ackRecordingNotice(page: Page) {
+  const btn = page.locator('[data-action="ack-recording-notice"]');
+  if (await btn.isVisible().catch(() => false)) {
+    await btn.click();
+    await expect(page.locator('.recording-notice')).toBeHidden();
+  }
+}

@@ -1,4 +1,4 @@
-import type { MemberProfile, OrgSettings } from '@messenger/shared';
+import type { MemberProfile, OrgSettings, RecordingNotice } from '@messenger/shared';
 
 /** Response of GET /api/me. */
 export interface Me {
@@ -20,5 +20,7 @@ export interface Me {
     settings: OrgSettings & { suspended: boolean };
     profile: MemberProfile;
     permissions: { isOrgAdmin: boolean; isOwner: boolean; canCreateGroups: boolean };
+    /** Set until the member acknowledges the current call-recording setting. */
+    recordingNotice?: RecordingNotice | null;
   } | null;
 }
