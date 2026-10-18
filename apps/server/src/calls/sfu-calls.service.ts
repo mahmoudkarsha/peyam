@@ -558,6 +558,13 @@ export class SfuCallsService {
     if (!(await this.records.claimRecording(call.orgId, call.callId, key))) return;
     try {
       const egressId = await this.livekit.startRecording(call.room, key);
+      // LiveKit holds the request until an Egress node has capacity. If the call ended meanwhile,
+      // stop at once: otherwise Egress recreates the room and records nothing.
+      if (!(await this.redis.exists(callKeys.call(call.callId)))) {
+        await this.livekit.stopRecording(egressId);
+        await this.recordingFailed(call.orgId, call.callId, call.conversationId, 'call ended before the recorder started (no Egress capacity)');
+        return;
+      }
       await this.redis.hset(callKeys.call(call.callId), 'egressId', egressId);
       await this.records.setRecording(call.orgId, call.callId, { egressId });
       this.realtime.toConversation(call.conversationId, 'call:recording', { callId: call.callId, active: true });
@@ -569,7 +576,10 @@ export class SfuCallsService {
   /** Marks the recording failed, tells the participants and queues the owner notification. The call goes on. */
   async recordingFailed(orgId: string, callId: string, conversationId: string, error: string) {
     this.logger.error(`recording of call ${callId} (org ${orgId}) failed: ${error}`);
-    await this.redis.hset(callKeys.call(callId), 'egressId', 'failed').catch(() => undefined);
+    // Only while the call is live: hset on an ended call would recreate its key without a TTL.
+    if (await this.redis.exists(callKeys.call(callId))) {
+      await this.redis.hset(callKeys.call(callId), 'egressId', 'failed').catch(() => undefined);
+    }
     await this.records.setRecording(orgId, callId, { status: 'failed', error: error.slice(0, 500), endedAt: new Date() });
     this.realtime.toConversation(conversationId, 'call:recording', { callId, active: false });
     const job: RecordingFailedJob = { orgId, callId, conversationId, error: error.slice(0, 500) };

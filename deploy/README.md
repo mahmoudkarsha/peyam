@@ -83,7 +83,7 @@ docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d ap
 
 ### Local development
 
-`deploy/docker-compose.dev.yml` runs `livekit` in `--dev` mode (keys `devkey`/`secret`, config in `deploy/livekit/livekit.dev.yaml`, webhooks to the api on `host.docker.internal:3000`). Egress is opt-in: `--profile recording up -d egress`, with `EGRESS_ENABLED=true` and `EGRESS_S3_ENDPOINT=http://s3:8333` in `.env`. For Egress (or phones on your LAN) to reach the media port, set `LIVEKIT_NODE_IP` to this machine's LAN IP.
+`deploy/docker-compose.dev.yml` runs `livekit` in `--dev` mode (keys `devkey`/`secret`, config in `deploy/livekit/livekit.dev.yaml`, webhooks to the api on `host.docker.internal:3000`). Egress is opt-in: `--profile recording up -d egress`, with `EGRESS_ENABLED=true` and `EGRESS_S3_ENDPOINT=http://s3:8333` in `.env`. LiveKit advertises its container IP (for Egress) and a loopback candidate (for browsers on this machine), so recording works locally without extra settings. To test with phones on your LAN, add `'--node-ip', '<LAN IP>'` to the `livekit` command; on Docker Desktop, Egress can't reach that address, so local recording stops working while it is set.
 
 ## 4. Scale
 

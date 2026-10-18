@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { ackRecordingNotice, addMember, createGroup, newPage, PW, seedOrg, signIn } from './helpers';
+import { ackRecordingNotice, addMember, ADMIN, createGroup, Http, newPage, PW, seedOrg, signIn, WEB } from './helpers';
 
 /**
  * Group calls (LiveKit SFU), moderation, screen sharing on both paths and the recording notice.
@@ -225,6 +225,10 @@ test('recording notice: live modal, notice at sign-in, and a recorded 1:1 call',
   await ackRecordingNotice(owner.page);
   await owner.page.goto(`/c/${conv.data.id}`);
   await member.page.goto(`/c/${conv.data.id}`);
+  // The callee's socket must be connected before the ring, which is not replayed.
+  await expect(owner.page.locator('.chat-header')).toBeVisible();
+  await expect(member.page.locator('.chat-header')).toBeVisible();
+  await owner.page.waitForTimeout(500);
   await expect(owner.page.locator('.chat-header [data-call="voice"]')).toHaveAttribute('title', /recorded/i);
   await owner.page.locator('.chat-header [data-call="voice"]').click();
   const refused = await callOrError(owner.page, '.call-overlay[data-mode="sfu"]');
@@ -236,8 +240,76 @@ test('recording notice: live modal, notice at sign-in, and a recorded 1:1 call',
     await owner.page.locator('.call-btn.hangup').click();
     await expect(member.page.locator('.call-overlay')).toBeHidden({ timeout: 15_000 });
   } else {
-    test.info().annotations.push({ type: 'skipped-part', description: `recorded call: ${refused}` });
+    // Recording is on, so Egress and LiveKit are deployed: a refused call is a real failure.
+    expect(refused, 'recorded call was refused').toBeNull();
   }
+
+  await seed.owner.req('PATCH', '/api/org/settings', { recordCalls: false });
+  await owner.ctx.close();
+  await member.ctx.close();
+});
+
+/** GET through the web origin with an Http client's cookies, returning the raw response. */
+async function rawGet(http: Http, path: string, headers: Record<string, string> = {}) {
+  return fetch(WEB + path, {
+    headers: { origin: WEB, cookie: [...http.cookies].map(([k, v]) => `${k}=${v}`).join('; '), ...headers },
+  });
+}
+
+test('a recorded call is stored as mp4 and only the owner and platform admin can open it', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const seed = await seedOrg();
+  const conv = await seed.owner.req('POST', '/api/conversations/direct', { userId: seed.memberMe.user.id });
+  const on = await seed.owner.req('PATCH', '/api/org/settings', { recordCalls: true });
+  test.skip(on.status >= 400 && /RECORDING_UNAVAILABLE/.test(JSON.stringify(on.data ?? '')), 'Egress not deployed');
+  expect(on.status).toBe(200);
+
+  const owner = await newPage(browser);
+  const member = await newPage(browser);
+  await signIn(owner.page, seed.ownerEmail, PW);
+  await signIn(member.page, seed.memberEmail, PW);
+  await ackRecordingNotice(owner.page);
+  await ackRecordingNotice(member.page);
+  await owner.page.goto(`/c/${conv.data.id}`);
+  await member.page.goto(`/c/${conv.data.id}`);
+  // The callee's socket must be connected before the ring, which is not replayed.
+  await expect(owner.page.locator('.chat-header')).toBeVisible();
+  await expect(member.page.locator('.chat-header')).toBeVisible();
+  await owner.page.waitForTimeout(500);
+  await owner.page.locator('.chat-header [data-call="video"]').click();
+  expect(await callOrError(owner.page, '.call-overlay[data-mode="sfu"]')).toBeNull();
+  await member.page.locator('.call-btn.accept').click();
+  await expect(owner.page.locator('.rec-indicator')).toBeVisible({ timeout: 45_000 });
+  await owner.page.waitForTimeout(10_000);
+  await owner.page.locator('.call-btn.hangup').click();
+  await expect(member.page.locator('.call-overlay')).toBeHidden({ timeout: 15_000 });
+
+  // Egress uploads, then the worker finalizes the recording.
+  let rec: { callId: string; status: string } | undefined;
+  await expect
+    .poll(
+      async () => {
+        rec = (await seed.owner.req('GET', '/api/org/recordings')).data?.items?.[0];
+        return rec?.status;
+      },
+      { timeout: 60_000, intervals: [2_000] },
+    )
+    .toBe('ready');
+
+  const file = await rawGet(seed.owner, `/api/org/recordings/${rec!.callId}/file`, { range: 'bytes=0-15' });
+  expect(file.status).toBe(206);
+  expect(file.headers.get('content-type')).toBe('video/mp4');
+  expect(Buffer.from(await file.arrayBuffer()).subarray(4, 8).toString()).toBe('ftyp');
+
+  // Participants can't open it; the platform admin can, and both accesses are logged.
+  expect((await rawGet(seed.member, `/api/org/recordings/${rec!.callId}/file`)).status).toBe(403);
+  const admin = new Http();
+  await admin.req('POST', '/api/auth/sign-in/email', ADMIN);
+  const pf = await rawGet(admin, `/api/platform/orgs/${seed.org.id}/recordings/${rec!.callId}/file`, { range: 'bytes=0-15' });
+  expect(pf.status).toBe(206);
+  const log = await seed.owner.req('GET', `/api/org/recordings/access-log?callId=${rec!.callId}`);
+  const kinds = (log.data as { actorKind: string }[]).map((e) => e.actorKind);
+  expect(kinds).toEqual(expect.arrayContaining(['owner', 'platform-admin']));
 
   await seed.owner.req('PATCH', '/api/org/settings', { recordCalls: false });
   await owner.ctx.close();

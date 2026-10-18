@@ -46,11 +46,13 @@ services:
     ports: ['8025:8025', '1025:1025']
 
   # SFU for group calls, recorded calls and moderation (dev keys devkey/secret).
-  # Browsers on this machine reach it at ws://localhost:7880. For Egress or other devices,
-  # set LIVEKIT_NODE_IP to this machine's LAN IP.
+  # Browsers on this machine reach it at ws://localhost:7880.
   livekit:
     image: livekit/livekit-server:v1.13.7
-    command: ['--dev', '--config', '/etc/livekit.yaml', '--node-ip', '${LIVEKIT_NODE_IP:-127.0.0.1}']
+    # No --node-ip: LiveKit advertises its container IP (reachable by Egress) plus a loopback
+    # candidate (browsers on this machine). For phones on the LAN, append '--node-ip', '<LAN IP>'
+    # (Egress then can't reach the media port on Docker Desktop, so recording stops working).
+    command: ['--dev', '--config', '/etc/livekit.yaml']
     ports: ['7880:7880', '7881:7881', '7882:7882/udp']
     volumes: ['./livekit/livekit.dev.yaml:/etc/livekit.yaml:ro']
     extra_hosts: ['host.docker.internal:host-gateway']

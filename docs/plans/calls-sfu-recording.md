@@ -1,6 +1,6 @@
 # Plan: group calls, server-routed calls, recording and screen sharing
 
-Status (2026-10-18): **phases 1–5 implemented.** Not yet verified: a real Egress recording, the Android build (needs SDK Platform 37) and on-device tests; phase 6 is open. Follows the "Group calls" open follow-up in `Plan.md`.
+Status (2026-10-18): **phases 1–5 implemented.** Real Egress recording verified locally (2026-10-18). Not yet verified: the Android build (needs SDK Platform 37) and on-device tests; phase 6 is open. Follows the "Group calls" open follow-up in `Plan.md`.
 Items marked 🅳 are defaults I picked; tell me if you want them changed.
 
 ## Goal

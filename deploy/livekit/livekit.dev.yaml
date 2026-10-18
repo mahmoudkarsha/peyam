@@ -8,7 +8,9 @@ rtc:
   # One UDP port for all WebRTC traffic (UDP mux): easy to publish from Docker.
   udp_port: 7882
   use_external_ip: false
-  # node_ip comes from --node-ip (LIVEKIT_NODE_IP, default 127.0.0.1 = browsers on this machine)
+  # Advertise 127.0.0.1 too, so browsers on this machine reach the published port while Egress
+  # (same Docker network) uses the container IP.
+  enable_loopback_candidate: true
 keys:
   # Must match LIVEKIT_API_KEY / LIVEKIT_API_SECRET in .env
   devkey: secret
