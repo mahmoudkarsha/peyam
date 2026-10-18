@@ -5,17 +5,60 @@ int _i(dynamic v) => v is int ? v : int.tryParse('${v ?? 0}') ?? 0;
 DateTime? _d(dynamic v) => v == null ? null : DateTime.tryParse(v.toString())?.toLocal();
 
 class OrgSettings {
-  OrgSettings({required this.singleDevice, required this.maxUploadMB, required this.allowCalls, required this.allowVideo});
+  OrgSettings({
+    required this.singleDevice,
+    required this.maxUploadMB,
+    required this.allowCalls,
+    required this.allowVideo,
+    this.allowGroupCalls = true,
+    this.allowScreenShare = true,
+    this.maxCallParticipants = 50,
+    this.recordCalls = false,
+    this.recordCallsChangedAt,
+  });
   factory OrgSettings.fromJson(Map<String, dynamic> j) => OrgSettings(
         singleDevice: j['singleDevice'] == true,
         maxUploadMB: _i(j['maxUploadMB']),
         allowCalls: j['allowCalls'] != false,
         allowVideo: j['allowVideo'] != false,
+        // Older servers omit the call settings: treat them as their defaults.
+        allowGroupCalls: j['allowGroupCalls'] != false,
+        allowScreenShare: j['allowScreenShare'] != false,
+        maxCallParticipants: j['maxCallParticipants'] == null ? 50 : _i(j['maxCallParticipants']),
+        recordCalls: j['recordCalls'] == true,
+        recordCallsChangedAt: _s(j['recordCallsChangedAt']),
       );
   final bool singleDevice;
   final int maxUploadMB;
   final bool allowCalls;
   final bool allowVideo;
+  final bool allowGroupCalls;
+  final bool allowScreenShare;
+  final int maxCallParticipants;
+
+  /// Every call in the org is recorded (and so goes through the SFU).
+  final bool recordCalls;
+  final String? recordCallsChangedAt;
+}
+
+/// The org's call-recording notice the member has not acknowledged yet
+/// (`me.active.recordingNotice`, the `org:recording-notice` event, or a `recording-notice` push).
+class RecordingNotice {
+  const RecordingNotice({required this.recordCalls, required this.changedAt});
+  static RecordingNotice? fromJson(dynamic j) {
+    if (j is! Map || j['changedAt'] == null) return null;
+    return RecordingNotice(recordCalls: j['recordCalls'] == true || j['recordCalls'] == '1', changedAt: j['changedAt'].toString());
+  }
+
+  final bool recordCalls;
+
+  /// ISO time as the server sent it (echoed back unchanged on acknowledge).
+  final String changedAt;
+
+  @override
+  bool operator ==(Object other) => other is RecordingNotice && other.recordCalls == recordCalls && other.changedAt == changedAt;
+  @override
+  int get hashCode => Object.hash(recordCalls, changedAt);
 }
 
 class MemberProfile {
@@ -48,7 +91,17 @@ class Membership {
 }
 
 class ActiveOrg {
-  ActiveOrg({required this.id, required this.name, required this.role, required this.settings, required this.profile, required this.isOrgAdmin, required this.canCreateGroups});
+  ActiveOrg({
+    required this.id,
+    required this.name,
+    required this.role,
+    required this.settings,
+    required this.profile,
+    required this.isOrgAdmin,
+    required this.canCreateGroups,
+    this.isOwner = false,
+    this.recordingNotice,
+  });
   final String id;
   final String name;
   final String role;
@@ -56,6 +109,8 @@ class ActiveOrg {
   final MemberProfile profile;
   final bool isOrgAdmin;
   final bool canCreateGroups;
+  final bool isOwner;
+  final RecordingNotice? recordingNotice;
 }
 
 class Me {
@@ -83,6 +138,8 @@ class Me {
               profile: MemberProfile.fromJson(a['profile'] as Map<String, dynamic>),
               isOrgAdmin: perms['isOrgAdmin'] == true,
               canCreateGroups: perms['canCreateGroups'] == true,
+              isOwner: perms['isOwner'] == true,
+              recordingNotice: RecordingNotice.fromJson(a['recordingNotice']),
             ),
     );
   }
@@ -107,6 +164,31 @@ class FileRef {
   final int size;
 }
 
+/// Payload of a `call` message. It never links to a recording.
+class CallSummary {
+  const CallSummary({required this.callId, required this.mode, required this.video, required this.status, required this.durationSec, required this.recorded});
+  static CallSummary? fromJson(dynamic j) {
+    if (j is! Map) return null;
+    return CallSummary(
+      callId: j['callId']?.toString() ?? '',
+      mode: j['mode']?.toString() ?? 'p2p',
+      video: j['video'] == true,
+      status: j['status']?.toString() ?? 'ended',
+      durationSec: _i(j['durationSec']),
+      recorded: j['recorded'] == true,
+    );
+  }
+
+  final String callId;
+  final String mode; // p2p | sfu
+  final bool video;
+  final String status; // missed | ended
+  final int durationSec;
+  final bool recorded;
+
+  bool get missed => status == 'missed';
+}
+
 class ReplyRef {
   ReplyRef({required this.id, required this.senderId, required this.type, this.text});
   factory ReplyRef.fromJson(Map<String, dynamic> j) =>
@@ -127,6 +209,7 @@ class Message {
     required this.type,
     this.text,
     this.file,
+    this.call,
     this.replyTo,
     required this.createdAt,
     required this.updatedAt,
@@ -143,6 +226,7 @@ class Message {
         type: j['type'].toString(),
         text: _s(j['text']),
         file: j['file'] == null ? null : FileRef.fromJson(j['file'] as Map<String, dynamic>),
+        call: CallSummary.fromJson(j['call']),
         replyTo: j['replyTo'] == null ? null : ReplyRef.fromJson(j['replyTo'] as Map<String, dynamic>),
         createdAt: _d(j['createdAt']) ?? DateTime.now(),
         updatedAt: _d(j['updatedAt']) ?? DateTime.now(),
@@ -158,6 +242,9 @@ class Message {
   final String type;
   final String? text;
   final FileRef? file;
+
+  /// Set only on `call` messages (the conversation's call log).
+  final CallSummary? call;
   final ReplyRef? replyTo;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -298,3 +385,86 @@ class Contact {
   final String handle;
   final String name;
 }
+
+// ---------------------------------------------------------------------------
+// Calls
+// ---------------------------------------------------------------------------
+
+/// Sent in the socket handshake (`auth.callProtocol`): this app speaks SFU calls and
+/// P2P screen sharing. Mirrors CALL_PROTOCOL_VERSION in packages/shared.
+const callProtocolVersion = 2;
+
+class SfuJoinInfo {
+  const SfuJoinInfo({required this.url, required this.token});
+  final String url;
+  final String token;
+}
+
+/// Ack of `call:start` / `call:join` and the body of `POST /api/calls/:id/join`.
+class CallJoinResponse {
+  const CallJoinResponse({required this.callId, required this.conversationId, required this.mode, required this.video, required this.recorded, this.sfu});
+  factory CallJoinResponse.fromJson(Map<String, dynamic> j) {
+    final sfu = j['sfu'];
+    return CallJoinResponse(
+      callId: j['callId']?.toString() ?? '',
+      conversationId: j['conversationId']?.toString() ?? '',
+      mode: j['mode']?.toString() == 'sfu' ? 'sfu' : 'p2p',
+      video: j['video'] == true,
+      recorded: j['recorded'] == true,
+      sfu: sfu is Map && sfu['url'] != null && sfu['token'] != null ? SfuJoinInfo(url: sfu['url'].toString(), token: sfu['token'].toString()) : null,
+    );
+  }
+
+  /// Empty for a p2p start: the call id then comes from `call:invite`.
+  final String callId;
+  final String conversationId;
+  final String mode; // p2p | sfu
+  final bool video;
+  final bool recorded;
+  final SfuJoinInfo? sfu;
+
+  bool get isSfu => mode == 'sfu';
+}
+
+/// An SFU call running in one of my conversations (`GET /api/calls/active`, `call:started`):
+/// drives the "Join" banner.
+class ActiveCall {
+  const ActiveCall({
+    required this.callId,
+    required this.conversationId,
+    this.startedBy = '',
+    this.video = false,
+    this.recorded = false,
+    this.participantIds = const [],
+    this.screenSharerId,
+  });
+  factory ActiveCall.fromJson(Map<String, dynamic> j) => ActiveCall(
+        callId: j['callId'].toString(),
+        conversationId: j['conversationId'].toString(),
+        startedBy: j['startedBy']?.toString() ?? '',
+        video: j['video'] == true,
+        recorded: j['recorded'] == true,
+        participantIds: ((j['participantIds'] as List?) ?? const []).map((e) => e.toString()).toList(),
+        screenSharerId: _s(j['screenSharerId']),
+      );
+
+  final String callId;
+  final String conversationId;
+  final String startedBy;
+  final bool video;
+  final bool recorded;
+  final List<String> participantIds;
+  final String? screenSharerId;
+
+  ActiveCall copyWith({String? callId, bool? recorded, List<String>? participantIds, Object? screenSharerId = _keep}) => ActiveCall(
+        callId: callId ?? this.callId,
+        conversationId: conversationId,
+        startedBy: startedBy,
+        video: video,
+        recorded: recorded ?? this.recorded,
+        participantIds: participantIds ?? this.participantIds,
+        screenSharerId: identical(screenSharerId, _keep) ? this.screenSharerId : screenSharerId as String?,
+      );
+}
+
+const Object _keep = Object();

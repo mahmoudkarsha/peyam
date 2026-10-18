@@ -1,6 +1,6 @@
 # Messenger mobile (Flutter)
 
-Android and iOS app for Messenger members: sign-in, invitations, an org switcher, chats, groups, channels, files, voice notes, replies, receipts, typing, presence, 1:1 voice/video calls (WebRTC with a native incoming-call screen), profile, and 4 languages (Kurmanji, Arabic RTL, Turkish, English).
+Android and iOS app for Messenger members: sign-in, invitations, an org switcher, chats, groups, channels, files, voice notes, replies, receipts, typing, presence, voice/video calls (1:1 peer-to-peer WebRTC, group and recorded calls through LiveKit, a native incoming-call screen, screen sharing from Android), profile, and 4 languages (Kurmanji, Arabic RTL, Turkish, English).
 
 Admin consoles stay on the web (`/admin`, `/platform`).
 
@@ -41,7 +41,18 @@ Push is built in but **off until configured**. The app and server run without Fi
 With that in place:
 - Members who are offline get message notifications.
 - Calls send a high-priority data push. On Android this shows the native full-screen incoming-call UI. When accepted, the app fetches the offer from `GET /api/calls/pending` and answers.
+- SFU calls (groups up to 16 members, and every call while the org records calls) ring with type `sfu-call`; answering from the native UI joins through `POST /api/calls/:id/join`. Bigger groups send a normal `call-started` notification that opens the chat (with its "Join" banner).
+- When an owner turns call recording on or off, members get a `recording-notice` push; tapping it opens the notice they must acknowledge.
 - **iOS:** ringing calls while the app is killed requires Apple PushKit (VoIP push). That needs an APNs VoIP certificate and is a follow-up. Until then, iOS users get a regular notification and the call rings once the app is open.
+
+## Calls
+
+The server picks the media path for every call (`call:start`): peer-to-peer WebRTC for unrecorded 1:1 calls, LiveKit (`livekit_client`) for group calls and recorded calls. The app sends `auth.callProtocol: 2` in the socket handshake so the server knows it can join SFU calls.
+
+- Recorded calls show a "This call is recorded" notice before any media is published, and a Recording badge for the whole call.
+- **Screen sharing:** watching works on Android and iOS. Sharing works on Android (MediaProjection, with the `CallService` foreground service of type `mediaProjection`). iOS sharing needs a Broadcast Upload Extension and is not built yet, so the Share button is hidden on iOS.
+- **Background:** on Android a foreground service (`phoneCall|microphone|camera|mediaProjection`, see `android/.../CallService.kt`) keeps long calls alive; on iOS the `audio` and `voip` background modes are enabled.
+- Recordings themselves are not shown in the app (only the org owner and the platform admin can open them, on the web).
 
 ## iOS builds
 
@@ -54,5 +65,5 @@ These need macOS with Xcode:
 
 ```bash
 flutter analyze
-flutter test                 # unit tests (translations, plural rules, config)
+flutter test                 # unit and widget tests (translations, plural rules, config, call models and path selection, call UI)
 ```

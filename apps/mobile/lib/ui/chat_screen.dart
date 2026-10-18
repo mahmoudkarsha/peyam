@@ -66,6 +66,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final presence = ref.watch(chatProvider.select((s) => peer == null ? null : s.presence[peer]));
     final typing = ref.watch(chatProvider.select((s) => s.typing[conv.id]?.keys.toList() ?? const <String>[]));
     final callIdle = ref.watch(callProvider.select((s) => s.status == CallStatus.idle));
+    final myCallId = ref.watch(callProvider.select((s) => s.callId));
+    final activeCall = ref.watch(callProvider.select((s) => s.active[widget.conversationId]));
     final title = conversationTitle(conv, me, members, t);
 
     String status;
@@ -80,7 +82,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       status = t(conv.type == 'channel' ? 'chat.subscribers' : 'chat.members', {'count': conv.memberCount});
     }
 
-    final canCall = conv.isDirect && settings.allowCalls && peer != null && callIdle;
+    // No calls in channels; group calls need allowGroupCalls.
+    final callsShown = settings.allowCalls && (conv.isDirect || (conv.type == 'group' && settings.allowGroupCalls));
+    final canCall = callsShown && (!conv.isDirect || peer != null) && callIdle;
+    final group = conv.type == 'group';
+    final recordedHint = settings.recordCalls ? ' · ${t('call.recordedHint')}' : '';
+    final showJoinBanner = group && activeCall != null && activeCall.callId != myCallId;
+    void call(bool video) => ref.read(callProvider.notifier).start(conv.id, video);
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
@@ -98,22 +106,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ]),
         ),
         actions: [
-          if (conv.isDirect) ...[
+          if (callsShown) ...[
             IconButton(
-              tooltip: t('call.voice'),
-              onPressed: canCall ? () => ref.read(callProvider.notifier).start(conv.id, peer, false) : null,
+              key: const Key('call-voice'),
+              tooltip: t(group ? 'call.groupVoice' : 'call.voice') + recordedHint,
+              onPressed: canCall ? () => call(false) : null,
               icon: const Icon(Icons.call_outlined),
             ),
             if (settings.allowVideo)
               IconButton(
-                tooltip: t('call.video'),
-                onPressed: canCall ? () => ref.read(callProvider.notifier).start(conv.id, peer, true) : null,
+                key: const Key('call-video'),
+                tooltip: t(group ? 'call.groupVideo' : 'call.video') + recordedHint,
+                onPressed: canCall ? () => call(true) : null,
                 icon: const Icon(Icons.videocam_outlined),
               ),
           ],
         ],
       ),
       body: Column(children: [
+        if (showJoinBanner) JoinCallBanner(call: activeCall, recordCalls: settings.recordCalls, enabled: callIdle),
         Expanded(child: _MessageList(conv: conv, scroll: _scroll, onReply: (m) => setState(() {
           _editing = null;
           _replyTo = m;
@@ -184,7 +195,12 @@ class _MessageList extends ConsumerWidget {
       final day = DateTime(m.createdAt.year, m.createdAt.month, m.createdAt.day);
       final newDay = prevDay == null || day != prevDay;
       if (newDay) rows.add(_DayRow(day));
-      final grouped = !newDay && prev != null && prev.senderId == m.senderId && m.createdAt.difference(prev.createdAt).inMinutes < 5;
+      final grouped = !newDay &&
+          prev != null &&
+          prev.senderId == m.senderId &&
+          prev.type != 'system' &&
+          prev.type != 'call' &&
+          m.createdAt.difference(prev.createdAt).inMinutes < 5;
       rows.add(_MsgRow(m, grouped));
       prevDay = day;
       prev = m;
@@ -223,6 +239,7 @@ class _MessageList extends ConsumerWidget {
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ),
             ),
+          _MsgRow(:final m) when m.type == 'call' => CallLogBubble(m: m, isMe: m.senderId == me),
           _MsgRow(:final m, :final grouped) => MessageBubble(
               m: m,
               conv: conv,
@@ -377,6 +394,90 @@ class MessageBubble extends ConsumerWidget {
               },
             ),
         ]),
+      ),
+    );
+  }
+}
+
+/// "Join" banner for an SFU call running in a group.
+class JoinCallBanner extends ConsumerWidget {
+  const JoinCallBanner({super.key, required this.call, required this.recordCalls, required this.enabled});
+  final ActiveCall call;
+  final bool recordCalls;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(tProvider);
+    final scheme = Theme.of(context).colorScheme;
+    final details = [
+      t('call.participants', {'count': call.participantIds.length}),
+      if (call.recorded || recordCalls) t('call.recordedHint'),
+    ].join(' · ');
+    return Material(
+      color: scheme.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 10, 8),
+        child: Row(children: [
+          Icon(call.video ? Icons.videocam_outlined : Icons.call_outlined, color: scheme.onPrimaryContainer),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(t('call.inProgress'), style: TextStyle(fontWeight: FontWeight.w600, color: scheme.onPrimaryContainer)),
+              Text(details, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: scheme.onPrimaryContainer)),
+            ]),
+          ),
+          FilledButton(
+            key: const Key('join-call'),
+            onPressed: enabled ? () => ref.read(callProvider.notifier).join(call.callId, conversationId: call.conversationId) : null,
+            child: Text(t('call.join')),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A `call` message: the conversation's call log (missed / ended with duration / recorded).
+class CallLogBubble extends ConsumerWidget {
+  const CallLogBubble({super.key, required this.m, required this.isMe});
+  final Message m;
+  final bool isMe;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(tProvider);
+    final scheme = Theme.of(context).colorScheme;
+    final call = m.call;
+    final missed = call?.missed ?? false;
+    final color = missed ? scheme.error : scheme.onSurfaceVariant;
+    return Padding(
+      key: ValueKey('call-log-${m.id}'),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: scheme.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: missed ? scheme.error.withValues(alpha: 0.5) : scheme.outlineVariant),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(missed ? Icons.phone_missed_outlined : (call?.video == true ? Icons.videocam_outlined : Icons.call_outlined), size: 16, color: color),
+            const SizedBox(width: 6),
+            Flexible(child: Text(call != null ? callLabel(call, isMe, t) : t('call.title'), style: TextStyle(fontSize: 13, color: color))),
+            if (call?.recorded == true) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(color: Ledger.warning600.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(8)),
+                child: Text(t('call.log.recorded'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Ledger.warning600)),
+              ),
+            ],
+            const SizedBox(width: 6),
+            Text(DateFormat.Hm().format(m.createdAt), style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+          ]),
+        ),
       ),
     );
   }

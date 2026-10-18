@@ -138,7 +138,20 @@ class ChatController extends Notifier<ChatState> {
       unawaited(ref.read(sessionProvider.notifier).forceLogout(_map(d)['reason']?.toString() ?? 'revoked'));
     });
     s.on('org:settings', (_) => unawaited(ref.read(sessionProvider.notifier).reload().catchError((_) {})));
-    for (final ev in ['call:incoming', 'call:answered', 'call:ice', 'call:ended']) {
+    s.on('org:recording-notice', (d) {
+      final n = RecordingNotice.fromJson(d);
+      if (n != null) ref.read(recordingNoticeProvider.notifier).show(n);
+    });
+    for (final ev in const [
+      'call:incoming',
+      'call:answered',
+      'call:ice',
+      'call:ended',
+      'call:started',
+      'call:participants',
+      'call:recording',
+      'call:screen',
+    ]) {
       s.on(ev, (d) => callEvents.add((ev, _map(d))));
     }
     s.connect();

@@ -11,7 +11,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../state/calls.dart';
 import '../state/session.dart';
 
-/// Shows the native incoming-call UI for a `call` data push.
+/// Push data types (apps/server/src/worker/processors.ts):
+/// - `call`: 1:1 P2P ring; `sfu-call`: SFU ring (1:1 recorded calls and small groups);
+///   `call-ended`: stop ringing. These show/close the native incoming-call UI.
+/// - `call-started`: a big group started a call (normal notification; tap opens the chat).
+/// - `message`: tap opens the chat. `recording-notice`: tap opens the recording notice.
+bool isRingPush(Map<String, dynamic> data) => data['type'] == 'call' || data['type'] == 'sfu-call';
+
+/// Shows the native incoming-call UI for a `call` / `sfu-call` data push.
 Future<void> showIncomingCall(Map<String, dynamic> data) async {
   await FlutterCallkitIncoming.showCallkitIncoming(CallKitParams(
     id: data['callId'].toString(),
@@ -40,7 +47,7 @@ Future<void> showIncomingCall(Map<String, dynamic> data) async {
 Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
   final data = message.data;
-  if (data['type'] == 'call') await showIncomingCall(data);
+  if (isRingPush(data)) await showIncomingCall(data);
   if (data['type'] == 'call-ended') await FlutterCallkitIncoming.endCall(data['callId'].toString());
 }
 
@@ -56,8 +63,11 @@ class PushService {
   /// Navigation requests from notification taps (conversation id).
   final openConversation = StreamController<String>.broadcast();
 
-  /// Call accepted from the native UI.
-  final acceptedCall = StreamController<String>.broadcast();
+  /// Call accepted from the native UI (the push payload, with `callId`).
+  final acceptedCall = StreamController<Map<String, dynamic>>.broadcast();
+
+  /// The recording-notice push was tapped.
+  final openRecordingNotice = StreamController<Map<String, dynamic>>.broadcast();
 
   Future<void> init() async {
     try {
@@ -70,7 +80,7 @@ class PushService {
     FlutterCallkitIncoming.onEvent.listen((event) async {
       if (event is CallEventActionCallAccept) {
         final extra = Map<String, dynamic>.from(event.callKitParams.extra ?? {});
-        acceptedCall.add(extra['callId']?.toString() ?? event.callKitParams.id);
+        acceptedCall.add({...extra, 'callId': extra['callId']?.toString() ?? event.callKitParams.id});
       } else if (event is CallEventActionCallDecline) {
         await _declineWhenConnected(event.callKitParams.id);
       }
@@ -83,18 +93,26 @@ class PushService {
     FirebaseMessaging.onMessage.listen((m) {
       // Foreground: the socket delivers messages and calls; only show the native call UI
       // if the socket is not connected yet.
-      if (m.data['type'] == 'call' && _container.read(callProvider).status == CallStatus.idle) {
+      if (isRingPush(m.data) && _container.read(callProvider).status == CallStatus.idle) {
         unawaited(showIncomingCall(m.data));
       }
     });
-    FirebaseMessaging.onMessageOpenedApp.listen((m) {
-      final id = m.data['conversationId']?.toString();
-      if (m.data['type'] == 'message' && id != null) openConversation.add(id);
-    });
+    FirebaseMessaging.onMessageOpenedApp.listen((m) => _opened(m.data));
     final initial = await FirebaseMessaging.instance.getInitialMessage();
-    if (initial?.data['type'] == 'message') openConversation.add(initial!.data['conversationId'].toString());
+    if (initial != null) _opened(initial.data);
 
     FirebaseMessaging.instance.onTokenRefresh.listen((t) => unawaited(_register(t)));
+  }
+
+  void _opened(Map<String, dynamic> data) {
+    final id = data['conversationId']?.toString();
+    switch (data['type']) {
+      case 'message':
+      case 'call-started':
+        if (id != null) openConversation.add(id);
+      case 'recording-notice':
+        openRecordingNotice.add(data);
+    }
   }
 
   /// Called after sign-in: registers this device for push.

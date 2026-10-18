@@ -104,10 +104,33 @@ String? conversationAvatar(Conversation c, String me, Map<String, MemberProfile>
 IconData? conversationIcon(Conversation c) =>
     c.type == 'channel' ? Icons.campaign_outlined : (c.type == 'group' ? Icons.groups_outlined : null);
 
-String messagePreview(Message? m, Tr t) {
+/// "3 minutes 20 seconds": at most two units, plural forms per locale.
+String formatDuration(int totalSec, Tr t) {
+  final sec = totalSec < 0 ? 0 : totalSec;
+  final h = sec ~/ 3600;
+  final m = (sec % 3600) ~/ 60;
+  final s = sec % 60;
+  if (h > 0) return [t('units.hours', {'count': h}), if (m > 0) t('units.minutes', {'count': m})].join(' ');
+  if (m > 0) return [t('units.minutes', {'count': m}), if (s > 0) t('units.seconds', {'count': s})].join(' ');
+  return t('units.seconds', {'count': s});
+}
+
+/// Text of a `call` message: "Missed video call", "Voice call · 2 minutes".
+/// Never mentions where a recording is.
+String callLabel(CallSummary call, bool isMe, Tr t) {
+  if (call.missed) {
+    if (isMe) return t(call.video ? 'call.log.noAnswerVideo' : 'call.log.noAnswerVoice');
+    return t(call.video ? 'call.log.missedVideo' : 'call.log.missedVoice');
+  }
+  return '${t(call.video ? 'call.log.video' : 'call.log.voice')} · ${formatDuration(call.durationSec, t)}';
+}
+
+String messagePreview(Message? m, Tr t, {String? me}) {
   if (m == null) return '';
   if (m.deleted) return t('message.deleted');
   switch (m.type) {
+    case 'call':
+      return '📞 ${m.call != null ? callLabel(m.call!, m.senderId == me, t) : t('call.title')}';
     case 'text':
     case 'system':
       return m.text ?? '';

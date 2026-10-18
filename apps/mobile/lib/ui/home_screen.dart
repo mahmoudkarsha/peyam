@@ -195,12 +195,12 @@ class _ConversationTile extends ConsumerWidget {
     } else if (last == null) {
       preview = t('chat.noMessages');
     } else {
-      final prefix = last.deleted
+      final prefix = last.deleted || last.type == 'call'
           ? ''
           : last.senderId == me
               ? '${t('chat.you')}: '
               : (!c.isDirect ? '${(members[last.senderId]?.name ?? '').split(' ').first}: ' : '');
-      preview = prefix + messagePreview(last, t);
+      preview = prefix + messagePreview(last, t, me: me);
     }
     return ListTile(
       onTap: () => context.push('/chat/${c.id}'),

@@ -188,3 +188,25 @@ String errorText(Object err, String Function(String, [Map<String, Object?>]) t) 
   if (message == 'Network error') return t('errors.NETWORK');
   return message.isEmpty ? t('errors.generic') : message;
 }
+
+/// The org's call-recording notice the member must acknowledge. Starts from `GET /me`
+/// (`active.recordingNotice`) and is replaced by `org:recording-notice` events.
+class RecordingNoticeController extends Notifier<RecordingNotice?> {
+  @override
+  RecordingNotice? build() => ref.watch(sessionProvider.select((s) => s.me?.active?.recordingNotice));
+
+  void show(RecordingNotice notice) => state = notice;
+
+  /// `POST /api/me/recording-notice/ack` with the `changedAt` the member saw.
+  Future<void> acknowledge() async {
+    final n = state;
+    final api = ref.read(sessionProvider).api;
+    if (n == null || api == null) return;
+    final res = await api.post<dynamic>('/me/recording-notice/ack', body: {'changedAt': n.changedAt});
+    // A newer notice may have arrived meanwhile; only clear the one acknowledged.
+    if (state == n) state = res is Map ? RecordingNotice.fromJson(res['recordingNotice']) : null;
+    if (state == n) state = null;
+  }
+}
+
+final recordingNoticeProvider = NotifierProvider<RecordingNoticeController, RecordingNotice?>(RecordingNoticeController.new);

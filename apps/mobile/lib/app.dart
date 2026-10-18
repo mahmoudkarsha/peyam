@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 
 import 'core/i18n.dart';
+import 'core/models.dart';
 import 'push/push_service.dart';
 import 'state/calls.dart';
 import 'state/chat.dart';
@@ -85,7 +86,8 @@ class _MessengerAppState extends ConsumerState<MessengerApp> {
     super.initState();
     final push = ref.read(pushServiceProvider);
     _subs.add(push.openConversation.stream.listen((id) => ref.read(routerProvider).push('/chat/$id')));
-    _subs.add(push.acceptedCall.stream.listen((callId) => ref.read(callProvider.notifier).acceptFromPush(callId)));
+    _subs.add(push.acceptedCall.stream.listen((data) => ref.read(callProvider.notifier).acceptFromPush(data)));
+    _subs.add(push.openRecordingNotice.stream.listen(_onRecordingNoticePush));
     final chat = ref.read(chatProvider.notifier);
     _subs.add(chat.uiEvents.stream.listen(_onUiEvent));
     _subs.add(ref.read(callProvider.notifier).ended.stream.listen(_onCallEnded));
@@ -120,12 +122,25 @@ class _MessengerAppState extends ConsumerState<MessengerApp> {
     }
   }
 
-  void _onCallEnded(String reason) {
+  void _onCallEnded(CallEnd end) {
     final t = ref.read(tProvider);
     unawaited(_player.stop());
     unawaited(FlutterCallkitIncoming.endAllCalls());
-    if (reason != 'ended') {
-      _messenger.currentState?.showSnackBar(SnackBar(content: Text(t('call.ended.$reason', {'default': t('call.failed')}))));
+    if (end.reason == 'ended') return;
+    final text = end.error != null ? errorText(end.error!, t) : t('call.ended.${end.reason}', {'default': t('call.failed')});
+    _messenger.currentState?.showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  /// Tapped the recording-notice push: the server's `GET /me` says whether it still needs
+  /// acknowledging; offline, the push payload is shown.
+  Future<void> _onRecordingNoticePush(Map<String, dynamic> data) async {
+    final session = ref.read(sessionProvider);
+    if (session.status != SessionStatus.authenticated) return;
+    try {
+      await ref.read(sessionProvider.notifier).reload();
+    } catch (_) {
+      final n = RecordingNotice.fromJson(data);
+      if (n != null && data['orgId']?.toString() == session.me?.active?.id) ref.read(recordingNoticeProvider.notifier).show(n);
     }
   }
 
@@ -138,7 +153,9 @@ class _MessengerAppState extends ConsumerState<MessengerApp> {
     ref.listen(callProvider.select((c) => c.status), (prev, next) {
       if (next == CallStatus.incoming) _play('ring', loop: true);
       if (next == CallStatus.outgoing) _play('ringback', loop: true);
-      if (next == CallStatus.connecting || next == CallStatus.active || next == CallStatus.idle) unawaited(_player.stop());
+      if (next == CallStatus.connecting || next == CallStatus.active || next == CallStatus.prejoin || next == CallStatus.idle) {
+        unawaited(_player.stop());
+      }
     });
     ref.listen(sessionProvider.select((s) => s.status), (prev, next) {
       if (next == SessionStatus.authenticated && prev != next) unawaited(ref.read(pushServiceProvider).registerDevice());
@@ -156,7 +173,11 @@ class _MessengerAppState extends ConsumerState<MessengerApp> {
       routerConfig: router,
       builder: (context, child) => Directionality(
         textDirection: isRtl(code) ? TextDirection.rtl : TextDirection.ltr,
-        child: Stack(children: [child ?? const SizedBox.shrink(), const Positioned.fill(child: CallOverlay())]),
+        child: Stack(children: [
+          child ?? const SizedBox.shrink(),
+          const Positioned.fill(child: RecordingNoticeLayer()),
+          const Positioned.fill(child: CallOverlay()),
+        ]),
       ),
     );
   }

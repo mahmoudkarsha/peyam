@@ -45,7 +45,9 @@
       "banned": "Hesabınız askıya alındı.",
       "org-suspended": "Kuruluşunuz askıya alındı.",
       "admin": "Bir yönetici oturumunuzu kapattı."
-    }
+    },
+    "tagline": "Ekibiniz bir sohbet uzağınızda",
+    "taglineBody": "Tüm kuruluşunuz için sohbet, sesli ve görüntülü arama; yalnızca çalışma alanınıza özel."
   },
   "invite": {
     "title": "Davet",
@@ -197,7 +199,55 @@
       "busy": "Kullanıcı meşgul",
       "timeout": "Yanıt yok",
       "answered-elsewhere": "Başka bir cihazda yanıtlandı",
-      "failed": "Arama kesildi"
+      "failed": "Arama kesildi",
+      "ended-by-host": "Arama herkes için sonlandırıldı",
+      "removed": "Aramadan çıkarıldın"
+    },
+    "groupVoice": "Grup sesli araması",
+    "groupVideo": "Grup görüntülü araması",
+    "groupCall": "Grup araması",
+    "incomingGroupVoice": "{{name}} sesli arama başlattı…",
+    "incomingGroupVideo": "{{name}} görüntülü arama başlattı…",
+    "recordedHint": "Aramalar kaydediliyor",
+    "recordedNotice": "Bu arama kaydediliyor. Kayıtlara yalnızca kuruluş sahibi ve platform yöneticisi erişebilir.",
+    "recordingActive": "Kayıt",
+    "recordingNotice": "Bu arama kaydediliyor",
+    "prejoinTitle": "Bu arama kaydediliyor",
+    "prejoinContinue": "Aramaya katıl",
+    "shareScreen": "Ekranı paylaş",
+    "stopShare": "Paylaşımı durdur",
+    "shareUnavailable": "Bu aramada ekran paylaşımı kullanılamıyor",
+    "youAreSharing": "Ekranını paylaşıyorsun. Aramadaki herkes görebilir.",
+    "userIsSharing": "{{name}} ekranını paylaşıyor",
+    "sharing": "Ekran paylaşılıyor",
+    "participants_one": "{{count}} katılımcı",
+    "participants_other": "{{count}} katılımcı",
+    "participantsTitle": "Katılımcılar",
+    "micOn": "Mikrofon açık",
+    "micOff": "Mikrofon kapalı",
+    "leave": "Aramadan ayrıl",
+    "inProgress": "Devam eden arama",
+    "join": "Katıl",
+    "mod": {
+      "mute": "{{name}} adlı kişiyi sessize al",
+      "camera": "{{name}} adlı kişinin kamerasını kapat",
+      "stopShare": "{{name}} adlı kişinin ekran paylaşımını durdur",
+      "remove": "{{name}} adlı kişiyi aramadan çıkar",
+      "removeTitle": "{{name}} aramadan çıkarılsın mı?",
+      "removeBody": "Aramadan ayrılır ve tekrar katılamaz.",
+      "removeConfirm": "Çıkar",
+      "endAll": "Aramayı herkes için bitir",
+      "endAllTitle": "Arama herkes için bitirilsin mi?",
+      "endAllBody": "Tüm katılımcıların bağlantısı kesilir."
+    },
+    "log": {
+      "voice": "Sesli arama",
+      "video": "Görüntülü arama",
+      "missedVoice": "Cevapsız sesli arama",
+      "missedVideo": "Cevapsız görüntülü arama",
+      "noAnswerVoice": "Sesli arama, yanıt yok",
+      "noAnswerVideo": "Görüntülü arama, yanıt yok",
+      "recorded": "Kaydedildi"
     }
   },
   "profile": {
@@ -242,7 +292,22 @@
     "ACCOUNT_EXISTS": "Bu e-posta adresiyle bir hesap zaten var. Kabul etmek için giriş yapın.",
     "ORG_SUSPENDED": "Kuruluşunuz askıya alındı.",
     "NOT_MEMBER": "Bu kuruluşun üyesi değilsiniz.",
-    "NO_ACTIVE_ORG": "Önce bir kuruluş seçin."
+    "NO_ACTIVE_ORG": "Önce bir kuruluş seçin.",
+    "CALLS_NOT_ALLOWED": "Kanallarda arama yapılamaz.",
+    "CALL_IN_PROGRESS": "Bu sohbette zaten devam eden bir arama var.",
+    "SFU_UNAVAILABLE": "Bu sunucuda grup aramaları kullanılamıyor.",
+    "CLIENT_UPGRADE_REQUIRED": "Karşı tarafın uygulamayı güncellemesi gerekiyor.",
+    "CALL_FULL": "Bu arama dolu.",
+    "RECORDING_UNAVAILABLE": "Bu sunucuda arama kaydı kullanılamıyor.",
+    "SCREEN_SHARE_DISABLED": "Kuruluşunda ekran paylaşımı kapalı.",
+    "SCREEN_SHARE_UNSUPPORTED": "Bu aramada ekran paylaşımı kullanılamıyor.",
+    "GROUP_CALLS_DISABLED": "Kuruluşunda grup aramaları kapalı.",
+    "SFU_REQUIRED": "Bu kuruluştaki aramalar kaydediliyor. Lütfen uygulamayı güncelleyip tekrar deneyin.",
+    "CALL_NOT_FOUND": "Bu arama zaten sona erdi.",
+    "CALL_REMOVED": "Bu aramadan çıkarıldınız.",
+    "FORBIDDEN": "Bunu yapma izniniz yok.",
+    "NOT_IN_CALL": "Önce aramaya katılın.",
+    "OWNER_ONLY": "Bu ayarı yalnızca kuruluş sahibi değiştirebilir."
   },
   "admin": {
     "title": "Kuruluş yönetimi",
@@ -250,7 +315,8 @@
       "overview": "Genel bakış",
       "members": "Üyeler",
       "invitations": "Davetler",
-      "settings": "Ayarlar"
+      "settings": "Ayarlar",
+      "recordings": "Kayıtlar"
     },
     "overview": {
       "title": "{{org}}",
@@ -342,7 +408,31 @@
       "forceLogoutDone_other": "{{count}} oturum sonlandırıldı",
       "exportTitle": "Verileri dışa aktar",
       "exportHint": "Bu kuruluşun tüm üyelerini, sohbetlerini ve mesajlarını indirin (NDJSON).",
-      "exportButton": "Kuruluş verilerini dışa aktar"
+      "exportButton": "Kuruluş verilerini dışa aktar",
+      "allowGroupCalls": "Grup aramalarına izin ver",
+      "allowGroupCallsHint": "Üyeler gruplarda sesli ve görüntülü arama başlatabilir.",
+      "allowScreenShare": "Ekran paylaşımına izin ver",
+      "allowScreenShareHint": "Üyeler bire bir ve grup aramalarında ekranlarını paylaşabilir.",
+      "maxCallParticipants": "En fazla arama katılımcısı",
+      "maxCallParticipantsHint": "Bir aramadaki en fazla kişi sayısı, 2 ile 200 arası.",
+      "maxCallParticipantsInvalid": "Katılımcı sınırı 2 ile 200 arasında bir tam sayı olmalıdır."
+    },
+    "recording": {
+      "title": "Arama kaydı",
+      "ownerOnly": "Bu ayarları yalnızca kuruluş sahipleri görebilir ve değiştirebilir.",
+      "onSince": "Kayıt {{date}} tarihinden beri açık.",
+      "recordCalls": "Tüm aramaları kaydet",
+      "recordCallsHint": "Kuruluştaki tüm aramalar, bire bir aramalar dahil, otomatik olarak kaydedilir. Üyeler bunu kapatamaz. Bunu değiştirdiğinde tüm üyeler bilgilendirilir.",
+      "autoDelete": "Kayıtları otomatik sil",
+      "autoDeleteHint": "Aksi halde kayıtlar sen silene kadar saklanır.",
+      "retentionDays": "Kayıtların saklanma süresi (gün)",
+      "retentionDaysHint": "1 ile 3650 gün arası.",
+      "retentionInvalid": "Saklama süresi 1 ile 3650 arasında tam gün sayısı olmalıdır.",
+      "legalNote": "Katılımcıları bilgilendirmek ve yasaların gerektirdiği onayı almak kuruluşunun sorumluluğundadır. Kayıtlara yalnızca sahipler ve platform yöneticisi erişebilir.",
+      "costNote": "Kayıt açıkken her arama sunucu üzerinden geçer ve kaydedici ciddi kaynak kullanır. Büyük bir kuruluş için açmadan önce sağlayıcınla görüş.",
+      "confirmTitle": "Tüm aramalar kaydedilsin mi?",
+      "confirmBody": "Bundan sonra kuruluştaki her yeni arama kaydedilir. Tüm üyeler uygulamada ve e-postayla bilgilendirilir.",
+      "confirmButton": "Kaydı aç"
     }
   },
   "platform": {
@@ -405,7 +495,11 @@
       "deleteBody": "Bu işlem geri alınamaz. Bu kuruluşun tüm sohbetleri, mesajları ve dosyaları silinecek.",
       "deleteTypeSlug": "Onaylamak için <code>{{slug}}</code> yazın",
       "deleteConfirm": "Kalıcı olarak sil",
-      "deleted": "{{name}} silindi"
+      "deleted": "{{name}} silindi",
+      "tabSettings": "Ayarlar",
+      "tabRecordings": "Kayıtlar",
+      "recordingOverride": "Platform yöneticisi olarak sahibin kayıt ayarlarını geçersiz kılabilirsin. Kayıt değiştiğinde üyeler bilgilendirilir.",
+      "recordingsBanner": "Kayıtlara erişimin günlüğe yazılır ve kuruluş sahibi tarafından görülebilir."
     },
     "users": {
       "title": "Kullanıcılar",
@@ -476,5 +570,64 @@
     "switchCamera": "Kamerayı değiştir",
     "notificationsChannel": "Mesajlar",
     "callsChannel": "Aramalar"
+  },
+  "units": {
+    "hours_one": "{{count}} saat",
+    "hours_other": "{{count}} saat",
+    "minutes_one": "{{count}} dakika",
+    "minutes_other": "{{count}} dakika",
+    "seconds_one": "{{count}} saniye",
+    "seconds_other": "{{count}} saniye"
+  },
+  "recordingNotice": {
+    "onTitle": "Aramalar artık kaydediliyor",
+    "offTitle": "Aramalar artık kaydedilmiyor",
+    "onBody": "{{org}} içindeki aramalar artık kaydediliyor. Kayıtlara yalnızca kuruluş sahibi ve platform yöneticisi erişebilir.",
+    "offBody": "{{org}} içindeki aramalar artık kaydedilmiyor. Önceki kayıtlar kuruluşun politikasına göre saklanır.",
+    "ack": "Anladım"
+  },
+  "recordings": {
+    "title": "Kayıtlar",
+    "ownerHint": "Kayıtları yalnızca sahipler ve platform yöneticisi görebilir. Sohbetlerde asla paylaşılmazlar.",
+    "empty": "Henüz kayıt yok.",
+    "date": "Tarih",
+    "conversation": "Sohbet",
+    "participants": "Katılımcılar",
+    "participant": "Katılımcı",
+    "duration": "Süre",
+    "status": "Durum",
+    "statuses": {
+      "ready": "Hazır",
+      "active": "Kaydediliyor",
+      "failed": "Başarısız",
+      "expired": "Süresi doldu"
+    },
+    "from": "Başlangıç",
+    "to": "Bitiş",
+    "all": "Tümü",
+    "clearFilters": "Filtreleri temizle",
+    "play": "Oynat",
+    "download": "İndir",
+    "delete": "Kaydı sil",
+    "deleteTitle": "Bu kayıt silinsin mi?",
+    "deleteBody": "Dosya kalıcı olarak silinir. Silme işlemi erişim günlüğüne yazılır.",
+    "deleted": "Kayıt silindi",
+    "loadMore": "Daha fazla yükle",
+    "accessLog": "Erişim günlüğü",
+    "accessLogHint": "Platform yöneticisinin erişimi dahil her oynatma, indirme ve silme.",
+    "accessEmpty": "Henüz kimse bir kaydı açmadı.",
+    "when": "Zaman",
+    "who": "Kim",
+    "action": "İşlem",
+    "recording": "Kayıt",
+    "actorKind": {
+      "owner": "Sahip",
+      "platform-admin": "Platform yöneticisi"
+    },
+    "actions": {
+      "play": "Oynatıldı",
+      "download": "İndirildi",
+      "delete": "Silindi"
+    }
   }
 }

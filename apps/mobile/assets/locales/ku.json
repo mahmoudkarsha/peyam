@@ -45,7 +45,9 @@
       "banned": "Hesabê te hat rawestandin.",
       "org-suspended": "Rêxistina te hat rawestandin.",
       "admin": "Rêveberekî tu derxistî."
-    }
+    },
+    "tagline": "Tîma te, tenê axaftinek dûr",
+    "taglineBody": "Ji bo hemû rêxistina te sohbet, banga deng û vîdyoyê, taybet ji cihê xebata te re."
   },
   "invite": {
     "title": "Vexwendin",
@@ -197,7 +199,55 @@
       "busy": "Bikarhêner mijûl e",
       "timeout": "Bersiv tune",
       "answered-elsewhere": "Li ser amûreke din hat bersivandin",
-      "failed": "Bang qut bû"
+      "failed": "Bang qut bû",
+      "ended-by-host": "Bang ji bo her kesî hat qedandin",
+      "removed": "Tu ji bangê hatî derxistin"
+    },
+    "groupVoice": "Banga dengî ya komê",
+    "groupVideo": "Banga vîdyoyî ya komê",
+    "groupCall": "Banga komê",
+    "incomingGroupVoice": "{{name}} bangeke dengî da destpêkirin…",
+    "incomingGroupVideo": "{{name}} bangeke vîdyoyî da destpêkirin…",
+    "recordedHint": "Bang tên tomarkirin",
+    "recordedNotice": "Ev bang tê tomarkirin. Tenê xwediyê rêxistinê û rêveberê platformê dikarin tomaran bibînin.",
+    "recordingActive": "Tê tomarkirin",
+    "recordingNotice": "Ev bang niha tê tomarkirin",
+    "prejoinTitle": "Ev bang tê tomarkirin",
+    "prejoinContinue": "Tevlî bangê bibe",
+    "shareScreen": "Ekranê parve bike",
+    "stopShare": "Parvekirinê rawestîne",
+    "shareUnavailable": "Di vê bangê de parvekirina ekranê tune ye",
+    "youAreSharing": "Tu ekrana xwe parve dikî. Her kesê di bangê de dikare wê bibîne.",
+    "userIsSharing": "{{name}} ekrana xwe parve dike",
+    "sharing": "Ekran tê parvekirin",
+    "participants_one": "{{count}} beşdar",
+    "participants_other": "{{count}} beşdar",
+    "participantsTitle": "Beşdar",
+    "micOn": "Mîkrofon vekirî ye",
+    "micOff": "Mîkrofon girtî ye",
+    "leave": "Ji bangê derkeve",
+    "inProgress": "Bang berdewam e",
+    "join": "Tevlî bibe",
+    "mod": {
+      "mute": "{{name}} bêdeng bike",
+      "camera": "Kameraya {{name}} bigire",
+      "stopShare": "Parvekirina ekranê ya {{name}} rawestîne",
+      "remove": "{{name}} ji bangê derxe",
+      "removeTitle": "{{name}} ji bangê were derxistin?",
+      "removeBody": "Ew ji bangê derdikeve û nikare dîsa tevlî bibe.",
+      "removeConfirm": "Derxe",
+      "endAll": "Bangê ji bo her kesî biqedîne",
+      "endAllTitle": "Bang ji bo her kesî bi dawî bibe?",
+      "endAllBody": "Girêdana hemû beşdaran tê qutkirin."
+    },
+    "log": {
+      "voice": "Banga dengî",
+      "video": "Banga vîdyoyî",
+      "missedVoice": "Banga dengî ya bêbersiv",
+      "missedVideo": "Banga vîdyoyî ya bêbersiv",
+      "noAnswerVoice": "Banga dengî, bersiv tune",
+      "noAnswerVideo": "Banga vîdyoyî, bersiv tune",
+      "recorded": "Hat tomarkirin"
     }
   },
   "profile": {
@@ -242,7 +292,22 @@
     "ACCOUNT_EXISTS": "Hesabekî bi vê e-nameyê heye. Ji bo qebûlkirinê têkeve.",
     "ORG_SUSPENDED": "Rêxistina te hatiye rawestandin.",
     "NOT_MEMBER": "Tu ne endamê vê rêxistinê yî.",
-    "NO_ACTIVE_ORG": "Pêşî rêxistinekê hilbijêre."
+    "NO_ACTIVE_ORG": "Pêşî rêxistinekê hilbijêre.",
+    "CALLS_NOT_ALLOWED": "Di kanalan de bang tune ne.",
+    "CALL_IN_PROGRESS": "Di vê axaftinê de jixwe bangek berdewam e.",
+    "SFU_UNAVAILABLE": "Li ser vê serverê bangên komê tune ne.",
+    "CLIENT_UPGRADE_REQUIRED": "Divê kesê din sepanê nû bike.",
+    "CALL_FULL": "Ev bang tije ye.",
+    "RECORDING_UNAVAILABLE": "Li ser vê serverê tomarkirina bangan tune ye.",
+    "SCREEN_SHARE_DISABLED": "Di rêxistina te de parvekirina ekranê girtî ye.",
+    "SCREEN_SHARE_UNSUPPORTED": "Di vê bangê de parvekirina ekranê tune ye.",
+    "GROUP_CALLS_DISABLED": "Di rêxistina te de bangên komê girtî ne.",
+    "SFU_REQUIRED": "Bangên vê rêxistinê têne tomarkirin. Ji kerema xwe sepanê nû bike û dîsa biceribîne.",
+    "CALL_NOT_FOUND": "Ev bang jixwe qediya ye.",
+    "CALL_REMOVED": "Tu ji vê bangê hatî derxistin.",
+    "FORBIDDEN": "Destûra te tune ku tu vê bikî.",
+    "NOT_IN_CALL": "Pêşî tevlî bangê bibe.",
+    "OWNER_ONLY": "Tenê xwediyê rêxistinê dikare vê mîhengê biguherîne."
   },
   "admin": {
     "title": "Rêveberiya rêxistinê",
@@ -250,7 +315,8 @@
       "overview": "Giştî",
       "members": "Endam",
       "invitations": "Vexwendin",
-      "settings": "Mîheng"
+      "settings": "Mîheng",
+      "recordings": "Tomar"
     },
     "overview": {
       "title": "{{org}}",
@@ -342,7 +408,31 @@
       "forceLogoutDone_other": "{{count}} danişîn bi dawî bûn",
       "exportTitle": "Derxistina daneyan",
       "exportHint": "Hemû endam, axaftin û peyamên vê rêxistinê dakêşe (NDJSON).",
-      "exportButton": "Daneyên rêxistinê derxe"
+      "exportButton": "Daneyên rêxistinê derxe",
+      "allowGroupCalls": "Destûrê bide bangên komê",
+      "allowGroupCallsHint": "Endam dikarin di koman de bangên dengî û vîdyoyî bidin destpêkirin.",
+      "allowScreenShare": "Destûrê bide parvekirina ekranê",
+      "allowScreenShareHint": "Endam dikarin di bangên yek bi yek û yên komê de ekrana xwe parve bikin.",
+      "maxCallParticipants": "Hejmara herî zêde ya beşdaran",
+      "maxCallParticipantsHint": "Hejmara herî zêde ya kesan di bangekê de, ji 2 heta 200.",
+      "maxCallParticipantsInvalid": "Sînorê beşdaran divê hejmareke tam a di navbera 2 û 200 de be."
+    },
+    "recording": {
+      "title": "Tomarkirina bangan",
+      "ownerOnly": "Tenê xwediyên rêxistinê dikarin van mîhengan bibînin û biguherînin.",
+      "onSince": "Tomarkirin ji {{date}} ve vekirî ye.",
+      "recordCalls": "Her bangê tomar bike",
+      "recordCallsHint": "Hemû bangên rêxistinê bixweber tên tomarkirin, bangên yek bi yek jî. Endam nikarin wê bigirin. Dema tu vê biguherînî, hemû endam tên agahdarkirin.",
+      "autoDelete": "Tomaran bixweber jê bibe",
+      "autoDeleteHint": "Wekî din tomar heta ku tu wan jê bibî tên parastin.",
+      "retentionDays": "Tomaran biparêze (roj)",
+      "retentionDaysHint": "Ji 1 heta 3650 rojan.",
+      "retentionInvalid": "Dema parastinê divê hejmareke tam a rojan di navbera 1 û 3650 de be.",
+      "legalNote": "Agahdarkirina beşdaran û wergirtina razîbûna ku qanûn dixwaze, berpirsiyariya rêxistina te ye. Tenê xwedî û rêveberê platformê dikarin tomaran bibînin.",
+      "costNote": "Dema tomarkirin vekirî be, her bang di serverê re derbas dibe û tomarker gelek çavkaniyan bi kar tîne. Berî ku tu wê ji bo rêxistineke mezin vekî, bi pêşkêşkerê xwe re biaxive.",
+      "confirmTitle": "Her bang were tomarkirin?",
+      "confirmBody": "Ji niha pê ve her banga nû ya rêxistinê tê tomarkirin. Hemû endam di sepanê de û bi e-nameyê tên agahdarkirin.",
+      "confirmButton": "Tomarkirinê veke"
     }
   },
   "platform": {
@@ -405,7 +495,11 @@
       "deleteBody": "Ev nayê vegerandin. Hemû axaftin, peyam û pelên vê rêxistinê dê bên jêbirin.",
       "deleteTypeSlug": "Ji bo piştrastkirinê <code>{{slug}}</code> binivîse",
       "deleteConfirm": "Mayînde jê bibe",
-      "deleted": "{{name}} hat jêbirin"
+      "deleted": "{{name}} hat jêbirin",
+      "tabSettings": "Mîheng",
+      "tabRecordings": "Tomar",
+      "recordingOverride": "Wekî rêveberê platformê tu dikarî mîhengên tomarkirinê yên xwedî biguherînî. Dema tomarkirin biguhere, endam tên agahdarkirin.",
+      "recordingsBanner": "Gihîştina te ya tomaran tê nivîsandin û ji xwediyê rêxistinê re xuya ye."
     },
     "users": {
       "title": "Bikarhêner",
@@ -476,5 +570,64 @@
     "switchCamera": "Kamerayê biguherîne",
     "notificationsChannel": "Peyam",
     "callsChannel": "Bang"
+  },
+  "units": {
+    "hours_one": "{{count}} saet",
+    "hours_other": "{{count}} saet",
+    "minutes_one": "{{count}} deqe",
+    "minutes_other": "{{count}} deqe",
+    "seconds_one": "{{count}} saniye",
+    "seconds_other": "{{count}} saniye"
+  },
+  "recordingNotice": {
+    "onTitle": "Bang êdî tên tomarkirin",
+    "offTitle": "Bang êdî nayên tomarkirin",
+    "onBody": "Bangên di {{org}} de êdî tên tomarkirin. Tenê xwediyê rêxistinê û rêveberê platformê dikarin tomaran bibînin.",
+    "offBody": "Bangên di {{org}} de êdî nayên tomarkirin. Tomarên berê li gorî siyaseta rêxistinê tên parastin.",
+    "ack": "Min fêm kir"
+  },
+  "recordings": {
+    "title": "Tomar",
+    "ownerHint": "Tomar tenê ji xwediyan û rêveberê platformê re xuya ne. Ew qet di axaftinan de nayên weşandin.",
+    "empty": "Hîn tomar tune ne.",
+    "date": "Dîrok",
+    "conversation": "Axaftin",
+    "participants": "Beşdar",
+    "participant": "Beşdar",
+    "duration": "Dirêjahî",
+    "status": "Rewş",
+    "statuses": {
+      "ready": "Amade",
+      "active": "Tê tomarkirin",
+      "failed": "Bi ser neket",
+      "expired": "Dema wê qediya"
+    },
+    "from": "Ji",
+    "to": "Heta",
+    "all": "Hemû",
+    "clearFilters": "Fîlteran paqij bike",
+    "play": "Lê bide",
+    "download": "Daxe",
+    "delete": "Tomarê jê bibe",
+    "deleteTitle": "Ev tomar were jêbirin?",
+    "deleteBody": "Pel bi temamî tê jêbirin. Jêbirin di tomara gihîştinê de tê nivîsandin.",
+    "deleted": "Tomar hat jêbirin",
+    "loadMore": "Zêdetir bar bike",
+    "accessLog": "Tomara gihîştinê",
+    "accessLogHint": "Her lêdan, daxistin û jêbirin, gihîştina rêveberê platformê jî.",
+    "accessEmpty": "Hîn kesî tomarek venekiriye.",
+    "when": "Kengî",
+    "who": "Kî",
+    "action": "Kiryar",
+    "recording": "Tomar",
+    "actorKind": {
+      "owner": "Xwedî",
+      "platform-admin": "Rêveberê platformê"
+    },
+    "actions": {
+      "play": "Hat lêdan",
+      "download": "Hat daxistin",
+      "delete": "Hat jêbirin"
+    }
   }
 }
