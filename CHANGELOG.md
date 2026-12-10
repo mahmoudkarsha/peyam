@@ -118,4 +118,4 @@ removed (it remains in git history before commit `16d3b61`).
 - Since the redesign, the browser test suites have not been run against the new
   web UI, and the mobile app has not been built for iOS.
 
-[1.0.0]: https://github.com/mahmoudkarsha/messenger/releases/tag/v1.0.0
+[1.0.0]: https://github.com/mahmoudkarsha/peyam/releases/tag/v1.0.0
