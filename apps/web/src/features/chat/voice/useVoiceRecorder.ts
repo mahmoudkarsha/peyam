@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { audioContext, downsample } from './audio';
+import { audioContext, downsample, LIVE_MIN_PEAK, WAVE_BARS } from './audio';
 
 export type RecorderPhase = 'idle' | 'starting' | 'recording' | 'paused' | 'preview';
 
@@ -77,7 +77,7 @@ export function useVoiceRecorder({ maxMs = 10 * 60_000 }: { maxMs?: number } = {
           return;
         }
         const blob = new Blob(s.chunks, { type: mime });
-        const result: VoiceClip = { blob, url: '', mime, durationMs, peaks: downsample(s.samples) };
+        const result: VoiceClip = { blob, url: '', mime, durationMs, peaks: downsample(s.samples, WAVE_BARS, LIVE_MIN_PEAK) };
         if (mode === 'send') {
           setClip(null);
           setElapsedMs(0);

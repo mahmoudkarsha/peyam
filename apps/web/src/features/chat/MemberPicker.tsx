@@ -94,7 +94,7 @@ export function MemberPicker({
             <UserAvatar name={p.name} src={members[p.id]?.image} seed={p.id} size={32} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm">{p.name}</span>
-              {p.handle && <span className="block truncate text-xs text-muted-foreground">@{p.handle}</span>}
+              {p.handle && <span className="block truncate text-xs text-muted-foreground"><bdi>@{p.handle}</bdi></span>}
             </span>
           </label>
         ))}

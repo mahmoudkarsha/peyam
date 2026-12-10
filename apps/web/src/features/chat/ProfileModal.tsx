@@ -84,7 +84,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
           </label>
           <div className="min-w-0">
             <div className="truncate font-semibold">{me.user.email}</div>
-            {me.active?.profile.handle && <div className="text-sm text-muted-foreground">@{me.active.profile.handle}</div>}
+            {me.active?.profile.handle && <div className="text-sm text-muted-foreground"><bdi>@{me.active.profile.handle}</bdi></div>}
             {me.user.image && (
               <Button
                 type="button"

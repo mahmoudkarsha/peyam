@@ -89,7 +89,10 @@ function TextWithMeta({ text, meta }: { text: ReactNode; meta: ReactNode }) {
   return (
     <div className="relative">
       <div className="text-[15px] leading-[1.35] break-words whitespace-pre-wrap">
-        <span data-testid="message-text">{text}</span>
+        {/* dir="auto": an English message in the Arabic UI keeps its punctuation in place. */}
+        <span data-testid="message-text" dir="auto">
+          {text}
+        </span>
         <span className="invisible ms-2 inline-block" aria-hidden>
           {meta}
         </span>
@@ -323,7 +326,7 @@ export const MessageBubble = memo(function MessageBubble({
             data-testid="reply-quote"
           >
             <span className={cn('block truncate font-semibold', !isMe && 'text-primary')}>{replySender?.name ?? ''}</span>
-            <span className="block truncate opacity-80">
+            <span className="block truncate opacity-80" dir={m.replyTo.text ? 'auto' : undefined}>
               {m.replyTo.text ?? messagePreview({ ...m, ...m.replyTo, file: null, deletedAt: null } as MessageDto, t)}
             </span>
           </button>

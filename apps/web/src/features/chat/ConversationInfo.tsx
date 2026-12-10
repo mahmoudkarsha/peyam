@@ -145,7 +145,7 @@ function DirectInfo({ conv }: { conv: ConversationDto }) {
     <div className="flex flex-col items-center pt-4 text-center">
       <UserAvatar name={profile?.name ?? '?'} src={profile?.image} seed={peer} size={104} online={presence?.online} />
       <h2 className="mt-4 text-xl font-semibold">{profile?.name}</h2>
-      {profile?.handle && <div className="text-sm text-muted-foreground">@{profile.handle}</div>}
+      {profile?.handle && <div className="text-sm text-muted-foreground"><bdi>@{profile.handle}</bdi></div>}
       <div className={presence?.online ? 'mt-1 text-sm text-success' : 'mt-1 text-sm text-muted-foreground'}>
         {presence?.online ? t('presence.online') : lastSeenLabel(presence?.lastSeen ?? null, t)}
       </div>
@@ -301,7 +301,7 @@ function GroupInfo({ conv, onClose }: { conv: ConversationDto; onClose: () => vo
                     {p?.name ?? t('chat.unknownUser')}{' '}
                     {isMe && <span className="font-normal text-muted-foreground">({t('chat.you')})</span>}
                   </div>
-                  {p?.handle && <div className="truncate text-xs text-muted-foreground">@{p.handle}</div>}
+                  {p?.handle && <div className="truncate text-xs text-muted-foreground"><bdi>@{p.handle}</bdi></div>}
                 </div>
                 {m.role === 'admin' && (
                   <Badge variant="secondary" className="text-primary">

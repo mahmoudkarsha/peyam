@@ -10,8 +10,17 @@ export function audioContext(): AudioContext {
   return ctx;
 }
 
-/** Averages `values` into `n` buckets and normalises to 0..1 (with a small floor so silence still shows). */
-export function downsample(values: ArrayLike<number>, n = WAVE_BARS): number[] {
+/** Block RMS (0..1 amplitude) treated as full height: about -34 dBFS. */
+export const DECODED_MIN_PEAK = 0.02;
+/** Live recorder level (0..1, already perceptually scaled) treated as full height. */
+export const LIVE_MIN_PEAK = 0.6;
+
+/**
+ * Averages `values` into `n` buckets and normalises to 0..1 (with a small floor so silence still shows).
+ * `minPeak` is the quietest level treated as full height, so near-silence stays flat instead of being
+ * stretched to the top.
+ */
+export function downsample(values: ArrayLike<number>, n = WAVE_BARS, minPeak = 1e-6): number[] {
   if (values.length === 0) return Array.from({ length: n }, () => 0.08);
   const out: number[] = [];
   const size = values.length / n;
@@ -26,7 +35,7 @@ export function downsample(values: ArrayLike<number>, n = WAVE_BARS): number[] {
     }
     out.push(count ? sum / count : 0);
   }
-  const max = Math.max(...out, 1e-6);
+  const max = Math.max(...out, minPeak);
   return out.map((v) => Math.max(0.08, Math.min(1, v / max)));
 }
 
@@ -64,7 +73,7 @@ export function loadWaveform(url: string): Promise<Waveform> {
         }
         rms[b] = Math.sqrt(s / block);
       }
-      return { peaks: downsample(rms), durationSec: buf.duration, blobUrl };
+      return { peaks: downsample(rms, WAVE_BARS, DECODED_MIN_PEAK), durationSec: buf.duration, blobUrl };
     })();
     p.catch(() => cache.delete(url));
     cache.set(url, p);

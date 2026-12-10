@@ -146,7 +146,7 @@ function OrgSwitcher() {
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">{orgName}</span>
             <span className="block truncate text-xs text-muted-foreground" data-testid="my-handle">
-              {me.active?.profile.handle ? `@${me.active.profile.handle}` : me.user.name}
+              {me.active?.profile.handle ? <bdi>@{me.active.profile.handle}</bdi> : me.user.name}
             </span>
           </span>
           <ChevronsUpDownIcon className="size-4 shrink-0 text-muted-foreground" />

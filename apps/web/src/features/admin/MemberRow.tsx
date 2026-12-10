@@ -102,7 +102,7 @@ export function MemberRow({
           aria-label={t('admin.members.editHandle')}
           title={t('admin.members.editHandle')}
         >
-          {m.handle ? <span>@{m.handle}</span> : <span className="text-muted-foreground">—</span>}
+          {m.handle ? <span><bdi>@{m.handle}</bdi></span> : <span className="text-muted-foreground">—</span>}
           <PencilIcon className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
         </button>
       </TableCell>

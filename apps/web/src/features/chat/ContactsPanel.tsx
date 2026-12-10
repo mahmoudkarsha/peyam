@@ -96,7 +96,7 @@ export function ContactsPanel({ query }: { query: string }) {
           <UserAvatar name={c.name} src={members[c.userId]?.image} seed={c.userId} online={presence[c.userId]?.online} size={44} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">{c.name}</span>
-            <span className="block truncate text-[13px] text-muted-foreground">@{c.handle}</span>
+            <span className="block truncate text-[13px] text-muted-foreground"><bdi>@{c.handle}</bdi></span>
           </span>
           <Button
             variant="ghost"
