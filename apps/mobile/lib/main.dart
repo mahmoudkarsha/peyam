@@ -14,6 +14,6 @@ Future<void> main() async {
   await push.init();
   runApp(UncontrolledProviderScope(
     container: ProviderContainer(parent: container, overrides: [pushServiceProvider.overrideWithValue(push)]),
-    child: const MessengerApp(),
+    child: const PeyamApp(),
   ));
 }

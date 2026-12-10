@@ -92,7 +92,7 @@ export function formatClock(totalSec: number): string {
 
 export const SPEEDS = [1, 1.5, 2] as const;
 export type Speed = (typeof SPEEDS)[number];
-const SPEED_KEY = 'messenger.voiceSpeed';
+const SPEED_KEY = 'peyam.voiceSpeed';
 
 function readSpeed(): Speed {
   try {

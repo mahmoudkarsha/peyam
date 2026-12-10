@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## What this is
 
-**Messenger** is a multi-tenant SaaS chat, voice and video system for organizations. It was rebuilt in Oct 2026 from an abandoned Electron/Express prototype; that legacy code is deleted but remains in git history before commit `16d3b61`. `Plan.md` records the decisions and roadmap.
+**Peyam** is a multi-tenant SaaS chat, voice and video system for organizations. It was rebuilt in Oct 2026 from an abandoned Electron/Express prototype; that legacy code is deleted but remains in git history before commit `16d3b61`. `Plan.md` records the decisions and roadmap.
 
 npm workspaces monorepo:
 
@@ -22,15 +22,15 @@ npm workspaces monorepo:
 npm install && npm run build:shared
 cp .env.example .env                                     # dev config (repo root)
 docker compose -f deploy/docker-compose.dev.yml up -d    # Mongo rs0, Redis, SeaweedFS S3 (:8333), Mailpit (:8025)
-npm run bootstrap-admin:dev -w @messenger/server -- --password 'Admin12345!'   # platform admin admin@example.com
+npm run bootstrap-admin:dev -w @peyam/server -- --password 'Admin12345!'   # platform admin admin@example.com
 npm run dev:server      # api :3000 (SWC via @swc-node/register; tsx is NOT used: Nest DI needs decorator metadata)
 npm run dev:worker
 npm run dev:web         # :5173, proxies /api and /socket.io to :3000 (same-origin cookies)
 
 npm run lint && npm run typecheck
-npm run test:e2e -w @messenger/server   # vitest; needs infra + api on :3000 AND :3001 (2 replicas) + worker
-npm run test:e2e -w @messenger/web      # Playwright; needs the above + vite. PW_CHANNEL=chrome to use installed Chrome
-npm run api-docs -w @messenger/server   # regenerate docs/api (CI fails if stale)
+npm run test:e2e -w @peyam/server   # vitest; needs infra + api on :3000 AND :3001 (2 replicas) + worker
+npm run test:e2e -w @peyam/web      # Playwright; needs the above + vite. PW_CHANNEL=chrome to use installed Chrome
+npm run api-docs -w @peyam/server   # regenerate docs/api (CI fails if stale)
 ```
 
 On this Windows machine, `docker compose up` sometimes hangs at "Starting". Running `docker start <container>` individually works.
@@ -55,7 +55,7 @@ On this Windows machine, `docker compose up` sometimes hangs at "Starting". Runn
 4. **Messages** use a per-conversation `seq` (atomic `$inc` on the conversation).
    - Receipts are member watermarks (`deliveredSeq`, `readSeq`), not per-message rows.
    - History: `GET /conversations/:id/messages?beforeSeq=` pages backwards; `?updatedSince=` is the incremental sync after reconnect.
-5. **Validation.** Use zod schemas from `@messenger/shared` with `ZBody`, `ZQuery` and `ApiZod*` (`src/common/zod.ts`). Annotate params as `z.infer<typeof X>` and never with a bare `X`: under SWC, a type with the same name as its schema breaks Swagger metadata.
+5. **Validation.** Use zod schemas from `@peyam/shared` with `ZBody`, `ZQuery` and `ApiZod*` (`src/common/zod.ts`). Annotate params as `z.infer<typeof X>` and never with a bare `X`: under SWC, a type with the same name as its schema breaks Swagger metadata.
 6. **Socket events** are defined in `packages/shared/src/events.ts`.
    - Gateway handlers validate with zod and return `{ ok, data | error, code }` acks.
    - Hot-path membership checks use `socket.rooms`.

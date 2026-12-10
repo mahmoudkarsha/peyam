@@ -116,7 +116,7 @@ test('owner and member chat in real time through the UI', async ({ browser }) =>
   // --- language switch to Arabic flips the layout to RTL --------------------
   await member.goto('/login');
   await member.goto('/');
-  await member.evaluate(() => localStorage.setItem('messenger.locale', 'ar'));
+  await member.evaluate(() => localStorage.setItem('peyam.locale', 'ar'));
   await member.reload();
   await expect(member.locator('html')).toHaveAttribute('dir', 'rtl');
 

@@ -6084,8 +6084,8 @@
     }
   },
   "info": {
-    "title": "Messenger API",
-    "description": "REST API of Messenger. Authentication endpoints live under /api/auth (Better Auth). Web clients use session cookies; mobile clients send `Authorization: Bearer <token>`.",
+    "title": "Peyam API",
+    "description": "REST API of Peyam. Authentication endpoints live under /api/auth (Better Auth). Web clients use session cookies; mobile clients send `Authorization: Bearer <token>`.",
     "version": "1.0.0",
     "contact": {}
   },
@@ -6101,7 +6101,7 @@
       "cookie": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "messenger.session_token"
+        "name": "peyam.session_token"
       }
     },
     "schemas": {}

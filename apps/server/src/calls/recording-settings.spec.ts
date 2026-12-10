@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_ORG_SETTINGS } from '@messenger/shared';
+import { DEFAULT_ORG_SETTINGS } from '@peyam/shared';
 import { OrgSettingsUpdater } from './recording-settings.service.js';
 
 function setup(egressEnabled: boolean) {

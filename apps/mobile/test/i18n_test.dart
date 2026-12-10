@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:messenger_mobile/core/config.dart';
-import 'package:messenger_mobile/core/i18n.dart';
+import 'package:peyam_mobile/core/config.dart';
+import 'package:peyam_mobile/core/i18n.dart';
 
 Map<String, dynamic> _load(String code) => jsonDecode(File('assets/locales/$code.json').readAsStringSync()) as Map<String, dynamic>;
 
@@ -48,7 +48,7 @@ void main() {
   });
 
   test('normalizeServerUrl', () {
-    expect(normalizeServerUrl('messenger.example.com/'), 'https://messenger.example.com');
+    expect(normalizeServerUrl('peyam.example.com/'), 'https://peyam.example.com');
     expect(normalizeServerUrl('http://192.168.1.5:8080'), 'http://192.168.1.5:8080');
   });
 }

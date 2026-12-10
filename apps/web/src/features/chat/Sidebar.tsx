@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import { Link, useNavigate } from 'react-router';
 import { cn } from 'cn';
-import type { ConversationDto } from '@messenger/shared';
+import type { ConversationDto } from '@peyam/shared';
 import { UserAvatar } from '@/components/app/user-avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

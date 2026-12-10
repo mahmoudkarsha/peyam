@@ -1,6 +1,6 @@
-# Messenger mobile (Flutter)
+# Peyam mobile (Flutter)
 
-Android and iOS app for Messenger members: sign-in, invitations, an org switcher, chats, groups, channels, files, voice notes (hold to record, waveforms), emoji, replies (also by swiping a message), receipts, typing, presence, chat export, voice/video calls (1:1 peer-to-peer WebRTC, group and recorded calls through LiveKit, a native incoming-call screen, screen sharing from Android), profile, and 4 languages (Kurmanji, Arabic RTL, Turkish, English).
+Android and iOS app for Peyam members: sign-in, invitations, an org switcher, chats, groups, channels, files, voice notes (hold to record, waveforms), emoji, replies (also by swiping a message), receipts, typing, presence, chat export, voice/video calls (1:1 peer-to-peer WebRTC, group and recorded calls through LiveKit, a native incoming-call screen, screen sharing from Android), profile, and 4 languages (Kurmanji, Arabic RTL, Turkish, English).
 
 Admin consoles stay on the web (`/admin`, `/platform`).
 
@@ -27,13 +27,13 @@ The app follows the web app's shadcn/ui design: the same tokens, font and icons,
 `lib/ui/voice/` mirrors the web's `features/chat/voice/`:
 - **Recording:** hold the mic to record and release to send; slide toward the start edge to cancel; swipe up to lock. A tap records hands-free with pause/resume, a preview, then send or delete. Live level bars and a timer show while recording, and recording stops at 10 minutes. The app records AAC/M4A.
 - **Playback:** a waveform you can tap or drag to seek, the elapsed and total time, and 1× / 1.5× / 2× speed. Only one note plays at a time.
-- **Decoding (Android):** a stored note is downloaded once. Then `AudioDecoder.kt` (channel `messenger/audio`) decodes it into the waveform, its real length and a seekable WAV copy in the cache. This is what makes browser recordings (WebM/Opus, which have no duration or seek index) show a waveform and seek. On iOS the original file plays, with placeholder bars; iOS cannot play the web's WebM notes.
+- **Decoding (Android):** a stored note is downloaded once. Then `AudioDecoder.kt` (channel `peyam/audio`) decodes it into the waveform, its real length and a seekable WAV copy in the cache. This is what makes browser recordings (WebM/Opus, which have no duration or seek index) show a waveform and seek. On iOS the original file plays, with placeholder bars; iOS cannot play the web's WebM notes.
 
 ## Run on your phone (against the local Docker stack)
 
-1. Start the stack on your PC: `docker compose -p messenger -f deploy/docker-compose.prod.yml --env-file deploy/.env.local-test up -d`. It listens on port 8080 for any host.
+1. Start the stack on your PC: `docker compose -p peyam -f deploy/docker-compose.prod.yml --env-file deploy/.env.local-test up -d`. It listens on port 8080 for any host.
 2. Put the phone on the same network as the PC and allow inbound TCP 8080 in Windows Firewall:
-   `New-NetFirewallRule -DisplayName "Messenger dev 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow` (in an admin PowerShell).
+   `New-NetFirewallRule -DisplayName "Peyam dev 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow` (in an admin PowerShell).
 3. Enable **Developer options → USB debugging** on the phone, connect it by USB, then:
    ```bash
    cd apps/mobile
@@ -42,7 +42,7 @@ The app follows the web app's shadcn/ui design: the same tokens, font and icons,
    ```
 4. In the app, enter the server address `http://<PC-IP>:8080`. Debug builds allow plain HTTP; release builds require HTTPS.
 
-You can also pass the server at build time: `flutter build apk --dart-define=SERVER_URL=https://messenger.example.com`.
+You can also pass the server at build time: `flutter build apk --dart-define=SERVER_URL=https://peyam.example.com`.
 
 **Android build requirements:** the app compiles against Android SDK 37 (`permission_handler_android` needs it), using Android Gradle Plugin 9.2.1 and Gradle 9.8. Install the "Android SDK Platform 37" package in the SDK Manager. The first build downloads several hundred MB of Gradle dependencies.
 
@@ -52,7 +52,7 @@ You can also pass the server at build time: `flutter build apk --dart-define=SER
 
 Push is built in but **off until configured**. The app and server run without Firebase.
 
-1. Create a Firebase project and add an Android app with package `com.messenger.app` (and an iOS app with your bundle id).
+1. Create a Firebase project and add an Android app with package `com.peyam.app` (and an iOS app with your bundle id).
 2. Put the config files in place:
    - `google-services.json` → `apps/mobile/android/app/` (the Gradle plugin activates automatically)
    - `GoogleService-Info.plist` → `apps/mobile/ios/Runner/` (add it to the Runner target in Xcode)

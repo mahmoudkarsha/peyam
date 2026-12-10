@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Inject, Module, Post } from '@
 import { InjectModel } from '@nestjs/mongoose';
 import { ApiTags } from '@nestjs/swagger';
 import type { Model } from 'mongoose';
-import { PushSubscriptionBody, RegisterDeviceBody } from '@messenger/shared';
+import { PushSubscriptionBody, RegisterDeviceBody } from '@peyam/shared';
 import { z } from 'zod';
 import { CurrentSession, type RequestSession } from '../auth/org-context.js';
 import { ApiZodBody, ZBody, ZodPipe } from '../common/zod.js';

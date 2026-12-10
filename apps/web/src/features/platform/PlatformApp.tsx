@@ -32,7 +32,7 @@ export default function PlatformApp() {
   ];
 
   return (
-    <ConsoleShell title={t('platform.title')} subtitle="Messenger" icon={GlobeIcon} nav={nav} testId="platform">
+    <ConsoleShell title={t('platform.title')} subtitle="Peyam" icon={GlobeIcon} nav={nav} testId="platform">
       <Routes>
         <Route index element={<OverviewPage />} />
         <Route path="orgs" element={<OrgsPage />} />

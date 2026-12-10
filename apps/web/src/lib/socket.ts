@@ -1,5 +1,5 @@
 import { io, type Socket } from 'socket.io-client';
-import { CALL_PROTOCOL_VERSION, type ClientToServerEvents, type ServerToClientEvents } from '@messenger/shared';
+import { CALL_PROTOCOL_VERSION, type ClientToServerEvents, type ServerToClientEvents } from '@peyam/shared';
 
 export type ChatSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 

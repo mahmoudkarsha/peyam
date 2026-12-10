@@ -11,7 +11,7 @@ import { fileTypeFromBuffer } from 'file-type';
 import { Types, type Model } from 'mongoose';
 import { PassThrough, type Readable } from 'node:stream';
 import type { Request } from 'express';
-import { ALLOWED_FILE_EXTENSIONS, type FileDto } from '@messenger/shared';
+import { ALLOWED_FILE_EXTENSIONS, type FileDto } from '@peyam/shared';
 import { AuthDbService } from '../auth/auth-db.service.js';
 import type { Actor } from '../conversations/actor.js';
 import { type ConversationMemberDoc, type FileDoc, MODELS } from '../db/schemas.js';

@@ -2,7 +2,7 @@
 // Load test: N virtual users sign in, open Socket.IO (raw engine.io v4 protocol) and send
 // messages into one shared group. Use it to size api replicas.
 //
-//   k6 run -e BASE=https://messenger.example.com -e USERS_FILE=users.json -e CONVERSATION=<groupId> deploy/loadtest/k6-chat.js
+//   k6 run -e BASE=https://peyam.example.com -e USERS_FILE=users.json -e CONVERSATION=<groupId> deploy/loadtest/k6-chat.js
 //
 // users.json: [{ "email": "...", "password": "..." }, ...]  (members of the group's org)
 import http from 'k6/http';

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { DownloadIcon, FilmIcon, LogOutIcon, ShieldCheckIcon, ShieldIcon, TriangleAlertIcon } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { OrgSettings, UpdateOrgSettingsBody } from '@messenger/shared';
+import type { OrgSettings, UpdateOrgSettingsBody } from '@peyam/shared';
 import { ConfirmDialog } from '@/components/app/dialogs';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';

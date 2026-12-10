@@ -6,7 +6,7 @@ import type {
   PresenceEvent,
   ReceiptUpdate,
   TypingEvent,
-} from '@messenger/shared';
+} from '@peyam/shared';
 import { api } from '@/lib/api';
 import { CACHE_MESSAGES_PER_CONVERSATION, type Contact, db, type OutboxItem } from '@/lib/db';
 import { emitWithAck, socket } from '@/lib/socket';

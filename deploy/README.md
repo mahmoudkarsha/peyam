@@ -1,4 +1,4 @@
-# Deploying Messenger
+# Deploying Peyam
 
 The production stack runs on Docker Compose (`deploy/docker-compose.prod.yml`):
 

@@ -10,7 +10,7 @@ export interface MemberProfileData {
   lastSeen: Date | null;
 }
 
-/** Per-membership profile data (handle, bio, permissions) owned by Messenger. */
+/** Per-membership profile data (handle, bio, permissions) owned by Peyam. */
 @Injectable()
 export class MemberProfilesService {
   constructor(@InjectModel(MODELS.MemberProfile) private readonly model: Model<MemberProfileDoc>) {}

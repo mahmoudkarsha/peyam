@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { MessageDto } from '@messenger/shared';
+import type { MessageDto } from '@peyam/shared';
 import { ArrowDownIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';

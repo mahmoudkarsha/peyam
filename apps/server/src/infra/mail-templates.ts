@@ -1,4 +1,4 @@
-import type { Locale } from '@messenger/shared';
+import type { Locale } from '@peyam/shared';
 import type { MailMessage } from './mail.service.js';
 
 type TemplateId =
@@ -20,34 +20,34 @@ interface Strings {
 const T: Record<Locale, Record<TemplateId, Strings>> = {
   en: {
     invitation: {
-      subject: 'You are invited to {org} on Messenger',
-      body: '{inviter} invited you to join {org} on Messenger.',
+      subject: 'You are invited to {org} on Peyam',
+      body: '{inviter} invited you to join {org} on Peyam.',
       action: 'Accept invitation',
     },
     resetPassword: {
-      subject: 'Reset your Messenger password',
+      subject: 'Reset your Peyam password',
       body: 'Someone requested a password reset for your account. If it was not you, ignore this email.',
       action: 'Choose a new password',
     },
     verifyEmail: {
       subject: 'Verify your email address',
-      body: 'Please confirm your email address for Messenger.',
+      body: 'Please confirm your email address for Peyam.',
       action: 'Verify email',
     },
     ownerWelcome: {
-      subject: 'Your organization {org} is ready on Messenger',
+      subject: 'Your organization {org} is ready on Peyam',
       body: 'An account was created for you as the owner of {org}. Set your password to get started.',
       action: 'Set password',
     },
     recordingOn: {
       subject: 'Calls in {org} are now recorded',
       body: 'The owner of {org} turned on call recording. From now on every call in {org} is recorded. Only the organization owner and the platform administrator can access recordings.',
-      action: 'Open Messenger',
+      action: 'Open Peyam',
     },
     recordingOff: {
       subject: 'Calls in {org} are no longer recorded',
       body: 'Call recording was turned off in {org}. New calls are not recorded.',
-      action: 'Open Messenger',
+      action: 'Open Peyam',
     },
     recordingFailed: {
       subject: 'A call in {org} could not be recorded',
@@ -57,34 +57,34 @@ const T: Record<Locale, Record<TemplateId, Strings>> = {
   },
   ku: {
     invitation: {
-      subject: 'Tu bo {org} li ser Messenger hatî vexwendin',
-      body: '{inviter} tu vexwendî ku tevlî {org} bibî li ser Messenger.',
+      subject: 'Tu bo {org} li ser Peyam hatî vexwendin',
+      body: '{inviter} tu vexwendî ku tevlî {org} bibî li ser Peyam.',
       action: 'Vexwendinê qebûl bike',
     },
     resetPassword: {
-      subject: 'Şîfreya xwe ya Messenger nû bike',
+      subject: 'Şîfreya xwe ya Peyam nû bike',
       body: 'Kesekî daxwaza nûkirina şîfreya hesabê te kir. Heke ne tu bû, vê e-nameyê paşguh bike.',
       action: 'Şîfreyeke nû hilbijêre',
     },
     verifyEmail: {
       subject: 'Navnîşana e-nameya xwe piştrast bike',
-      body: 'Ji kerema xwe navnîşana e-nameya xwe ji bo Messenger piştrast bike.',
+      body: 'Ji kerema xwe navnîşana e-nameya xwe ji bo Peyam piştrast bike.',
       action: 'E-nameyê piştrast bike',
     },
     ownerWelcome: {
-      subject: 'Rêxistina te {org} li ser Messenger amade ye',
+      subject: 'Rêxistina te {org} li ser Peyam amade ye',
       body: 'Hesabek ji te re wekî xwedîyê {org} hate çêkirin. Ji bo destpêkirinê şîfreya xwe diyar bike.',
       action: 'Şîfreyê diyar bike',
     },
     recordingOn: {
       subject: 'Bangên di {org} de êdî tên tomarkirin',
       body: 'Xwedîyê {org} tomarkirina bangan vekir. Ji niha û pê ve her bangek di {org} de tê tomarkirin. Tenê xwedîyê rêxistinê û rêveberê platformê dikarin tomaran bibînin.',
-      action: 'Messenger veke',
+      action: 'Peyam veke',
     },
     recordingOff: {
       subject: 'Bangên di {org} de êdî nayên tomarkirin',
       body: 'Tomarkirina bangan di {org} de hate girtin. Bangên nû nayên tomarkirin.',
-      action: 'Messenger veke',
+      action: 'Peyam veke',
     },
     recordingFailed: {
       subject: 'Bangek di {org} de nehate tomarkirin',
@@ -94,34 +94,34 @@ const T: Record<Locale, Record<TemplateId, Strings>> = {
   },
   ar: {
     invitation: {
-      subject: 'تمت دعوتك للانضمام إلى {org} على Messenger',
-      body: 'قام {inviter} بدعوتك للانضمام إلى {org} على Messenger.',
+      subject: 'تمت دعوتك للانضمام إلى {org} على Peyam',
+      body: 'قام {inviter} بدعوتك للانضمام إلى {org} على Peyam.',
       action: 'قبول الدعوة',
     },
     resetPassword: {
-      subject: 'إعادة تعيين كلمة مرور Messenger',
+      subject: 'إعادة تعيين كلمة مرور Peyam',
       body: 'طلب أحدهم إعادة تعيين كلمة مرور حسابك. إذا لم تكن أنت، تجاهل هذه الرسالة.',
       action: 'اختر كلمة مرور جديدة',
     },
     verifyEmail: {
       subject: 'تأكيد عنوان بريدك الإلكتروني',
-      body: 'يرجى تأكيد عنوان بريدك الإلكتروني لـ Messenger.',
+      body: 'يرجى تأكيد عنوان بريدك الإلكتروني لـ Peyam.',
       action: 'تأكيد البريد',
     },
     ownerWelcome: {
-      subject: 'مؤسستك {org} جاهزة على Messenger',
+      subject: 'مؤسستك {org} جاهزة على Peyam',
       body: 'تم إنشاء حساب لك بصفتك مالك {org}. عيّن كلمة المرور للبدء.',
       action: 'تعيين كلمة المرور',
     },
     recordingOn: {
       subject: 'يتم الآن تسجيل المكالمات في {org}',
       body: 'قام مالك {org} بتفعيل تسجيل المكالمات. من الآن فصاعدًا يتم تسجيل كل مكالمة في {org}. لا يمكن الوصول إلى التسجيلات إلا لمالك المؤسسة ومسؤول المنصة.',
-      action: 'فتح Messenger',
+      action: 'فتح Peyam',
     },
     recordingOff: {
       subject: 'لم تعد المكالمات في {org} تُسجَّل',
       body: 'تم إيقاف تسجيل المكالمات في {org}. لن تُسجَّل المكالمات الجديدة.',
-      action: 'فتح Messenger',
+      action: 'فتح Peyam',
     },
     recordingFailed: {
       subject: 'تعذّر تسجيل مكالمة في {org}',
@@ -131,34 +131,34 @@ const T: Record<Locale, Record<TemplateId, Strings>> = {
   },
   tr: {
     invitation: {
-      subject: "Messenger'da {org} kuruluşuna davet edildiniz",
-      body: "{inviter} sizi Messenger'da {org} kuruluşuna katılmaya davet etti.",
+      subject: "Peyam'da {org} kuruluşuna davet edildiniz",
+      body: "{inviter} sizi Peyam'da {org} kuruluşuna katılmaya davet etti.",
       action: 'Daveti kabul et',
     },
     resetPassword: {
-      subject: 'Messenger şifrenizi sıfırlayın',
+      subject: 'Peyam şifrenizi sıfırlayın',
       body: 'Hesabınız için şifre sıfırlama istendi. Bu siz değilseniz bu e-postayı yok sayın.',
       action: 'Yeni şifre belirle',
     },
     verifyEmail: {
       subject: 'E-posta adresinizi doğrulayın',
-      body: 'Lütfen Messenger için e-posta adresinizi doğrulayın.',
+      body: 'Lütfen Peyam için e-posta adresinizi doğrulayın.',
       action: 'E-postayı doğrula',
     },
     ownerWelcome: {
-      subject: "{org} kuruluşunuz Messenger'da hazır",
+      subject: "{org} kuruluşunuz Peyam'da hazır",
       body: '{org} sahibi olarak sizin için bir hesap oluşturuldu. Başlamak için şifrenizi belirleyin.',
       action: 'Şifre belirle',
     },
     recordingOn: {
       subject: '{org} kuruluşundaki aramalar artık kaydediliyor',
       body: '{org} sahibi arama kaydını açtı. Bundan sonra {org} içindeki her arama kaydedilir. Kayıtlara yalnızca kuruluş sahibi ve platform yöneticisi erişebilir.',
-      action: "Messenger'ı aç",
+      action: "Peyam'ı aç",
     },
     recordingOff: {
       subject: '{org} kuruluşundaki aramalar artık kaydedilmiyor',
       body: '{org} kuruluşunda arama kaydı kapatıldı. Yeni aramalar kaydedilmez.',
-      action: "Messenger'ı aç",
+      action: "Peyam'ı aç",
     },
     recordingFailed: {
       subject: '{org} kuruluşunda bir arama kaydedilemedi',

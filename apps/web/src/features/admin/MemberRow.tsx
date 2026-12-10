@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AtSignIcon, EllipsisIcon, LogOutIcon, PencilIcon, UserMinusIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ORG_ROLES } from '@messenger/shared';
+import { ORG_ROLES } from '@peyam/shared';
 import { ConfirmDialog } from '@/components/app/dialogs';
 import { UserAvatar } from '@/components/app/user-avatar';
 import { Button } from '@/components/ui/button';

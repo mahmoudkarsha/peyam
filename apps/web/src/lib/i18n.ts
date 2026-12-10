@@ -6,7 +6,7 @@ import calendar from 'dayjs/plugin/calendar';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { RTL_LOCALES, type Locale } from '@messenger/shared';
+import { RTL_LOCALES, type Locale } from '@peyam/shared';
 import ar from '@/locales/ar.json';
 import en from '@/locales/en.json';
 import ku from '@/locales/ku.json';
@@ -22,7 +22,7 @@ export const SUPPORTED: { code: Locale; label: string }[] = [
   { code: 'en', label: 'English' },
 ];
 
-const STORAGE_KEY = 'messenger.locale';
+const STORAGE_KEY = 'peyam.locale';
 
 function initialLocale(): Locale {
   try {

@@ -1,7 +1,7 @@
 import { BellIcon, CameraIcon, MonitorIcon, MoonIcon, SunIcon } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { FileDto, Locale } from '@messenger/shared';
+import type { FileDto, Locale } from '@peyam/shared';
 import { AppDialog } from '@/components/app/dialogs';
 import { UserAvatar } from '@/components/app/user-avatar';
 import { Badge } from '@/components/ui/badge';

@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import type { ConversationDto } from '@messenger/shared';
+import type { ConversationDto } from '@peyam/shared';
 import { AppDialog } from '@/components/app/dialogs';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';

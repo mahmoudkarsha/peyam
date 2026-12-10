@@ -38,7 +38,7 @@ class Brand extends StatelessWidget {
         child: Icon(LucideIcons.messageCircle, size: 20, color: light ? c.primary : Colors.white),
       ),
       const SizedBox(width: 10),
-      Text('Messenger', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: light ? Colors.white : c.foreground)),
+      Text('Peyam', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: light ? Colors.white : c.foreground)),
     ]);
   }
 }

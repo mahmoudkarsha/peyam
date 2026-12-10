@@ -4,7 +4,7 @@ import { ArrowLeftIcon, BuildingIcon, FilmIcon, ShieldAlertIcon, Trash2Icon, Tri
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
-import type { OrgSettings, OrgSummary } from '@messenger/shared';
+import type { OrgSettings, OrgSummary } from '@peyam/shared';
 import { ConfirmDialog } from '@/components/app/dialogs';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';

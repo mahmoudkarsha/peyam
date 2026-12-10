@@ -57,7 +57,7 @@ export const EnvSchema = z.object({
    * LiveKit SFU (group calls, recorded calls, moderation). Unset = SFU calls report
    * SFU_UNAVAILABLE and 1:1 P2P calls keep working.
    * LIVEKIT_URL is the internal API base (http://livekit:7880); LIVEKIT_PUBLIC_URL is what
-   * clients connect to (wss://messenger.example.com; the SDK adds /rtc). Defaults to LIVEKIT_URL as ws(s).
+   * clients connect to (wss://peyam.example.com; the SDK adds /rtc). Defaults to LIVEKIT_URL as ws(s).
    */
   LIVEKIT_URL: optionalUrl,
   LIVEKIT_PUBLIC_URL: optionalUrl,

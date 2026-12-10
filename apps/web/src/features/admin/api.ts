@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { OrgSettings } from '@messenger/shared';
+import type { OrgSettings } from '@peyam/shared';
 import { api } from '@/lib/api';
 import { authClient, unwrap } from '@/lib/auth';
 

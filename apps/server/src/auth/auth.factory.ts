@@ -30,7 +30,7 @@ export function createAuth(deps: AuthDeps) {
   const db = mongo.db();
 
   return betterAuth({
-    appName: 'Messenger',
+    appName: 'Peyam',
     baseURL: env.BETTER_AUTH_URL,
     basePath: AUTH_BASE_PATH,
     secret: env.BETTER_AUTH_SECRET,
@@ -98,7 +98,7 @@ export function createAuth(deps: AuthDeps) {
         await deps.enqueueMail(
           renderMail(hasPassword ? 'resetPassword' : 'ownerWelcome', locale, user.email, {
             url,
-            org: 'Messenger',
+            org: 'Peyam',
           }),
         );
       },
@@ -132,7 +132,7 @@ export function createAuth(deps: AuthDeps) {
     ],
 
     advanced: {
-      cookiePrefix: 'messenger',
+      cookiePrefix: 'peyam',
       useSecureCookies: env.APP_URL.startsWith('https://'),
       ipAddress: { ipAddressHeaders: ['x-forwarded-for', 'x-real-ip'] },
     },

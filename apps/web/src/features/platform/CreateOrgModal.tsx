@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CreateOrgBody, type OrgSummary } from '@messenger/shared';
+import { CreateOrgBody, type OrgSummary } from '@peyam/shared';
 import { AppDialog } from '@/components/app/dialogs';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';

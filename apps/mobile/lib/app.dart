@@ -71,13 +71,13 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-class MessengerApp extends ConsumerStatefulWidget {
-  const MessengerApp({super.key});
+class PeyamApp extends ConsumerStatefulWidget {
+  const PeyamApp({super.key});
   @override
-  ConsumerState<MessengerApp> createState() => _MessengerAppState();
+  ConsumerState<PeyamApp> createState() => _PeyamAppState();
 }
 
-class _MessengerAppState extends ConsumerState<MessengerApp> {
+class _PeyamAppState extends ConsumerState<PeyamApp> {
   final _player = AudioPlayer();
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   final List<StreamSubscription<dynamic>> _subs = [];
@@ -163,7 +163,7 @@ class _MessengerAppState extends ConsumerState<MessengerApp> {
     });
 
     return MaterialApp.router(
-      title: 'Messenger',
+      title: 'Peyam',
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: _messenger,
       theme: buildTheme(Brightness.light),

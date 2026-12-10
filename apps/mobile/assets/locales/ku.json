@@ -554,7 +554,7 @@
   },
   "mobile": {
     "serverAddress": "Navnîşana serverê",
-    "serverHint": "Mînak https://messenger.example.com",
+    "serverHint": "Mînak https://peyam.example.com",
     "serverInvalid": "Navnîşaneke http(s) ya derbasdar binivîse.",
     "serverUnreachable": "Server nayê gihîştin. Navnîşan û girêdana xwe kontrol bike.",
     "changeServer": "Serverê biguherîne",

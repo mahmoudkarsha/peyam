@@ -554,7 +554,7 @@
   },
   "mobile": {
     "serverAddress": "Server address",
-    "serverHint": "For example https://messenger.example.com",
+    "serverHint": "For example https://peyam.example.com",
     "serverInvalid": "Enter a valid http(s) address.",
     "serverUnreachable": "Cannot reach the server. Check the address and your connection.",
     "changeServer": "Change server",

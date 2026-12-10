@@ -1,4 +1,4 @@
-# Plan: Messenger, a multi-tenant SaaS communication system
+# Plan: Peyam, a multi-tenant SaaS communication system
 
 Status (2026-10-10): **Phases 0–7 implemented and tested; Phase 8 (Flutter) not started.** See "Implementation status" below.
 Phases are ordered so that each one ends in something runnable and testable. Items marked 🅳 are defaults I picked; tell me if you want them changed.
@@ -36,7 +36,7 @@ Phases are ordered so that each one ends in something runnable and testable. Ite
 
 | Topic | Decision |
 |---|---|
-| Product | **Messenger.** A SaaS chat, voice and video system for organizations (tenants). All old names and labels are removed |
+| Product | **Peyam.** A SaaS chat, voice and video system for organizations (tenants). All old names and labels are removed |
 | Clients | **Web app now** (React, Vite, installable PWA). The Electron `desktop/` is retired after its React code is salvaged. **Mobile later in Flutter** |
 | Admin | **Web.** It lives in the same web app as role-gated sections: `/admin` for org owners/admins and `/platform` for the system admin |
 | Existing data | **Start fresh.** No migration of any data |

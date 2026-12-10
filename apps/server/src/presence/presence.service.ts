@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Redis } from 'ioredis';
-import type { PresenceEvent } from '@messenger/shared';
+import type { PresenceEvent } from '@peyam/shared';
 import { REDIS } from '../infra/tokens.js';
 
 /** A socket is considered alive for this long after its last heartbeat. */

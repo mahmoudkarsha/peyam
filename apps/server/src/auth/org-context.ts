@@ -43,9 +43,9 @@ export interface OrgContext {
 
 type Permission = { [K in keyof typeof statements]?: (typeof statements)[K][number][] };
 
-const ORG_PERMISSION = 'messenger:org-permission';
-const ORG_ADMIN = 'messenger:org-admin';
-const ORG_OWNER = 'messenger:org-owner';
+const ORG_PERMISSION = 'peyam:org-permission';
+const ORG_ADMIN = 'peyam:org-admin';
+const ORG_OWNER = 'peyam:org-owner';
 
 export function getRequestSession(req: Request): RequestSession {
   const s = (req as unknown as { session?: RequestSession }).session;

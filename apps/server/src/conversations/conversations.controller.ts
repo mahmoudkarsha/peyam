@@ -9,7 +9,7 @@ import {
   MessagesQuery,
   SetMemberRoleBody,
   UpdateConversationBody,
-} from '@messenger/shared';
+} from '@peyam/shared';
 import { z } from 'zod';
 import { Org, type OrgContext, UseOrg } from '../auth/org-context.js';
 import { ApiZodBody, ApiZodOk, ApiZodQuery, ZBody, ZQuery } from '../common/zod.js';

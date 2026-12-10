@@ -1,6 +1,6 @@
 /**
  * End-to-end tests against running replicas (see test/README.md):
- *   E2E_REPLICAS=http://localhost:3000,http://localhost:3001 npm run test:e2e -w @messenger/server
+ *   E2E_REPLICAS=http://localhost:3000,http://localhost:3001 npm run test:e2e -w @peyam/server
  * Requires: dev infra (docker compose), a worker, and the platform admin
  * (bootstrap-admin --password Admin12345!).
  */
@@ -24,7 +24,7 @@ import {
   waitFor,
 } from './helpers.js';
 
-describe('Messenger e2e', () => {
+describe('Peyam e2e', () => {
   const admin = new Client();
   let orgA: Awaited<ReturnType<typeof createOrgWithOwner>>;
   let ownerId: string;

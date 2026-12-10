@@ -7,7 +7,7 @@ test('Arabic RTL on a phone and Kurmanji on desktop', async ({ browser }) => {
 
   // Arabic, mobile viewport
   const phone = await browser.newContext({ ...devices['Pixel 7'] });
-  await phone.addInitScript(() => localStorage.setItem('messenger.locale', 'ar'));
+  await phone.addInitScript(() => localStorage.setItem('peyam.locale', 'ar'));
   const p = await phone.newPage();
   await signIn(p, seed.memberEmail, PW);
   await expect(p.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -25,7 +25,7 @@ test('Arabic RTL on a phone and Kurmanji on desktop', async ({ browser }) => {
 
   // Kurmanji, desktop
   const desk = await browser.newContext();
-  await desk.addInitScript(() => localStorage.setItem('messenger.locale', 'ku'));
+  await desk.addInitScript(() => localStorage.setItem('peyam.locale', 'ku'));
   const d = await desk.newPage();
   await signIn(d, seed.ownerEmail, PW);
   await expect(d.locator('html')).toHaveAttribute('dir', 'ltr');

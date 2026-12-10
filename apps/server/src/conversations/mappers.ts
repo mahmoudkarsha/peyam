@@ -1,4 +1,4 @@
-import type { ConversationDto, ConversationMemberDto, MessageDto } from '@messenger/shared';
+import type { ConversationDto, ConversationMemberDto, MessageDto } from '@peyam/shared';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const iso = (d: any): string | null => (d ? new Date(d).toISOString() : null);

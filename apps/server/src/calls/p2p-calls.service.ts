@@ -11,7 +11,7 @@ import {
   type CallScreenPayload,
   type TurnCredentials,
   rooms,
-} from '@messenger/shared';
+} from '@peyam/shared';
 import { ENV, type Env } from '../config/env.js';
 import type { Actor } from '../conversations/actor.js';
 import { ConversationsService } from '../conversations/conversations.service.js';

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { OrgSettings, OrgSummary } from '@messenger/shared';
+import type { OrgSettings, OrgSummary } from '@peyam/shared';
 import { api } from '@/lib/api';
 
 export interface PlatformStats {

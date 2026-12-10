@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 
-/// Error from the Messenger API: `{ statusCode, error, message, code? }`.
+/// Error from the Peyam API: `{ statusCode, error, message, code? }`.
 class ApiException implements Exception {
   ApiException(this.message, {this.status = 0, this.code});
 

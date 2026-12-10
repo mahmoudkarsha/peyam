@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import type { OrgSummary } from '@messenger/shared';
+import type { OrgSummary } from '@peyam/shared';
 import { AppDialog } from '@/components/app/dialogs';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';

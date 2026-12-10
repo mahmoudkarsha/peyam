@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
-import type { CallMode, ConversationType } from '@messenger/shared';
+import type { CallMode, ConversationType } from '@peyam/shared';
 import { MessagesService } from '../conversations/messages.service.js';
 import { type CallDoc, MODELS } from '../db/schemas.js';
 

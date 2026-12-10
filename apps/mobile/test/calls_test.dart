@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
-import 'package:messenger_mobile/core/i18n.dart';
-import 'package:messenger_mobile/core/models.dart';
-import 'package:messenger_mobile/core/socket.dart';
-import 'package:messenger_mobile/state/calls.dart';
-import 'package:messenger_mobile/ui/call_screen.dart' show callClock;
-import 'package:messenger_mobile/ui/common.dart';
+import 'package:peyam_mobile/core/i18n.dart';
+import 'package:peyam_mobile/core/models.dart';
+import 'package:peyam_mobile/core/socket.dart';
+import 'package:peyam_mobile/state/calls.dart';
+import 'package:peyam_mobile/ui/call_screen.dart' show callClock;
+import 'package:peyam_mobile/ui/common.dart';
 
 Map<String, dynamic> _load(String code) => jsonDecode(File('assets/locales/$code.json').readAsStringSync()) as Map<String, dynamic>;
 

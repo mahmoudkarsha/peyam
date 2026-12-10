@@ -1,13 +1,13 @@
 {
   "asyncapi": "3.0.0",
   "info": {
-    "title": "Messenger realtime API",
+    "title": "Peyam realtime API",
     "version": "1.0.0",
     "description": "Socket.IO v4 at path /socket.io. Authenticate the handshake with the session cookie (web) or `auth: { token: \"<bearer token>\" }` (mobile). Rooms are joined by the server; identity is never sent by clients. Acknowledgements return `{ ok: true, data? }` or `{ ok: false, error, code? }`. Clients that support SFU calls and P2P screen sharing send `auth: { callProtocol: 2 }` in the handshake; others are treated as P2P-only (protocol 1) and get CLIENT_UPGRADE_REQUIRED where an SFU call is needed. Calls start with call:start (the server picks p2p or sfu); for p2p the client continues with call:invite."
   },
   "servers": {
     "production": {
-      "host": "messenger.example.com",
+      "host": "peyam.example.com",
       "protocol": "wss",
       "pathname": "/socket.io"
     }

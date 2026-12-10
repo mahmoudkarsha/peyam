@@ -1,7 +1,7 @@
 import { Controller, Delete, Get, HttpCode, NotFoundException, Param, Query, Req, Res } from '@nestjs/common';
 import { ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { RecordingAccessDto, RecordingsPage, RecordingsQuery } from '@messenger/shared';
+import { RecordingAccessDto, RecordingsPage, RecordingsQuery } from '@peyam/shared';
 import { z } from 'zod';
 import { AuthDbService } from '../auth/auth-db.service.js';
 import { CurrentSession, Org, type OrgContext, OrgOwnerOnly, PlatformAdmin, type RequestSession } from '../auth/org-context.js';

@@ -17,7 +17,7 @@ import { AuthService } from '@thallesp/nestjs-better-auth';
 import type { Queue } from 'bullmq';
 import type { Redis } from 'ioredis';
 import type { Model } from 'mongoose';
-import { CreateOrgBody, OrgSummary, UpdateOrgSettingsBody, rooms } from '@messenger/shared';
+import { CreateOrgBody, OrgSummary, UpdateOrgSettingsBody, rooms } from '@peyam/shared';
 import { z } from 'zod';
 import type { Auth } from '../auth/auth.factory.js';
 import { AuthDbService } from '../auth/auth-db.service.js';

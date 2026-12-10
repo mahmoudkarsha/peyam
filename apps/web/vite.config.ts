@@ -18,8 +18,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: false,
       manifest: {
-        name: 'Messenger',
-        short_name: 'Messenger',
+        name: 'Peyam',
+        short_name: 'Peyam',
         description: 'Team chat, voice and video',
         theme_color: '#654ee7',
         background_color: '#fcfcfd',

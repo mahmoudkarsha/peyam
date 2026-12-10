@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 export type ThemePref = 'system' | 'light' | 'dark';
 
-const KEY = 'messenger.theme';
+const KEY = 'peyam.theme';
 const media = window.matchMedia('(prefers-color-scheme: dark)');
 
 function readPref(): ThemePref {

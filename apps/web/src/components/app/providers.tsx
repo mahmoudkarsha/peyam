@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Direction } from 'radix-ui';
-import { RTL_LOCALES, type Locale } from '@messenger/shared';
+import { RTL_LOCALES, type Locale } from '@peyam/shared';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 

@@ -1,4 +1,4 @@
-# Messenger
+# Peyam
 
 Multi-tenant SaaS chat, voice and video for organizations.
 
@@ -26,7 +26,7 @@ docker compose -f deploy/docker-compose.dev.yml up -d   # Mongo (replica set), R
 npm run build:shared
 
 # create the platform (system) admin
-npm run bootstrap-admin:dev -w @messenger/server -- --password 'Admin12345!'
+npm run bootstrap-admin:dev -w @peyam/server -- --password 'Admin12345!'
 
 # run (3 terminals)
 npm run dev:server     # api on :3000
@@ -59,7 +59,7 @@ Sign in as `admin@example.com` at http://localhost:5173. Then:
 npm run lint && npm run typecheck
 # end-to-end tests against 2 running api replicas (+ worker) and the dev infrastructure:
 PORT=3001 npm run dev:server &   # second replica
-npm run test:e2e -w @messenger/server
+npm run test:e2e -w @peyam/server
 ```
 
 ## API contract
@@ -67,7 +67,7 @@ npm run test:e2e -w @messenger/server
 `docs/api/openapi.json` (REST) and `docs/api/asyncapi.json` (Socket.IO events) are generated:
 
 ```bash
-npm run api-docs -w @messenger/server
+npm run api-docs -w @peyam/server
 ```
 
 In development, Swagger UI is available at http://localhost:3000/api/docs.

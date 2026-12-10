@@ -1,8 +1,8 @@
 /**
  * Creates (or promotes) the platform admin.
  *
- *   npm run bootstrap-admin -w @messenger/server                # emails a set-password link
- *   npm run bootstrap-admin -w @messenger/server -- --password <pw>   # dev: set password directly
+ *   npm run bootstrap-admin -w @peyam/server                # emails a set-password link
+ *   npm run bootstrap-admin -w @peyam/server -- --password <pw>   # dev: set password directly
  *
  * Email defaults to PLATFORM_ADMIN_EMAIL; override with --email.
  */

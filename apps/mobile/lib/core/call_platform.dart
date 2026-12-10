@@ -14,7 +14,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 class CallPlatform {
   CallPlatform._();
 
-  static const _channel = MethodChannel('messenger/call_service');
+  static const _channel = MethodChannel('peyam/call_service');
   static bool _running = false;
 
   /// Phone screen sharing: Android only in this version (iOS needs a Broadcast Upload

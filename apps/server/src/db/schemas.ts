@@ -6,7 +6,7 @@ import {
   DEFAULT_ORG_SETTINGS,
   MESSAGE_TYPES,
   RECORDING_STATUSES,
-} from '@messenger/shared';
+} from '@peyam/shared';
 
 /**
  * App data models. Every collection carries `orgId` and every index starts with it

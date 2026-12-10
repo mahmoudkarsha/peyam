@@ -67,7 +67,7 @@ export class InfraModule {
       imports: [
         MongooseModule.forRoot(env.MONGO_URI, { autoIndex: true }),
         MongooseModule.forFeature(MODEL_DEFINITIONS),
-        BullModule.forRoot({ connection: bullConnection(), prefix: 'messenger' }),
+        BullModule.forRoot({ connection: bullConnection(), prefix: 'peyam' }),
         BullModule.registerQueue(...Object.values(QUEUES).map((name) => ({ name }))),
       ],
       providers: [

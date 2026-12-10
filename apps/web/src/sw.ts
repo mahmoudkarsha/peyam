@@ -22,7 +22,7 @@ interface PushPayload {
 }
 
 self.addEventListener('push', (event) => {
-  const payload = (event.data?.json() ?? { title: 'Messenger', body: '' }) as PushPayload;
+  const payload = (event.data?.json() ?? { title: 'Peyam', body: '' }) as PushPayload;
   event.waitUntil(
     (async () => {
       // Skip if a focused tab is already showing the app.

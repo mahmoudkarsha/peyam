@@ -12,7 +12,7 @@ import type {
   CallScreenEvent,
   CallStartedEvent,
   TurnCredentials,
-} from '@messenger/shared';
+} from '@peyam/shared';
 import { api } from '@/lib/api';
 import { type AckError, emitWithAck, socket } from '@/lib/socket';
 import { sounds } from '@/lib/sounds';

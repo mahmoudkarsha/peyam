@@ -1,4 +1,4 @@
-/** Thin fetch wrapper for the Messenger REST API (same origin; cookies carry the session). */
+/** Thin fetch wrapper for the Peyam REST API (same origin; cookies carry the session). */
 
 export class ApiError extends Error {
   constructor(

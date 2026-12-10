@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from 'cn';
-import type { Locale } from '@messenger/shared';
+import type { Locale } from '@peyam/shared';
 import { setLocale, SUPPORTED } from '@/lib/i18n';
 
 function Brand({ className }: { className?: string }) {
   return (
     <div className={cn('flex items-center gap-2.5 text-lg font-semibold', className)}>
       <img src="/icons/icon.svg" alt="" className="size-8 rounded-lg" />
-      Messenger
+      Peyam
     </div>
   );
 }

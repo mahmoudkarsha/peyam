@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:messenger_mobile/core/i18n.dart';
-import 'package:messenger_mobile/core/models.dart';
-import 'package:messenger_mobile/state/session.dart';
-import 'package:messenger_mobile/ui/call_screen.dart';
-import 'package:messenger_mobile/ui/chat_screen.dart';
-import 'package:messenger_mobile/ui/theme.dart';
+import 'package:peyam_mobile/core/i18n.dart';
+import 'package:peyam_mobile/core/models.dart';
+import 'package:peyam_mobile/state/session.dart';
+import 'package:peyam_mobile/ui/call_screen.dart';
+import 'package:peyam_mobile/ui/chat_screen.dart';
+import 'package:peyam_mobile/ui/theme.dart';
 
 Map<String, dynamic> _load(String code) => jsonDecode(File('assets/locales/$code.json').readAsStringSync()) as Map<String, dynamic>;
 

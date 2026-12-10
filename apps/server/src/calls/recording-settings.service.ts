@@ -1,7 +1,7 @@
 import { InjectQueue } from '@nestjs/bullmq';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { Queue } from 'bullmq';
-import type { UpdateOrgSettingsBody } from '@messenger/shared';
+import type { UpdateOrgSettingsBody } from '@peyam/shared';
 import { QUEUES } from '../infra/tokens.js';
 import { type OrgState, type OrgStatePatch, OrgSettingsService } from '../orgs/org-settings.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';

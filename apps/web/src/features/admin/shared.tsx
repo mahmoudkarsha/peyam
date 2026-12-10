@@ -2,7 +2,7 @@ import { AlertTriangleIcon, InboxIcon, type LucideIcon, RefreshCwIcon, ScaleIcon
 import { type ComponentProps, type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from 'cn';
-import { DEFAULT_ORG_SETTINGS, OWNER_ONLY_SETTINGS, type OrgSettings, type UpdateOrgSettingsBody } from '@messenger/shared';
+import { DEFAULT_ORG_SETTINGS, OWNER_ONLY_SETTINGS, type OrgSettings, type UpdateOrgSettingsBody } from '@peyam/shared';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@/components/ui/empty';

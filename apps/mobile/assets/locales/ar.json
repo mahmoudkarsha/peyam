@@ -586,7 +586,7 @@
   },
   "mobile": {
     "serverAddress": "عنوان الخادم",
-    "serverHint": "مثال: https://messenger.example.com",
+    "serverHint": "مثال: https://peyam.example.com",
     "serverInvalid": "أدخل عنوان http(s) صالحًا.",
     "serverUnreachable": "تعذّر الوصول إلى الخادم. تحقق من العنوان والاتصال.",
     "changeServer": "تغيير الخادم",

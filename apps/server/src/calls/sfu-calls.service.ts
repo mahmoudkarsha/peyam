@@ -11,7 +11,7 @@ import {
   type CallMutePayload,
   type ConversationType,
   rooms,
-} from '@messenger/shared';
+} from '@peyam/shared';
 import { AuthDbService } from '../auth/auth-db.service.js';
 import type { Actor } from '../conversations/actor.js';
 import { ConversationsService } from '../conversations/conversations.service.js';

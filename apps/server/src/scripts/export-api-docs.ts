@@ -1,9 +1,9 @@
 /**
  * Writes the language-neutral API contract used by non-TS clients (Flutter):
  *   docs/api/openapi.json   REST (from controllers + zod schemas)
- *   docs/api/asyncapi.json  Socket.IO events (from @messenger/shared zod schemas)
+ *   docs/api/asyncapi.json  Socket.IO events (from @peyam/shared zod schemas)
  *
- *   npm run api-docs -w @messenger/server     (needs the dev infrastructure running)
+ *   npm run api-docs -w @peyam/server     (needs the dev infrastructure running)
  */
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
@@ -11,7 +11,7 @@ import { SwaggerModule } from '@nestjs/swagger';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
-import * as shared from '@messenger/shared';
+import * as shared from '@peyam/shared';
 import { AppModule } from '../app.module.js';
 import { loadEnv } from '../config/env.js';
 import { loadDotenv } from '../config/load-dotenv.js';
@@ -165,7 +165,7 @@ function asyncApi() {
   return {
     asyncapi: '3.0.0',
     info: {
-      title: 'Messenger realtime API',
+      title: 'Peyam realtime API',
       version: '1.0.0',
       description:
         'Socket.IO v4 at path /socket.io. Authenticate the handshake with the session cookie (web) ' +
@@ -175,7 +175,7 @@ function asyncApi() {
         'others are treated as P2P-only (protocol 1) and get CLIENT_UPGRADE_REQUIRED where an SFU call is needed. ' +
         'Calls start with call:start (the server picks p2p or sfu); for p2p the client continues with call:invite.',
     },
-    servers: { production: { host: 'messenger.example.com', protocol: 'wss', pathname: '/socket.io' } },
+    servers: { production: { host: 'peyam.example.com', protocol: 'wss', pathname: '/socket.io' } },
     channels,
     operations,
   };

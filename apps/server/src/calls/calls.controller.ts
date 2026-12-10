@@ -7,7 +7,7 @@ import {
   CallMutePayload,
   CallRemovePayload,
   TurnCredentials,
-} from '@messenger/shared';
+} from '@peyam/shared';
 import { z } from 'zod';
 import { Org, type OrgContext, UseOrg } from '../auth/org-context.js';
 import { ApiZodBody, ApiZodOk, ZBody } from '../common/zod.js';

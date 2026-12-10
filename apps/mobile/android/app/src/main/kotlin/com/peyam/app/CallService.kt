@@ -1,4 +1,4 @@
-package com.messenger.messenger_mobile
+package com.peyam.app
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -16,12 +16,12 @@ import android.util.Log
  * Foreground service for a running call. Android 14+ requires a typed foreground service to
  * keep the microphone/camera in the background and to capture the screen (MediaProjection):
  * phoneCall|microphone (+camera for video calls, +mediaProjection while sharing).
- * Started and updated from Dart over the `messenger/call_service` channel (MainActivity).
+ * Started and updated from Dart over the `peyam/call_service` channel (MainActivity).
  */
 class CallService : Service() {
     companion object {
         private const val TAG = "CallService"
-        private const val CHANNEL_ID = "messenger_ongoing_call"
+        private const val CHANNEL_ID = "peyam_ongoing_call"
         private const val NOTIFICATION_ID = 4711
         const val EXTRA_TITLE = "title"
         const val EXTRA_TEXT = "text"
@@ -62,7 +62,7 @@ class CallService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         apply(
-            intent?.getStringExtra(EXTRA_TITLE) ?: "Messenger",
+            intent?.getStringExtra(EXTRA_TITLE) ?: "Peyam",
             intent?.getStringExtra(EXTRA_TEXT) ?: "",
             intent?.getBooleanExtra(EXTRA_VIDEO, false) ?: false,
             intent?.getBooleanExtra(EXTRA_SCREEN, false) ?: false,

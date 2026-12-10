@@ -15,9 +15,9 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
-// Local override: -Pmessenger.ndkVersion=<installed version> forces every module (plugins
+// Local override: -Ppeyam.ndkVersion=<installed version> forces every module (plugins
 // included) to an NDK that is already installed, instead of downloading the default one.
-(findProperty("messenger.ndkVersion") as String?)?.let { ndk ->
+(findProperty("peyam.ndkVersion") as String?)?.let { ndk ->
     subprojects {
         afterEvaluate {
             extensions.findByType(com.android.build.api.dsl.LibraryExtension::class.java)?.ndkVersion = ndk

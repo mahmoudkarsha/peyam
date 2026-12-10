@@ -1,4 +1,4 @@
-import type { MemberProfile, OrgSettings, RecordingNotice } from '@messenger/shared';
+import type { MemberProfile, OrgSettings, RecordingNotice } from '@peyam/shared';
 
 /** Response of GET /api/me. */
 export interface Me {

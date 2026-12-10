@@ -1,4 +1,4 @@
-/* Messenger design system: shadcn/ui (radix-nova) on Tailwind v4.
+/* Peyam design system: shadcn/ui (radix-nova) on Tailwind v4.
    Geist for Latin scripts (incl. Kurmanji and Turkish), Noto Sans Arabic for Arabic.
    Colours are shadcn CSS variables; dark mode is the `.dark` class on <html> (lib/theme.ts). */
 @import 'tailwindcss';

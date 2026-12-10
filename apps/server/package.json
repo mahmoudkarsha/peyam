@@ -1,5 +1,5 @@
 {
-  "name": "@messenger/server",
+  "name": "@peyam/server",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -19,7 +19,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1149.0",
     "@aws-sdk/lib-storage": "^3.1149.0",
-    "@messenger/shared": "1.0.0",
+    "@peyam/shared": "1.0.0",
     "@nestjs/bullmq": "^12.0.0",
     "@nestjs/common": "^12.0.0",
     "@nestjs/config": "^12.0.1",

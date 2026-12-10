@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Redis } from 'ioredis';
 import type { Model } from 'mongoose';
-import { DEFAULT_ORG_SETTINGS, type OrgSettings } from '@messenger/shared';
+import { DEFAULT_ORG_SETTINGS, type OrgSettings } from '@peyam/shared';
 import { MODELS, type OrgSettingsDoc } from '../db/schemas.js';
 import { REDIS } from '../infra/tokens.js';
 

@@ -19,7 +19,7 @@ class VoiceSource {
   final Duration? duration;
 }
 
-const _channel = MethodChannel('messenger/audio');
+const _channel = MethodChannel('peyam/audio');
 
 /// Downloads stored voice notes once (with the bearer header) and decodes them on Android
 /// into a waveform, an exact duration and a seekable WAV copy. Browser WebM recordings carry

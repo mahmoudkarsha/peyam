@@ -37,7 +37,7 @@ export class FcmService {
         : Buffer.from(env.FCM_SERVICE_ACCOUNT, 'base64').toString('utf8');
       const account = JSON.parse(raw) as { project_id: string; client_email: string; private_key: string };
       this.app =
-        getApps().find((a) => a.name === 'messenger') ??
+        getApps().find((a) => a.name === 'peyam') ??
         initializeApp(
           {
             credential: cert({
@@ -46,7 +46,7 @@ export class FcmService {
               privateKey: account.private_key,
             }),
           },
-          'messenger',
+          'peyam',
         );
       this.logger.log(`FCM enabled for project ${account.project_id}`);
     } catch (err) {

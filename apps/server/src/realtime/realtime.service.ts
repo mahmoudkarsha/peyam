@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Emitter } from '@socket.io/redis-streams-emitter';
 import type { Redis } from 'ioredis';
-import { rooms, type ServerToClientEvents } from '@messenger/shared';
+import { rooms, type ServerToClientEvents } from '@peyam/shared';
 import { REDIS, SOCKET_STREAM } from '../infra/tokens.js';
 
 type EventName = keyof ServerToClientEvents;

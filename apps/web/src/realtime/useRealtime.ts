@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { MessageDto } from '@messenger/shared';
+import type { MessageDto } from '@peyam/shared';
 import { callLabel } from '@/features/chat/helpers';
 import { socket } from '@/lib/socket';
 import { sounds } from '@/lib/sounds';

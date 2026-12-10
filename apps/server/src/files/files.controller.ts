@@ -1,7 +1,7 @@
 import { Controller, Get, Param, Post, Query, Req, Res } from '@nestjs/common';
 import { ApiConsumes, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { FileDto } from '@messenger/shared';
+import { FileDto } from '@peyam/shared';
 import { Org, type OrgContext, UseOrg } from '../auth/org-context.js';
 import { ApiZodOk } from '../common/zod.js';
 import { StorageService } from '../infra/storage.service.js';

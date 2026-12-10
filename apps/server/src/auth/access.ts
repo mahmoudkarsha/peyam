@@ -8,7 +8,7 @@ import {
 
 /**
  * Org-level permissions. Better Auth's defaults cover organization/member/invitation;
- * we add Messenger-specific statements.
+ * we add Peyam-specific statements.
  *
  * - conversation:create  → create groups/channels (members get it per-member via
  *                          MemberProfile.canCreateGroups, see OrgContext.canCreateGroups)

@@ -2,7 +2,7 @@ import { BadRequestException, Inject, Injectable, Logger, NotFoundException } fr
 import { InjectModel } from '@nestjs/mongoose';
 import type { Redis } from 'ioredis';
 import { type Model, Types } from 'mongoose';
-import type { RecordingAccessDto, RecordingDto, RecordingsPage, RecordingsQuery } from '@messenger/shared';
+import type { RecordingAccessDto, RecordingDto, RecordingsPage, RecordingsQuery } from '@peyam/shared';
 import { AuthDbService } from '../auth/auth-db.service.js';
 import { MessagesService } from '../conversations/messages.service.js';
 import {

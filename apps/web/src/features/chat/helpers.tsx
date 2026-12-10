@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import type { ReactNode } from 'react';
-import type { CallSummary, ConversationDto, MemberProfile, MessageDto } from '@messenger/shared';
+import type { CallSummary, ConversationDto, MemberProfile, MessageDto } from '@peyam/shared';
 
 type T = (k: string, o?: Record<string, unknown>) => string;
 

@@ -1,4 +1,4 @@
-import { CALL_PROTOCOL_VERSION, type CallMode, type ConversationType, OWNER_ONLY_SETTINGS } from '@messenger/shared';
+import { CALL_PROTOCOL_VERSION, type CallMode, type ConversationType, OWNER_ONLY_SETTINGS } from '@peyam/shared';
 import { hasOrgRole } from '../auth/access.js';
 
 /**

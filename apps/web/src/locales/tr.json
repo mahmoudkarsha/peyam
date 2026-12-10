@@ -554,7 +554,7 @@
   },
   "mobile": {
     "serverAddress": "Sunucu adresi",
-    "serverHint": "Örneğin https://messenger.example.com",
+    "serverHint": "Örneğin https://peyam.example.com",
     "serverInvalid": "Geçerli bir http(s) adresi girin.",
     "serverUnreachable": "Sunucuya ulaşılamıyor. Adresi ve bağlantınızı kontrol edin.",
     "changeServer": "Sunucuyu değiştir",

@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { ConversationDto, MemberProfile, MessageDto } from '@messenger/shared';
+import type { ConversationDto, MemberProfile, MessageDto } from '@peyam/shared';
 
 /** Local contact (contacts are local by design; verified against the org on add). */
 export interface Contact {
@@ -40,7 +40,7 @@ export interface CachedMember extends MemberProfile {
  * Per-user IndexedDB cache. The server is the source of truth; this makes startup instant
  * and keeps the outbox across reloads. One database per user avoids mixing accounts.
  */
-export class MessengerDB extends Dexie {
+export class PeyamDB extends Dexie {
   conversations!: Table<CachedConversation, string>;
   messages!: Table<CachedMessage, string>;
   members!: Table<CachedMember, string>;
@@ -49,7 +49,7 @@ export class MessengerDB extends Dexie {
   meta!: Table<{ key: string; value: unknown }, string>;
 
   constructor(userId: string) {
-    super(`messenger-${userId}`);
+    super(`peyam-${userId}`);
     this.version(1).stores({
       conversations: 'id, orgId, lastMessageAt',
       messages: 'id, [conversationId+seq], orgId, uid',
@@ -61,17 +61,17 @@ export class MessengerDB extends Dexie {
   }
 }
 
-let current: MessengerDB | null = null;
+let current: PeyamDB | null = null;
 
-export function openDb(userId: string): MessengerDB {
-  if (current?.name !== `messenger-${userId}`) {
+export function openDb(userId: string): PeyamDB {
+  if (current?.name !== `peyam-${userId}`) {
     current?.close();
-    current = new MessengerDB(userId);
+    current = new PeyamDB(userId);
   }
   return current;
 }
 
-export function db(): MessengerDB {
+export function db(): PeyamDB {
   if (!current) throw new Error('Local DB not opened');
   return current;
 }

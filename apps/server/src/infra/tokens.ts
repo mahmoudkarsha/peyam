@@ -12,4 +12,4 @@ export const QUEUES = {
 } as const;
 
 /** Redis stream shared by the Socket.IO adapter and the cluster emitter. */
-export const SOCKET_STREAM = 'messenger:socket.io';
+export const SOCKET_STREAM = 'peyam:socket.io';

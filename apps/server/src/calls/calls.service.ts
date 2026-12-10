@@ -7,7 +7,7 @@ import type {
   CallScreenPayload,
   CallStartPayload,
   ConversationType,
-} from '@messenger/shared';
+} from '@peyam/shared';
 import type { Actor } from '../conversations/actor.js';
 import { ConversationsService } from '../conversations/conversations.service.js';
 import { REDIS } from '../infra/tokens.js';

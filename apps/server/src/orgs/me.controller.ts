@@ -3,7 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { AuthService } from '@thallesp/nestjs-better-auth';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { Request } from 'express';
-import { AckRecordingNoticeBody, RecordingNotice, UpdateMyProfileBody } from '@messenger/shared';
+import { AckRecordingNoticeBody, RecordingNotice, UpdateMyProfileBody } from '@peyam/shared';
 import { z } from 'zod';
 import type { Auth } from '../auth/auth.factory.js';
 import { avatarUrl } from './avatar-url.js';

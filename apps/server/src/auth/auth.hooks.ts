@@ -8,7 +8,7 @@ import {
   BeforeCreate,
   DatabaseHook,
 } from '@thallesp/nestjs-better-auth';
-import { rooms } from '@messenger/shared';
+import { rooms } from '@peyam/shared';
 import { SfuCallsService } from '../calls/sfu-calls.service.js';
 import { OrgSettingsService } from '../orgs/org-settings.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';

@@ -18,7 +18,7 @@ import {
 import { type CSSProperties, memo, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from 'cn';
-import type { ConversationType, MessageDto } from '@messenger/shared';
+import type { ConversationType, MessageDto } from '@peyam/shared';
 import { ConfirmDialog } from '@/components/app/dialogs';
 import { hueFor, UserAvatar } from '@/components/app/user-avatar';
 import { Badge } from '@/components/ui/badge';

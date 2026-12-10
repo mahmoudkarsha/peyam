@@ -32,7 +32,7 @@ import {
   type ServerToClientEvents,
   TypingPayload,
   rooms,
-} from '@messenger/shared';
+} from '@peyam/shared';
 import { ORG_ADMIN_ROLES, hasOrgRole } from '../auth/access.js';
 import type { Auth } from '../auth/auth.factory.js';
 import { AuthDbService } from '../auth/auth-db.service.js';

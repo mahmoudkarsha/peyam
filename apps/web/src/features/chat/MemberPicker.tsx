@@ -1,7 +1,7 @@
 import { SearchIcon, UserRoundPlusIcon } from 'lucide-react';
 import { type FormEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { MemberProfile } from '@messenger/shared';
+import type { MemberProfile } from '@peyam/shared';
 import { UserAvatar } from '@/components/app/user-avatar';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';

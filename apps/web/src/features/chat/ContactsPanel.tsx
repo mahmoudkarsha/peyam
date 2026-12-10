@@ -2,7 +2,7 @@ import { Trash2Icon, UserRoundPlusIcon } from 'lucide-react';
 import { type FormEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import type { ConversationDto, MemberProfile } from '@messenger/shared';
+import type { ConversationDto, MemberProfile } from '@peyam/shared';
 import { ConfirmDialog } from '@/components/app/dialogs';
 import { UserAvatar } from '@/components/app/user-avatar';
 import { Button } from '@/components/ui/button';

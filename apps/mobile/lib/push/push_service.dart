@@ -22,8 +22,8 @@ bool isRingPush(Map<String, dynamic> data) => data['type'] == 'call' || data['ty
 Future<void> showIncomingCall(Map<String, dynamic> data) async {
   await FlutterCallkitIncoming.showCallkitIncoming(CallKitParams(
     id: data['callId'].toString(),
-    nameCaller: data['callerName']?.toString() ?? 'Messenger',
-    appName: 'Messenger',
+    nameCaller: data['callerName']?.toString() ?? 'Peyam',
+    appName: 'Peyam',
     handle: data['video'] == '1' ? 'Video' : 'Voice',
     type: data['video'] == '1' ? 1 : 0,
     duration: 45000,

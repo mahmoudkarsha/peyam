@@ -3,7 +3,7 @@ import { request as httpRequest } from 'node:http';
 import { AccessToken } from 'livekit-server-sdk';
 import { expect } from 'vitest';
 import { io, type Socket } from 'socket.io-client';
-import type { ClientToServerEvents, ServerToClientEvents } from '@messenger/shared';
+import type { ClientToServerEvents, ServerToClientEvents } from '@peyam/shared';
 
 export const REPLICAS = (process.env.E2E_REPLICAS ?? 'http://localhost:3000,http://localhost:3001')
   .split(',')

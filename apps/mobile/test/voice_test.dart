@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:messenger_mobile/ui/voice/voice_cache.dart';
+import 'package:peyam_mobile/ui/voice/voice_cache.dart';
 
 void main() {
   test('downsample buckets, normalises to the loudest and keeps a floor', () {

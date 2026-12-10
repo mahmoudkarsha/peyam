@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import type { RecordingAccessDto, RecordingsPage } from '@messenger/shared';
+import type { RecordingAccessDto, RecordingsPage } from '@peyam/shared';
 import { api } from '@/lib/api';
 
 /** Who is looking: the org owner (/admin) or the platform admin for one org (/platform). */

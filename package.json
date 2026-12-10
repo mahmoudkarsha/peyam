@@ -1,8 +1,8 @@
 {
-  "name": "messenger",
+  "name": "peyam",
   "private": true,
   "version": "1.0.0",
-  "description": "Messenger: multi-tenant SaaS chat, voice and video",
+  "description": "Peyam: multi-tenant SaaS chat, voice and video",
   "type": "module",
   "workspaces": [
     "packages/*",
@@ -13,16 +13,16 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "build": "npm run build -w @messenger/shared && npm run build -w @messenger/server && npm run build -w @messenger/web",
-    "build:shared": "npm run build -w @messenger/shared",
-    "dev:server": "npm run start:dev -w @messenger/server",
-    "dev:worker": "npm run start:worker:dev -w @messenger/server",
-    "dev:web": "npm run dev -w @messenger/web",
+    "build": "npm run build -w @peyam/shared && npm run build -w @peyam/server && npm run build -w @peyam/web",
+    "build:shared": "npm run build -w @peyam/shared",
+    "dev:server": "npm run start:dev -w @peyam/server",
+    "dev:worker": "npm run start:worker:dev -w @peyam/server",
+    "dev:web": "npm run dev -w @peyam/web",
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "test:e2e": "npm run test:e2e -w @messenger/server && npm run test:e2e -w @messenger/web"
+    "test:e2e": "npm run test:e2e -w @peyam/server && npm run test:e2e -w @peyam/web"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

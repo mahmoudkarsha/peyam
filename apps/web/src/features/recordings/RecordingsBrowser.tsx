@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import { DownloadIcon, EllipsisIcon, EyeIcon, PhoneIcon, PlayIcon, Trash2Icon, VideoIcon, XIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { RecordingAccessDto, RecordingDto } from '@messenger/shared';
+import type { RecordingAccessDto, RecordingDto } from '@peyam/shared';
 import { cn } from 'cn';
 import { AppDialog, ConfirmDialog } from '@/components/app/dialogs';
 import { Button } from '@/components/ui/button';

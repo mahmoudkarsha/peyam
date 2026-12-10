@@ -4,7 +4,7 @@ import { authClient } from '@/lib/auth';
 import { closeDb, openDb } from '@/lib/db';
 import { socket } from '@/lib/socket';
 import type { Me } from '@/lib/types';
-import type { RecordingNotice } from '@messenger/shared';
+import type { RecordingNotice } from '@peyam/shared';
 
 interface SessionState {
   me: Me | null;

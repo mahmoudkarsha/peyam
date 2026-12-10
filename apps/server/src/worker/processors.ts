@@ -118,7 +118,7 @@ export class PushProcessor extends WorkerHost {
     const offline = status.filter((s) => !s.online).map((s) => s.userId);
     if (offline.length === 0) return;
     const conv = await this.conversations.findOne({ _id: j.conversationId, orgId: j.orgId }, { name: 1 }).lean();
-    const title = conv?.name ?? 'Messenger';
+    const title = conv?.name ?? 'Peyam';
     const body = `\u{1F4DE} ${caller?.name ?? ''}`;
     await Promise.all([
       this.webPushEnabled
@@ -146,7 +146,7 @@ export class PushProcessor extends WorkerHost {
     if (offline.length === 0) return;
 
     const sender = await this.authDb.findUser(msg.senderId);
-    const title = conv.type === 'direct' ? (sender?.name ?? 'Messenger') : `${conv.name ?? 'Group'}: ${sender?.name ?? ''}`;
+    const title = conv.type === 'direct' ? (sender?.name ?? 'Peyam') : `${conv.name ?? 'Group'}: ${sender?.name ?? ''}`;
     const body =
       msg.type === 'text' ? (msg.text ?? '').slice(0, 140) : msg.type === 'like' ? '👍' : '📎 ' + (msg.file?.name ?? '');
 

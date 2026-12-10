@@ -24,7 +24,7 @@ import {
   UpdateOrgSettingsBody,
   VerifyContactQuery,
   rooms,
-} from '@messenger/shared';
+} from '@peyam/shared';
 import { z } from 'zod';
 import type { Auth } from '../auth/auth.factory.js';
 import { AuthDbService } from '../auth/auth-db.service.js';
@@ -209,7 +209,7 @@ export class MembersController {
   async export(@Org() org: OrgContext, @Res() res: Response) {
     const stamp = new Date().toISOString().slice(0, 10);
     res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="messenger-export-${stamp}.ndjson"`);
+    res.setHeader('Content-Disposition', `attachment; filename="peyam-export-${stamp}.ndjson"`);
     const write = (record: unknown) => res.write(JSON.stringify(record) + '\n');
     write({ type: 'org', exportedAt: new Date().toISOString(), org: await this.authDb.findOrg(org.orgId) });
     for (const m of await this.members.list(org.orgId, true)) write({ type: 'member', member: m });

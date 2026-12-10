@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Build-time default, e.g. `flutter run --dart-define=SERVER_URL=https://messenger.example.com`.
+/// Build-time default, e.g. `flutter run --dart-define=SERVER_URL=https://peyam.example.com`.
 const String kDefaultServerUrl = String.fromEnvironment('SERVER_URL', defaultValue: '');
 
 /// Persistent app configuration: server address (prefs) and session token (secure storage).
@@ -35,7 +35,7 @@ class AppConfig {
   Future<void> clearToken() => _secure.delete(key: _tokenKey);
 }
 
-/// "messenger.example.com/" -> "https://messenger.example.com"
+/// "peyam.example.com/" -> "https://peyam.example.com"
 String normalizeServerUrl(String input) {
   var url = input.trim();
   if (url.isEmpty) return url;

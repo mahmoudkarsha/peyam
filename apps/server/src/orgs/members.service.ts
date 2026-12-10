@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { MemberProfile } from '@messenger/shared';
+import type { MemberProfile } from '@peyam/shared';
 import { avatarUrl } from './avatar-url.js';
 import { AuthDbService, type AuthMember } from '../auth/auth-db.service.js';
 import { MemberProfilesService } from './member-profiles.service.js';
 
-/** Builds member profile DTOs (Better Auth user + member + Messenger profile). */
+/** Builds member profile DTOs (Better Auth user + member + Peyam profile). */
 @Injectable()
 export class MembersService {
   constructor(

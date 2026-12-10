@@ -101,7 +101,7 @@ describe('Calls e2e', () => {
     if (probe.ok) await emitAck(ownerSock, 'call:end-all', { callId: probe.data.callId });
     else expect(probe.code).toBe('SFU_UNAVAILABLE');
     // Read-only peeks at the calls collection (audit, recording file id).
-    mongo = new MongoClient(process.env.E2E_MONGO_URI ?? 'mongodb://localhost:27017/messenger?directConnection=true');
+    mongo = new MongoClient(process.env.E2E_MONGO_URI ?? 'mongodb://localhost:27017/peyam?directConnection=true');
     await mongo.connect();
   }, 90_000);
 
@@ -332,10 +332,10 @@ describe('Calls e2e', () => {
       endpoint: process.env.S3_ENDPOINT ?? 'http://localhost:8333',
       region: 'us-east-1',
       forcePathStyle: true,
-      credentials: { accessKeyId: process.env.S3_ACCESS_KEY ?? 'messenger', secretAccessKey: process.env.S3_SECRET_KEY ?? 'messenger-secret' },
+      credentials: { accessKeyId: process.env.S3_ACCESS_KEY ?? 'peyam', secretAccessKey: process.env.S3_SECRET_KEY ?? 'peyam-secret' },
     });
     const bytes = Buffer.alloc(4096, 7);
-    await s3.send(new PutObjectCommand({ Bucket: process.env.S3_BUCKET ?? 'messenger', Key: doc!.recording.key, Body: bytes, ContentType: 'video/mp4' }));
+    await s3.send(new PutObjectCommand({ Bucket: process.env.S3_BUCKET ?? 'peyam', Key: doc!.recording.key, Body: bytes, ContentType: 'video/mp4' }));
     await emitAck(ownerSock, 'call:end-all', { callId });
     const egressEnded = await postWebhook(B, {
       event: 'egress_ended',

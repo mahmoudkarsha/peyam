@@ -14,7 +14,7 @@ import type {
   MessageDto,
   MessagesQuery,
   SendMessagePayload,
-} from '@messenger/shared';
+} from '@peyam/shared';
 import {
   type ConversationDoc,
   type ConversationMemberDoc,

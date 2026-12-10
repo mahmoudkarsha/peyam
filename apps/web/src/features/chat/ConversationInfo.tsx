@@ -13,7 +13,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import type { ConversationDto, FileDto, MessageDto } from '@messenger/shared';
+import type { ConversationDto, FileDto, MessageDto } from '@peyam/shared';
 import { ConfirmDialog } from '@/components/app/dialogs';
 import { useDir } from '@/components/app/providers';
 import { UserAvatar } from '@/components/app/user-avatar';

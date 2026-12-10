@@ -16,7 +16,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { AllowAnonymous, AuthService } from '@thallesp/nestjs-better-auth';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { Request, Response } from 'express';
-import { AcceptInviteNewUserBody, InvitationInfo } from '@messenger/shared';
+import { AcceptInviteNewUserBody, InvitationInfo } from '@peyam/shared';
 import type { Auth } from '../auth/auth.factory.js';
 import { AuthDbService } from '../auth/auth-db.service.js';
 import { InviteTokensService } from '../auth/invite-tokens.service.js';

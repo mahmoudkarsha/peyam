@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Build from the repo root:  docker build -f apps/server/Dockerfile -t messenger-server .
+# Build from the repo root:  docker build -f apps/server/Dockerfile -t peyam-server .
 # One image, two roles:  api (default CMD)  |  worker (`node dist/worker.js`)
 
 FROM node:22-alpine AS build
@@ -7,17 +7,17 @@ WORKDIR /repo
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/server/package.json apps/server/
-RUN npm ci --workspace @messenger/shared --workspace @messenger/server --include-workspace-root=false
+RUN npm ci --workspace @peyam/shared --workspace @peyam/server --include-workspace-root=false
 COPY packages/shared packages/shared
 COPY apps/server apps/server
-RUN npm run build -w @messenger/shared && npm run build -w @messenger/server
+RUN npm run build -w @peyam/shared && npm run build -w @peyam/server
 
 FROM node:22-alpine AS deps
 WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/server/package.json apps/server/
-RUN npm ci --omit=dev --workspace @messenger/shared --workspace @messenger/server --include-workspace-root=false \
+RUN npm ci --omit=dev --workspace @peyam/shared --workspace @peyam/server --include-workspace-root=false \
   && npm cache clean --force
 
 FROM node:22-alpine
