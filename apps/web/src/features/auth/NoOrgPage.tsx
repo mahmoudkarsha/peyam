@@ -1,5 +1,7 @@
+import { Building2Icon, ChevronRightIcon, LogOutIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
 import { useSession } from '@/stores/session';
 import { AuthLayout } from './AuthLayout';
 
@@ -12,27 +14,36 @@ export function NoOrgPage() {
   const memberships = me?.memberships ?? [];
 
   return (
-    <AuthLayout title={t('noOrg.title')}>
-      {memberships.length > 0 ? (
-        <>
-          <p className="muted">{t('noOrg.pick')}</p>
+    <AuthLayout title={t('noOrg.title')} description={memberships.length > 0 ? t('noOrg.pick') : t('noOrg.none')}>
+      {memberships.length > 0 && (
+        <div className="mb-4 flex flex-col gap-2">
           {memberships.map((m) => (
-            <button key={m.orgId} className="btn secondary block" style={{ marginBottom: 8 }} onClick={() => void switchOrg(m.orgId)}>
-              {m.name}
+            <button
+              key={m.orgId}
+              className="flex items-center gap-3 rounded-xl border bg-card p-3 text-start transition-colors hover:bg-muted"
+              onClick={() => void switchOrg(m.orgId)}
+            >
+              <span className="grid size-9 place-items-center rounded-lg bg-primary/10 font-semibold text-primary">
+                {(m.name.trim()[0] ?? '?').toUpperCase()}
+              </span>
+              <span className="flex-1 truncate font-medium">{m.name}</span>
+              <ChevronRightIcon className="size-4 text-muted-foreground rtl:-scale-x-100" />
             </button>
           ))}
-        </>
-      ) : (
-        <p className="muted">{t('noOrg.none')}</p>
+        </div>
       )}
-      {me?.user.isPlatformAdmin && (
-        <Link className="btn block" style={{ marginBottom: 8 }} to="/platform">
-          {t('nav.platform')}
-        </Link>
-      )}
-      <button className="btn ghost block" onClick={() => void signOut()}>
-        {t('auth.signOut')}
-      </button>
+      <div className="flex flex-col gap-2">
+        {me?.user.isPlatformAdmin && (
+          <Button asChild size="lg" className="h-10">
+            <Link to="/platform">
+              <Building2Icon /> {t('nav.platform')}
+            </Link>
+          </Button>
+        )}
+        <Button variant="ghost" size="lg" className="h-10" onClick={() => void signOut()}>
+          <LogOutIcon className="rtl:-scale-x-100" /> {t('auth.signOut')}
+        </Button>
+      </div>
     </AuthLayout>
   );
 }

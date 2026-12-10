@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { errorMessage } from '@/components/ui';
+import { errorMessage } from '@/lib/errors';
 import { useCall } from '@/stores/calls';
 import { toast } from '@/stores/toasts';
 import { CallOverlay, IncomingCall, PreJoinNotice } from './CallOverlay';

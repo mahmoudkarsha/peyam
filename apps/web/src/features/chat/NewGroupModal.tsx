@@ -2,8 +2,14 @@ import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import type { ConversationDto } from '@messenger/shared';
-import { errorMessage, Modal } from '@/components/ui';
+import { AppDialog } from '@/components/app/dialogs';
+import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 import { api } from '@/lib/api';
+import { errorMessage } from '@/lib/errors';
 import { useChat } from '@/stores/chat';
 import { MemberPicker } from './MemberPicker';
 
@@ -36,23 +42,30 @@ export function NewGroupModal({ type, onClose }: { type: 'group' | 'channel'; on
   };
 
   return (
-    <Modal title={type === 'channel' ? t('chat.newChannel') : t('chat.newGroup')} onClose={onClose}>
+    <AppDialog title={type === 'channel' ? t('chat.newChannel') : t('chat.newGroup')} onClose={onClose}>
       <form onSubmit={submit}>
-        <div className="field">
-          <label htmlFor="gname">{t('groups.name')}</label>
-          <input id="gname" className="input" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-          {type === 'channel' && <span className="hint">{t('groups.channelHint')}</span>}
-        </div>
-        <div className="field">
-          <label>{t('groups.members')}</label>
-          <MemberPicker selected={memberIds} onChange={setMemberIds} />
-        </div>
-        {error && <p className="error-text">{error}</p>}
-        <div className="modal-actions">
-          <button type="button" className="btn secondary" onClick={onClose}>{t('common.cancel')}</button>
-          <button className="btn" disabled={busy || !name.trim()}>{t('common.create')}</button>
-        </div>
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="gname">{t('groups.name')}</FieldLabel>
+            <Input id="gname" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+            {type === 'channel' && <FieldDescription>{t('groups.channelHint')}</FieldDescription>}
+          </Field>
+          <Field>
+            <FieldLabel>{t('groups.members')}</FieldLabel>
+            <MemberPicker selected={memberIds} onChange={setMemberIds} />
+          </Field>
+          {error && <FieldError>{error}</FieldError>}
+        </FieldGroup>
+        <DialogFooter className="mt-6">
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button type="submit" disabled={busy || !name.trim()}>
+            {busy && <Spinner />}
+            {t('common.create')}
+          </Button>
+        </DialogFooter>
       </form>
-    </Modal>
+    </AppDialog>
   );
 }

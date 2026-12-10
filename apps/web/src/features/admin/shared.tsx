@@ -1,23 +1,33 @@
-import type { ReactNode } from 'react';
+import { AlertTriangleIcon, InboxIcon, type LucideIcon, RefreshCwIcon, ScaleIcon, ZapIcon } from 'lucide-react';
+import { type ComponentProps, type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cn } from 'cn';
 import { DEFAULT_ORG_SETTINGS, OWNER_ONLY_SETTINGS, type OrgSettings, type UpdateOrgSettingsBody } from '@messenger/shared';
-import { Icon, type IconName } from '@/components/Icon';
-import { errorMessage, Spinner } from '@/components/ui';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@/components/ui/empty';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
+import { errorMessage } from '@/lib/errors';
 
-/** Page header inside `.admin-main`. */
-export function PageHeader({ title, children }: { title: ReactNode; children?: ReactNode }) {
+/** Title row at the top of a console page. */
+export function PageHeader({ title, description, children }: { title: ReactNode; description?: ReactNode; children?: ReactNode }) {
   return (
-    <header>
-      <h1>{title}</h1>
-      {children}
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+      </div>
+      {children && <div className="flex shrink-0 items-center gap-2">{children}</div>}
     </header>
   );
 }
 
 export function Loading() {
   return (
-    <div className="adm-loading">
-      <Spinner size={28} />
+    <div className="grid place-items-center py-16 text-muted-foreground" data-testid="loading">
+      <Spinner className="size-7" />
     </div>
   );
 }
@@ -25,44 +35,182 @@ export function Loading() {
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="card adm-section">
-      <div className="row">
-        <Icon name="alert" className="error-text" />
-        <span className="error-text spacer">{errorMessage(error, t)}</span>
-        {onRetry && (
-          <button className="btn secondary sm" onClick={onRetry}>
-            <Icon name="refresh" size={16} />
-            {t('common.refresh')}
-          </button>
-        )}
-      </div>
+    <div role="alert" className="flex items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+      <AlertTriangleIcon className="size-5 shrink-0" />
+      <span className="flex-1">{errorMessage(error, t)}</span>
+      {onRetry && (
+        <Button variant="outline" size="sm" onClick={onRetry}>
+          <RefreshCwIcon /> {t('common.refresh')}
+        </Button>
+      )}
     </div>
   );
 }
 
-export function EmptyState({ children }: { children: ReactNode }) {
-  return <div className="adm-empty">{children}</div>;
+export function EmptyState({ children, icon: Icon = InboxIcon }: { children: ReactNode; icon?: LucideIcon }) {
+  return (
+    <Empty className="py-12" data-testid="empty-state">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <Icon />
+        </EmptyMedia>
+        <EmptyDescription>{children}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
 }
 
-export function StatCard({ label, value, icon }: { label: string; value: number | undefined; icon: IconName }) {
+export function StatCard({ label, value, icon: Icon, tone = 'primary' }: { label: string; value: number | undefined; icon: LucideIcon; tone?: 'primary' | 'success' | 'warning' | 'muted' }) {
   return (
-    <div className="card stat">
-      <div className="row">
-        <span className="label spacer">{label}</span>
-        <Icon name={icon} size={18} className="muted" />
-      </div>
-      <div className="value">{value === undefined ? '–' : value.toLocaleString()}</div>
-    </div>
+    <Card className="gap-0 py-0" data-testid="stat-card">
+      <CardContent className="flex items-start justify-between gap-3 p-5">
+        <div className="min-w-0">
+          <p className="truncate text-sm text-muted-foreground">{label}</p>
+          <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums" data-testid="stat-value">
+            {value === undefined ? '–' : value.toLocaleString()}
+          </p>
+        </div>
+        <span
+          className={cn(
+            'grid size-10 shrink-0 place-items-center rounded-xl',
+            tone === 'primary' && 'bg-primary/10 text-primary',
+            tone === 'success' && 'bg-success/10 text-success',
+            tone === 'warning' && 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+            tone === 'muted' && 'bg-muted text-muted-foreground',
+          )}
+        >
+          <Icon className="size-5" />
+        </span>
+      </CardContent>
+    </Card>
   );
 }
 
 export function RefreshButton({ onClick, busy }: { onClick: () => void; busy?: boolean }) {
   const { t } = useTranslation();
   return (
-    <button className="btn secondary sm" onClick={onClick} disabled={busy}>
-      <Icon name="refresh" size={16} />
+    <Button variant="outline" size="sm" onClick={onClick} disabled={busy}>
+      <RefreshCwIcon className={cn(busy && 'animate-spin')} />
       {t('common.refresh')}
-    </button>
+    </Button>
+  );
+}
+
+/** A titled card section of a console page. */
+export function Section({
+  title,
+  description,
+  icon: Icon,
+  danger,
+  children,
+  footer,
+  className,
+  ...rest
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  icon?: LucideIcon;
+  danger?: boolean;
+  children?: ReactNode;
+  footer?: ReactNode;
+  className?: string;
+} & Omit<ComponentProps<'section'>, 'title'>) {
+  return (
+    <section className={cn('rounded-xl border bg-card text-card-foreground shadow-xs', danger && 'border-destructive/40', className)} {...rest}>
+      <div className="flex items-start gap-3 border-b px-5 py-4">
+        {Icon && <Icon className={cn('mt-0.5 size-5 shrink-0 text-muted-foreground', danger && 'text-destructive')} />}
+        <div className="min-w-0">
+          <h2 className={cn('font-semibold', danger && 'text-destructive')}>{title}</h2>
+          {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
+        </div>
+      </div>
+      {children && <div className="px-5 py-4">{children}</div>}
+      {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t bg-muted/30 px-5 py-3">{footer}</div>}
+    </section>
+  );
+}
+
+/** A setting row: title and hint at the start, a control at the end. */
+function SettingRow({
+  title,
+  hint,
+  htmlFor,
+  disabled,
+  children,
+}: {
+  title: string;
+  hint: string;
+  htmlFor: string;
+  disabled?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className={cn('flex items-center justify-between gap-6 py-3.5 first:pt-0 last:pb-0', disabled && 'opacity-60')}>
+      <label htmlFor={htmlFor} className="min-w-0 flex-1 cursor-pointer">
+        <span className="block text-sm font-medium">{title}</span>
+        <span className="mt-0.5 block text-sm text-muted-foreground">{hint}</span>
+      </label>
+      <div className="shrink-0">{children}</div>
+    </div>
+  );
+}
+
+function SwitchSetting({
+  title,
+  hint,
+  name,
+  checked,
+  disabled,
+  onChange,
+}: {
+  title: string;
+  hint: string;
+  name: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <SettingRow title={title} hint={hint} htmlFor={id} disabled={disabled}>
+      <Switch id={id} name={name} checked={checked} disabled={disabled} onCheckedChange={onChange} />
+    </SettingRow>
+  );
+}
+
+function NumberSetting({
+  title,
+  hint,
+  id,
+  value,
+  min,
+  max,
+  disabled,
+  onChange,
+}: {
+  title: string;
+  hint: string;
+  id: string;
+  value: number | null;
+  min: number;
+  max: number;
+  disabled?: boolean;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <SettingRow title={title} hint={hint} htmlFor={id} disabled={disabled}>
+      <Input
+        id={id}
+        type="number"
+        className="w-28 text-end tabular-nums"
+        min={min}
+        max={max}
+        step={1}
+        value={value !== null && Number.isFinite(value) ? value : ''}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value === '' ? NaN : Number(e.target.value))}
+      />
+    </SettingRow>
   );
 }
 
@@ -81,108 +229,77 @@ export function PolicyFields({
 }) {
   const { t } = useTranslation();
   return (
-    <div>
-      <label className="adm-policy">
-        <input
-          type="checkbox"
-          checked={value.singleDevice}
-          disabled={disabled}
-          onChange={(e) => onChange({ singleDevice: e.target.checked })}
-        />
-        <span className="adm-policy-text">
-          <strong>{t('admin.settings.singleDevice')}</strong>
-          <span className="hint">{t('admin.settings.singleDeviceHint')}</span>
-        </span>
-      </label>
-      <div className="adm-policy">
-        <span className="adm-policy-text">
-          <label htmlFor="policy-max-upload">
-            <strong>{t('admin.settings.maxUpload')}</strong>
-          </label>
-          <span className="hint">{t('admin.settings.maxUploadHint')}</span>
-        </span>
-        <input
-          id="policy-max-upload"
-          className="input"
-          type="number"
-          min={1}
-          max={2048}
-          step={1}
-          value={Number.isFinite(value.maxUploadMB) ? value.maxUploadMB : ''}
-          disabled={disabled}
-          onChange={(e) => onChange({ maxUploadMB: e.target.value === '' ? NaN : Number(e.target.value) })}
-        />
-      </div>
-      <label className="adm-policy">
-        <input
-          type="checkbox"
-          checked={value.allowCalls}
-          disabled={disabled}
-          onChange={(e) => onChange({ allowCalls: e.target.checked, ...(e.target.checked ? {} : { allowVideo: false }) })}
-        />
-        <span className="adm-policy-text">
-          <strong>{t('admin.settings.allowCalls')}</strong>
-          <span className="hint">{t('admin.settings.allowCallsHint')}</span>
-        </span>
-      </label>
-      <label className="adm-policy">
-        <input
-          type="checkbox"
-          checked={value.allowVideo}
-          disabled={disabled || !value.allowCalls}
-          onChange={(e) => onChange({ allowVideo: e.target.checked })}
-        />
-        <span className="adm-policy-text">
-          <strong>{t('admin.settings.allowVideo')}</strong>
-          <span className="hint">{t('admin.settings.allowVideoHint')}</span>
-        </span>
-      </label>
-      <label className="adm-policy">
-        <input
-          type="checkbox"
-          name="allowGroupCalls"
-          checked={value.allowGroupCalls}
-          disabled={disabled || !value.allowCalls}
-          onChange={(e) => onChange({ allowGroupCalls: e.target.checked })}
-        />
-        <span className="adm-policy-text">
-          <strong>{t('admin.settings.allowGroupCalls')}</strong>
-          <span className="hint">{t('admin.settings.allowGroupCallsHint')}</span>
-        </span>
-      </label>
-      <label className="adm-policy">
-        <input
-          type="checkbox"
-          name="allowScreenShare"
-          checked={value.allowScreenShare}
-          disabled={disabled || !value.allowCalls}
-          onChange={(e) => onChange({ allowScreenShare: e.target.checked })}
-        />
-        <span className="adm-policy-text">
-          <strong>{t('admin.settings.allowScreenShare')}</strong>
-          <span className="hint">{t('admin.settings.allowScreenShareHint')}</span>
-        </span>
-      </label>
-      <div className="adm-policy">
-        <span className="adm-policy-text">
-          <label htmlFor="policy-max-call">
-            <strong>{t('admin.settings.maxCallParticipants')}</strong>
-          </label>
-          <span className="hint">{t('admin.settings.maxCallParticipantsHint')}</span>
-        </span>
-        <input
-          id="policy-max-call"
-          className="input"
-          type="number"
-          min={2}
-          max={200}
-          step={1}
-          value={Number.isFinite(value.maxCallParticipants) ? value.maxCallParticipants : ''}
-          disabled={disabled || !value.allowCalls}
-          onChange={(e) => onChange({ maxCallParticipants: e.target.value === '' ? NaN : Number(e.target.value) })}
-        />
-      </div>
+    <div className="divide-y">
+      <SwitchSetting
+        name="singleDevice"
+        title={t('admin.settings.singleDevice')}
+        hint={t('admin.settings.singleDeviceHint')}
+        checked={value.singleDevice}
+        disabled={disabled}
+        onChange={(v) => onChange({ singleDevice: v })}
+      />
+      <NumberSetting
+        id="policy-max-upload"
+        title={t('admin.settings.maxUpload')}
+        hint={t('admin.settings.maxUploadHint')}
+        value={value.maxUploadMB}
+        min={1}
+        max={2048}
+        disabled={disabled}
+        onChange={(v) => onChange({ maxUploadMB: v })}
+      />
+      <SwitchSetting
+        name="allowCalls"
+        title={t('admin.settings.allowCalls')}
+        hint={t('admin.settings.allowCallsHint')}
+        checked={value.allowCalls}
+        disabled={disabled}
+        onChange={(v) => onChange({ allowCalls: v, ...(v ? {} : { allowVideo: false }) })}
+      />
+      <SwitchSetting
+        name="allowVideo"
+        title={t('admin.settings.allowVideo')}
+        hint={t('admin.settings.allowVideoHint')}
+        checked={value.allowVideo}
+        disabled={disabled || !value.allowCalls}
+        onChange={(v) => onChange({ allowVideo: v })}
+      />
+      <SwitchSetting
+        name="allowGroupCalls"
+        title={t('admin.settings.allowGroupCalls')}
+        hint={t('admin.settings.allowGroupCallsHint')}
+        checked={value.allowGroupCalls}
+        disabled={disabled || !value.allowCalls}
+        onChange={(v) => onChange({ allowGroupCalls: v })}
+      />
+      <SwitchSetting
+        name="allowScreenShare"
+        title={t('admin.settings.allowScreenShare')}
+        hint={t('admin.settings.allowScreenShareHint')}
+        checked={value.allowScreenShare}
+        disabled={disabled || !value.allowCalls}
+        onChange={(v) => onChange({ allowScreenShare: v })}
+      />
+      <NumberSetting
+        id="policy-max-call"
+        title={t('admin.settings.maxCallParticipants')}
+        hint={t('admin.settings.maxCallParticipantsHint')}
+        value={value.maxCallParticipants}
+        min={2}
+        max={200}
+        disabled={disabled || !value.allowCalls}
+        onChange={(v) => onChange({ maxCallParticipants: v })}
+      />
     </div>
+  );
+}
+
+function Note({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <p className="flex items-start gap-2 rounded-lg bg-muted/60 px-3 py-2.5 text-sm text-muted-foreground">
+      <Icon className="mt-0.5 size-4 shrink-0" />
+      <span>{children}</span>
+    </p>
   );
 }
 
@@ -202,63 +319,67 @@ export function RecordingFields({
   const { t } = useTranslation();
   const autoDelete = value.recordingRetentionDays !== null;
   return (
-    <div>
-      <label className="adm-policy">
-        <input
-          type="checkbox"
+    <div className="flex flex-col gap-4">
+      <div className="divide-y">
+        <SwitchSetting
           name="recordCalls"
+          title={t('admin.recording.recordCalls')}
+          hint={t('admin.recording.recordCallsHint')}
           checked={value.recordCalls}
           disabled={disabled}
-          onChange={(e) => onChange({ recordCalls: e.target.checked })}
+          onChange={(v) => onChange({ recordCalls: v })}
         />
-        <span className="adm-policy-text">
-          <strong>{t('admin.recording.recordCalls')}</strong>
-          <span className="hint">{t('admin.recording.recordCallsHint')}</span>
-        </span>
-      </label>
-      <label className="adm-policy">
-        <input
-          type="checkbox"
+        <SwitchSetting
           name="autoDelete"
+          title={t('admin.recording.autoDelete')}
+          hint={t('admin.recording.autoDeleteHint')}
           checked={autoDelete}
           disabled={disabled}
-          onChange={(e) => onChange({ recordingRetentionDays: e.target.checked ? 90 : null })}
+          onChange={(v) => onChange({ recordingRetentionDays: v ? 90 : null })}
         />
-        <span className="adm-policy-text">
-          <strong>{t('admin.recording.autoDelete')}</strong>
-          <span className="hint">{t('admin.recording.autoDeleteHint')}</span>
-        </span>
-      </label>
-      {autoDelete && (
-        <div className="adm-policy">
-          <span className="adm-policy-text">
-            <label htmlFor="policy-retention">
-              <strong>{t('admin.recording.retentionDays')}</strong>
-            </label>
-            <span className="hint">{t('admin.recording.retentionDaysHint')}</span>
-          </span>
-          <input
+        {autoDelete && (
+          <NumberSetting
             id="policy-retention"
-            className="input"
-            type="number"
+            title={t('admin.recording.retentionDays')}
+            hint={t('admin.recording.retentionDaysHint')}
+            value={value.recordingRetentionDays}
             min={1}
             max={3650}
-            step={1}
-            value={Number.isFinite(value.recordingRetentionDays) ? (value.recordingRetentionDays ?? '') : ''}
             disabled={disabled}
-            onChange={(e) => onChange({ recordingRetentionDays: e.target.value === '' ? NaN : Number(e.target.value) })}
+            onChange={(v) => onChange({ recordingRetentionDays: v })}
           />
-        </div>
-      )}
-      <p className="hint adm-note">
-        <Icon name="alert" size={16} />
-        <span>{t('admin.recording.legalNote')}</span>
-      </p>
-      <p className="hint adm-note">
-        <Icon name="bolt" size={16} />
-        <span>{t('admin.recording.costNote')}</span>
-      </p>
+        )}
+      </div>
+      <Note icon={ScaleIcon}>{t('admin.recording.legalNote')}</Note>
+      <Note icon={ZapIcon}>{t('admin.recording.costNote')}</Note>
     </div>
+  );
+}
+
+/** Inline validation message under a form section. */
+export function FormError({ children }: { children: ReactNode }) {
+  return (
+    <p role="alert" className="mt-3 text-sm text-destructive">
+      {children}
+    </p>
+  );
+}
+
+/** A small "status" pill. */
+export function StatusBadge({ tone, children }: { tone: 'ok' | 'warn' | 'bad' | 'muted'; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+        tone === 'ok' && 'bg-success/10 text-success',
+        tone === 'warn' && 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+        tone === 'bad' && 'bg-destructive/10 text-destructive',
+        tone === 'muted' && 'bg-muted text-muted-foreground',
+      )}
+    >
+      <span className="size-1.5 rounded-full bg-current" />
+      {children}
+    </span>
   );
 }
 

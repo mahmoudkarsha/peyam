@@ -1,12 +1,28 @@
 import { useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
+import { DownloadIcon, EllipsisIcon, EyeIcon, PhoneIcon, PlayIcon, Trash2Icon, VideoIcon, XIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RecordingAccessDto, RecordingDto } from '@messenger/shared';
-import { Icon } from '@/components/Icon';
-import { Confirm, errorMessage, Modal } from '@/components/ui';
+import { cn } from 'cn';
+import { AppDialog, ConfirmDialog } from '@/components/app/dialogs';
+import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { errorMessage } from '@/lib/errors';
 import { toast } from '@/stores/toasts';
-import { EmptyState, ErrorState, Loading, RefreshButton } from '../admin/shared';
+import { EmptyState, ErrorState, Loading, RefreshButton, Section, StatusBadge } from '../admin/shared';
 import { fileSize, formatDuration } from '../chat/helpers';
 import {
   deleteRecording,
@@ -20,6 +36,9 @@ import {
 
 type Names = Record<string, string>;
 
+/** Radix Select items cannot have an empty value; this stands for "no filter". */
+const ALL = '__all';
+
 const nameOf = (names: Names, id: string) => names[id] ?? `${id.slice(0, 6)}…`;
 
 function conversationLabel(r: RecordingDto, names: Names, t: (k: string) => string) {
@@ -28,30 +47,41 @@ function conversationLabel(r: RecordingDto, names: Names, t: (k: string) => stri
   return t('chat.untitled');
 }
 
-const STATUS_PILL: Record<RecordingDto['status'], string> = {
-  ready: 'pill ok',
-  active: 'pill info',
-  failed: 'pill bad',
-  expired: 'pill outline',
+const STATUS_TONE: Record<RecordingDto['status'], 'ok' | 'warn' | 'bad' | 'muted'> = {
+  ready: 'ok',
+  active: 'warn',
+  failed: 'bad',
+  expired: 'muted',
 };
 
 function Player({ scope, rec, names, onClose }: { scope: RecordingsScope; rec: RecordingDto; names: Names; onClose: () => void }) {
   const { t } = useTranslation();
   const paths = recordingPaths(scope);
   return (
-    <Modal title={conversationLabel(rec, names, t)} onClose={onClose} wide>
-      <p className="muted" style={{ marginTop: 0 }}>
-        {dayjs(rec.startedAt).format('YYYY-MM-DD HH:mm')} · {formatDuration(rec.durationSec, t)}
-      </p>
+    <AppDialog
+      title={conversationLabel(rec, names, t)}
+      description={`${dayjs(rec.startedAt).format('YYYY-MM-DD HH:mm')} · ${formatDuration(rec.durationSec, t)}`}
+      onClose={onClose}
+      size="xl"
+    >
       {/* .mp4 also for voice calls (avatar tiles), so a screen share is captured too. */}
-      <video className="rec-player" src={paths.playUrl(rec.callId)} controls autoPlay preload="metadata" />
-      <div className="modal-actions">
-        <a className="btn secondary" href={paths.downloadUrl(rec.callId)} download>
-          <Icon name="download" size={18} />
-          {t('recordings.download')}
-        </a>
-      </div>
-    </Modal>
+      <video
+        className="aspect-video w-full rounded-lg bg-black"
+        src={paths.playUrl(rec.callId)}
+        controls
+        autoPlay
+        preload="metadata"
+        data-testid="recording-player"
+      />
+      <DialogFooter>
+        <Button variant="outline" asChild>
+          <a href={paths.downloadUrl(rec.callId)} download>
+            <DownloadIcon />
+            {t('recordings.download')}
+          </a>
+        </Button>
+      </DialogFooter>
+    </AppDialog>
   );
 }
 
@@ -65,50 +95,84 @@ function AccessLog({ scope, recordings, names }: { scope: RecordingsScope; recor
   };
 
   return (
-    <section className="card adm-section" data-section="access-log">
-      <div className="row">
-        <h2 className="spacer">{t('recordings.accessLog')}</h2>
-        <RefreshButton onClick={() => void access.refetch()} busy={access.isFetching} />
-      </div>
-      <p className="hint">{t('recordings.accessLogHint')}</p>
-      {access.isPending ? (
-        <Loading />
-      ) : access.isError ? (
-        <ErrorState error={access.error} onRetry={() => void access.refetch()} />
-      ) : access.data.length === 0 ? (
-        <EmptyState>{t('recordings.accessEmpty')}</EmptyState>
-      ) : (
-        <div className="adm-table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>{t('recordings.when')}</th>
-                <th>{t('recordings.who')}</th>
-                <th>{t('recordings.action')}</th>
-                <th>{t('recordings.recording')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {access.data.map((a, i) => (
-                <tr key={`${a.callId}-${a.at}-${i}`} className={a.actorKind === 'platform-admin' ? 'rec-access-platform' : undefined}>
-                  <td className="adm-nowrap">{dayjs(a.at).format('YYYY-MM-DD HH:mm')}</td>
-                  <td>
-                    <span className="row" style={{ gap: 8 }}>
-                      {a.actorName}
-                      <span className={a.actorKind === 'platform-admin' ? 'pill warn' : 'pill outline'}>
-                        {t(`recordings.actorKind.${a.actorKind}`)}
-                      </span>
-                    </span>
-                  </td>
-                  <td>{t(`recordings.actions.${a.action}`)}</td>
-                  <td className="truncate">{label(a)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <Section title={t('recordings.accessLog')} description={t('recordings.accessLogHint')} icon={EyeIcon} data-section="access-log" className="overflow-hidden">
+      <div className="-mx-5 -my-4">
+        <div className="flex justify-end px-5 pt-3">
+          <RefreshButton onClick={() => void access.refetch()} busy={access.isFetching} />
         </div>
-      )}
-    </section>
+        {access.isPending ? (
+          <Loading />
+        ) : access.isError ? (
+          <div className="p-5">
+            <ErrorState error={access.error} onRetry={() => void access.refetch()} />
+          </div>
+        ) : access.data.length === 0 ? (
+          <EmptyState icon={EyeIcon}>{t('recordings.accessEmpty')}</EmptyState>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="ps-5">{t('recordings.when')}</TableHead>
+                <TableHead>{t('recordings.who')}</TableHead>
+                <TableHead>{t('recordings.action')}</TableHead>
+                <TableHead className="pe-5">{t('recordings.recording')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {access.data.map((a, i) => (
+                <TableRow
+                  key={`${a.callId}-${a.at}-${i}`}
+                  data-actor-kind={a.actorKind}
+                  className={cn(a.actorKind === 'platform-admin' && 'bg-amber-500/5')}
+                >
+                  <TableCell className="whitespace-nowrap ps-5 text-muted-foreground">{dayjs(a.at).format('YYYY-MM-DD HH:mm')}</TableCell>
+                  <TableCell>
+                    <span className="flex items-center gap-2">
+                      {a.actorName}
+                      <StatusBadge tone={a.actorKind === 'platform-admin' ? 'warn' : 'muted'}>{t(`recordings.actorKind.${a.actorKind}`)}</StatusBadge>
+                    </span>
+                  </TableCell>
+                  <TableCell>{t(`recordings.actions.${a.action}`)}</TableCell>
+                  <TableCell className="max-w-72 truncate pe-5">{label(a)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
+    </Section>
+  );
+}
+
+function FilterSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string | undefined;
+  options: [string, string][];
+  onChange: (v: string | undefined) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Field className="w-auto min-w-44">
+      <FieldLabel className="text-xs text-muted-foreground">{label}</FieldLabel>
+      <Select value={value ?? ALL} onValueChange={(v) => onChange(v === ALL ? undefined : v)}>
+        <SelectTrigger className="w-full" aria-label={label}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL}>{t('recordings.all')}</SelectItem>
+          {options.map(([id, name]) => (
+            <SelectItem key={id} value={id}>
+              {name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
   );
 }
 
@@ -160,45 +224,35 @@ export function RecordingsBrowser({
 
   return (
     <>
-      <div className="adm-toolbar rec-filters">
-        <label className="rec-filter">
-          <span className="hint">{t('recordings.from')}</span>
-          <input className="input" type="date" value={filters.from ?? ''} max={filters.to} onChange={(e) => set({ from: e.target.value || undefined })} />
-        </label>
-        <label className="rec-filter">
-          <span className="hint">{t('recordings.to')}</span>
-          <input className="input" type="date" value={filters.to ?? ''} min={filters.from} onChange={(e) => set({ to: e.target.value || undefined })} />
-        </label>
-        <label className="rec-filter">
-          <span className="hint">{t('recordings.conversation')}</span>
-          <select className="select" value={filters.conversationId ?? ''} onChange={(e) => set({ conversationId: e.target.value || undefined })}>
-            <option value="">{t('recordings.all')}</option>
-            {conversations.map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="flex flex-wrap items-end gap-3" data-testid="recording-filters">
+        <Field className="w-auto">
+          <FieldLabel htmlFor="rec-from" className="text-xs text-muted-foreground">
+            {t('recordings.from')}
+          </FieldLabel>
+          <Input id="rec-from" type="date" className="w-40" value={filters.from ?? ''} max={filters.to} onChange={(e) => set({ from: e.target.value || undefined })} />
+        </Field>
+        <Field className="w-auto">
+          <FieldLabel htmlFor="rec-to" className="text-xs text-muted-foreground">
+            {t('recordings.to')}
+          </FieldLabel>
+          <Input id="rec-to" type="date" className="w-40" value={filters.to ?? ''} min={filters.from} onChange={(e) => set({ to: e.target.value || undefined })} />
+        </Field>
+        <FilterSelect label={t('recordings.conversation')} value={filters.conversationId} options={conversations} onChange={(v) => set({ conversationId: v })} />
         {people && people.length > 0 && (
-          <label className="rec-filter">
-            <span className="hint">{t('recordings.participant')}</span>
-            <select className="select" value={filters.userId ?? ''} onChange={(e) => set({ userId: e.target.value || undefined })}>
-              <option value="">{t('recordings.all')}</option>
-              {people.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <FilterSelect
+            label={t('recordings.participant')}
+            value={filters.userId}
+            options={people.map((p) => [p.id, p.name])}
+            onChange={(v) => set({ userId: v })}
+          />
         )}
         {filtered && (
-          <button className="btn ghost sm" onClick={() => setFilters({})}>
+          <Button variant="ghost" size="sm" className="mb-0.5" onClick={() => setFilters({})}>
+            <XIcon />
             {t('recordings.clearFilters')}
-          </button>
+          </Button>
         )}
-        <span className="spacer" />
+        <span className="flex-1" />
         <RefreshButton onClick={() => void list.refetch()} busy={list.isFetching} />
       </div>
 
@@ -207,70 +261,93 @@ export function RecordingsBrowser({
       ) : list.isError ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       ) : (
-        <div className="card adm-table-wrap">
+        <div className="overflow-hidden rounded-xl border bg-card">
           {items.length === 0 ? (
-            <EmptyState>{filtered ? t('common.noResults') : t('recordings.empty')}</EmptyState>
+            <EmptyState icon={VideoIcon}>{filtered ? t('common.noResults') : t('recordings.empty')}</EmptyState>
           ) : (
-            <table className="table" data-table="recordings">
-              <thead>
-                <tr>
-                  <th>{t('recordings.date')}</th>
-                  <th>{t('recordings.conversation')}</th>
-                  <th>{t('recordings.participants')}</th>
-                  <th>{t('recordings.duration')}</th>
-                  <th>{t('recordings.status')}</th>
-                  <th style={{ textAlign: 'end' }}>{t('common.actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((r) => (
-                  <tr key={r.callId} data-call={r.callId}>
-                    <td className="adm-nowrap">{dayjs(r.startedAt).format('YYYY-MM-DD HH:mm')}</td>
-                    <td>
-                      <span className="row" style={{ gap: 6 }}>
-                        <Icon name={r.video ? 'video' : 'phone'} size={16} className="muted" />
-                        <span className="truncate">{conversationLabel(r, names, t)}</span>
-                      </span>
-                    </td>
-                    <td className="truncate" title={r.participantIds.map((id) => nameOf(names, id)).join(', ')}>
-                      {t('call.participants', { count: r.participantIds.length })}
-                    </td>
-                    <td className="adm-nowrap">
-                      {formatDuration(r.durationSec, t)}
-                      {r.size !== null && <span className="muted"> · {fileSize(r.size)}</span>}
-                    </td>
-                    <td>
-                      <span className={STATUS_PILL[r.status]}>{t(`recordings.statuses.${r.status}`)}</span>
-                    </td>
-                    <td>
-                      <div className="adm-actions">
-                        {r.status === 'ready' && (
-                          <>
-                            <button className="icon-btn" data-action="play" onClick={() => setPlaying(r)} aria-label={t('recordings.play')} title={t('recordings.play')}>
-                              <Icon name="play" size={18} />
-                            </button>
-                            <a className="icon-btn" href={paths.downloadUrl(r.callId)} download aria-label={t('recordings.download')} title={t('recordings.download')}>
-                              <Icon name="download" size={18} />
-                            </a>
-                          </>
-                        )}
-                        {r.status !== 'active' && r.status !== 'expired' && (
-                          <button className="icon-btn" data-action="delete" onClick={() => setDeleting(r)} aria-label={t('recordings.delete')} title={t('recordings.delete')}>
-                            <Icon name="trash" size={18} />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Table data-table="recordings">
+              <TableHeader className="bg-muted/40">
+                <TableRow>
+                  <TableHead className="ps-4">{t('recordings.date')}</TableHead>
+                  <TableHead>{t('recordings.conversation')}</TableHead>
+                  <TableHead>{t('recordings.participants')}</TableHead>
+                  <TableHead>{t('recordings.duration')}</TableHead>
+                  <TableHead>{t('recordings.status')}</TableHead>
+                  <TableHead className="pe-4 text-end">{t('common.actions')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((r) => {
+                  const ready = r.status === 'ready';
+                  const deletable = r.status !== 'active' && r.status !== 'expired';
+                  return (
+                    <TableRow key={r.callId} data-call={r.callId}>
+                      <TableCell className="whitespace-nowrap ps-4 text-muted-foreground">{dayjs(r.startedAt).format('YYYY-MM-DD HH:mm')}</TableCell>
+                      <TableCell>
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="grid size-7 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
+                            {r.video ? <VideoIcon className="size-3.5" /> : <PhoneIcon className="size-3.5" />}
+                          </span>
+                          <span className="max-w-60 truncate font-medium">{conversationLabel(r, names, t)}</span>
+                        </span>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap" title={r.participantIds.map((id) => nameOf(names, id)).join(', ')}>
+                        {t('call.participants', { count: r.participantIds.length })}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        {formatDuration(r.durationSec, t)}
+                        {r.size !== null && <span className="text-muted-foreground"> · {fileSize(r.size)}</span>}
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge tone={STATUS_TONE[r.status]}>{t(`recordings.statuses.${r.status}`)}</StatusBadge>
+                      </TableCell>
+                      <TableCell className="pe-4">
+                        <div className="flex items-center justify-end gap-1">
+                          {ready && (
+                            <Button variant="ghost" size="icon-sm" data-action="play" onClick={() => setPlaying(r)} aria-label={t('recordings.play')} title={t('recordings.play')}>
+                              <PlayIcon />
+                            </Button>
+                          )}
+                          {(ready || deletable) && (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon-sm" aria-label={t('common.actions')} data-testid="recording-actions">
+                                  <EllipsisIcon />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                {ready && (
+                                  <DropdownMenuItem asChild>
+                                    <a href={paths.downloadUrl(r.callId)} download data-action="download">
+                                      <DownloadIcon />
+                                      {t('recordings.download')}
+                                    </a>
+                                  </DropdownMenuItem>
+                                )}
+                                {ready && deletable && <DropdownMenuSeparator />}
+                                {deletable && (
+                                  <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(r)} data-action="delete">
+                                    <Trash2Icon />
+                                    {t('recordings.delete')}
+                                  </DropdownMenuItem>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
           )}
           {list.hasNextPage && (
-            <div className="adm-pager">
-              <button className="btn secondary sm" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
+            <div className="flex justify-center border-t p-3">
+              <Button variant="outline" size="sm" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
+                {list.isFetchingNextPage && <Spinner />}
                 {t('recordings.loadMore')}
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -280,7 +357,7 @@ export function RecordingsBrowser({
 
       {playing && <Player scope={scope} rec={playing} names={names} onClose={() => setPlaying(null)} />}
       {deleting && (
-        <Confirm
+        <ConfirmDialog
           title={t('recordings.deleteTitle')}
           body={t('recordings.deleteBody')}
           confirmLabel={t('recordings.delete')}

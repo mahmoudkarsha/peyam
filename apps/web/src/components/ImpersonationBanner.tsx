@@ -1,4 +1,6 @@
+import { UserRoundCogIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/auth';
 import { useSession } from '@/stores/session';
 
@@ -10,31 +12,21 @@ export function ImpersonationBanner() {
   return (
     <div
       role="alert"
-      style={{
-        position: 'fixed',
-        insetInline: 0,
-        top: 0,
-        zIndex: 90,
-        display: 'flex',
-        gap: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '6px 12px',
-        background: 'var(--warning)',
-        color: '#fff',
-        fontWeight: 600,
-      }}
+      className="z-50 flex shrink-0 items-center justify-center gap-3 bg-warning px-3 py-1.5 text-sm font-semibold text-black"
     >
+      <UserRoundCogIcon className="size-4" />
       {t('impersonation.banner', { name: me.user.name })}
-      <button
-        className="btn sm secondary"
+      <Button
+        size="sm"
+        variant="outline"
+        className="border-black/20 bg-white/70 text-black hover:bg-white"
         onClick={async () => {
           await authClient.admin.stopImpersonating();
           window.location.assign('/platform');
         }}
       >
         {t('impersonation.stop')}
-      </button>
+      </Button>
     </div>
   );
 }

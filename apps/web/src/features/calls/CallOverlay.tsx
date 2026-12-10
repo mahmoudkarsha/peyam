@@ -1,14 +1,50 @@
+import {
+  AlertTriangleIcon,
+  Maximize2Icon,
+  MicIcon,
+  MicOffIcon,
+  Minimize2Icon,
+  MonitorOffIcon,
+  MonitorUpIcon,
+  PhoneIcon,
+  PhoneOffIcon,
+  UsersIcon,
+  VideoIcon,
+  VideoOffIcon,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Icon } from '@/components/Icon';
-import { Avatar, errorMessage } from '@/components/ui';
+import { cn } from 'cn';
+import { UserAvatar } from '@/components/app/user-avatar';
+import { Button } from '@/components/ui/button';
+import { errorMessage } from '@/lib/errors';
 import { useNow } from '@/lib/hooks';
 import { screenShareSupported, useCall } from '@/stores/calls';
 import { useChat } from '@/stores/chat';
 import { useSession } from '@/stores/session';
 import { toast } from '@/stores/toasts';
 import { conversationTitle } from '../chat/helpers';
-import { clock, isPickerCancel, RecordingIndicator, StreamAudio, StreamVideo, TrackVideo } from './media';
+import {
+  CallButton,
+  CallControls,
+  CallShell,
+  clock,
+  isPickerCancel,
+  RecDot,
+  RecordingIndicator,
+  StreamAudio,
+  StreamVideo,
+  TrackVideo,
+} from './media';
+
+/** Soft glow behind the avatar while ringing. */
+function Rings() {
+  return (
+    <span aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+      <span className="absolute inset-0 rounded-full bg-primary/30 motion-safe:animate-ping" />
+    </span>
+  );
+}
 
 /** Incoming ring, for 1:1 and group calls. Accepting a recorded call is consent to the notice shown here. */
 export function IncomingCall() {
@@ -25,29 +61,38 @@ export function IncomingCall() {
     : t(c.video ? 'call.incomingVideo' : 'call.incomingVoice');
 
   return (
-    <div className="call-overlay" role="dialog" aria-label={t('call.title')}>
-      <div className="call-stage">
-        <div className="call-peer">
-          <Avatar name={title} src={c.isGroup ? undefined : caller?.image} seed={c.isGroup ? (c.conversationId ?? '') : (c.hostId ?? '')} size={120} icon={c.isGroup ? <Icon name="users" size={48} /> : undefined} />
-          <div className="name">{title}</div>
-          <div className="state">{state}</div>
+    <CallShell role="dialog" aria-label={t('call.title')} data-testid="call-overlay" data-state="incoming">
+      <div className="grid flex-1 place-items-center bg-[radial-gradient(ellipse_at_top,oklch(0.35_0.12_283/.6),transparent_70%)] p-6">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <div className="relative isolate">
+            <Rings />
+            <UserAvatar
+              name={title}
+              src={c.isGroup ? undefined : caller?.image}
+              seed={c.isGroup ? (c.conversationId ?? '') : (c.hostId ?? '')}
+              size={128}
+              icon={c.isGroup ? <UsersIcon /> : undefined}
+            />
+          </div>
+          <div className="text-2xl font-semibold">{title}</div>
+          <div className="text-white/70">{state}</div>
           {c.recorded && (
-            <p className="call-rec-notice" role="note">
-              <Icon name="alert" size={16} />
+            <p className="flex max-w-sm items-start gap-2 rounded-xl bg-red-500/15 px-3 py-2 text-start text-sm text-red-200" role="note" data-testid="call-rec-notice">
+              <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
               {t('call.recordedNotice')}
             </p>
           )}
         </div>
       </div>
-      <div className="call-controls">
-        <button className="call-btn hangup" onClick={c.reject} aria-label={t('call.decline')} title={t('call.decline')}>
-          <Icon name="phoneOff" size={24} />
-        </button>
-        <button className="call-btn accept" onClick={() => void c.accept()} aria-label={t('call.accept')} title={t('call.accept')}>
-          <Icon name={c.video ? 'video' : 'phone'} size={24} />
-        </button>
+      <div className="flex shrink-0 items-center justify-center gap-16 p-8">
+        <CallButton tone="danger" className="size-16" onClick={c.reject} label={t('call.decline')} data-testid="call-decline">
+          <PhoneOffIcon />
+        </CallButton>
+        <CallButton tone="accept" className="size-16 motion-safe:animate-bounce" onClick={() => void c.accept()} label={t('call.accept')} data-testid="call-accept">
+          {c.video ? <VideoIcon /> : <PhoneIcon />}
+        </CallButton>
       </div>
-    </div>
+    </CallShell>
   );
 }
 
@@ -58,24 +103,28 @@ export function PreJoinNotice() {
   const confirmJoin = useCall((s) => s.confirmJoin);
   const video = useCall((s) => s.video);
   return (
-    <div className="call-overlay" role="dialog" aria-modal="true" aria-labelledby="prejoin-title">
-      <div className="call-stage">
-        <div className="call-peer prejoin">
-          <span className="rec-dot big" aria-hidden />
-          <h2 id="prejoin-title" className="name">{t('call.prejoinTitle')}</h2>
-          <p className="state">{t('call.recordedNotice')}</p>
-          <div className="row" style={{ justifyContent: 'center', gap: 12 }}>
-            <button className="btn secondary" onClick={hangup}>
+    <CallShell role="dialog" aria-modal="true" aria-labelledby="prejoin-title" data-testid="call-overlay" data-state="prejoin">
+      <div className="grid flex-1 place-items-center p-6">
+        <div className="flex max-w-md flex-col items-center gap-4 text-center">
+          <span className="grid size-16 place-items-center rounded-full bg-red-500/15">
+            <RecDot className="size-5" />
+          </span>
+          <h2 id="prejoin-title" className="text-2xl font-semibold">
+            {t('call.prejoinTitle')}
+          </h2>
+          <p className="text-white/70">{t('call.recordedNotice')}</p>
+          <div className="mt-2 flex gap-3">
+            <Button variant="secondary" className="bg-white/12 text-white hover:bg-white/20" onClick={hangup}>
               {t('common.cancel')}
-            </button>
-            <button className="btn" data-action="prejoin-continue" onClick={() => void confirmJoin()}>
-              <Icon name={video ? 'video' : 'phone'} size={18} />
+            </Button>
+            <Button data-action="prejoin-continue" onClick={() => void confirmJoin()}>
+              {video ? <VideoIcon /> : <PhoneIcon />}
               {t('call.prejoinContinue')}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
-    </div>
+    </CallShell>
   );
 }
 
@@ -88,8 +137,8 @@ export function ShareButton({ disabled }: { disabled?: boolean }) {
   if (!screenShareSupported || !allowed) return null;
   const label = sharing ? t('call.stopShare') : t('call.shareScreen');
   return (
-    <button
-      className={`call-btn${sharing ? ' on' : ''}`}
+    <CallButton
+      tone={sharing ? 'on' : 'default'}
       data-ctl="screen"
       disabled={disabled}
       onClick={() =>
@@ -97,12 +146,12 @@ export function ShareButton({ disabled }: { disabled?: boolean }) {
           if (!isPickerCancel(err)) toast(errorMessage(err, t), 'error');
         })
       }
+      label={disabled ? t('call.shareUnavailable') : label}
       aria-label={label}
       aria-pressed={sharing}
-      title={disabled ? t('call.shareUnavailable') : label}
     >
-      <Icon name={sharing ? 'monitorOff' : 'monitor'} size={22} />
-    </button>
+      {sharing ? <MonitorOffIcon /> : <MonitorUpIcon />}
+    </CallButton>
   );
 }
 
@@ -113,12 +162,16 @@ export function SharingBanner() {
   const toggleScreen = useCall((s) => s.toggleScreen);
   if (!sharing) return null;
   return (
-    <div className="share-banner" role="status">
-      <Icon name="monitor" size={16} />
-      <span className="spacer">{t('call.youAreSharing')}</span>
-      <button className="btn sm danger" onClick={() => void toggleScreen().catch(() => undefined)}>
+    <div
+      className="mx-auto mt-2 flex w-[calc(100%-2rem)] max-w-xl items-center gap-3 rounded-xl bg-primary/20 px-4 py-2 text-sm ring-1 ring-primary/40"
+      role="status"
+      data-testid="share-banner"
+    >
+      <MonitorUpIcon className="size-4 shrink-0" />
+      <span className="flex-1">{t('call.youAreSharing')}</span>
+      <Button size="sm" variant="destructive" className="bg-red-600 text-white hover:bg-red-500" onClick={() => void toggleScreen().catch(() => undefined)}>
         {t('call.stopShare')}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -141,7 +194,8 @@ export function CallOverlay() {
   const remoteTrack = remoteTile ? (remoteTile.screenTrack ?? remoteTile.camTrack) : null;
   const p2pRemoteVideo = !sfu && (c.remoteStream?.getVideoTracks().length ?? 0) > 0 && (peerSharing || c.video);
   const hasRemoteVideo = sfu ? Boolean(remoteTrack) : p2pRemoteVideo;
-  const stageClass = `remote${peerSharing ? ' screen' : ''}`;
+  // `remote` / `local` / `screen` are marker classes for tests.
+  const stageClass = cn('remote absolute inset-0 size-full bg-black object-contain', peerSharing && 'screen');
 
   const elapsed = c.startedAt && c.status === 'active' ? Math.max(0, Math.floor((now - c.startedAt) / 1000)) : 0;
   const stateText =
@@ -149,12 +203,20 @@ export function CallOverlay() {
 
   const localPreview = sfu ? (localTile?.screenTrack ?? localTile?.camTrack ?? null) : null;
   const localStream = !sfu ? (c.sharing ? c.localScreen : c.video ? c.localStream : null) : null;
+  const localClass = cn(
+    'local absolute end-4 bottom-4 w-[22%] min-w-28 rounded-xl bg-zinc-900 shadow-lg ring-2 ring-white/25',
+    c.sharing ? 'screen' : '-scale-x-100',
+    compact && 'end-2 bottom-2 min-w-20',
+  );
   // P2P needs the peer's video transceiver (older apps lack it); on the SFU a new share replaces the current one.
   const shareDisabled = c.status !== 'active' || (!sfu && !c.peerCanShare);
 
   return (
-    <div className={`call-overlay${compact ? ' compact' : ''}`} role="dialog" aria-label={t('call.title')} data-mode={c.mode ?? ''}>
-      <div className="call-stage" onDoubleClick={() => setCompact((v) => !v)}>
+    <CallShell compact={compact} role="dialog" aria-label={t('call.title')} data-mode={c.mode ?? ''} data-testid="call-overlay" data-state={c.status}>
+      <div
+        className={cn('relative grid min-h-0 flex-1 place-items-center overflow-hidden', compact && 'min-h-52')}
+        onDoubleClick={() => setCompact((v) => !v)}
+      >
         {hasRemoteVideo ? (
           sfu && remoteTrack ? (
             <TrackVideo track={remoteTrack} className={stageClass} />
@@ -162,55 +224,56 @@ export function CallOverlay() {
             <StreamVideo stream={c.remoteStream} className={stageClass} />
           )
         ) : (
-          <div className="call-peer">
-            <Avatar name={name} src={peer?.image} seed={c.peerUserId ?? ''} size={compact ? 64 : 120} />
-            <div className="name">{name}</div>
-            <div className="state">{stateText}</div>
+          <div className="flex flex-col items-center gap-3 text-center">
+            <div className="relative isolate">
+              {c.status === 'outgoing' && <Rings />}
+              <UserAvatar name={name} src={peer?.image} seed={c.peerUserId ?? ''} size={compact ? 64 : 128} />
+            </div>
+            <div className={cn('font-semibold', compact ? 'text-base' : 'text-2xl')}>{name}</div>
+            <div className="text-white/60 tabular-nums">{stateText}</div>
           </div>
         )}
         {!sfu && !hasRemoteVideo && <StreamAudio stream={c.remoteStream} />}
         {hasRemoteVideo && (
-          <div className="call-stage-label">
-            <div style={{ fontWeight: 600 }}>{name}</div>
-            <div className="muted-on-dark">{peerSharing ? t('call.userIsSharing', { name }) : stateText}</div>
+          <div className="absolute start-4 top-4 rounded-xl bg-black/50 px-3 py-1.5 backdrop-blur">
+            <div className="font-semibold">{name}</div>
+            <div className="text-xs text-white/70 tabular-nums">{peerSharing ? t('call.userIsSharing', { name }) : stateText}</div>
           </div>
         )}
-        <div className="call-badges">{c.recording && <RecordingIndicator />}</div>
-        {localPreview && <TrackVideo track={localPreview} className={`local${c.sharing ? ' screen' : ''}`} />}
-        {localStream && <StreamVideo stream={localStream} className={`local${c.sharing ? ' screen' : ''}`} muted />}
+        <div className="absolute end-4 top-4 z-10">{c.recording && <RecordingIndicator />}</div>
+        {localPreview && <TrackVideo track={localPreview} className={localClass} />}
+        {localStream && <StreamVideo stream={localStream} className={localClass} muted />}
       </div>
       {!compact && <SharingBanner />}
-      <div className="call-controls">
-        <button
-          className={`call-btn${c.muted ? ' off' : ''}`}
+      <CallControls compact={compact}>
+        <CallButton
+          tone={c.muted ? 'off' : 'default'}
           data-ctl="mic"
           onClick={() => void c.toggleMic().catch((err) => toast(errorMessage(err, t), 'error'))}
-          aria-label={t('call.mute')}
+          label={t('call.mute')}
           aria-pressed={c.muted}
-          title={t('call.mute')}
         >
-          <Icon name={c.muted ? 'micOff' : 'mic'} size={22} />
-        </button>
+          {c.muted ? <MicOffIcon /> : <MicIcon />}
+        </CallButton>
         {c.video && (
-          <button
-            className={`call-btn${c.cameraOff ? ' off' : ''}`}
+          <CallButton
+            tone={c.cameraOff ? 'off' : 'default'}
             data-ctl="camera"
             onClick={() => void c.toggleCam().catch((err) => toast(errorMessage(err, t), 'error'))}
-            aria-label={t('call.camera')}
+            label={t('call.camera')}
             aria-pressed={c.cameraOff}
-            title={t('call.camera')}
           >
-            <Icon name={c.cameraOff ? 'videoOff' : 'video'} size={22} />
-          </button>
+            {c.cameraOff ? <VideoOffIcon /> : <VideoIcon />}
+          </CallButton>
         )}
         {!compact && <ShareButton disabled={shareDisabled} />}
-        <button className="call-btn" onClick={() => setCompact((v) => !v)} aria-label={t('call.minimize')} title={t('call.minimize')}>
-          <Icon name={compact ? 'maximize' : 'minimize'} size={22} />
-        </button>
-        <button className="call-btn hangup" onClick={c.hangup} aria-label={t('call.hangup')} title={t('call.hangup')}>
-          <Icon name="phoneOff" size={24} />
-        </button>
-      </div>
-    </div>
+        <CallButton onClick={() => setCompact((v) => !v)} label={t('call.minimize')}>
+          {compact ? <Maximize2Icon /> : <Minimize2Icon />}
+        </CallButton>
+        <CallButton tone="danger" onClick={c.hangup} label={t('call.hangup')} data-testid="call-hangup">
+          <PhoneOffIcon />
+        </CallButton>
+      </CallControls>
+    </CallShell>
   );
 }

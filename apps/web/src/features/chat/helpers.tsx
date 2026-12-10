@@ -112,7 +112,7 @@ export function linkify(text: string): ReactNode[] {
     if (match.index > last) parts.push(text.slice(last, match.index));
     const url = match[0].replace(/[.,;:!?)]+$/, '');
     parts.push(
-      <a key={i++} href={url} target="_blank" rel="noopener noreferrer">
+      <a key={i++} href={url} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2 hover:opacity-80">
         {url}
       </a>,
     );

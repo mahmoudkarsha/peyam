@@ -1,19 +1,41 @@
-import { useState } from 'react';
+import { ArrowLeftIcon, BellRingIcon, InfoIcon, MegaphoneIcon, PhoneIcon, UsersIcon, VideoIcon } from 'lucide-react';
+import { type ComponentProps, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
+import { cn } from 'cn';
 import type { MessageDto } from '@messenger/shared';
-import { Icon } from '@/components/Icon';
-import { Avatar, errorMessage } from '@/components/ui';
+import { UserAvatar } from '@/components/app/user-avatar';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { errorMessage } from '@/lib/errors';
 import { emitWithAck } from '@/lib/socket';
 import { useCall } from '@/stores/calls';
 import { useChat } from '@/stores/chat';
 import { useSession } from '@/stores/session';
 import { toast } from '@/stores/toasts';
+import { TypingDots } from './ChatBits';
 import { Composer } from './Composer';
 import { ConversationInfo } from './ConversationInfo';
 import { conversationAvatar, conversationTitle, lastSeenLabel, peerId } from './helpers';
 import { MessageList } from './MessageList';
+
+function HeaderAction({
+  label,
+  children,
+  ...props
+}: { label: string; children: ReactNode } & ComponentProps<typeof Button>) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="ghost" size="icon-lg" className="rounded-full text-muted-foreground hover:text-foreground" aria-label={label} {...props}>
+          {children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 export function ChatView({ conversationId }: { conversationId: string }) {
   const { t } = useTranslation();
@@ -35,23 +57,23 @@ export function ChatView({ conversationId }: { conversationId: string }) {
   const [showInfo, setShowInfo] = useState(false);
 
   const title = conversationTitle(conv, userId, members, t);
-  let status: { text: string; cls: string };
+  let status: { text: string; kind: 'typing' | 'online' | 'plain' };
   if (typingUsers.length) {
     status = {
       text:
         conv.type === 'direct'
           ? t('chat.typing')
           : t('chat.userTyping', { name: members[typingUsers[0]!]?.name ?? '' }),
-      cls: 'typing',
+      kind: 'typing',
     };
   } else if (conv.type === 'direct') {
     status = presence?.online
-      ? { text: t('presence.online'), cls: 'online' }
-      : { text: lastSeenLabel(presence?.lastSeen ?? null, t), cls: '' };
+      ? { text: t('presence.online'), kind: 'online' }
+      : { text: lastSeenLabel(presence?.lastSeen ?? null, t), kind: 'plain' };
   } else {
     status = {
       text: t(conv.type === 'channel' ? 'chat.subscribers' : 'chat.members', { count: conv.memberCount }),
-      cls: '',
+      kind: 'plain',
     };
   }
 
@@ -74,81 +96,108 @@ export function ChatView({ conversationId }: { conversationId: string }) {
 
   return (
     <>
-      <header className="chat-header">
-        <button className="icon-btn back-btn" onClick={() => navigate('/')} aria-label={t('common.back')}>
-          <Icon name="back" style={{ transform: document.dir === 'rtl' ? 'scaleX(-1)' : undefined }} />
+      <header
+        data-testid="chat-header"
+        className="z-10 flex h-16 shrink-0 items-center gap-1 border-b bg-background/85 px-2 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 md:px-4"
+      >
+        <Button
+          variant="ghost"
+          size="icon-lg"
+          className="rounded-full md:hidden"
+          onClick={() => navigate('/')}
+          aria-label={t('common.back')}
+        >
+          <ArrowLeftIcon className="rtl:-scale-x-100" />
+        </Button>
+        <button
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={() => setShowInfo(true)}
+          data-testid="chat-header-info"
+        >
+          <UserAvatar
+            name={title}
+            src={conversationAvatar(conv, userId, members)}
+            seed={conv.id}
+            online={presence?.online}
+            size={40}
+            icon={conv.type === 'channel' ? <MegaphoneIcon /> : conv.type === 'group' ? <UsersIcon /> : undefined}
+          />
+          <span className="min-w-0">
+            <span className="block truncate font-semibold" data-testid="chat-title">
+              {title}
+            </span>
+            <span
+              data-testid="chat-status"
+              className={cn(
+                'flex items-center gap-1.5 truncate text-xs',
+                status.kind === 'typing' ? 'text-primary' : status.kind === 'online' ? 'text-success' : 'text-muted-foreground',
+              )}
+            >
+              {status.kind === 'typing' && <TypingDots />}
+              {status.text}
+            </span>
+          </span>
         </button>
-        <Avatar
-          name={title}
-          src={conversationAvatar(conv, userId, members)}
-          seed={conv.id}
-          online={presence?.online}
-          size={42}
-          icon={conv.type === 'channel' ? <Icon name="megaphone" /> : conv.type === 'group' ? <Icon name="users" /> : undefined}
-        />
-        <div className="info" onClick={() => setShowInfo(true)}>
-          <div className="name truncate">{title}</div>
-          <div className={`status truncate ${status.cls}`}>{status.text}</div>
-        </div>
         {callsShown && (
           <>
-            <button
-              className="icon-btn"
+            <HeaderAction
+              label={t(conv.type === 'group' ? 'call.groupVoice' : 'call.voice') + recordedHint}
               data-call="voice"
+              data-recorded={settings?.recordCalls || undefined}
               onClick={() => call(false)}
               disabled={!canCall}
-              aria-label={t(conv.type === 'group' ? 'call.groupVoice' : 'call.voice')}
-              title={t(conv.type === 'group' ? 'call.groupVoice' : 'call.voice') + recordedHint}
             >
-              <Icon name="phone" />
-            </button>
+              <PhoneIcon />
+            </HeaderAction>
             {settings?.allowVideo && (
-              <button
-                className="icon-btn"
+              <HeaderAction
+                label={t(conv.type === 'group' ? 'call.groupVideo' : 'call.video') + recordedHint}
                 data-call="video"
+                data-recorded={settings?.recordCalls || undefined}
                 onClick={() => call(true)}
                 disabled={!canCall}
-                aria-label={t(conv.type === 'group' ? 'call.groupVideo' : 'call.video')}
-                title={t(conv.type === 'group' ? 'call.groupVideo' : 'call.video') + recordedHint}
               >
-                <Icon name="video" />
-              </button>
+                <VideoIcon />
+              </HeaderAction>
             )}
           </>
         )}
         {conv.type === 'direct' && (
-          <>
-            <button className="icon-btn" onClick={() => void poke()} aria-label={t('chat.poke')} title={t('chat.poke')}>
-              <Icon name="bell" />
-            </button>
-          </>
+          <HeaderAction label={t('chat.poke')} onClick={() => void poke()} data-action="poke">
+            <BellRingIcon />
+          </HeaderAction>
         )}
-        <button className="icon-btn" onClick={() => setShowInfo(true)} aria-label={t('chat.info')}>
-          <Icon name="more" />
-        </button>
+        <HeaderAction label={t('chat.info')} onClick={() => setShowInfo(true)} data-action="info">
+          <InfoIcon />
+        </HeaderAction>
       </header>
 
       {showJoinBanner && (
-        <div className="call-banner" role="status">
-          <span className="call-banner-icon">
-            <Icon name={activeCall.video ? 'video' : 'phone'} size={18} />
+        <div
+          role="status"
+          data-testid="call-banner"
+          className="z-10 flex shrink-0 items-center gap-3 border-b bg-success/10 px-4 py-2 text-sm"
+        >
+          <span className="grid size-8 place-items-center rounded-full bg-success text-white">
+            {activeCall.video ? <VideoIcon className="size-4" /> : <PhoneIcon className="size-4" />}
           </span>
-          <span className="spacer">
+          <span className="min-w-0 flex-1 truncate">
             <strong>{t('call.inProgress')}</strong>
-            <span className="muted">
+            <span className="text-muted-foreground">
               {' · '}
               {t('call.participants', { count: activeCall.participantIds.length })}
               {(activeCall.recorded || settings?.recordCalls) && ` · ${t('call.recordedHint')}`}
             </span>
           </span>
-          <button
-            className="btn sm"
+          <Button
+            size="sm"
+            className="rounded-full bg-success text-white hover:bg-success/90"
             data-action="join-call"
             disabled={callStatus !== 'idle'}
             onClick={() => void joinCall(activeCall.callId, { conversationId })}
           >
             {t('call.join')}
-          </button>
+          </Button>
         </div>
       )}
       <MessageList
@@ -162,18 +211,18 @@ export function ChatView({ conversationId }: { conversationId: string }) {
           setEditing(m);
         }}
       />
-      <div className="typing-line">{typingUsers.length > 0 && conv.type !== 'direct' ? status.text : ''}</div>
       <Composer
         conversationId={conversationId}
         readOnly={conv.type === 'channel' && conv.myRole !== 'admin'}
         replyTo={replyTo}
         editing={editing}
+        typing={typingUsers.length > 0 && conv.type !== 'direct' ? status.text : null}
         onCancelContext={() => {
           setReplyTo(null);
           setEditing(null);
         }}
       />
-      {showInfo && <ConversationInfo conversationId={conversationId} onClose={() => setShowInfo(false)} />}
+      <ConversationInfo conversationId={conversationId} open={showInfo} onClose={() => setShowInfo(false)} />
     </>
   );
 }

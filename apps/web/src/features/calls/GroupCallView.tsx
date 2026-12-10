@@ -1,7 +1,24 @@
+import {
+  Maximize2Icon,
+  MicIcon,
+  MicOffIcon,
+  Minimize2Icon,
+  MonitorOffIcon,
+  MonitorUpIcon,
+  PhoneOffIcon,
+  UserMinusIcon,
+  UsersIcon,
+  VideoIcon,
+  VideoOffIcon,
+  XIcon,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Icon } from '@/components/Icon';
-import { Avatar, Confirm, errorMessage } from '@/components/ui';
+import { cn } from 'cn';
+import { ConfirmDialog } from '@/components/app/dialogs';
+import { UserAvatar } from '@/components/app/user-avatar';
+import { Button } from '@/components/ui/button';
+import { errorMessage } from '@/lib/errors';
 import { useNow } from '@/lib/hooks';
 import { type CallTile, useCall } from '@/stores/calls';
 import { useChat } from '@/stores/chat';
@@ -9,29 +26,46 @@ import { useSession } from '@/stores/session';
 import { toast } from '@/stores/toasts';
 import { conversationTitle } from '../chat/helpers';
 import { ShareButton, SharingBanner } from './CallOverlay';
-import { clock, RecordingIndicator, TrackVideo } from './media';
+import { CallButton, CallControls, CallShell, clock, RecordingIndicator, TrackVideo } from './media';
 
 /** Above this many tiles the grid switches to a speaker view. */
 const GRID_MAX = 6;
 
-function Tile({ tile, large }: { tile: CallTile; large?: boolean }) {
+const GRID_COLS: Record<number, string> = {
+  0: 'grid-cols-1',
+  1: 'grid-cols-1',
+  2: 'grid-cols-1 sm:grid-cols-2',
+  3: 'grid-cols-2',
+  4: 'grid-cols-2',
+  5: 'grid-cols-2 md:grid-cols-3',
+  6: 'grid-cols-2 md:grid-cols-3',
+};
+
+function Tile({ tile, large, className }: { tile: CallTile; large?: boolean; className?: string }) {
   const { t } = useTranslation();
   const member = useChat((s) => s.members[tile.userId]);
   const name = tile.isLocal ? t('chat.you') : (member?.name ?? t('chat.unknownUser'));
   return (
     <div
-      className={`gc-tile${tile.speaking ? ' speaking' : ''}${large ? ' large' : ''}`}
+      className={cn(
+        'relative grid min-h-0 place-items-center overflow-hidden rounded-2xl bg-white/6 outline-3 -outline-offset-3 outline-transparent transition-[outline-color]',
+        tile.speaking && 'outline-emerald-400',
+        large && 'absolute inset-0',
+        className,
+      )}
       data-user={tile.userId}
       data-local={tile.isLocal || undefined}
+      data-speaking={tile.speaking || undefined}
+      data-testid="call-tile"
     >
       {tile.camTrack ? (
-        <TrackVideo track={tile.camTrack} className={`gc-video${tile.isLocal ? ' mirror' : ''}`} />
+        <TrackVideo track={tile.camTrack} className={cn('absolute inset-0 size-full object-cover', tile.isLocal && '-scale-x-100')} />
       ) : (
-        <Avatar name={member?.name ?? name} src={member?.image} seed={tile.userId} size={large ? 96 : 56} />
+        <UserAvatar name={member?.name ?? name} src={member?.image} seed={tile.userId} size={large ? 96 : 56} />
       )}
-      <div className="gc-tile-label">
-        {!tile.micOn && <Icon name="micOff" size={14} aria-label={t('call.micOff')} />}
-        {tile.screenTrack && <Icon name="monitor" size={14} aria-label={t('call.sharing')} />}
+      <div className="absolute start-2 bottom-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-black/55 px-2 py-0.5 text-xs backdrop-blur">
+        {!tile.micOn && <MicOffIcon className="size-3.5 text-red-300" aria-label={t('call.micOff')} />}
+        {tile.screenTrack && <MonitorUpIcon className="size-3.5" aria-label={t('call.sharing')} />}
         <span className="truncate">{name}</span>
       </div>
     </div>
@@ -46,39 +80,44 @@ function ParticipantRow({ tile, canModerate }: { tile: CallTile; canModerate: bo
   const [confirmRemove, setConfirmRemove] = useState(false);
   const name = member?.name ?? t('chat.unknownUser');
   const run = (p: Promise<void>) => void p.catch((err) => toast(errorMessage(err, t), 'error'));
+  const action = 'size-8 rounded-full text-white/80 hover:bg-white/10 hover:text-white';
 
   return (
-    <li className="gc-person" data-user={tile.userId}>
-      <Avatar name={name} src={member?.image} seed={tile.userId} size={32} />
-      <span className="truncate spacer">
+    <li className="flex min-h-10 items-center gap-2.5" data-user={tile.userId} data-testid="call-participant">
+      <UserAvatar name={name} src={member?.image} seed={tile.userId} size={32} />
+      <span className="min-w-0 flex-1 truncate text-sm">
         {name}
-        {tile.isLocal && <span className="muted"> ({t('chat.you')})</span>}
+        {tile.isLocal && <span className="text-white/50"> ({t('chat.you')})</span>}
       </span>
-      <Icon name={tile.micOn ? 'mic' : 'micOff'} size={16} className={tile.micOn ? '' : 'muted'} aria-label={tile.micOn ? t('call.micOn') : t('call.micOff')} />
+      {tile.micOn ? (
+        <MicIcon className="size-4 text-white/70" aria-label={t('call.micOn')} />
+      ) : (
+        <MicOffIcon className="size-4 text-white/40" aria-label={t('call.micOff')} />
+      )}
       {canModerate && !tile.isLocal && (
-        <span className="gc-person-actions">
+        <span className="flex gap-0.5">
           {tile.micOn && (
-            <button className="icon-btn" data-action="mute-audio" onClick={() => run(mute(tile.userId, 'audio'))} aria-label={t('call.mod.mute', { name })} title={t('call.mod.mute', { name })}>
-              <Icon name="micOff" size={16} />
-            </button>
+            <Button variant="ghost" size="icon" className={action} data-action="mute-audio" onClick={() => run(mute(tile.userId, 'audio'))} aria-label={t('call.mod.mute', { name })} title={t('call.mod.mute', { name })}>
+              <MicOffIcon />
+            </Button>
           )}
           {tile.camTrack && (
-            <button className="icon-btn" data-action="mute-video" onClick={() => run(mute(tile.userId, 'video'))} aria-label={t('call.mod.camera', { name })} title={t('call.mod.camera', { name })}>
-              <Icon name="videoOff" size={16} />
-            </button>
+            <Button variant="ghost" size="icon" className={action} data-action="mute-video" onClick={() => run(mute(tile.userId, 'video'))} aria-label={t('call.mod.camera', { name })} title={t('call.mod.camera', { name })}>
+              <VideoOffIcon />
+            </Button>
           )}
           {tile.screenTrack && (
-            <button className="icon-btn" data-action="stop-screen" onClick={() => run(mute(tile.userId, 'screen'))} aria-label={t('call.mod.stopShare', { name })} title={t('call.mod.stopShare', { name })}>
-              <Icon name="monitorOff" size={16} />
-            </button>
+            <Button variant="ghost" size="icon" className={action} data-action="stop-screen" onClick={() => run(mute(tile.userId, 'screen'))} aria-label={t('call.mod.stopShare', { name })} title={t('call.mod.stopShare', { name })}>
+              <MonitorOffIcon />
+            </Button>
           )}
-          <button className="icon-btn danger" data-action="remove" onClick={() => setConfirmRemove(true)} aria-label={t('call.mod.remove', { name })} title={t('call.mod.remove', { name })}>
-            <Icon name="userMinus" size={16} />
-          </button>
+          <Button variant="ghost" size="icon" className={cn(action, 'text-red-300 hover:text-red-200')} data-action="remove" onClick={() => setConfirmRemove(true)} aria-label={t('call.mod.remove', { name })} title={t('call.mod.remove', { name })}>
+            <UserMinusIcon />
+          </Button>
         </span>
       )}
       {confirmRemove && (
-        <Confirm
+        <ConfirmDialog
           title={t('call.mod.removeTitle', { name })}
           body={t('call.mod.removeBody')}
           confirmLabel={t('call.mod.removeConfirm')}
@@ -125,11 +164,14 @@ export function GroupCallView() {
   const run = (p: Promise<void>) => void p.catch((err) => toast(errorMessage(err, t), 'error'));
 
   return (
-    <div className={`call-overlay group-call${compact ? ' compact' : ''}`} role="dialog" aria-label={t('call.groupCall')}>
-      <header className="gc-header">
-        <div className="gc-title">
+    <CallShell compact={compact} role="dialog" aria-label={t('call.groupCall')} data-testid="group-call">
+      <header className="flex shrink-0 items-center gap-3 px-4 py-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/10">
+          <UsersIcon className="size-4" />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col">
           <strong className="truncate">{title}</strong>
-          <span className="muted-on-dark">
+          <span className="text-xs text-white/60 tabular-nums">
             {c.status === 'active' ? clock(elapsed) : t('call.connecting')} · {t('call.participants', { count })}
           </span>
         </div>
@@ -138,43 +180,57 @@ export function GroupCallView() {
       </header>
 
       {!compact && (
-        <div className="gc-body">
-          <div className={`gc-main ${layout}`} data-layout={layout}>
+        <div className="relative flex min-h-0 flex-1 gap-3 px-3">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5" data-layout={layout}>
             {layout === 'stage' && sharer?.screenTrack && (
-              <div className="gc-stage">
-                <TrackVideo track={sharer.screenTrack} className="gc-screen" />
-                <div className="gc-stage-label">{t('call.userIsSharing', { name: sharerName })}</div>
+              <div className="gc-stage relative grid min-h-0 flex-1 place-items-center overflow-hidden rounded-2xl bg-black" data-testid="gc-stage">
+                <TrackVideo track={sharer.screenTrack} className="gc-screen absolute inset-0 size-full object-contain" />
+                <div className="absolute start-2.5 top-2.5 rounded-full bg-black/55 px-2.5 py-1 text-xs backdrop-blur">
+                  {t('call.userIsSharing', { name: sharerName })}
+                </div>
               </div>
             )}
             {layout === 'speaker' && speaker && (
-              <div className="gc-stage">
+              <div className="gc-stage relative grid min-h-0 flex-1 place-items-center overflow-hidden rounded-2xl bg-black" data-testid="gc-stage">
                 <Tile tile={speaker} large />
               </div>
             )}
-            <div className={layout === 'grid' ? `gc-grid n${Math.min(c.tiles.length, GRID_MAX)}` : 'gc-strip'}>
-              {strip.map((tile) => (
-                <Tile key={tile.userId} tile={tile} />
-              ))}
-            </div>
+            {layout === 'grid' ? (
+              <div className={cn('grid min-h-0 flex-1 auto-rows-fr gap-2.5', GRID_COLS[Math.min(c.tiles.length, GRID_MAX)])}>
+                {strip.map((tile) => (
+                  <Tile key={tile.userId} tile={tile} />
+                ))}
+              </div>
+            ) : (
+              <div className="flex h-28 shrink-0 gap-2 overflow-x-auto scrollbar-thin">
+                {strip.map((tile) => (
+                  <Tile key={tile.userId} tile={tile} className="w-42 shrink-0" />
+                ))}
+              </div>
+            )}
           </div>
           {showPeople && (
-            <aside className="gc-people" aria-label={t('call.participantsTitle')}>
-              <div className="row">
-                <strong className="spacer">{t('call.participantsTitle')}</strong>
-                <button className="icon-btn" onClick={() => setShowPeople(false)} aria-label={t('common.close')}>
-                  <Icon name="x" size={18} />
-                </button>
+            <aside
+              className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto rounded-2xl bg-white/6 p-3 max-md:absolute max-md:inset-x-3 max-md:inset-y-0 max-md:z-20 max-md:w-auto max-md:bg-zinc-900"
+              aria-label={t('call.participantsTitle')}
+              data-testid="call-people"
+            >
+              <div className="flex items-center">
+                <strong className="flex-1 text-sm">{t('call.participantsTitle')}</strong>
+                <Button variant="ghost" size="icon-sm" className="rounded-full text-white hover:bg-white/10" onClick={() => setShowPeople(false)} aria-label={t('common.close')}>
+                  <XIcon />
+                </Button>
               </div>
-              <ul>
+              <ul className="flex flex-1 flex-col gap-1.5">
                 {c.tiles.map((tile) => (
                   <ParticipantRow key={tile.userId} tile={tile} canModerate={canModerate} />
                 ))}
               </ul>
               {canModerate && (
-                <button className="btn danger block" data-action="end-all" onClick={() => setConfirmEnd(true)}>
-                  <Icon name="phoneOff" size={18} />
+                <Button className="w-full bg-red-600 text-white hover:bg-red-500" data-action="end-all" onClick={() => setConfirmEnd(true)}>
+                  <PhoneOffIcon />
                   {t('call.mod.endAll')}
-                </button>
+                </Button>
               )}
             </aside>
           )}
@@ -182,51 +238,30 @@ export function GroupCallView() {
       )}
 
       {!compact && <SharingBanner />}
-      <div className="call-controls">
-        <button
-          className={`call-btn${c.muted ? ' off' : ''}`}
-          data-ctl="mic"
-          onClick={() => run(c.toggleMic())}
-          aria-label={t('call.mute')}
-          aria-pressed={c.muted}
-          title={t('call.mute')}
-        >
-          <Icon name={c.muted ? 'micOff' : 'mic'} size={22} />
-        </button>
+      <CallControls compact={compact}>
+        <CallButton tone={c.muted ? 'off' : 'default'} data-ctl="mic" onClick={() => run(c.toggleMic())} label={t('call.mute')} aria-pressed={c.muted}>
+          {c.muted ? <MicOffIcon /> : <MicIcon />}
+        </CallButton>
         {allowVideo && (
-          <button
-            className={`call-btn${c.cameraOff ? ' off' : ''}`}
-            data-ctl="camera"
-            onClick={() => run(c.toggleCam())}
-            aria-label={t('call.camera')}
-            aria-pressed={c.cameraOff}
-            title={t('call.camera')}
-          >
-            <Icon name={c.cameraOff ? 'videoOff' : 'video'} size={22} />
-          </button>
+          <CallButton tone={c.cameraOff ? 'off' : 'default'} data-ctl="camera" onClick={() => run(c.toggleCam())} label={t('call.camera')} aria-pressed={c.cameraOff}>
+            {c.cameraOff ? <VideoOffIcon /> : <VideoIcon />}
+          </CallButton>
         )}
         {!compact && <ShareButton disabled={c.status !== 'active'} />}
         {!compact && (
-          <button
-            className={`call-btn${showPeople ? ' on' : ''}`}
-            data-ctl="people"
-            onClick={() => setShowPeople((v) => !v)}
-            aria-label={t('call.participantsTitle')}
-            aria-pressed={showPeople}
-            title={t('call.participantsTitle')}
-          >
-            <Icon name="users" size={22} />
-          </button>
+          <CallButton tone={showPeople ? 'on' : 'default'} data-ctl="people" onClick={() => setShowPeople((v) => !v)} label={t('call.participantsTitle')} aria-pressed={showPeople}>
+            <UsersIcon />
+          </CallButton>
         )}
-        <button className="call-btn" onClick={() => setCompact((v) => !v)} aria-label={t('call.minimize')} title={t('call.minimize')}>
-          <Icon name={compact ? 'maximize' : 'minimize'} size={22} />
-        </button>
-        <button className="call-btn hangup" data-ctl="leave" onClick={c.hangup} aria-label={t('call.leave')} title={t('call.leave')}>
-          <Icon name="phoneOff" size={24} />
-        </button>
-      </div>
+        <CallButton onClick={() => setCompact((v) => !v)} label={t('call.minimize')}>
+          {compact ? <Maximize2Icon /> : <Minimize2Icon />}
+        </CallButton>
+        <CallButton tone="danger" data-ctl="leave" onClick={c.hangup} label={t('call.leave')} data-testid="call-hangup">
+          <PhoneOffIcon />
+        </CallButton>
+      </CallControls>
       {confirmEnd && (
-        <Confirm
+        <ConfirmDialog
           title={t('call.mod.endAllTitle')}
           body={t('call.mod.endAllBody')}
           confirmLabel={t('call.mod.endAll')}
@@ -235,6 +270,6 @@ export function GroupCallView() {
           onClose={() => setConfirmEnd(false)}
         />
       )}
-    </div>
+    </CallShell>
   );
 }

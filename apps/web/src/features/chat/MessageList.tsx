@@ -2,9 +2,11 @@ import dayjs from 'dayjs';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { MessageDto } from '@messenger/shared';
-import { Icon } from '@/components/Icon';
-import { Spinner } from '@/components/ui';
+import { ArrowDownIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { useChat } from '@/stores/chat';
+import { DayPill } from './ChatBits';
 import { dayLabel } from './helpers';
 import { MessageBubble, PendingBubble, type Tick } from './MessageBubble';
 
@@ -81,7 +83,10 @@ export function MessageList({
     const node = ref.current?.querySelector(`[data-mid="${id}"]`);
     if (node) {
       node.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      node.animate([{ background: 'var(--primary-soft)' }, { background: 'transparent' }], { duration: 1200 });
+      node.animate(
+        [{ background: 'color-mix(in oklch, var(--primary) 18%, transparent)' }, { background: 'transparent' }],
+        { duration: 1200 },
+      );
     }
   };
 
@@ -108,17 +113,24 @@ export function MessageList({
   }, [items]);
 
   return (
-    <div className="messages" ref={ref} onScroll={onScroll}>
+    <div className="relative min-h-0 flex-1">
+    <div
+      className="chat-backdrop absolute inset-0 overflow-y-auto overscroll-contain scrollbar-thin"
+      ref={ref}
+      onScroll={onScroll}
+      data-testid="messages"
+    >
+      <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-end px-3 py-4 md:px-6">
       {state?.loading && (
-        <div className="load-more">
-          <Spinner size={18} />
+        <div className="flex justify-center py-2">
+          <Spinner className="size-5 text-muted-foreground" />
         </div>
       )}
-      {!state?.hasMore && items.length > 0 && <div className="day-sep">{t('chat.beginning')}</div>}
+      {!state?.hasMore && items.length > 0 && <DayPill>{t('chat.beginning')}</DayPill>}
       {rows.map(({ m, newDay, grouped }) => {
         return (
           <Fragment key={m.id}>
-            {newDay && <div className="day-sep">{dayLabel(m.createdAt, t)}</div>}
+            {newDay && <DayPill sticky>{dayLabel(m.createdAt, t)}</DayPill>}
             <MessageBubble
               m={m}
               conversationType={conv.type}
@@ -134,15 +146,21 @@ export function MessageList({
         );
       })}
       {outbox?.map((o) => <PendingBubble key={o.uid} item={o} />)}
+      </div>
+    </div>
       {showJump && (
-        <button
-          className="icon-btn jump-bottom card"
+        <Button
+          variant="outline"
+          size="icon-lg"
+          className="absolute end-4 bottom-4 z-10 size-10 rounded-full bg-background shadow-md"
           onClick={() => ref.current?.scrollTo({ top: ref.current.scrollHeight, behavior: 'smooth' })}
           aria-label={t('chat.jumpToLatest')}
+          data-testid="jump-latest"
         >
-          <Icon name="download" />
-        </button>
+          <ArrowDownIcon />
+        </Button>
       )}
     </div>
   );
 }
+

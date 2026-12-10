@@ -1,14 +1,28 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AtSignIcon, EllipsisIcon, LogOutIcon, PencilIcon, UserMinusIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ORG_ROLES } from '@messenger/shared';
-import { Icon } from '@/components/Icon';
-import { Avatar, Confirm, errorMessage } from '@/components/ui';
+import { ConfirmDialog } from '@/components/app/dialogs';
+import { UserAvatar } from '@/components/app/user-avatar';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { TableCell, TableRow } from '@/components/ui/table';
 import { lastSeenLabel } from '@/features/chat/helpers';
 import { api } from '@/lib/api';
+import { errorMessage } from '@/lib/errors';
 import { toast } from '@/stores/toasts';
 import { type AdminMember, adminKeys, type OrgRoleName } from './api';
 import { EditHandleModal } from './EditHandleModal';
+import { StatusBadge } from './shared';
 
 type Dialog = 'handle' | 'revoke' | 'remove' | null;
 
@@ -67,88 +81,88 @@ export function MemberRow({
   };
 
   return (
-    <tr>
-      <td>
-        <div className="adm-user">
-          <Avatar name={m.name} src={m.image} seed={m.userId} size={36} online={m.online} />
-          <div className="adm-user-meta">
-            <span className="truncate">
+    <TableRow data-testid="member-row">
+      <TableCell className="ps-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <UserAvatar name={m.name} src={m.image} seed={m.userId} size={36} online={m.online} />
+          <div className="min-w-0">
+            <div className="truncate font-medium">
               {m.name}
-              {isSelf && <span className="muted"> ({t('admin.members.you')})</span>}
-            </span>
-            <span className="muted truncate">{m.email}</span>
+              {isSelf && <span className="font-normal text-muted-foreground"> ({t('admin.members.you')})</span>}
+            </div>
+            <div className="truncate text-xs text-muted-foreground">{m.email}</div>
           </div>
         </div>
-      </td>
-      <td className="adm-nowrap">
-        {m.handle ? `@${m.handle}` : <span className="muted">—</span>}
+      </TableCell>
+      <TableCell>
         <button
-          className="icon-btn"
-          style={{ width: 30, height: 30 }}
+          type="button"
+          className="group inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-sm hover:bg-muted"
           onClick={() => setDialog('handle')}
           aria-label={t('admin.members.editHandle')}
           title={t('admin.members.editHandle')}
         >
-          <Icon name="edit" size={15} />
+          {m.handle ? <span>@{m.handle}</span> : <span className="text-muted-foreground">—</span>}
+          <PencilIcon className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
         </button>
-      </td>
-      <td>
-        <select
-          className="select"
-          style={{ height: 34, minWidth: 110 }}
+      </TableCell>
+      <TableCell>
+        <Select
           value={m.role}
           disabled={locked || patch.isPending}
-          aria-label={t('admin.members.role')}
-          onChange={(e) => patch.mutate({ role: e.target.value as OrgRoleName })}
+          onValueChange={(v) => patch.mutate({ role: v as OrgRoleName })}
         >
-          {!ORG_ROLES.includes(m.role as OrgRoleName) && <option value={m.role}>{m.role}</option>}
-          {roleOptions.map((r) => (
-            <option key={r} value={r}>
-              {t(`roles.${r}`)}
-            </option>
-          ))}
-        </select>
-      </td>
-      <td className="adm-nowrap">
+          <SelectTrigger size="sm" className="w-32" aria-label={t('admin.members.role')}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {!ORG_ROLES.includes(m.role as OrgRoleName) && <SelectItem value={m.role}>{m.role}</SelectItem>}
+            {roleOptions.map((r) => (
+              <SelectItem key={r} value={r}>
+                {t(`roles.${r}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </TableCell>
+      <TableCell className="whitespace-nowrap">
         {m.online ? (
-          <span className="pill ok">{t('presence.online')}</span>
+          <StatusBadge tone="ok">{t('presence.online')}</StatusBadge>
         ) : (
-          <span className="muted">{lastSeenLabel(m.lastSeen, t)}</span>
+          <span className="text-sm text-muted-foreground">{lastSeenLabel(m.lastSeen, t)}</span>
         )}
-      </td>
-      <td>
-        <input
-          type="checkbox"
+      </TableCell>
+      <TableCell>
+        <Checkbox
           checked={m.canCreateGroups}
           disabled={locked || patch.isPending}
           aria-label={t('admin.members.canCreateGroups')}
-          onChange={(e) => patch.mutate({ canCreateGroups: e.target.checked })}
+          onCheckedChange={(v) => patch.mutate({ canCreateGroups: v === true })}
         />
-      </td>
-      <td>
-        <div className="adm-actions">
-          <button
-            className="icon-btn"
-            disabled={isSelf}
-            onClick={() => setDialog('revoke')}
-            aria-label={t('admin.members.revokeSessions')}
-            title={t('admin.members.revokeSessions')}
-          >
-            <Icon name="logout" size={18} />
-          </button>
-          <button
-            className="icon-btn"
-            disabled={locked}
-            onClick={() => setDialog('remove')}
-            aria-label={t('admin.members.remove')}
-            title={t('admin.members.remove')}
-          >
-            <Icon name="trash" size={18} />
-          </button>
-        </div>
+      </TableCell>
+      <TableCell className="pe-4 text-end">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon-sm" aria-label={t('common.actions')} data-testid="member-actions">
+              <EllipsisIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => setDialog('handle')}>
+              <AtSignIcon /> {t('admin.members.editHandle')}
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled={isSelf} onSelect={() => setDialog('revoke')} data-action="revoke-sessions">
+              <LogOutIcon className="rtl:-scale-x-100" /> {t('admin.members.revokeSessions')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" disabled={locked} onSelect={() => setDialog('remove')} data-action="remove-member">
+              <UserMinusIcon /> {t('admin.members.remove')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         {dialog === 'handle' && <EditHandleModal member={m} onClose={() => setDialog(null)} />}
         {dialog === 'revoke' && (
-          <Confirm
+          <ConfirmDialog
             title={t('admin.members.revokeTitle', { name: m.name })}
             body={t('admin.members.revokeBody')}
             confirmLabel={t('admin.members.revokeSessions')}
@@ -157,7 +171,7 @@ export function MemberRow({
           />
         )}
         {dialog === 'remove' && (
-          <Confirm
+          <ConfirmDialog
             title={t('admin.members.removeTitle', { name: m.name })}
             body={t('admin.members.removeBody')}
             confirmLabel={t('admin.members.remove')}
@@ -166,7 +180,7 @@ export function MemberRow({
             onClose={() => setDialog(null)}
           />
         )}
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }

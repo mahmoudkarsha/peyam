@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
@@ -9,6 +10,7 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
     react(),
+    tailwindcss(),
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',
@@ -19,8 +21,8 @@ export default defineConfig({
         name: 'Messenger',
         short_name: 'Messenger',
         description: 'Team chat, voice and video',
-        theme_color: '#0b1f4d',
-        background_color: '#f5f6f8',
+        theme_color: '#654ee7',
+        background_color: '#fcfcfd',
         display: 'standalone',
         start_url: '/',
         icons: [

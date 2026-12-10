@@ -1,7 +1,8 @@
+import { MessagesSquareIcon } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
-import { Icon } from '@/components/Icon';
+import { cn } from 'cn';
 import { useRealtime } from '@/realtime/useRealtime';
 import { useChat } from '@/stores/chat';
 import { useSession } from '@/stores/session';
@@ -38,17 +39,25 @@ export function ChatPage() {
   }, [conversationId, exists, loadedList, navigate]);
 
   return (
-    <div className={`chat-app${conversationId ? ' has-active' : ''}`}>
-      <Sidebar activeId={conversationId ?? null} />
-      <main className="chat-main">
+    <div className="flex h-full overflow-hidden bg-background">
+      <Sidebar
+        activeId={conversationId ?? null}
+        className={cn('w-full shrink-0 border-e md:w-[340px] lg:w-[380px]', conversationId && 'max-md:hidden')}
+      />
+      <main
+        data-chat-main
+        className={cn('relative flex min-w-0 flex-1 flex-col', !conversationId && 'max-md:hidden')}
+      >
         {conversationId && exists ? (
           <ChatView key={conversationId} conversationId={conversationId} />
         ) : (
-          <div className="chat-empty">
-            <div>
-              <Icon name="chat" size={56} style={{ opacity: 0.4 }} />
-              <h2 style={{ marginTop: 12 }}>{me.active?.org?.name}</h2>
-              <p>{t('chat.pickConversation')}</p>
+          <div className="chat-backdrop grid flex-1 place-items-center p-6 text-center">
+            <div className="flex max-w-xs flex-col items-center gap-3">
+              <div className="grid size-16 place-items-center rounded-2xl bg-primary/10 text-primary">
+                <MessagesSquareIcon className="size-8" />
+              </div>
+              <h2 className="text-lg font-semibold">{me.active?.org?.name}</h2>
+              <p className="text-sm text-muted-foreground">{t('chat.pickConversation')}</p>
             </div>
           </div>
         )}

@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Icon } from '@/components/Icon';
 import { RecordingsBrowser } from '../recordings/RecordingsBrowser';
 import { useMembers } from './api';
 import { PageHeader } from './shared';
@@ -17,11 +16,7 @@ export function RecordingsPage() {
 
   return (
     <>
-      <PageHeader title={t('recordings.title')} />
-      <p className="hint row">
-        <Icon name="shield" size={16} />
-        {t('recordings.ownerHint')}
-      </p>
+      <PageHeader title={t('recordings.title')} description={t('recordings.ownerHint')} />
       <RecordingsBrowser scope={{ kind: 'owner' }} names={names} people={people} />
     </>
   );

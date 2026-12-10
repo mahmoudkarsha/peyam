@@ -1,19 +1,24 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { DownloadIcon, FilmIcon, LogOutIcon, ShieldCheckIcon, ShieldIcon, TriangleAlertIcon } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { OrgSettings, UpdateOrgSettingsBody } from '@messenger/shared';
-import { Icon } from '@/components/Icon';
-import { Confirm, errorMessage } from '@/components/ui';
+import { ConfirmDialog } from '@/components/app/dialogs';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { api } from '@/lib/api';
+import { errorMessage } from '@/lib/errors';
 import { useSession } from '@/stores/session';
 import { toast } from '@/stores/toasts';
 import { adminKeys, useOrgSettings } from './api';
 import {
   ErrorState,
+  FormError,
   Loading,
   PageHeader,
   PolicyFields,
   RecordingFields,
+  Section,
   settingsPatch,
   validCallParticipants,
   validRetention,
@@ -35,6 +40,21 @@ function useSaveSettings() {
   });
 }
 
+function SaveBar({ dirty, valid, pending, onDiscard }: { dirty: boolean; valid: boolean; pending: boolean; onDiscard: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Button type="button" variant="ghost" disabled={!dirty} onClick={onDiscard}>
+        {t('common.discard')}
+      </Button>
+      <Button type="submit" disabled={!dirty || !valid || pending} data-action="save">
+        {pending && <Spinner />}
+        {t('common.save')}
+      </Button>
+    </>
+  );
+}
+
 function SettingsForm({ initial, readOnly }: { initial: OrgSettings; readOnly: boolean }) {
   const { t } = useTranslation();
   const [value, setValue] = useState<OrgSettings>(initial);
@@ -51,27 +71,17 @@ function SettingsForm({ initial, readOnly }: { initial: OrgSettings; readOnly: b
   };
 
   return (
-    <form className="card adm-section" onSubmit={submit}>
-      <h2>{t('admin.settings.policies')}</h2>
-      {readOnly && (
-        <p className="hint row">
-          <Icon name="shield" size={16} />
-          {t('admin.settings.ownerOnly')}
-        </p>
-      )}
-      <PolicyFields value={value} disabled={readOnly} onChange={(p) => setValue((v) => ({ ...v, ...p }))} />
-      {!validUpload && <p className="error-text">{t('admin.settings.maxUploadInvalid')}</p>}
-      {!validCall && <p className="error-text">{t('admin.settings.maxCallParticipantsInvalid')}</p>}
-      {!readOnly && (
-        <div className="modal-actions">
-          <button type="button" className="btn secondary" disabled={!dirty} onClick={() => setValue(initial)}>
-            {t('common.discard')}
-          </button>
-          <button type="submit" className="btn" disabled={!dirty || !valid || save.isPending}>
-            {t('common.save')}
-          </button>
-        </div>
-      )}
+    <form onSubmit={submit} data-section="policies">
+      <Section
+        title={t('admin.settings.policies')}
+        description={readOnly ? t('admin.settings.ownerOnly') : undefined}
+        icon={readOnly ? ShieldIcon : ShieldCheckIcon}
+        footer={!readOnly && <SaveBar dirty={dirty} valid={valid} pending={save.isPending} onDiscard={() => setValue(initial)} />}
+      >
+        <PolicyFields value={value} disabled={readOnly} onChange={(p) => setValue((v) => ({ ...v, ...p }))} />
+        {!validUpload && <FormError>{t('admin.settings.maxUploadInvalid')}</FormError>}
+        {!validCall && <FormError>{t('admin.settings.maxCallParticipantsInvalid')}</FormError>}
+      </Section>
     </form>
   );
 }
@@ -94,31 +104,24 @@ function RecordingSection({ initial }: { initial: OrgSettings }) {
     else save.mutate(patch);
   };
 
+  const onSince =
+    initial.recordCalls && initial.recordCallsChangedAt
+      ? t('admin.recording.onSince', { date: new Date(initial.recordCallsChangedAt).toLocaleString() })
+      : null;
+
   return (
-    <form className="card adm-section" onSubmit={submit} data-section="recording">
-      <h2 className="row">
-        <Icon name="film" size={18} />
-        {t('admin.recording.title')}
-      </h2>
-      <p className="hint row">
-        <Icon name="shield" size={16} />
-        {t('admin.recording.ownerOnly')}
-      </p>
-      {initial.recordCalls && initial.recordCallsChangedAt && (
-        <p className="hint">{t('admin.recording.onSince', { date: new Date(initial.recordCallsChangedAt).toLocaleString() })}</p>
-      )}
-      <RecordingFields value={value} onChange={(p) => setValue((v) => ({ ...v, ...p }))} />
-      {!valid && <p className="error-text">{t('admin.recording.retentionInvalid')}</p>}
-      <div className="modal-actions">
-        <button type="button" className="btn secondary" disabled={!dirty} onClick={() => setValue(initial)}>
-          {t('common.discard')}
-        </button>
-        <button type="submit" className="btn" disabled={!dirty || !valid || save.isPending}>
-          {t('common.save')}
-        </button>
-      </div>
+    <form onSubmit={submit} data-section="recording">
+      <Section
+        title={t('admin.recording.title')}
+        description={onSince ? `${t('admin.recording.ownerOnly')} ${onSince}` : t('admin.recording.ownerOnly')}
+        icon={FilmIcon}
+        footer={<SaveBar dirty={dirty} valid={valid} pending={save.isPending} onDiscard={() => setValue(initial)} />}
+      >
+        <RecordingFields value={value} onChange={(p) => setValue((v) => ({ ...v, ...p }))} />
+        {!valid && <FormError>{t('admin.recording.retentionInvalid')}</FormError>}
+      </Section>
       {confirmOn && (
-        <Confirm
+        <ConfirmDialog
           title={t('admin.recording.confirmTitle')}
           body={t('admin.recording.confirmBody')}
           confirmLabel={t('admin.recording.confirmButton')}
@@ -133,16 +136,14 @@ function RecordingSection({ initial }: { initial: OrgSettings }) {
 function DataExport() {
   const { t } = useTranslation();
   return (
-    <section className="card adm-section">
-      <h2>{t('admin.settings.exportTitle')}</h2>
-      <div className="adm-danger-row">
-        <p className="hint" style={{ margin: 0 }}>{t('admin.settings.exportHint')}</p>
-        <a className="btn secondary" href="/api/org/export" download>
-          <Icon name="download" size={18} />
+    <Section title={t('admin.settings.exportTitle')} description={t('admin.settings.exportHint')} icon={DownloadIcon}>
+      <Button variant="outline" asChild>
+        <a href="/api/org/export" download>
+          <DownloadIcon />
           {t('admin.settings.exportButton')}
         </a>
-      </div>
-    </section>
+      </Button>
+    </Section>
   );
 }
 
@@ -160,22 +161,19 @@ function DangerZone() {
   };
 
   return (
-    <section className="card adm-section adm-danger">
-      <h2 className="error-text">{t('admin.settings.dangerZone')}</h2>
-      <div className="adm-danger-row">
+    <Section title={t('admin.settings.dangerZone')} icon={TriangleAlertIcon} danger data-section="danger">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <strong>{t('admin.settings.forceLogout')}</strong>
-          <p className="hint" style={{ margin: '4px 0 0' }}>
-            {t('admin.settings.forceLogoutHint')}
-          </p>
+          <p className="text-sm font-medium">{t('admin.settings.forceLogout')}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{t('admin.settings.forceLogoutHint')}</p>
         </div>
-        <button className="btn danger" onClick={() => setConfirm(true)}>
-          <Icon name="logout" size={18} />
+        <Button variant="destructive" onClick={() => setConfirm(true)} data-action="force-logout">
+          <LogOutIcon className="rtl:-scale-x-100" />
           {t('admin.settings.forceLogout')}
-        </button>
+        </Button>
       </div>
       {confirm && (
-        <Confirm
+        <ConfirmDialog
           title={t('admin.settings.forceLogoutTitle')}
           body={t('admin.settings.forceLogoutBody')}
           confirmLabel={t('admin.settings.forceLogout')}
@@ -184,7 +182,7 @@ function DangerZone() {
           onClose={() => setConfirm(false)}
         />
       )}
-    </section>
+    </Section>
   );
 }
 

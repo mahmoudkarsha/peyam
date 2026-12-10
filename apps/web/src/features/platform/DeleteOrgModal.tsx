@@ -2,9 +2,16 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { OrgSummary } from '@messenger/shared';
-import { errorMessage, Modal } from '@/components/ui';
+import { AppDialog } from '@/components/app/dialogs';
+import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 import { api } from '@/lib/api';
+import { errorMessage } from '@/lib/errors';
 import { toast } from '@/stores/toasts';
+import { FormError } from '../admin/shared';
 import { platformKeys } from './api';
 
 export function DeleteOrgModal({
@@ -40,35 +47,27 @@ export function DeleteOrgModal({
   };
 
   return (
-    <Modal title={t('platform.org.deleteTitle', { name: org.name })} onClose={onClose}>
-      <p className="muted">{t('platform.org.deleteBody')}</p>
-      <div className="field">
-        <label htmlFor="delete-org-slug">
+    <AppDialog title={t('platform.org.deleteTitle', { name: org.name })} description={t('platform.org.deleteBody')} onClose={onClose}>
+      <Field>
+        <FieldLabel htmlFor="delete-org-slug" className="block font-normal">
           <Trans
             i18nKey="platform.org.deleteTypeSlug"
             values={{ slug: org.slug }}
-            components={{ code: <code dir="ltr" /> }}
+            components={{ code: <code dir="ltr" className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs" /> }}
           />
-        </label>
-        <input
-          id="delete-org-slug"
-          className="input"
-          dir="ltr"
-          autoComplete="off"
-          value={typed}
-          autoFocus
-          onChange={(e) => setTyped(e.target.value)}
-        />
-      </div>
-      {error && <p className="error-text">{error}</p>}
-      <div className="modal-actions">
-        <button className="btn secondary" onClick={onClose}>
+        </FieldLabel>
+        <Input id="delete-org-slug" dir="ltr" autoComplete="off" value={typed} autoFocus onChange={(e) => setTyped(e.target.value)} />
+      </Field>
+      {error && <FormError>{error}</FormError>}
+      <DialogFooter className="mt-2">
+        <Button variant="outline" onClick={onClose}>
           {t('common.cancel')}
-        </button>
-        <button className="btn danger" disabled={busy || typed.trim() !== org.slug} onClick={() => void remove()}>
+        </Button>
+        <Button variant="destructive" disabled={busy || typed.trim() !== org.slug} onClick={() => void remove()} data-testid="confirm-delete-org">
+          {busy && <Spinner />}
           {t('platform.org.deleteConfirm')}
-        </button>
-      </div>
-    </Modal>
+        </Button>
+      </DialogFooter>
+    </AppDialog>
   );
 }

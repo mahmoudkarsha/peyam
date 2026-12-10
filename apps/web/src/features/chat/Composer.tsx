@@ -1,16 +1,30 @@
+import {
+  PaperclipIcon,
+  PencilIcon,
+  ReplyIcon,
+  SendHorizontalIcon,
+  SmileIcon,
+  ThumbsUpIcon,
+  UploadIcon,
+  XIcon,
+} from 'lucide-react';
 import { type ClipboardEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FileDto, MessageDto } from '@messenger/shared';
-import { Icon } from '@/components/Icon';
-import { errorMessage } from '@/components/ui';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Progress } from '@/components/ui/progress';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { uploadFile } from '@/lib/api';
-import { useClickOutside, useNow } from '@/lib/hooks';
+import { errorMessage } from '@/lib/errors';
 import { emitWithAck, socket } from '@/lib/socket';
 import { sounds } from '@/lib/sounds';
 import { useChat } from '@/stores/chat';
 import { useSession } from '@/stores/session';
 import { toast } from '@/stores/toasts';
+import { TypingDots } from './ChatBits';
 import { messagePreview, messageTypeForMime } from './helpers';
+import { VoiceComposer } from './voice/VoiceComposer';
 
 const EMOJIS =
   '😀 😁 😂 🤣 😊 😍 😘 😎 🤩 🙂 😉 😇 🤗 🤔 😐 😴 😢 😭 😡 😱 🥳 🤝 👍 👎 👏 🙏 💪 👌 ✌️ 🤞 👋 🙌 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 🔥 ⭐ ✨ 🎉 🎁 ☕ 🌹 🌸 🌙 ☀️ ⚡ ✅ ❌ ❓ ❗ 💯 📌 📎 📷 🎤 🎵 📅 ⏰ 🚗 ✈️ 🏠'.split(' ');
@@ -27,12 +41,15 @@ export function Composer({
   readOnly,
   replyTo,
   editing,
+  typing,
   onCancelContext,
 }: {
   conversationId: string;
   readOnly: boolean;
   replyTo: MessageDto | null;
   editing: MessageDto | null;
+  /** "Ana is typing…" for groups (shown above the input). */
+  typing: string | null;
   onCancelContext: () => void;
 }) {
   const { t } = useTranslation();
@@ -48,14 +65,11 @@ export function Composer({
     setEditId(editing?.id ?? null);
     if (editing) setText(editing.text ?? '');
   }
-  const [emojiOpen, setEmojiOpen] = useState(false);
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [dragging, setDragging] = useState(false);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const emojiRef = useRef<HTMLDivElement>(null);
   const typingState = useRef<{ active: boolean; last: number; timer?: ReturnType<typeof setTimeout> }>({ active: false, last: 0 });
-  useClickOutside(emojiRef, () => setEmojiOpen(false));
 
   useEffect(() => {
     if (text) sessionStorage.setItem(draftKey, text);
@@ -170,7 +184,7 @@ export function Composer({
   // Drag & drop anywhere over the chat (preventDefault keeps the browser from navigating).
   useEffect(() => {
     if (readOnly) return;
-    const main = document.querySelector('.chat-main');
+    const main = document.querySelector('[data-chat-main]');
     if (!main) return;
     let depth = 0;
     const enter = (e: Event) => {
@@ -202,180 +216,186 @@ export function Composer({
     };
   });
 
-  if (readOnly) return <div className="composer composer-readonly">{t('chat.channelReadOnly')}</div>;
-
-  const contextMsg = editing ?? replyTo;
-  return (
-    <div className="composer">
-      {dragging && <div className="drop-overlay">{t('chat.dropFiles')}</div>}
-      {uploads.length > 0 && (
-        <div className="uploads">
-          {uploads.map((u) => (
-            <div key={u.id} className="upload-item">
-              <Icon name="paperclip" size={14} />
-              <span className="truncate" style={{ maxWidth: 200 }}>{u.name}</span>
-              <progress value={u.progress} max={1} />
-              <button className="icon-btn" style={{ width: 26, height: 26 }} onClick={() => u.abort.abort()} aria-label={t('common.cancel')}>
-                <Icon name="x" size={14} />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-      {contextMsg && (
-        <div className="composer-context">
-          <Icon name={editing ? 'edit' : 'reply'} size={16} />
-          <div className="body">
-            <div style={{ fontWeight: 600 }}>
-              {editing ? t('message.editing') : t('message.replyingTo', { name: members[contextMsg.senderId]?.name ?? '' })}
-            </div>
-            <div className="truncate muted">{messagePreview(contextMsg, t)}</div>
-          </div>
-          <button
-            className="icon-btn"
-            onClick={() => {
-              if (editing) setText('');
-              onCancelContext();
-            }}
-            aria-label={t('common.cancel')}
-          >
-            <Icon name="x" size={16} />
-          </button>
-        </div>
-      )}
-      <VoiceOrText
-        text={text}
-        editing={Boolean(editing)}
-        onSendVoice={(file) => void uploadAndSend(file, 'voice')}
-        renderInput={() => (
-          <>
-            <div className="menu-anchor" ref={emojiRef}>
-              <button className="icon-btn" onClick={() => setEmojiOpen((v) => !v)} aria-label={t('chat.emoji')}>
-                <Icon name="smile" />
-              </button>
-              {emojiOpen && (
-                <div className="emoji-panel">
-                  {EMOJIS.map((e) => (
-                    <button key={e} onClick={() => { setText((v) => v + e); taRef.current?.focus(); }}>
-                      {e}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            {!editing && (
-              <button className="icon-btn" onClick={() => fileRef.current?.click()} aria-label={t('chat.attach')}>
-                <Icon name="paperclip" />
-              </button>
-            )}
-            <input ref={fileRef} type="file" multiple hidden onChange={(e) => { onFiles(e.target.files); e.target.value = ''; }} />
-            <textarea
-              ref={taRef}
-              rows={1}
-              placeholder={t('chat.typeMessage')}
-              value={text}
-              onChange={(e) => {
-                setText(e.target.value);
-                if (!editing) onTyping();
-              }}
-              onKeyDown={onKeyDown}
-              onPaste={onPaste}
-              maxLength={10_000}
-            />
-            {text.trim() ? (
-              <button className="icon-btn send-btn" onClick={() => void submit()} aria-label={t('chat.send')}>
-                <Icon name={editing ? 'check' : 'send'} />
-              </button>
-            ) : (
-              !editing && (
-                <button className="icon-btn" onClick={() => { sounds.play('sent'); void send(conversationId, { type: 'like' }); }} aria-label={t('chat.like')}>
-                  <Icon name="like" />
-                </button>
-              )
-            )}
-          </>
-        )}
-      />
-    </div>
-  );
-}
-
-/** Switches the input row to a recording UI while a voice note is recorded. */
-function VoiceOrText({
-  text,
-  editing,
-  onSendVoice,
-  renderInput,
-}: {
-  text: string;
-  editing: boolean;
-  onSendVoice: (f: File) => void;
-  renderInput: () => React.ReactNode;
-}) {
-  const { t } = useTranslation();
-  const [recording, setRecording] = useState<{ started: number } | null>(null);
-  const recorder = useRef<MediaRecorder | null>(null);
-  const chunks = useRef<Blob[]>([]);
-  const cancelled = useRef(false);
-  const now = useNow(500);
-
-  const start = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mime = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'].find((m) => MediaRecorder.isTypeSupported(m));
-      const r = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-      chunks.current = [];
-      cancelled.current = false;
-      r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
-      r.onstop = () => {
-        stream.getTracks().forEach((tr) => tr.stop());
-        if (cancelled.current || chunks.current.length === 0) return;
-        const type = r.mimeType || 'audio/webm';
-        const ext = type.includes('ogg') ? 'ogg' : type.includes('mp4') ? 'm4a' : 'webm';
-        onSendVoice(new File(chunks.current, `voice-${Date.now()}.${ext}`, { type }));
-      };
-      r.start(250);
-      recorder.current = r;
-      setRecording({ started: Date.now() });
-    } catch {
-      toast(t('errors.MIC_DENIED'), 'error');
-    }
-  };
-
-  const stop = (cancel: boolean) => {
-    cancelled.current = cancel;
-    if (recorder.current?.state !== 'inactive') recorder.current?.stop();
-    recorder.current = null;
-    setRecording(null);
-  };
-
-  useEffect(() => () => stop(true), []);
-
-  if (recording) {
-    const secs = Math.floor((now - recording.started) / 1000);
+  if (readOnly) {
     return (
-      <div className="composer-row">
-        <button className="icon-btn" onClick={() => stop(true)} aria-label={t('common.cancel')}>
-          <Icon name="trash" />
-        </button>
-        <div className="recording">
-          <span className="rec-dot" />
-          {t('chat.recording')} {String(Math.floor(secs / 60)).padStart(2, '0')}:{String(secs % 60).padStart(2, '0')}
-        </div>
-        <button className="icon-btn send-btn" onClick={() => stop(false)} aria-label={t('chat.send')}>
-          <Icon name="send" />
-        </button>
+      <div
+        className="shrink-0 border-t bg-background px-4 py-3 text-center text-sm text-muted-foreground"
+        data-testid="composer-readonly"
+      >
+        {t('chat.channelReadOnly')}
       </div>
     );
   }
+
+  const contextMsg = editing ?? replyTo;
+  const hasText = Boolean(text.trim());
   return (
-    <div className="composer-row">
-      {renderInput()}
-      {!text.trim() && !editing && 'MediaRecorder' in window && (
-        <button className="icon-btn" onClick={() => void start()} aria-label={t('chat.recordVoice')}>
-          <Icon name="mic" />
-        </button>
+    <>
+      {dragging && (
+        <div className="pointer-events-none absolute inset-3 z-30 grid place-items-center rounded-3xl border-2 border-dashed border-primary bg-primary/10 backdrop-blur-sm">
+          <div className="flex flex-col items-center gap-2 text-primary">
+            <UploadIcon className="size-8" />
+            <span className="font-semibold">{t('chat.dropFiles')}</span>
+          </div>
+        </div>
       )}
-    </div>
+      <div
+        className="shrink-0 bg-chat px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:px-4"
+        data-testid="composer"
+      >
+        <div className="mx-auto max-w-3xl">
+          <div className="flex h-5 items-center gap-1.5 px-3 text-xs text-primary" data-testid="typing-line">
+            {typing && (
+              <>
+                <TypingDots />
+                <span className="truncate">{typing}</span>
+              </>
+            )}
+          </div>
+          {uploads.length > 0 && (
+            <div className="mb-2 space-y-1.5">
+              {uploads.map((u) => (
+                <div key={u.id} className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm shadow-xs" data-testid="upload-item">
+                  <PaperclipIcon className="size-4 shrink-0 text-muted-foreground" />
+                  <span className="min-w-0 flex-1 truncate">{u.name}</span>
+                  <Progress value={Math.round(u.progress * 100)} className="w-24" />
+                  <Button variant="ghost" size="icon-xs" onClick={() => u.abort.abort()} aria-label={t('common.cancel')}>
+                    <XIcon />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="overflow-hidden rounded-[1.6rem] border bg-card shadow-sm transition-shadow focus-within:ring-3 focus-within:ring-ring/20">
+            {contextMsg && (
+              <div className="flex items-center gap-3 border-b bg-muted/50 px-4 py-2" data-testid="composer-context">
+                {editing ? <PencilIcon className="size-4 shrink-0 text-primary" /> : <ReplyIcon className="size-4 shrink-0 text-primary" />}
+                <div className="min-w-0 flex-1 border-s-2 border-primary ps-2.5">
+                  <div className="text-xs font-semibold text-primary">
+                    {editing
+                      ? t('message.editing')
+                      : t('message.replyingTo', { name: members[contextMsg.senderId]?.name ?? '' })}
+                  </div>
+                  <div className="truncate text-sm text-muted-foreground">{messagePreview(contextMsg, t)}</div>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="rounded-full"
+                  onClick={() => {
+                    if (editing) setText('');
+                    onCancelContext();
+                  }}
+                  aria-label={t('common.cancel')}
+                >
+                  <XIcon />
+                </Button>
+              </div>
+            )}
+            <VoiceComposer disabled={Boolean(editing)} onSend={(file) => void uploadAndSend(file, 'voice')}>
+              {(mic) => (
+                <div className="flex items-end gap-0.5 p-1.5">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button variant="ghost" size="icon-lg" className="shrink-0 rounded-full text-muted-foreground" aria-label={t('chat.emoji')}>
+                        <SmileIcon className="size-5" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent side="top" align="start" className="w-72 p-2" onOpenAutoFocus={(e) => e.preventDefault()}>
+                      <div className="grid grid-cols-8 gap-0.5" data-testid="emoji-panel">
+                        {EMOJIS.map((e) => (
+                          <button
+                            key={e}
+                            type="button"
+                            className="grid aspect-square place-items-center rounded-md text-xl transition-transform hover:scale-110 hover:bg-muted"
+                            onClick={() => {
+                              setText((v) => v + e);
+                              taRef.current?.focus();
+                            }}
+                          >
+                            {e}
+                          </button>
+                        ))}
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                  {!editing && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon-lg"
+                          className="shrink-0 rounded-full text-muted-foreground"
+                          onClick={() => fileRef.current?.click()}
+                          aria-label={t('chat.attach')}
+                        >
+                          <PaperclipIcon className="size-5" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{t('chat.attach')}</TooltipContent>
+                    </Tooltip>
+                  )}
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    multiple
+                    hidden
+                    onChange={(e) => {
+                      onFiles(e.target.files);
+                      e.target.value = '';
+                    }}
+                  />
+                  <textarea
+                    ref={taRef}
+                    rows={1}
+                    placeholder={t('chat.typeMessage')}
+                    value={text}
+                    onChange={(e) => {
+                      setText(e.target.value);
+                      if (!editing) onTyping();
+                    }}
+                    onKeyDown={onKeyDown}
+                    onPaste={onPaste}
+                    maxLength={10_000}
+                    aria-label={t('chat.typeMessage')}
+                    className="max-h-44 min-h-9 flex-1 resize-none self-center bg-transparent px-1.5 py-2 text-[15px] leading-5 outline-none placeholder:text-muted-foreground scrollbar-thin"
+                  />
+                  {hasText ? (
+                    <Button
+                      size="icon-lg"
+                      className="size-10 shrink-0 rounded-full"
+                      onClick={() => void submit()}
+                      aria-label={t('chat.send')}
+                      data-testid="send"
+                    >
+                      {editing ? <PencilIcon /> : <SendHorizontalIcon className="size-[18px] rtl:-scale-x-100" />}
+                    </Button>
+                  ) : (
+                    !editing && (
+                      <>
+                        {mic}
+                        <Button
+                          variant="ghost"
+                          size="icon-lg"
+                          className="shrink-0 rounded-full text-muted-foreground"
+                          onClick={() => {
+                            sounds.play('sent');
+                            void send(conversationId, { type: 'like' });
+                          }}
+                          aria-label={t('chat.like')}
+                          data-testid="send-like"
+                        >
+                          <ThumbsUpIcon className="size-5" />
+                        </Button>
+                      </>
+                    )
+                  )}
+                </div>
+              )}
+            </VoiceComposer>
+          </div>
+        </div>
+      </div>
+    </>
   );
 }

@@ -1,13 +1,22 @@
 import { useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import { type FormEvent, useMemo, useState } from 'react';
+import { MailIcon, RotateCwIcon, SendIcon, XIcon } from 'lucide-react';
+import { type FormEvent, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Icon } from '@/components/Icon';
-import { Confirm, errorMessage } from '@/components/ui';
+import { ConfirmDialog } from '@/components/app/dialogs';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { errorMessage } from '@/lib/errors';
 import { useSession } from '@/stores/session';
 import { toast } from '@/stores/toasts';
 import { adminKeys, cancelInvitation, type Invitation, inviteMember, type OrgRoleName, useInvitations } from './api';
-import { EmptyState, ErrorState, Loading, PageHeader, RefreshButton } from './shared';
+import { EmptyState, ErrorState, FormError, Loading, PageHeader, RefreshButton, Section, StatusBadge } from './shared';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -18,9 +27,9 @@ function statusOf(inv: Invitation): string {
 
 function StatusPill({ status }: { status: string }) {
   const { t } = useTranslation();
-  const cls = status === 'accepted' ? 'pill ok' : status === 'pending' ? 'pill warn' : 'pill bad';
+  const tone = status === 'accepted' ? 'ok' : status === 'pending' ? 'warn' : status === 'canceled' ? 'muted' : 'bad';
   const known = ['pending', 'accepted', 'rejected', 'canceled', 'expired'].includes(status);
-  return <span className={cls}>{known ? t(`admin.invitations.status.${status}`) : status}</span>;
+  return <StatusBadge tone={tone}>{known ? t(`admin.invitations.status.${status}`) : status}</StatusBadge>;
 }
 
 function InviteForm({ orgId, isOwner }: { orgId: string; isOwner: boolean }) {
@@ -53,43 +62,42 @@ function InviteForm({ orgId, isOwner }: { orgId: string; isOwner: boolean }) {
   };
 
   return (
-    <form className="card adm-section" onSubmit={submit}>
-      <h2>{t('admin.invitations.inviteTitle')}</h2>
-      <p className="hint">{t('admin.invitations.inviteHint')}</p>
-      <div className="adm-form-row">
-        <div className="field">
-          <label htmlFor="invite-email">{t('auth.email')}</label>
-          <input
-            id="invite-email"
-            className="input"
-            type="email"
-            autoComplete="off"
-            placeholder="name@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+    <Section title={t('admin.invitations.inviteTitle')} description={t('admin.invitations.inviteHint')} icon={MailIcon}>
+      <form onSubmit={submit} data-testid="invite-form">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <Field className="flex-1">
+            <FieldLabel htmlFor="invite-email">{t('auth.email')}</FieldLabel>
+            <Input
+              id="invite-email"
+              type="email"
+              autoComplete="off"
+              placeholder="name@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </Field>
+          <Field className="sm:w-40">
+            <FieldLabel htmlFor="invite-role">{t('admin.members.role')}</FieldLabel>
+            <Select value={role} onValueChange={(v) => setRole(v as OrgRoleName)}>
+              <SelectTrigger id="invite-role" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="member">{t('roles.member')}</SelectItem>
+                <SelectItem value="admin">{t('roles.admin')}</SelectItem>
+                {isOwner && <SelectItem value="owner">{t('roles.owner')}</SelectItem>}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Button type="submit" disabled={busy} data-testid="invite-send">
+            {busy ? <Spinner /> : <SendIcon className="rtl:-scale-x-100" />}
+            {t('admin.invitations.send')}
+          </Button>
         </div>
-        <div className="field" style={{ flex: '0 1 160px' }}>
-          <label htmlFor="invite-role">{t('admin.members.role')}</label>
-          <select
-            id="invite-role"
-            className="select"
-            value={role}
-            onChange={(e) => setRole(e.target.value as OrgRoleName)}
-          >
-            <option value="member">{t('roles.member')}</option>
-            <option value="admin">{t('roles.admin')}</option>
-            {isOwner && <option value="owner">{t('roles.owner')}</option>}
-          </select>
-        </div>
-        <button type="submit" className="btn" disabled={busy}>
-          <Icon name="mail" size={18} />
-          {t('admin.invitations.send')}
-        </button>
-      </div>
-      {error && <p className="error-text">{error}</p>}
-    </form>
+        {error && <FormError>{error}</FormError>}
+      </form>
+    </Section>
   );
 }
 
@@ -126,34 +134,32 @@ function InvitationRow({ inv, orgId }: { inv: Invitation; orgId: string }) {
   };
 
   return (
-    <tr>
-      <td className="truncate" style={{ maxWidth: 280 }}>
-        {inv.email}
-      </td>
-      <td>{['owner', 'admin', 'member'].includes(inv.role) ? t(`roles.${inv.role}`) : inv.role}</td>
-      <td>
+    <TableRow data-testid="invitation-row">
+      <TableCell className="max-w-72 truncate ps-4 font-medium">{inv.email}</TableCell>
+      <TableCell>{['owner', 'admin', 'member'].includes(inv.role) ? t(`roles.${inv.role}`) : inv.role}</TableCell>
+      <TableCell>
         <StatusPill status={status} />
-      </td>
-      <td className="adm-nowrap" title={dayjs(inv.expiresAt).format('YYYY-MM-DD HH:mm')}>
+      </TableCell>
+      <TableCell className="whitespace-nowrap text-muted-foreground" title={dayjs(inv.expiresAt).format('YYYY-MM-DD HH:mm')}>
         {status === 'pending' || status === 'expired' ? dayjs(inv.expiresAt).fromNow() : '—'}
-      </td>
-      <td>
-        <div className="adm-actions">
+      </TableCell>
+      <TableCell className="pe-4">
+        <div className="flex justify-end gap-1">
           {(status === 'pending' || status === 'expired') && (
-            <button className="btn ghost sm" disabled={busy} onClick={() => void resend()}>
-              <Icon name="refresh" size={15} />
+            <Button variant="ghost" size="sm" disabled={busy} onClick={() => void resend()} data-action="resend">
+              <RotateCwIcon />
               {t('admin.invitations.resend')}
-            </button>
+            </Button>
           )}
           {status === 'pending' && (
-            <button className="btn ghost sm" disabled={busy} onClick={() => setConfirmCancel(true)}>
-              <Icon name="x" size={15} />
+            <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" disabled={busy} onClick={() => setConfirmCancel(true)} data-action="cancel">
+              <XIcon />
               {t('common.cancel')}
-            </button>
+            </Button>
           )}
         </div>
         {confirmCancel && (
-          <Confirm
+          <ConfirmDialog
             title={t('admin.invitations.cancelTitle')}
             body={t('admin.invitations.cancelBody', { email: inv.email })}
             confirmLabel={t('admin.invitations.cancelConfirm')}
@@ -162,13 +168,14 @@ function InvitationRow({ inv, orgId }: { inv: Invitation; orgId: string }) {
             onClose={() => setConfirmCancel(false)}
           />
         )}
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
 
 export function InvitationsPage() {
   const { t } = useTranslation();
+  const showAllId = useId();
   const orgId = useSession((s) => s.me?.active?.org?.id ?? '');
   const isOwner = useSession((s) => s.me?.active?.permissions.isOwner ?? false);
   const invitations = useInvitations(orgId);
@@ -187,37 +194,35 @@ export function InvitationsPage() {
         <RefreshButton onClick={() => void invitations.refetch()} busy={invitations.isFetching} />
       </PageHeader>
       <InviteForm orgId={orgId} isOwner={isOwner} />
-      <div className="adm-toolbar">
-        <label className="checkbox">
-          <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
-          {t('admin.invitations.showAll')}
-        </label>
+      <div className="flex items-center gap-2">
+        <Switch id={showAllId} checked={showAll} onCheckedChange={setShowAll} data-testid="show-all" />
+        <Label htmlFor={showAllId}>{t('admin.invitations.showAll')}</Label>
       </div>
       {invitations.isPending ? (
         <Loading />
       ) : invitations.isError ? (
         <ErrorState error={invitations.error} onRetry={() => void invitations.refetch()} />
       ) : (
-        <div className="card adm-table-wrap">
+        <div className="overflow-hidden rounded-xl border bg-card">
           {list.length === 0 ? (
-            <EmptyState>{t(showAll ? 'admin.invitations.empty' : 'admin.invitations.emptyPending')}</EmptyState>
+            <EmptyState icon={MailIcon}>{t(showAll ? 'admin.invitations.empty' : 'admin.invitations.emptyPending')}</EmptyState>
           ) : (
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>{t('auth.email')}</th>
-                  <th>{t('admin.members.role')}</th>
-                  <th>{t('admin.invitations.statusLabel')}</th>
-                  <th>{t('admin.invitations.expires')}</th>
-                  <th style={{ textAlign: 'end' }}>{t('common.actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table data-testid="invitations-table">
+              <TableHeader className="bg-muted/40">
+                <TableRow>
+                  <TableHead className="ps-4">{t('auth.email')}</TableHead>
+                  <TableHead>{t('admin.members.role')}</TableHead>
+                  <TableHead>{t('admin.invitations.statusLabel')}</TableHead>
+                  <TableHead>{t('admin.invitations.expires')}</TableHead>
+                  <TableHead className="pe-4 text-end">{t('common.actions')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {list.map((inv) => (
                   <InvitationRow key={inv.id} inv={inv} orgId={orgId} />
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           )}
         </div>
       )}

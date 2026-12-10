@@ -1,10 +1,36 @@
+import {
+  CameraIcon,
+  DownloadIcon,
+  EllipsisIcon,
+  LogOutIcon,
+  MegaphoneIcon,
+  ShieldCheckIcon,
+  Trash2Icon,
+  UserMinusIcon,
+  UserRoundPlusIcon,
+  UsersIcon,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import type { ConversationDto, FileDto, MessageDto } from '@messenger/shared';
-import { Icon } from '@/components/Icon';
-import { Avatar, Confirm, errorMessage, Modal } from '@/components/ui';
+import { ConfirmDialog } from '@/components/app/dialogs';
+import { useDir } from '@/components/app/providers';
+import { UserAvatar } from '@/components/app/user-avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Spinner } from '@/components/ui/spinner';
 import { api, uploadFile } from '@/lib/api';
+import { errorMessage } from '@/lib/errors';
 import { useChat } from '@/stores/chat';
 import { toast } from '@/stores/toasts';
 import { conversationAvatar, conversationTitle, lastSeenLabel, peerId } from './helpers';
@@ -48,8 +74,9 @@ function ExportButton({ conv }: { conv: ConversationDto }) {
   const members = useChat((s) => s.members);
   const [busy, setBusy] = useState(false);
   return (
-    <button
-      className="btn sm ghost"
+    <Button
+      variant="ghost"
+      className="w-full justify-start"
       disabled={busy}
       onClick={async () => {
         setBusy(true);
@@ -62,22 +89,46 @@ function ExportButton({ conv }: { conv: ConversationDto }) {
         }
       }}
     >
-      <Icon name="download" size={16} /> {t('chat.export')}
-    </button>
+      {busy ? <Spinner /> : <DownloadIcon />} {t('chat.export')}
+    </Button>
   );
 }
 
-export function ConversationInfo({ conversationId, onClose }: { conversationId: string; onClose: () => void }) {
+/** Contact / group / channel details in a side sheet. */
+export function ConversationInfo({
+  conversationId,
+  open,
+  onClose,
+}: {
+  conversationId: string;
+  open: boolean;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
+  const dir = useDir();
   const conv = useChat((s) => s.conversations[conversationId]);
   if (!conv) return null;
+  const title =
+    conv.type === 'direct' ? t('chat.contactInfo') : conv.type === 'channel' ? t('groups.channelInfo') : t('groups.groupInfo');
   return (
-    <Modal title={conv.type === 'direct' ? t('chat.contactInfo') : conv.type === 'channel' ? t('groups.channelInfo') : t('groups.groupInfo')} onClose={onClose}>
-      {conv.type === 'direct' ? <DirectInfo conv={conv} /> : <GroupInfo conv={conv} onClose={onClose} />}
-      <div style={{ marginTop: 12, textAlign: 'end' }}>
-        <ExportButton conv={conv} />
-      </div>
-    </Modal>
+    <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
+      <SheetContent
+        side={dir === 'rtl' ? 'left' : 'right'}
+        className="w-full gap-0 sm:max-w-md"
+        data-testid="conversation-info"
+      >
+        <SheetHeader className="border-b">
+          <SheetTitle>{title}</SheetTitle>
+          <SheetDescription className="sr-only">{title}</SheetDescription>
+        </SheetHeader>
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 scrollbar-thin">
+          {conv.type === 'direct' ? <DirectInfo conv={conv} /> : <GroupInfo conv={conv} onClose={onClose} />}
+        </div>
+        <div className="border-t p-2">
+          <ExportButton conv={conv} />
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -91,24 +142,28 @@ function DirectInfo({ conv }: { conv: ConversationDto }) {
   const addContact = useChat((s) => s.addContact);
   if (!peer) return null;
   return (
-    <div style={{ textAlign: 'center' }}>
-      <div className="center" style={{ marginBottom: 12 }}>
-        <Avatar name={profile?.name ?? '?'} src={profile?.image} seed={peer} size={96} online={presence?.online} />
-      </div>
-      <h2 style={{ marginBottom: 2 }}>{profile?.name}</h2>
-      {profile?.handle && <div className="muted">@{profile.handle}</div>}
-      <div className="muted" style={{ marginTop: 4 }}>
+    <div className="flex flex-col items-center pt-4 text-center">
+      <UserAvatar name={profile?.name ?? '?'} src={profile?.image} seed={peer} size={104} online={presence?.online} />
+      <h2 className="mt-4 text-xl font-semibold">{profile?.name}</h2>
+      {profile?.handle && <div className="text-sm text-muted-foreground">@{profile.handle}</div>}
+      <div className={presence?.online ? 'mt-1 text-sm text-success' : 'mt-1 text-sm text-muted-foreground'}>
         {presence?.online ? t('presence.online') : lastSeenLabel(presence?.lastSeen ?? null, t)}
       </div>
-      {profile?.bio && <p style={{ whiteSpace: 'pre-wrap' }}>{profile.bio}</p>}
+      {profile?.bio && (
+        <p className="mt-4 w-full rounded-xl bg-muted p-3 text-start text-sm whitespace-pre-wrap">{profile.bio}</p>
+      )}
       {!isContact && profile && (
-        <button
-          className="btn secondary"
-          style={{ marginTop: 12 }}
-          onClick={() => void addContact({ userId: peer, handle: profile.handle ?? '', name: profile.name }).then(() => toast(t('contacts.added', { name: profile.name }), 'success'))}
+        <Button
+          variant="outline"
+          className="mt-4"
+          onClick={() =>
+            void addContact({ userId: peer, handle: profile.handle ?? '', name: profile.name }).then(() =>
+              toast(t('contacts.added', { name: profile.name }), 'success'),
+            )
+          }
         >
-          <Icon name="userPlus" size={18} /> {t('contacts.add')}
-        </button>
+          <UserRoundPlusIcon /> {t('contacts.add')}
+        </Button>
       )}
     </div>
   );
@@ -148,121 +203,158 @@ function GroupInfo({ conv, onClose }: { conv: ConversationDto; onClose: () => vo
   const sorted = [...conv.members].sort((a, b) =>
     a.role === b.role ? (members[a.userId]?.name ?? '').localeCompare(members[b.userId]?.name ?? '') : a.role === 'admin' ? -1 : 1,
   );
+  const avatar = (
+    <UserAvatar
+      name={title}
+      src={conversationAvatar(conv, userId, members)}
+      seed={conv.id}
+      size={88}
+      icon={conv.type === 'channel' ? <MegaphoneIcon /> : <UsersIcon />}
+    />
+  );
 
   return (
-    <div>
-      <div className="row" style={{ marginBottom: 16 }}>
-        <label style={{ cursor: isAdmin ? 'pointer' : 'default' }}>
-          <Avatar name={title} src={conversationAvatar(conv, userId, members)} seed={conv.id} size={64}
-            icon={conv.type === 'channel' ? <Icon name="megaphone" /> : <Icon name="users" />} />
-          {isAdmin && <input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && void changeAvatar(e.target.files[0])} />}
-        </label>
-        <div style={{ flex: 1 }}>
-          {isAdmin ? (
-            <form
-              className="row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (name.trim() && name !== conv.name) {
-                  void run(() => api<ConversationDto>(`/conversations/${conv.id}`, { method: 'PATCH', body: { name: name.trim() } }));
-                }
-              }}
-            >
-              <input className="input" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
-              <button className="btn secondary" disabled={!name.trim() || name === conv.name}>{t('common.save')}</button>
-            </form>
-          ) : (
-            <h2 style={{ margin: 0 }}>{title}</h2>
-          )}
-          <div className="muted">
-            {t(conv.type === 'channel' ? 'chat.subscribers' : 'chat.members', { count: conv.memberCount })}
-          </div>
-        </div>
-      </div>
-
-      <div className="row" style={{ marginBottom: 6 }}>
-        <strong className="spacer">{t('groups.members')}</strong>
-        {isAdmin && (
-          <button className="btn sm secondary" onClick={() => setAdding((v) => !v)}>
-            <Icon name="userPlus" size={16} /> {t('groups.addMembers')}
-          </button>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col items-center gap-3 pt-2 text-center">
+        {isAdmin ? (
+          <label className="group relative cursor-pointer rounded-full" title={t('profile.changePhoto')}>
+            {avatar}
+            <span className="absolute inset-0 grid place-items-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+              <CameraIcon className="size-5" />
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              aria-label={t('profile.changePhoto')}
+              onChange={(e) => e.target.files?.[0] && void changeAvatar(e.target.files[0])}
+            />
+          </label>
+        ) : (
+          avatar
         )}
-      </div>
-
-      {adding && (
-        <div className="card" style={{ padding: 12, marginBottom: 12 }}>
-          <MemberPicker selected={toAdd} onChange={setToAdd} exclude={conv.members.map((m) => m.userId)} />
-          <div className="modal-actions">
-            <button
-              className="btn"
-              disabled={toAdd.length === 0}
-              onClick={() =>
-                void run(async () => {
-                  const res = await api<ConversationDto>(`/conversations/${conv.id}/members`, { method: 'POST', body: { userIds: toAdd } });
-                  setToAdd([]);
-                  setAdding(false);
-                  return res;
-                })
+        {isAdmin ? (
+          <form
+            className="flex w-full gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (name.trim() && name !== conv.name) {
+                void run(() => api<ConversationDto>(`/conversations/${conv.id}`, { method: 'PATCH', body: { name: name.trim() } }));
               }
-            >
-              {t('groups.add')}
-            </button>
-          </div>
+            }}
+          >
+            <Input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} aria-label={t('groups.name')} />
+            <Button type="submit" variant="secondary" disabled={!name.trim() || name === conv.name}>
+              {t('common.save')}
+            </Button>
+          </form>
+        ) : (
+          <h2 className="text-xl font-semibold">{title}</h2>
+        )}
+        <div className="text-sm text-muted-foreground">
+          {t(conv.type === 'channel' ? 'chat.subscribers' : 'chat.members', { count: conv.memberCount })}
         </div>
-      )}
-
-      <div style={{ maxHeight: 320, overflowY: 'auto' }}>
-        {sorted.map((m) => {
-          const p = members[m.userId];
-          const isMe = m.userId === userId;
-          return (
-            <div key={m.userId} className="member-row">
-              <Avatar name={p?.name ?? '?'} src={p?.image} seed={m.userId} size={36} online={presence[m.userId]?.online} />
-              <div className="body">
-                <div className="truncate">
-                  {p?.name ?? t('chat.unknownUser')} {isMe && <span className="muted">({t('chat.you')})</span>}
-                </div>
-                {p?.handle && <div className="hint">@{p.handle}</div>}
-              </div>
-              {m.role === 'admin' && <span className="pill info">{t('groups.admin')}</span>}
-              {isAdmin && !isMe && (
-                <>
-                  <button
-                    className="btn sm ghost"
-                    onClick={() =>
-                      void run(() =>
-                        api<ConversationDto>(`/conversations/${conv.id}/members/${m.userId}/role`, {
-                          method: 'PUT',
-                          body: { role: m.role === 'admin' ? 'member' : 'admin' },
-                        }),
-                      )
-                    }
-                  >
-                    {m.role === 'admin' ? t('groups.demote') : t('groups.promote')}
-                  </button>
-                  <button className="icon-btn" aria-label={t('groups.remove')} onClick={() => setConfirm({ remove: m.userId })}>
-                    <Icon name="x" size={16} />
-                  </button>
-                </>
-              )}
-            </div>
-          );
-        })}
       </div>
 
-      <div className="modal-actions" style={{ justifyContent: 'space-between' }}>
-        <button className="btn secondary" onClick={() => setConfirm('leave')}>
-          <Icon name="logout" size={16} /> {conv.type === 'channel' ? t('groups.leaveChannel') : t('groups.leave')}
-        </button>
+      <Separator />
+
+      <section className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold">{t('groups.members')}</h3>
+          {isAdmin && (
+            <Button size="sm" variant={adding ? 'secondary' : 'outline'} onClick={() => setAdding((v) => !v)}>
+              <UserRoundPlusIcon /> {t('groups.addMembers')}
+            </Button>
+          )}
+        </div>
+
+        {adding && (
+          <div className="space-y-3 rounded-xl border bg-muted/40 p-3">
+            <MemberPicker selected={toAdd} onChange={setToAdd} exclude={conv.members.map((m) => m.userId)} />
+            <div className="flex justify-end">
+              <Button
+                disabled={toAdd.length === 0}
+                onClick={() =>
+                  void run(async () => {
+                    const res = await api<ConversationDto>(`/conversations/${conv.id}/members`, { method: 'POST', body: { userIds: toAdd } });
+                    setToAdd([]);
+                    setAdding(false);
+                    return res;
+                  })
+                }
+              >
+                {t('groups.add')}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-col">
+          {sorted.map((m) => {
+            const p = members[m.userId];
+            const isMe = m.userId === userId;
+            return (
+              <div key={m.userId} className="flex items-center gap-3 rounded-lg px-1 py-1.5" data-testid="member-row">
+                <UserAvatar name={p?.name ?? '?'} src={p?.image} seed={m.userId} size={36} online={presence[m.userId]?.online} />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-medium">
+                    {p?.name ?? t('chat.unknownUser')}{' '}
+                    {isMe && <span className="font-normal text-muted-foreground">({t('chat.you')})</span>}
+                  </div>
+                  {p?.handle && <div className="truncate text-xs text-muted-foreground">@{p.handle}</div>}
+                </div>
+                {m.role === 'admin' && (
+                  <Badge variant="secondary" className="text-primary">
+                    {t('groups.admin')}
+                  </Badge>
+                )}
+                {isAdmin && !isMe && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon-sm" aria-label={t('common.actions')}>
+                        <EllipsisIcon />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          void run(() =>
+                            api<ConversationDto>(`/conversations/${conv.id}/members/${m.userId}/role`, {
+                              method: 'PUT',
+                              body: { role: m.role === 'admin' ? 'member' : 'admin' },
+                            }),
+                          )
+                        }
+                      >
+                        <ShieldCheckIcon /> {m.role === 'admin' ? t('groups.demote') : t('groups.promote')}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem variant="destructive" onSelect={() => setConfirm({ remove: m.userId })}>
+                        <UserMinusIcon /> {t('groups.remove')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <Separator />
+
+      <div className="flex flex-col gap-1">
+        <Button variant="ghost" className="justify-start text-destructive hover:text-destructive" onClick={() => setConfirm('leave')}>
+          <LogOutIcon className="rtl:-scale-x-100" /> {conv.type === 'channel' ? t('groups.leaveChannel') : t('groups.leave')}
+        </Button>
         {isAdmin && (
-          <button className="btn danger" onClick={() => setConfirm('delete')}>
-            <Icon name="trash" size={16} /> {t('common.delete')}
-          </button>
+          <Button variant="ghost" className="justify-start text-destructive hover:text-destructive" onClick={() => setConfirm('delete')}>
+            <Trash2Icon /> {t('common.delete')}
+          </Button>
         )}
       </div>
 
       {confirm === 'leave' && (
-        <Confirm
+        <ConfirmDialog
           title={t('groups.leaveTitle')}
           confirmLabel={t('groups.leave')}
           danger
@@ -276,7 +368,7 @@ function GroupInfo({ conv, onClose }: { conv: ConversationDto; onClose: () => vo
         />
       )}
       {confirm === 'delete' && (
-        <Confirm
+        <ConfirmDialog
           title={t('groups.deleteTitle')}
           body={t('groups.deleteBody')}
           confirmLabel={t('common.delete')}
@@ -291,7 +383,7 @@ function GroupInfo({ conv, onClose }: { conv: ConversationDto; onClose: () => vo
         />
       )}
       {confirm && typeof confirm === 'object' && (
-        <Confirm
+        <ConfirmDialog
           title={t('groups.removeTitle', { name: members[confirm.remove]?.name ?? '' })}
           confirmLabel={t('groups.remove')}
           danger

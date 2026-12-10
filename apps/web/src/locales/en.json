@@ -47,7 +47,9 @@
       "admin": "An administrator signed you out."
     },
     "tagline": "Your team, one conversation away",
-    "taglineBody": "Chat, voice and video calls for your whole organization, private to your workspace."
+    "taglineBody": "Chat, voice and video calls for your whole organization, private to your workspace.",
+    "previewHello": "Welcome to the team!",
+    "previewReply": "Thanks! Glad to be here."
   },
   "invite": {
     "title": "Invitation",
@@ -70,7 +72,9 @@
     "admin": "Organization admin",
     "platform": "Platform admin",
     "switchOrg": "Switch organization",
-    "chats": "Back to chats"
+    "chats": "Back to chats",
+    "toggleSidebar": "Toggle sidebar",
+    "organizations": "Organizations"
   },
   "roles": {
     "owner": "Owner",
@@ -137,7 +141,11 @@
     "deleteTitle": "Delete message?",
     "deleteBody": "The message will be deleted for everyone.",
     "failed": "Not sent",
-    "retry": "Retry"
+    "retry": "Retry",
+    "sending": "Sending",
+    "sent": "Sent",
+    "delivered": "Delivered",
+    "read": "Read"
   },
   "contacts": {
     "add": "Add contact",
@@ -629,5 +637,18 @@
       "download": "Downloaded",
       "delete": "Deleted"
     }
+  },
+  "voice": {
+    "play": "Play voice message",
+    "pause": "Pause",
+    "seek": "Seek",
+    "unavailable": "Voice message unavailable",
+    "speed": "Playback speed {{speed}}×",
+    "holdHint": "Hold to record, release to send",
+    "discard": "Delete recording",
+    "resume": "Resume recording",
+    "pauseRecording": "Pause recording",
+    "review": "Stop and review",
+    "slideToCancel": "Slide to cancel"
   }
 }

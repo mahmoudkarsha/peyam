@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode, useEffect } from 'react';
 import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router';
-import { FullPageSpinner, Toaster } from '@/components/ui';
+import { FullPageSpinner } from '@/components/app/dialogs';
+import { AppProviders } from '@/components/app/providers';
 import { ForgotPasswordPage, ResetPasswordPage } from '@/features/auth/PasswordPages';
 import { InvitePage } from '@/features/auth/InvitePage';
 import { LoginPage } from '@/features/auth/LoginPage';
@@ -19,11 +20,12 @@ function Root() {
     if (status === 'loading') void load().catch(() => useSession.setState({ status: 'anonymous' }));
   }, [status, load]);
   return (
-    <>
-      <ImpersonationBanner />
-      {status === 'loading' ? <FullPageSpinner /> : <Outlet />}
-      <Toaster />
-    </>
+    <AppProviders>
+      <div className="flex h-dvh flex-col">
+        <ImpersonationBanner />
+        <div className="min-h-0 flex-1">{status === 'loading' ? <FullPageSpinner /> : <Outlet />}</div>
+      </div>
+    </AppProviders>
   );
 }
 

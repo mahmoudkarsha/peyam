@@ -1,10 +1,21 @@
+import { ShieldCheckIcon } from 'lucide-react';
 import { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Icon } from '@/components/Icon';
-import { errorMessage } from '@/components/ui';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { errorMessage } from '@/lib/errors';
 import { useSession } from '@/stores/session';
 import { toast } from '@/stores/toasts';
+import { RecDot } from './media';
 
 /**
  * Org-wide call-recording notice. The member must acknowledge it: no close button, no Escape,
@@ -29,25 +40,26 @@ export function RecordingNoticeModal() {
     }
   };
 
-  return createPortal(
-    <div className="modal-backdrop recording-notice-backdrop">
-      <div className="modal recording-notice" role="alertdialog" aria-modal="true" aria-labelledby="rec-notice-title" aria-describedby="rec-notice-body">
-        <div className="modal-header">
-          <h2 id="rec-notice-title" className="row">
-            {notice.recordCalls ? <span className="rec-dot" aria-hidden /> : <Icon name="shield" size={18} />}
-            {notice.recordCalls ? t('recordingNotice.onTitle') : t('recordingNotice.offTitle')}
-          </h2>
-        </div>
-        <p id="rec-notice-body" className="muted">
-          {notice.recordCalls ? t('recordingNotice.onBody', { org }) : t('recordingNotice.offBody', { org })}
-        </p>
-        <div className="modal-actions">
-          <button className="btn" data-action="ack-recording-notice" disabled={busy} onClick={() => void confirm()} autoFocus>
+  return (
+    // Only the acknowledge button closes it.
+    <AlertDialog open>
+      <AlertDialogContent onEscapeKeyDown={(e) => e.preventDefault()} data-testid="recording-notice">
+        <AlertDialogHeader>
+          <AlertDialogMedia className={notice.recordCalls ? 'bg-red-500/10' : 'bg-primary/10 text-primary'}>
+            {notice.recordCalls ? <RecDot className="size-3.5" /> : <ShieldCheckIcon />}
+          </AlertDialogMedia>
+          <AlertDialogTitle>{notice.recordCalls ? t('recordingNotice.onTitle') : t('recordingNotice.offTitle')}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {notice.recordCalls ? t('recordingNotice.onBody', { org }) : t('recordingNotice.offBody', { org })}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <Button data-action="ack-recording-notice" disabled={busy} onClick={() => void confirm()} autoFocus>
+            {busy && <Spinner />}
             {t('recordingNotice.ack')}
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body,
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

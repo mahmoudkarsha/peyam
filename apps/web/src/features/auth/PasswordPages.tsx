@@ -1,9 +1,24 @@
+import { ArrowLeftIcon, MailCheckIcon } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { errorMessage } from '@/components/ui';
+import { Button } from '@/components/ui/button';
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 import { authClient, unwrap } from '@/lib/auth';
-import { AuthLayout } from './AuthLayout';
+import { errorMessage } from '@/lib/errors';
+import { AuthAlert, AuthLayout } from './AuthLayout';
+
+function BackToSignIn() {
+  const { t } = useTranslation();
+  return (
+    <Link to="/login" className="mt-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <ArrowLeftIcon className="size-4 rtl:-scale-x-100" />
+      {t('auth.backToSignIn')}
+    </Link>
+  );
+}
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
@@ -32,25 +47,28 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <AuthLayout title={t('auth.resetTitle')}>
+    <AuthLayout title={t('auth.resetTitle')} description={sent ? undefined : t('auth.resetIntro')}>
       {sent ? (
-        <p>{t('auth.resetSent')}</p>
+        <div className="flex items-start gap-3 rounded-xl border bg-card p-4">
+          <MailCheckIcon className="mt-0.5 size-5 shrink-0 text-success" />
+          <p className="text-sm">{t('auth.resetSent')}</p>
+        </div>
       ) : (
         <form onSubmit={submit}>
-          <p className="muted">{t('auth.resetIntro')}</p>
-          <div className="field">
-            <label htmlFor="email">{t('auth.email')}</label>
-            <input id="email" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
-          {error && <p className="error-text">{error}</p>}
-          <button className="btn block" disabled={busy}>
-            {t('auth.sendResetLink')}
-          </button>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="email">{t('auth.email')}</FieldLabel>
+              <Input id="email" type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-10" />
+            </Field>
+            {error && <AuthAlert>{error}</AuthAlert>}
+            <Button type="submit" size="lg" className="h-10 w-full" disabled={busy}>
+              {busy && <Spinner />}
+              {t('auth.sendResetLink')}
+            </Button>
+          </FieldGroup>
         </form>
       )}
-      <p style={{ textAlign: 'center', marginBottom: 0 }}>
-        <Link to="/login">{t('auth.backToSignIn')}</Link>
-      </p>
+      <BackToSignIn />
     </AuthLayout>
   );
 }
@@ -87,22 +105,25 @@ export function ResetPasswordPage() {
   return (
     <AuthLayout title={t('auth.choosePassword')}>
       {done ? (
-        <p>{t('auth.passwordSet')}</p>
+        <AuthAlert tone="success">{t('auth.passwordSet')}</AuthAlert>
       ) : (
         <form onSubmit={submit}>
-          <div className="field">
-            <label htmlFor="pw">{t('auth.newPassword')}</label>
-            <input id="pw" className="input" type="password" minLength={8} required autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            <span className="hint">{t('auth.passwordHint')}</span>
-          </div>
-          <div className="field">
-            <label htmlFor="pw2">{t('auth.confirmPassword')}</label>
-            <input id="pw2" className="input" type="password" minLength={8} required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-          </div>
-          {error && <p className="error-text">{error}</p>}
-          <button className="btn block" disabled={busy || !token}>
-            {t('auth.savePassword')}
-          </button>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="pw">{t('auth.newPassword')}</FieldLabel>
+              <Input id="pw" type="password" minLength={8} required autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-10" />
+              <FieldDescription>{t('auth.passwordHint')}</FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="pw2">{t('auth.confirmPassword')}</FieldLabel>
+              <Input id="pw2" type="password" minLength={8} required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="h-10" />
+            </Field>
+            {error && <AuthAlert>{error}</AuthAlert>}
+            <Button type="submit" size="lg" className="h-10 w-full" disabled={busy || !token}>
+              {busy && <Spinner />}
+              {t('auth.savePassword')}
+            </Button>
+          </FieldGroup>
         </form>
       )}
     </AuthLayout>

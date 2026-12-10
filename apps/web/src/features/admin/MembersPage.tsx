@@ -1,5 +1,8 @@
+import { SearchIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useSession } from '@/stores/session';
 import { type AdminMember, useMembers } from './api';
 import { MemberRow } from './MemberRow';
@@ -23,43 +26,46 @@ export function MembersPage() {
 
   return (
     <>
-      <PageHeader title={t('admin.members.title')}>
+      <PageHeader
+        title={t('admin.members.title')}
+        description={members.data ? t('admin.members.count', { count: members.data.length }) : undefined}
+      >
         <RefreshButton onClick={() => void members.refetch()} busy={members.isFetching} />
       </PageHeader>
-      <div className="adm-toolbar">
-        <input
-          className="input"
+      <InputGroup className="max-w-sm">
+        <InputGroupAddon>
+          <SearchIcon />
+        </InputGroupAddon>
+        <InputGroupInput
           type="search"
           placeholder={t('admin.members.searchPlaceholder')}
           aria-label={t('common.search')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          data-testid="members-search"
         />
-        {members.data && (
-          <span className="muted">{t('admin.members.count', { count: members.data.length })}</span>
-        )}
-      </div>
+      </InputGroup>
       {members.isPending ? (
         <Loading />
       ) : members.isError ? (
         <ErrorState error={members.error} onRetry={() => void members.refetch()} />
       ) : (
-        <div className="card adm-table-wrap">
+        <div className="overflow-hidden rounded-xl border bg-card">
           {filtered.length === 0 ? (
             <EmptyState>{search ? t('common.noResults') : t('admin.members.empty')}</EmptyState>
           ) : (
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>{t('admin.members.member')}</th>
-                  <th>{t('admin.members.handle')}</th>
-                  <th>{t('admin.members.role')}</th>
-                  <th>{t('admin.members.status')}</th>
-                  <th>{t('admin.members.canCreateGroups')}</th>
-                  <th style={{ textAlign: 'end' }}>{t('common.actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table data-testid="members-table">
+              <TableHeader className="bg-muted/40">
+                <TableRow>
+                  <TableHead className="ps-4">{t('admin.members.member')}</TableHead>
+                  <TableHead>{t('admin.members.handle')}</TableHead>
+                  <TableHead>{t('admin.members.role')}</TableHead>
+                  <TableHead>{t('admin.members.status')}</TableHead>
+                  <TableHead>{t('admin.members.canCreateGroups')}</TableHead>
+                  <TableHead className="pe-4 text-end">{t('common.actions')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filtered.map((m) => (
                   <MemberRow
                     key={m.userId}
@@ -68,8 +74,8 @@ export function MembersPage() {
                     callerIsOwner={!!me?.active?.permissions.isOwner}
                   />
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           )}
         </div>
       )}

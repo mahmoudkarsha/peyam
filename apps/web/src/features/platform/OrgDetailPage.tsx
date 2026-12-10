@@ -1,19 +1,28 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import { type FormEvent, useState } from 'react';
+import { ArrowLeftIcon, BuildingIcon, FilmIcon, ShieldAlertIcon, Trash2Icon, TriangleAlertIcon } from 'lucide-react';
+import { type FormEvent, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import type { OrgSettings, OrgSummary } from '@messenger/shared';
-import { Icon } from '@/components/Icon';
-import { Confirm, errorMessage } from '@/components/ui';
+import { ConfirmDialog } from '@/components/app/dialogs';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { errorMessage } from '@/lib/errors';
 import { toast } from '@/stores/toasts';
 import {
   ErrorState,
+  FormError,
   Loading,
   PageHeader,
   PolicyFields,
   RecordingFields,
+  Section,
   settingsPatch,
+  StatusBadge,
   validCallParticipants,
   validRetention,
   validUploadMB,
@@ -62,53 +71,53 @@ function OrgForm({ org }: { org: OrgSummary }) {
     else update.mutate(body);
   };
 
+  const footer = (
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        disabled={!dirty}
+        onClick={() => {
+          setName(org.name);
+          setSettings(initial);
+        }}
+      >
+        {t('common.discard')}
+      </Button>
+      <Button type="submit" disabled={!dirty || !valid || update.isPending} data-action="save">
+        {update.isPending && <Spinner />}
+        {t('common.save')}
+      </Button>
+    </>
+  );
+
   return (
-    <form className="card adm-section" onSubmit={submit}>
-      <h2>{t('platform.org.general')}</h2>
-      <div className="field" style={{ marginTop: 12 }}>
-        <label htmlFor="org-detail-name">{t('platform.orgs.name')}</label>
-        <input
-          id="org-detail-name"
-          className="input"
-          value={name}
-          maxLength={80}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
-      <h2 style={{ fontSize: 16, margin: '18px 0 0' }}>{t('admin.settings.policies')}</h2>
-      <PolicyFields value={settings} onChange={(p) => setSettings((s) => ({ ...s, ...p }))} />
-      <h2 style={{ fontSize: 16, margin: '18px 0 0' }}>{t('admin.recording.title')}</h2>
-      <p className="hint">{t('platform.org.recordingOverride')}</p>
-      <RecordingFields value={settings} onChange={(p) => setSettings((s) => ({ ...s, ...p }))} />
-      {!valid && (
-        <p className="error-text">
-          {!validName
-            ? t('platform.orgs.invalid.name')
-            : !validUpload
-              ? t('admin.settings.maxUploadInvalid')
-              : !validCall
-                ? t('admin.settings.maxCallParticipantsInvalid')
-                : t('admin.recording.retentionInvalid')}
-        </p>
-      )}
-      <div className="modal-actions">
-        <button
-          type="button"
-          className="btn secondary"
-          disabled={!dirty}
-          onClick={() => {
-            setName(org.name);
-            setSettings(initial);
-          }}
-        >
-          {t('common.discard')}
-        </button>
-        <button type="submit" className="btn" disabled={!dirty || !valid || update.isPending}>
-          {t('common.save')}
-        </button>
-      </div>
+    <form onSubmit={submit} className="flex flex-col gap-6" data-section="org-settings">
+      <Section title={t('platform.org.general')} icon={BuildingIcon}>
+        <Field>
+          <FieldLabel htmlFor="org-detail-name">{t('platform.orgs.name')}</FieldLabel>
+          <Input id="org-detail-name" className="max-w-md" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+        </Field>
+      </Section>
+      <Section title={t('admin.settings.policies')}>
+        <PolicyFields value={settings} onChange={(p) => setSettings((s) => ({ ...s, ...p }))} />
+      </Section>
+      <Section title={t('admin.recording.title')} description={t('platform.org.recordingOverride')} icon={FilmIcon} footer={footer}>
+        <RecordingFields value={settings} onChange={(p) => setSettings((s) => ({ ...s, ...p }))} />
+        {!valid && (
+          <FormError>
+            {!validName
+              ? t('platform.orgs.invalid.name')
+              : !validUpload
+                ? t('admin.settings.maxUploadInvalid')
+                : !validCall
+                  ? t('admin.settings.maxCallParticipantsInvalid')
+                  : t('admin.recording.retentionInvalid')}
+          </FormError>
+        )}
+      </Section>
       {confirmRecording && (
-        <Confirm
+        <ConfirmDialog
           title={t('admin.recording.confirmTitle')}
           body={t('admin.recording.confirmBody')}
           confirmLabel={t('admin.recording.confirmButton')}
@@ -120,6 +129,18 @@ function OrgForm({ org }: { org: OrgSummary }) {
   );
 }
 
+function DangerRow({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p className="text-sm font-medium">{title}</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>
+      </div>
+      <div className="shrink-0">{children}</div>
+    </div>
+  );
+}
+
 function StatusSection({ org }: { org: OrgSummary }) {
   const { t } = useTranslation();
   const update = useUpdateOrg(org);
@@ -128,37 +149,30 @@ function StatusSection({ org }: { org: OrgSummary }) {
   const navigate = useNavigate();
 
   return (
-    <section className="card adm-section adm-danger">
-      <h2 className="error-text">{t('admin.settings.dangerZone')}</h2>
-      <div className="adm-danger-row" style={{ marginBottom: 16 }}>
-        <div>
-          <strong>{org.suspended ? t('platform.org.unsuspend') : t('platform.org.suspend')}</strong>
-          <p className="hint" style={{ margin: '4px 0 0' }}>
-            {org.suspended ? t('platform.org.unsuspendHint') : t('platform.org.suspendHint')}
-          </p>
-        </div>
-        <button
-          className={org.suspended ? 'btn secondary' : 'btn danger'}
-          disabled={update.isPending}
-          onClick={() => (org.suspended ? update.mutate({ suspended: false }) : setConfirm(true))}
+    <Section title={t('admin.settings.dangerZone')} icon={TriangleAlertIcon} danger data-section="danger">
+      <div className="divide-y">
+        <DangerRow
+          title={org.suspended ? t('platform.org.unsuspend') : t('platform.org.suspend')}
+          hint={org.suspended ? t('platform.org.unsuspendHint') : t('platform.org.suspendHint')}
         >
-          {org.suspended ? t('platform.org.unsuspend') : t('platform.org.suspend')}
-        </button>
-      </div>
-      <div className="adm-danger-row">
-        <div>
-          <strong>{t('platform.org.delete')}</strong>
-          <p className="hint" style={{ margin: '4px 0 0' }}>
-            {t('platform.org.deleteHint')}
-          </p>
-        </div>
-        <button className="btn danger" onClick={() => setDeleting(true)}>
-          <Icon name="trash" size={18} />
-          {t('platform.org.delete')}
-        </button>
+          <Button
+            variant={org.suspended ? 'outline' : 'destructive'}
+            disabled={update.isPending}
+            onClick={() => (org.suspended ? update.mutate({ suspended: false }) : setConfirm(true))}
+            data-action={org.suspended ? 'unsuspend' : 'suspend'}
+          >
+            {org.suspended ? t('platform.org.unsuspend') : t('platform.org.suspend')}
+          </Button>
+        </DangerRow>
+        <DangerRow title={t('platform.org.delete')} hint={t('platform.org.deleteHint')}>
+          <Button variant="destructive" onClick={() => setDeleting(true)} data-action="delete-org">
+            <Trash2Icon />
+            {t('platform.org.delete')}
+          </Button>
+        </DangerRow>
       </div>
       {confirm && (
-        <Confirm
+        <ConfirmDialog
           title={t('platform.org.suspendTitle', { name: org.name })}
           body={t('platform.org.suspendBody')}
           confirmLabel={t('platform.org.suspend')}
@@ -167,10 +181,8 @@ function StatusSection({ org }: { org: OrgSummary }) {
           onClose={() => setConfirm(false)}
         />
       )}
-      {deleting && (
-        <DeleteOrgModal org={org} onClose={() => setDeleting(false)} onDeleted={() => navigate('/platform/orgs')} />
-      )}
-    </section>
+      {deleting && <DeleteOrgModal org={org} onClose={() => setDeleting(false)} onDeleted={() => navigate('/platform/orgs')} />}
+    </Section>
   );
 }
 
@@ -178,13 +190,13 @@ function StatusSection({ org }: { org: OrgSummary }) {
 function OrgRecordings({ orgId }: { orgId: string }) {
   const { t } = useTranslation();
   return (
-    <>
-      <div className="rec-platform-banner" role="note">
-        <Icon name="shield" size={18} />
+    <div className="flex flex-col gap-4">
+      <div role="note" className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+        <ShieldAlertIcon className="mt-0.5 size-4 shrink-0" />
         <span>{t('platform.org.recordingsBanner')}</span>
       </div>
       <RecordingsBrowser scope={{ kind: 'platform', orgId }} />
-    </>
+    </div>
   );
 }
 
@@ -192,53 +204,56 @@ export function OrgDetailPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams();
   const org = useOrg(id);
-  const [tab, setTab] = useState<'settings' | 'recordings'>('settings');
 
   return (
     <>
-      <PageHeader
-        title={
-          <span className="row">
-            <Link to="/platform/orgs" className="icon-btn" aria-label={t('common.back')} title={t('common.back')}>
-              <Icon name="back" className="flip-rtl" />
-            </Link>
-            <span className="truncate">{org.data?.name ?? t('platform.org.title')}</span>
-          </span>
-        }
-      >
-        {org.data && (
-          <span className={org.data.suspended ? 'pill bad' : 'pill ok'}>
-            {org.data.suspended ? t('platform.orgs.suspended') : t('platform.orgs.active')}
-          </span>
-        )}
-      </PageHeader>
+      <div className="flex items-start gap-2">
+        <Button asChild variant="ghost" size="icon" className="mt-0.5 shrink-0" aria-label={t('common.back')} title={t('common.back')}>
+          <Link to="/platform/orgs">
+            <ArrowLeftIcon className="rtl:-scale-x-100" />
+          </Link>
+        </Button>
+        <div className="min-w-0 flex-1">
+          <PageHeader
+            title={org.data?.name ?? t('platform.org.title')}
+            description={
+              org.data && (
+                <>
+                  <span dir="ltr" className="font-mono">
+                    {org.data.slug}
+                  </span>{' '}
+                  · {t('platform.orgs.memberCount', { count: org.data.memberCount })} ·{' '}
+                  {t('platform.org.createdOn', { date: dayjs(org.data.createdAt).format('YYYY-MM-DD') })}
+                </>
+              )
+            }
+          >
+            {org.data && (
+              <StatusBadge tone={org.data.suspended ? 'bad' : 'ok'}>
+                {org.data.suspended ? t('platform.orgs.suspended') : t('platform.orgs.active')}
+              </StatusBadge>
+            )}
+          </PageHeader>
+        </div>
+      </div>
       {org.isPending ? (
         <Loading />
       ) : org.isError ? (
         <ErrorState error={org.error} onRetry={() => void org.refetch()} />
       ) : (
-        <>
-          <p className="muted" style={{ marginTop: 0 }}>
-            <span dir="ltr">{org.data.slug}</span> · {t('platform.orgs.memberCount', { count: org.data.memberCount })} ·{' '}
-            {t('platform.org.createdOn', { date: dayjs(org.data.createdAt).format('YYYY-MM-DD') })}
-          </p>
-          <div className="segmented adm-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected={tab === 'settings'} className={tab === 'settings' ? 'active' : ''} onClick={() => setTab('settings')}>
-              {t('platform.org.tabSettings')}
-            </button>
-            <button type="button" role="tab" aria-selected={tab === 'recordings'} className={tab === 'recordings' ? 'active' : ''} onClick={() => setTab('recordings')}>
-              {t('platform.org.tabRecordings')}
-            </button>
-          </div>
-          {tab === 'settings' ? (
-            <>
-              <OrgForm key={JSON.stringify([org.data.name, org.data.settings])} org={org.data} />
-              <StatusSection org={org.data} />
-            </>
-          ) : (
+        <Tabs defaultValue="settings" className="gap-6">
+          <TabsList>
+            <TabsTrigger value="settings">{t('platform.org.tabSettings')}</TabsTrigger>
+            <TabsTrigger value="recordings">{t('platform.org.tabRecordings')}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="settings" className="flex flex-col gap-6">
+            <OrgForm key={JSON.stringify([org.data.name, org.data.settings])} org={org.data} />
+            <StatusSection org={org.data} />
+          </TabsContent>
+          <TabsContent value="recordings">
             <OrgRecordings orgId={org.data.id} />
-          )}
-        </>
+          </TabsContent>
+        </Tabs>
       )}
     </>
   );

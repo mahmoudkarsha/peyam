@@ -1,8 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { errorMessage, Modal } from '@/components/ui';
+import { AppDialog } from '@/components/app/dialogs';
+import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Spinner } from '@/components/ui/spinner';
 import { api } from '@/lib/api';
+import { errorMessage } from '@/lib/errors';
 import { useSession } from '@/stores/session';
 import { toast } from '@/stores/toasts';
 import { type AdminMember, adminKeys } from './api';
@@ -39,33 +45,34 @@ export function EditHandleModal({ member, onClose }: { member: AdminMember; onCl
   };
 
   return (
-    <Modal title={t('admin.members.editHandleFor', { name: member.name })} onClose={onClose}>
-      <form onSubmit={submit}>
-        <div className="field">
-          <label htmlFor="member-handle">{t('admin.members.handle')}</label>
-          <div className="adm-input-prefix">
-            <span className="muted">@</span>
-            <input
+    <AppDialog title={t('admin.members.editHandleFor', { name: member.name })} onClose={onClose} size="sm">
+      <form onSubmit={submit} className="flex flex-col gap-6">
+        <Field data-invalid={error ? true : undefined}>
+          <FieldLabel htmlFor="member-handle">{t('admin.members.handle')}</FieldLabel>
+          <InputGroup>
+            <InputGroupAddon>@</InputGroupAddon>
+            <InputGroupInput
               id="member-handle"
-              className="input"
               value={handle}
               autoFocus
               maxLength={33}
+              aria-invalid={error ? true : undefined}
               onChange={(e) => setHandle(e.target.value)}
             />
-          </div>
-          <span className="hint">{t('admin.members.handleHint')}</span>
-          {error && <span className="error-text">{error}</span>}
-        </div>
-        <div className="modal-actions">
-          <button type="button" className="btn secondary" onClick={onClose}>
+          </InputGroup>
+          <FieldDescription>{t('admin.members.handleHint')}</FieldDescription>
+          {error && <FieldError>{error}</FieldError>}
+        </Field>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
             {t('common.cancel')}
-          </button>
-          <button type="submit" className="btn" disabled={save.isPending}>
+          </Button>
+          <Button type="submit" disabled={save.isPending}>
+            {save.isPending && <Spinner />}
             {t('common.save')}
-          </button>
-        </div>
+          </Button>
+        </DialogFooter>
       </form>
-    </Modal>
+    </AppDialog>
   );
 }

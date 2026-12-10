@@ -1,9 +1,12 @@
 import dayjs from 'dayjs';
+import { BuildingIcon, PlusIcon, SearchIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { Icon } from '@/components/Icon';
-import { EmptyState, ErrorState, Loading, PageHeader, RefreshButton } from '../admin/shared';
+import { Button } from '@/components/ui/button';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { EmptyState, ErrorState, Loading, PageHeader, RefreshButton, StatusBadge } from '../admin/shared';
 import { useOrgs } from './api';
 import { CreateOrgModal } from './CreateOrgModal';
 
@@ -26,66 +29,74 @@ export function OrgsPage() {
     <>
       <PageHeader title={t('platform.orgs.title')}>
         <RefreshButton onClick={() => void orgs.refetch()} busy={orgs.isFetching} />
-        <button className="btn sm" onClick={() => setCreating(true)}>
-          <Icon name="plus" size={16} />
+        <Button size="sm" onClick={() => setCreating(true)} data-action="create-org">
+          <PlusIcon />
           {t('platform.orgs.create')}
-        </button>
+        </Button>
       </PageHeader>
-      <div className="adm-toolbar">
-        <input
-          className="input"
+      <InputGroup className="max-w-sm">
+        <InputGroupAddon>
+          <SearchIcon />
+        </InputGroupAddon>
+        <InputGroupInput
           type="search"
           placeholder={t('platform.orgs.searchPlaceholder')}
           aria-label={t('common.search')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-      </div>
+      </InputGroup>
       {orgs.isPending ? (
         <Loading />
       ) : orgs.isError ? (
         <ErrorState error={orgs.error} onRetry={() => void orgs.refetch()} />
       ) : (
-        <div className="card adm-table-wrap">
+        <div className="overflow-hidden rounded-xl border bg-card">
           {filtered.length === 0 ? (
-            <EmptyState>{search ? t('common.noResults') : t('platform.orgs.empty')}</EmptyState>
+            <EmptyState icon={BuildingIcon}>{search ? t('common.noResults') : t('platform.orgs.empty')}</EmptyState>
           ) : (
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>{t('platform.orgs.name')}</th>
-                  <th>{t('platform.orgs.slug')}</th>
-                  <th>{t('platform.orgs.members')}</th>
-                  <th>{t('platform.orgs.createdAt')}</th>
-                  <th>{t('platform.orgs.status')}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table data-testid="orgs-table">
+              <TableHeader className="bg-muted/40">
+                <TableRow>
+                  <TableHead className="ps-4">{t('platform.orgs.name')}</TableHead>
+                  <TableHead>{t('platform.orgs.slug')}</TableHead>
+                  <TableHead>{t('platform.orgs.members')}</TableHead>
+                  <TableHead>{t('platform.orgs.createdAt')}</TableHead>
+                  <TableHead className="pe-4">{t('platform.orgs.status')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filtered.map((o) => (
-                  <tr
+                  <TableRow
                     key={o.id}
-                    className="adm-clickable"
+                    className="cursor-pointer"
                     tabIndex={0}
+                    data-testid="org-row"
                     onClick={() => open(o.id)}
                     onKeyDown={(e) => e.key === 'Enter' && open(o.id)}
                   >
-                    <td>
-                      <strong>{o.name}</strong>
-                    </td>
-                    <td className="muted" dir="ltr" style={{ textAlign: 'start' }}>
-                      {o.slug}
-                    </td>
-                    <td>{o.memberCount}</td>
-                    <td className="adm-nowrap">{dayjs(o.createdAt).format('YYYY-MM-DD')}</td>
-                    <td>
-                      <span className={o.suspended ? 'pill bad' : 'pill ok'}>
+                    <TableCell className="ps-4">
+                      <div className="flex items-center gap-3">
+                        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">
+                          {(o.name.trim()[0] ?? '?').toUpperCase()}
+                        </span>
+                        <span className="font-medium">{o.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground">
+                      <span dir="ltr">{o.slug}</span>
+                    </TableCell>
+                    <TableCell className="tabular-nums">{o.memberCount}</TableCell>
+                    <TableCell className="whitespace-nowrap text-muted-foreground">{dayjs(o.createdAt).format('YYYY-MM-DD')}</TableCell>
+                    <TableCell className="pe-4">
+                      <StatusBadge tone={o.suspended ? 'bad' : 'ok'}>
                         {o.suspended ? t('platform.orgs.suspended') : t('platform.orgs.active')}
-                      </span>
-                    </td>
-                  </tr>
+                      </StatusBadge>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           )}
         </div>
       )}

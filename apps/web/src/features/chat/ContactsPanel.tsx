@@ -1,10 +1,14 @@
+import { Trash2Icon, UserRoundPlusIcon } from 'lucide-react';
 import { type FormEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import type { ConversationDto, MemberProfile } from '@messenger/shared';
-import { Icon } from '@/components/Icon';
-import { Avatar, Confirm, errorMessage } from '@/components/ui';
+import { ConfirmDialog } from '@/components/app/dialogs';
+import { UserAvatar } from '@/components/app/user-avatar';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
+import { errorMessage } from '@/lib/errors';
 import { useChat } from '@/stores/chat';
 import { toast } from '@/stores/toasts';
 
@@ -55,50 +59,61 @@ export function ContactsPanel({ query }: { query: string }) {
     }
   };
 
+  const open = (userId: string) =>
+    void openDirect(userId, navigate).catch((err) => toast(errorMessage(err, t), 'error'));
+
   return (
-    <div className="list">
-      <form onSubmit={add} style={{ padding: '4px 6px 10px' }}>
-        <div className="row">
-          <input
-            className="input"
+    <div className="flex flex-col gap-0.5">
+      <form onSubmit={add} className="mb-2 rounded-xl border bg-background p-2.5" data-testid="add-contact">
+        <div className="flex gap-2">
+          <Input
             placeholder={t('contacts.addPlaceholder')}
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
             aria-label={t('contacts.add')}
+            aria-invalid={Boolean(error) || undefined}
+            className="h-9"
           />
-          <button className="btn" disabled={busy || !handle.trim()} aria-label={t('contacts.add')}>
-            <Icon name="userPlus" size={18} />
-          </button>
+          <Button size="icon-lg" disabled={busy || !handle.trim()} aria-label={t('contacts.add')}>
+            <UserRoundPlusIcon />
+          </Button>
         </div>
-        {error && <div className="error-text" style={{ marginTop: 6 }}>{error}</div>}
-        <div className="hint" style={{ marginTop: 6 }}>{t('contacts.hint')}</div>
+        {error && <p className="mt-1.5 text-xs text-destructive">{error}</p>}
+        <p className="mt-1.5 text-xs text-muted-foreground">{t('contacts.hint')}</p>
       </form>
 
-      {list.length === 0 && <div className="list-empty">{t('contacts.empty')}</div>}
+      {list.length === 0 && <p className="px-4 py-8 text-center text-sm text-muted-foreground">{t('contacts.empty')}</p>}
       {list.map((c) => (
-        <div key={c.userId} className="list-item" role="button" tabIndex={0}
-          onClick={() => void openDirect(c.userId, navigate).catch((err) => toast(errorMessage(err, t), 'error'))}
-          onKeyDown={(e) => e.key === 'Enter' && void openDirect(c.userId, navigate)}
+        <div
+          key={c.userId}
+          role="button"
+          tabIndex={0}
+          data-testid="contact-item"
+          onClick={() => open(c.userId)}
+          onKeyDown={(e) => e.key === 'Enter' && open(c.userId)}
+          className="group flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 outline-none transition-colors hover:bg-sidebar-accent/70 focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
-          <Avatar name={c.name} src={members[c.userId]?.image} seed={c.userId} online={presence[c.userId]?.online} size={44} />
-          <div className="body">
-            <div className="title truncate">{c.name}</div>
-            <div className="preview truncate">@{c.handle}</div>
-          </div>
-          <button
-            className="icon-btn"
+          <UserAvatar name={c.name} src={members[c.userId]?.image} seed={c.userId} online={presence[c.userId]?.online} size={44} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{c.name}</span>
+            <span className="block truncate text-[13px] text-muted-foreground">@{c.handle}</span>
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 hover:text-destructive max-md:opacity-100"
             aria-label={t('contacts.remove')}
             onClick={(e) => {
               e.stopPropagation();
               setRemoving(c.userId);
             }}
           >
-            <Icon name="trash" size={16} />
-          </button>
+            <Trash2Icon />
+          </Button>
         </div>
       ))}
       {removing && (
-        <Confirm
+        <ConfirmDialog
           title={t('contacts.removeTitle')}
           confirmLabel={t('contacts.remove')}
           danger

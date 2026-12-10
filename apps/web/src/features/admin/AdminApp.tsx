@@ -1,13 +1,13 @@
+import { ArrowLeftIcon, BuildingIcon, FilmIcon, LayoutDashboardIcon, SettingsIcon, ShieldIcon, UserPlusIcon, UsersIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, NavLink, Route, Routes } from 'react-router';
-import { Icon } from '@/components/Icon';
+import { Navigate, Route, Routes } from 'react-router';
+import { type ConsoleNavGroup, ConsoleShell } from '@/components/app/console-shell';
 import { useSession } from '@/stores/session';
 import { InvitationsPage } from './InvitationsPage';
 import { MembersPage } from './MembersPage';
 import { OverviewPage } from './OverviewPage';
 import { RecordingsPage } from './RecordingsPage';
 import { SettingsPage } from './SettingsPage';
-import './admin.css';
 
 /** Organization admin console, mounted at /admin/*. */
 export default function AdminApp() {
@@ -16,57 +16,35 @@ export default function AdminApp() {
   const isPlatformAdmin = useSession((s) => s.me?.user.isPlatformAdmin ?? false);
   const isOwner = useSession((s) => s.me?.active?.permissions.isOwner ?? false);
 
+  const nav: ConsoleNavGroup[] = [
+    {
+      label: t('admin.title'),
+      items: [
+        { to: '/admin', end: true, label: t('admin.nav.overview'), icon: LayoutDashboardIcon },
+        { to: '/admin/members', label: t('admin.nav.members'), icon: UsersIcon },
+        { to: '/admin/invitations', label: t('admin.nav.invitations'), icon: UserPlusIcon },
+        { to: '/admin/settings', label: t('admin.nav.settings'), icon: SettingsIcon },
+        ...(isOwner ? [{ to: '/admin/recordings', label: t('admin.nav.recordings'), icon: FilmIcon }] : []),
+      ],
+    },
+    {
+      items: [
+        ...(isPlatformAdmin ? [{ to: '/platform', label: t('nav.platform'), icon: ShieldIcon }] : []),
+        { to: '/', end: true, label: t('nav.chats'), icon: ArrowLeftIcon, flip: true },
+      ],
+    },
+  ];
+
   return (
-    <div className="admin">
-      <nav className="admin-nav" aria-label={t('admin.title')}>
-        <div className="adm-nav-title" title={orgName}>
-          <Icon name="building" />
-          <span className="truncate">{orgName}</span>
-        </div>
-        <NavLink to="/admin" end>
-          <Icon name="stats" />
-          {t('admin.nav.overview')}
-        </NavLink>
-        <NavLink to="/admin/members">
-          <Icon name="users" />
-          {t('admin.nav.members')}
-        </NavLink>
-        <NavLink to="/admin/invitations">
-          <Icon name="userPlus" />
-          {t('admin.nav.invitations')}
-        </NavLink>
-        <NavLink to="/admin/settings">
-          <Icon name="settings" />
-          {t('admin.nav.settings')}
-        </NavLink>
-        {isOwner && (
-          <NavLink to="/admin/recordings">
-            <Icon name="film" />
-            {t('admin.nav.recordings')}
-          </NavLink>
-        )}
-        <div className="adm-nav-sep" />
-        {isPlatformAdmin && (
-          <NavLink to="/platform">
-            <Icon name="shield" />
-            {t('nav.platform')}
-          </NavLink>
-        )}
-        <NavLink to="/" end>
-          <Icon name="back" className="flip-rtl" />
-          {t('nav.chats')}
-        </NavLink>
-      </nav>
-      <main className="admin-main">
-        <Routes>
-          <Route index element={<OverviewPage />} />
-          <Route path="members" element={<MembersPage />} />
-          <Route path="invitations" element={<InvitationsPage />} />
-          <Route path="settings" element={<SettingsPage />} />
-          <Route path="recordings" element={isOwner ? <RecordingsPage /> : <Navigate to="/admin" replace />} />
-          <Route path="*" element={<Navigate to="/admin" replace />} />
-        </Routes>
-      </main>
-    </div>
+    <ConsoleShell title={orgName} subtitle={t('admin.title')} icon={BuildingIcon} nav={nav} testId="admin">
+      <Routes>
+        <Route index element={<OverviewPage />} />
+        <Route path="members" element={<MembersPage />} />
+        <Route path="invitations" element={<InvitationsPage />} />
+        <Route path="settings" element={<SettingsPage />} />
+        <Route path="recordings" element={isOwner ? <RecordingsPage /> : <Navigate to="/admin" replace />} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
+      </Routes>
+    </ConsoleShell>
   );
 }

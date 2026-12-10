@@ -47,7 +47,9 @@
       "admin": "Bir yönetici oturumunuzu kapattı."
     },
     "tagline": "Ekibiniz bir sohbet uzağınızda",
-    "taglineBody": "Tüm kuruluşunuz için sohbet, sesli ve görüntülü arama; yalnızca çalışma alanınıza özel."
+    "taglineBody": "Tüm kuruluşunuz için sohbet, sesli ve görüntülü arama; yalnızca çalışma alanınıza özel.",
+    "previewHello": "Ekibe hoş geldin!",
+    "previewReply": "Teşekkürler! Burada olmak güzel."
   },
   "invite": {
     "title": "Davet",
@@ -70,7 +72,9 @@
     "admin": "Kuruluş yönetimi",
     "platform": "Platform yönetimi",
     "switchOrg": "Kuruluş değiştir",
-    "chats": "Sohbetlere dön"
+    "chats": "Sohbetlere dön",
+    "toggleSidebar": "Kenar çubuğunu aç/kapat",
+    "organizations": "Kuruluşlar"
   },
   "roles": {
     "owner": "Sahip",
@@ -137,7 +141,11 @@
     "deleteTitle": "Mesaj silinsin mi?",
     "deleteBody": "Mesaj herkes için silinecek.",
     "failed": "Gönderilemedi",
-    "retry": "Tekrar dene"
+    "retry": "Tekrar dene",
+    "sending": "Gönderiliyor",
+    "sent": "Gönderildi",
+    "delivered": "İletildi",
+    "read": "Okundu"
   },
   "contacts": {
     "add": "Kişi ekle",
@@ -629,5 +637,18 @@
       "download": "İndirildi",
       "delete": "Silindi"
     }
+  },
+  "voice": {
+    "play": "Sesli mesajı oynat",
+    "pause": "Duraklat",
+    "seek": "Konuma git",
+    "unavailable": "Sesli mesaj kullanılamıyor",
+    "speed": "Oynatma hızı {{speed}}×",
+    "holdHint": "Kaydetmek için basılı tut, göndermek için bırak",
+    "discard": "Kaydı sil",
+    "resume": "Kayda devam et",
+    "pauseRecording": "Kaydı duraklat",
+    "review": "Durdur ve dinle",
+    "slideToCancel": "İptal etmek için kaydır"
   }
 }
