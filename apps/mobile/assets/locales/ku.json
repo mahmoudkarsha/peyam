@@ -47,7 +47,9 @@
       "admin": "Rêveberekî tu derxistî."
     },
     "tagline": "Tîma te, tenê axaftinek dûr",
-    "taglineBody": "Ji bo hemû rêxistina te sohbet, banga deng û vîdyoyê, taybet ji cihê xebata te re."
+    "taglineBody": "Ji bo hemû rêxistina te sohbet, banga deng û vîdyoyê, taybet ji cihê xebata te re.",
+    "previewHello": "Bi xêr hatî tîmê!",
+    "previewReply": "Spas! Ez kêfxweş im ku li vir im."
   },
   "invite": {
     "title": "Vexwendin",
@@ -70,7 +72,9 @@
     "admin": "Rêveberiya rêxistinê",
     "platform": "Rêveberiya platformê",
     "switchOrg": "Rêxistinê biguherîne",
-    "chats": "Vegere axaftinan"
+    "chats": "Vegere axaftinan",
+    "toggleSidebar": "Darikê kêlekê veke/bigire",
+    "organizations": "Rêxistin"
   },
   "roles": {
     "owner": "Xwedî",
@@ -137,7 +141,11 @@
     "deleteTitle": "Peyam bê jêbirin?",
     "deleteBody": "Peyam dê ji bo her kesî bê jêbirin.",
     "failed": "Nehat şandin",
-    "retry": "Dîsa biceribîne"
+    "retry": "Dîsa biceribîne",
+    "sending": "Tê şandin",
+    "sent": "Hate şandin",
+    "delivered": "Gihîşt",
+    "read": "Hate xwendin"
   },
   "contacts": {
     "add": "Têkiliyê lê zêde bike",
@@ -629,5 +637,18 @@
       "download": "Hat daxistin",
       "delete": "Hat jêbirin"
     }
+  },
+  "voice": {
+    "play": "Peyama dengî lêxe",
+    "pause": "Rawestîne",
+    "seek": "Bibe cihekî",
+    "unavailable": "Peyama dengî ne berdest e",
+    "speed": "Leza lêdanê {{speed}}×",
+    "holdHint": "Ji bo tomarkirinê bigire, ji bo şandinê berde",
+    "discard": "Tomarê jê bibe",
+    "resume": "Tomarkirinê bidomîne",
+    "pauseRecording": "Tomarkirinê rawestîne",
+    "review": "Rawestîne û guhdarî bike",
+    "slideToCancel": "Ji bo betalkirinê bikişîne"
   }
 }
