@@ -1,7 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/models.dart';
 import '../state/session.dart';
@@ -10,12 +11,12 @@ import 'theme.dart';
 typedef Tr = String Function(String key, [Map<String, Object?> args]);
 
 
-Color colorFor(String seed) {
-  var h = 0;
-  for (final c in seed.codeUnits) {
-    h = (h * 31 + c) & 0x7fffffff;
-  }
-  return Ledger.avatarPalette[h % Ledger.avatarPalette.length];
+/// Avatar colours, as the web's UserAvatar: a tint and a text colour on the seed's hue.
+(Color, Color) avatarColors(BuildContext context, String seed) {
+  final h = hueFor(seed).toDouble();
+  return AppColors.of(context).dark
+      ? (oklch(0.34, 0.08, h), oklch(0.9, 0.07, h))
+      : (oklch(0.93, 0.05, h), oklch(0.42, 0.14, h));
 }
 
 String initials(String name) {
@@ -38,14 +39,14 @@ class Avatar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final api = ref.watch(sessionProvider.select((s) => s.api));
-    final color = colorFor(seed ?? name);
+    final (bg, color) = avatarColors(context, seed ?? name);
     final fallback = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.15), shape: BoxShape.circle),
+      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
       child: icon != null
-          ? Icon(icon, color: color, size: size * 0.5)
+          ? Icon(icon, color: color, size: size * 0.45)
           : Text(initials(name), style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: size * 0.36)),
     );
     final img = url == null || api == null
@@ -74,9 +75,9 @@ class Avatar extends ConsumerWidget {
               width: size * 0.28,
               height: size * 0.28,
               decoration: BoxDecoration(
-                color: AppColors.of(context).success,
+                color: AppColors.of(context).online,
                 shape: BoxShape.circle,
-                border: Border.all(color: Theme.of(context).colorScheme.surface, width: 2),
+                border: Border.all(color: AppColors.of(context).background, width: 2),
               ),
             ),
           ),
@@ -102,7 +103,7 @@ String? conversationAvatar(Conversation c, String me, Map<String, MemberProfile>
 }
 
 IconData? conversationIcon(Conversation c) =>
-    c.type == 'channel' ? Icons.campaign_outlined : (c.type == 'group' ? Icons.groups_outlined : null);
+    c.type == 'channel' ? LucideIcons.megaphone : (c.type == 'group' ? LucideIcons.users : null);
 
 /// "3 minutes 20 seconds": at most two units, plural forms per locale.
 String formatDuration(int totalSec, Tr t) {
@@ -191,7 +192,14 @@ String fileSize(int bytes) {
 String _intlLocale(String code) => code == 'ku' ? 'en' : code;
 
 void showError(BuildContext context, Object err, Tr t) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorText(err, t)), backgroundColor: Theme.of(context).colorScheme.error));
+  final c = AppColors.of(context);
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    content: Row(children: [
+      Icon(LucideIcons.circleAlert, size: 18, color: c.destructive),
+      const SizedBox(width: 10),
+      Expanded(child: Text(errorText(err, t))),
+    ]),
+  ));
 }
 
 void showInfo(BuildContext context, String text) {
@@ -205,9 +213,9 @@ Future<bool> confirm(BuildContext context, {required String title, String? body,
       title: Text(title),
       content: body == null ? null : Text(body),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t('common.cancel'))),
+        OutlinedButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t('common.cancel'))),
         FilledButton(
-          style: danger ? FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error) : null,
+          style: danger ? FilledButton.styleFrom(backgroundColor: AppColors.of(ctx).destructive, foregroundColor: Colors.white) : null,
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(action),
         ),
@@ -216,3 +224,38 @@ Future<bool> confirm(BuildContext context, {required String title, String? body,
   );
   return ok ?? false;
 }
+
+/// Back button with Lucide's chevron, mirrored in RTL.
+class AppBackButton extends StatelessWidget {
+  const AppBackButton({super.key, this.onPressed});
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        icon: Transform.flip(
+          flipX: Directionality.of(context) == TextDirection.rtl,
+          child: Icon(LucideIcons.chevronLeft, color: AppColors.of(context).foreground, size: 24),
+        ),
+      );
+}
+
+final _rtlChar = RegExp(r'[\u0591-\u07FF\u08A0-\u08FF\uFB1D-\uFDFD\uFE70-\uFEFC]');
+final _ltrChar = RegExp(r'[A-Za-z\u00C0-\u02B8\u0370-\u052F\u1E00-\u1FFF]');
+
+/// Direction of user-written text from its first strong character (like HTML `dir="auto"`),
+/// so an English message in the Arabic UI keeps its punctuation in place. Null when the
+/// text has no strong character (emoji, numbers), which keeps the surrounding direction.
+TextDirection? textDirOf(String text) {
+  for (final r in text.runes) {
+    final ch = String.fromCharCode(r);
+    if (_rtlChar.hasMatch(ch)) return TextDirection.rtl;
+    if (_ltrChar.hasMatch(ch)) return TextDirection.ltr;
+  }
+  return null;
+}
+
+/// `@handle` wrapped in a left-to-right isolate, so the `@` stays in front in RTL layouts.
+String atHandle(String? handle) => '\u2066@${handle ?? ''}\u2069';
+

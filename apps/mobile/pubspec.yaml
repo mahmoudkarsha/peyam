@@ -61,6 +61,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   open_filex: ^4.7.0
+  lucide_icons_flutter: ^4.0.5
 
 dev_dependencies:
   flutter_test:
@@ -87,12 +88,17 @@ flutter:
     - assets/sounds/
     - assets/icon.png
   fonts:
-    - family: IBM Plex Sans
+    # Geist (OFL), the web's font: static instances of @fontsource-variable/geist (latin + latin-ext).
+    - family: Geist
       fonts:
-        - asset: assets/fonts/IBMPlexSans-Regular.ttf
+        - asset: assets/fonts/Geist-Regular.ttf
           weight: 400
-        - asset: assets/fonts/IBMPlexSans-SemiBold.ttf
+        - asset: assets/fonts/Geist-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Geist-SemiBold.ttf
           weight: 600
+        - asset: assets/fonts/Geist-Bold.ttf
+          weight: 700
     - family: Noto Sans Arabic
       fonts:
         - asset: assets/fonts/NotoSansArabic-Regular.ttf

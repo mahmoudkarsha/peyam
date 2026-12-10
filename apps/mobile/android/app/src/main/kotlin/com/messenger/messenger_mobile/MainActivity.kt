@@ -7,6 +7,8 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Voice-note waveform, duration and a seekable WAV copy (see AudioDecoder and lib/ui/voice/voice_cache.dart).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "messenger/audio").setMethodCallHandler(AudioDecoder::handle)
         // Ongoing-call foreground service (see CallService and lib/core/call_platform.dart).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "messenger/call_service").setMethodCallHandler { call, result ->
             when (call.method) {

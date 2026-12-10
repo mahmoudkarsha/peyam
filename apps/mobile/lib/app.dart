@@ -12,6 +12,7 @@ import 'push/push_service.dart';
 import 'state/calls.dart';
 import 'state/chat.dart';
 import 'state/session.dart';
+import 'state/theme_mode.dart';
 import 'ui/auth_screens.dart';
 import 'ui/call_screen.dart';
 import 'ui/chat_screen.dart';
@@ -50,7 +51,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
     },
     routes: [
-      GoRoute(path: '/splash', builder: (_, _) => const Scaffold(body: Center(child: CircularProgressIndicator()))),
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/server', builder: (_, _) => const ServerScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/forgot', builder: (_, _) => const ForgotPasswordScreen()),
@@ -167,6 +168,7 @@ class _MessengerAppState extends ConsumerState<MessengerApp> {
       scaffoldMessengerKey: _messenger,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
+      themeMode: ref.watch(themeModeProvider),
       locale: Locale(code),
       supportedLocales: [for (final l in supportedLocales) Locale(l.code)],
       localizationsDelegates: localizationDelegates,

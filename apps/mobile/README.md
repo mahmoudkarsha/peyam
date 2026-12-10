@@ -1,6 +1,6 @@
 # Messenger mobile (Flutter)
 
-Android and iOS app for Messenger members: sign-in, invitations, an org switcher, chats, groups, channels, files, voice notes, replies, receipts, typing, presence, voice/video calls (1:1 peer-to-peer WebRTC, group and recorded calls through LiveKit, a native incoming-call screen, screen sharing from Android), profile, and 4 languages (Kurmanji, Arabic RTL, Turkish, English).
+Android and iOS app for Messenger members: sign-in, invitations, an org switcher, chats, groups, channels, files, voice notes (hold to record, waveforms), emoji, replies (also by swiping a message), receipts, typing, presence, chat export, voice/video calls (1:1 peer-to-peer WebRTC, group and recorded calls through LiveKit, a native incoming-call screen, screen sharing from Android), profile, and 4 languages (Kurmanji, Arabic RTL, Turkish, English).
 
 Admin consoles stay on the web (`/admin`, `/platform`).
 
@@ -12,6 +12,22 @@ It uses the same API as the web app (`docs/api/openapi.json`, `docs/api/asyncapi
 - **Realtime:** Socket.IO at `/socket.io` with `auth: { token }`.
 - **Files:** `GET /api/files/:id` with the bearer header (images, audio and video stream with headers).
 - **Translations:** the web app's locale files are the single source of truth. After changing `apps/web/src/locales/*.json`, run `node scripts/sync-mobile-locales.mjs`; CI fails if they drift.
+
+## Design
+
+The app follows the web app's shadcn/ui design: the same tokens, font and icons, in Flutter.
+
+- **Tokens:** `lib/ui/theme.dart` holds the web's `apps/web/src/styles/app.css` colours (light and dark), converted from oklch to sRGB, in the `AppColors` theme extension (`AppColors.of(context).primary`, `.muted`, `.bubbleOut`, …). Change a token on the web, change it here too.
+- **Font:** Geist (`assets/fonts/Geist-*.ttf`), static instances made from `@fontsource-variable/geist` (latin + latin-ext, so Kurmanji and Turkish letters are covered). Arabic falls back to Noto Sans Arabic.
+- **Icons:** Lucide (`lucide_icons_flutter`), the web's icon set.
+- **Theme:** system / light / dark, chosen in Profile and stored on the device.
+
+## Voice notes
+
+`lib/ui/voice/` mirrors the web's `features/chat/voice/`:
+- **Recording:** hold the mic to record and release to send; slide toward the start edge to cancel; swipe up to lock. A tap records hands-free with pause/resume, a preview, then send or delete. Live level bars and a timer show while recording, and recording stops at 10 minutes. The app records AAC/M4A.
+- **Playback:** a waveform you can tap or drag to seek, the elapsed and total time, and 1× / 1.5× / 2× speed. Only one note plays at a time.
+- **Decoding (Android):** a stored note is downloaded once. Then `AudioDecoder.kt` (channel `messenger/audio`) decodes it into the waveform, its real length and a seekable WAV copy in the cache. This is what makes browser recordings (WebM/Opus, which have no duration or seek index) show a waveform and seek. On iOS the original file plays, with placeholder bars; iOS cannot play the web's WebM notes.
 
 ## Run on your phone (against the local Docker stack)
 
@@ -27,6 +43,10 @@ It uses the same API as the web app (`docs/api/openapi.json`, `docs/api/asyncapi
 4. In the app, enter the server address `http://<PC-IP>:8080`. Debug builds allow plain HTTP; release builds require HTTPS.
 
 You can also pass the server at build time: `flutter build apk --dart-define=SERVER_URL=https://messenger.example.com`.
+
+**Android build requirements:** the app compiles against Android SDK 37 (`permission_handler_android` needs it), using Android Gradle Plugin 9.2.1 and Gradle 9.8. Install the "Android SDK Platform 37" package in the SDK Manager. The first build downloads several hundred MB of Gradle dependencies.
+
+**Emulator against the dev servers:** with `npm run dev:server` on port 3000, run `adb reverse tcp:3000 tcp:3000` (and `tcp:7880` for LiveKit calls), then enter `http://localhost:3000` as the server address.
 
 ## Push notifications (Firebase Cloud Messaging)
 

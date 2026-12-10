@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/call_platform.dart';
 import '../state/calls.dart';
@@ -21,21 +22,126 @@ String callClock(int seconds) {
   return h > 0 ? '$h:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}';
 }
 
+/// The call shrunk to a bar so the app can be used during it (the web's "Minimise").
+final callMinimizedProvider = NotifierProvider<_CallMinimized, bool>(_CallMinimized.new);
+
+class _CallMinimized extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void set(bool v) => state = v;
+}
+
+bool _canMinimize(CallStatus s) => s == CallStatus.outgoing || s == CallStatus.connecting || s == CallStatus.active;
+
 /// Full-screen call UI, shown above the app whenever a call is not idle. It hosts its own
-/// Navigator so sheets and confirmations work above the app's router.
+/// Navigator so sheets and confirmations work above the app's router. Minimised, it is a bar
+/// at the top and the app stays usable below it.
 class CallOverlay extends ConsumerWidget {
   const CallOverlay({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final idle = ref.watch(callProvider.select((c) => c.status == CallStatus.idle));
-    if (idle) return const SizedBox.shrink();
+    final status = ref.watch(callProvider.select((c) => c.status));
+    ref.listen(callProvider.select((c) => c.status), (_, next) {
+      if (!_canMinimize(next)) ref.read(callMinimizedProvider.notifier).set(false);
+    });
+    if (status == CallStatus.idle) return const SizedBox.shrink();
+    if (ref.watch(callMinimizedProvider) && _canMinimize(status)) return const _MiniCallBar();
     return HeroControllerScope.none(
       child: Navigator(
         onGenerateRoute: (_) => PageRouteBuilder<void>(
           opaque: true,
           transitionDuration: Duration.zero,
           pageBuilder: (_, _, _) => const _CallScreen(),
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniCallBar extends ConsumerStatefulWidget {
+  const _MiniCallBar();
+  @override
+  ConsumerState<_MiniCallBar> createState() => _MiniCallBarState();
+}
+
+class _MiniCallBarState extends ConsumerState<_MiniCallBar> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => mounted ? setState(() {}) : null);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = ref.watch(tProvider);
+    final c = ref.watch(callProvider);
+    final me = ref.watch(sessionProvider.select((s) => s.me?.userId ?? ''));
+    final conv = ref.watch(chatProvider.select((s) => c.conversationId == null ? null : s.conversations[c.conversationId]));
+    final members = ref.watch(chatProvider.select((s) => s.members));
+    final title = conv == null ? t('call.title') : conversationTitle(conv, me, members, t);
+    final secs = c.startedAt == null || c.status != CallStatus.active ? 0 : DateTime.now().difference(c.startedAt!).inSeconds;
+    final state = switch (c.status) {
+      CallStatus.outgoing => t('call.ringing'),
+      CallStatus.connecting => t('call.connecting'),
+      _ => callClock(secs),
+    };
+    void expand() => ref.read(callMinimizedProvider.notifier).set(false);
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
+          child: Material(
+            key: const Key('call-mini'),
+            color: CallColors.surface,
+            elevation: 8,
+            shadowColor: Colors.black54,
+            shape: const StadiumBorder(),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: expand,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(c.video ? LucideIcons.video : LucideIcons.phone, size: 18, color: CallColors.success),
+                  const SizedBox(width: 10),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.45),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: CallColors.text, fontWeight: FontWeight.w600, fontSize: 14)),
+                      Text(state, style: const TextStyle(color: CallColors.muted, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()])),
+                    ]),
+                  ),
+                  if (c.recording) ...[
+                    const SizedBox(width: 8),
+                    const Icon(Icons.fiber_manual_record, size: 12, color: CallColors.danger),
+                  ],
+                  const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: t('call.minimize'),
+                    onPressed: expand,
+                    icon: const Icon(LucideIcons.maximize2, size: 18, color: CallColors.text),
+                  ),
+                  IconButton(
+                    key: const Key('call-mini-hangup'),
+                    tooltip: t('call.hangup'),
+                    style: IconButton.styleFrom(backgroundColor: CallColors.danger),
+                    onPressed: ref.read(callProvider.notifier).hangup,
+                    icon: const Icon(LucideIcons.phoneOff, size: 18, color: Colors.white),
+                  ),
+                ]),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -74,7 +180,26 @@ class _CallScreenState extends ConsumerState<_CallScreen> {
       CallStatus.prejoin => const _PreJoinView(),
       _ => c.isGroup ? const _GroupCallView() : const _OneToOneView(),
     };
-    return Material(color: Ledger.ink900, child: SafeArea(child: body));
+    final t = ref.watch(tProvider);
+    return Material(
+      color: CallColors.background,
+      child: SafeArea(
+        child: Stack(children: [
+          Positioned.fill(child: body),
+          if (_canMinimize(c.status))
+            PositionedDirectional(
+              top: 4,
+              start: 4,
+              child: IconButton(
+                key: const Key('call-minimize'),
+                tooltip: t('call.minimize'),
+                onPressed: () => ref.read(callMinimizedProvider.notifier).set(true),
+                icon: const Icon(LucideIcons.minimize2, color: CallColors.text, size: 20),
+              ),
+            ),
+        ]),
+      ),
+    );
   }
 }
 
@@ -105,7 +230,7 @@ class _CallButton extends StatelessWidget {
           shape: const CircleBorder(),
           fillColor: bg ?? (active ? Colors.white : Colors.white.withValues(alpha: disabled ? 0.06 : 0.15)),
           constraints: const BoxConstraints.tightFor(width: 56, height: 56),
-          child: Icon(icon, color: active ? Ledger.ink900 : Colors.white.withValues(alpha: disabled ? 0.4 : 1), size: 26),
+          child: Icon(icon, color: active ? CallColors.background : Colors.white.withValues(alpha: disabled ? 0.4 : 1), size: 26),
         ),
         if (showLabel) Padding(padding: const EdgeInsets.only(top: 6), child: Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12))),
       ]),
@@ -123,7 +248,7 @@ class _RecordingBadge extends ConsumerWidget {
       label: t('call.recordingNotice'),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(color: Ledger.danger600, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: CallColors.danger, borderRadius: BorderRadius.circular(12)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.fiber_manual_record, size: 12, color: Colors.white),
           const SizedBox(width: 4),
@@ -144,14 +269,14 @@ class _SharingBanner extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6),
-      decoration: BoxDecoration(color: Ledger.brand700, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: CallColors.primaryDeep, borderRadius: BorderRadius.circular(10)),
       child: Row(children: [
         const Icon(Icons.screen_share_outlined, color: Colors.white, size: 18),
         const SizedBox(width: 8),
         Expanded(child: Text(t('call.youAreSharing'), style: const TextStyle(color: Colors.white, fontSize: 13))),
         TextButton(
           onPressed: () => _run(context, ref, ref.read(callProvider.notifier).toggleScreen()),
-          style: TextButton.styleFrom(foregroundColor: Colors.white, backgroundColor: Ledger.danger600),
+          style: TextButton.styleFrom(foregroundColor: Colors.white, backgroundColor: CallColors.danger),
           child: Text(t('call.stopShare')),
         ),
       ]),
@@ -228,7 +353,7 @@ class _IncomingView extends ConsumerWidget {
               const SizedBox(height: 16),
               Text(title, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
-              Text(stateText, textAlign: TextAlign.center, style: const TextStyle(color: Ledger.ink400)),
+              Text(stateText, textAlign: TextAlign.center, style: const TextStyle(color: CallColors.muted)),
               if (c.recorded) ...[
                 const SizedBox(height: 20),
                 _RecordedNotice(text: t('call.recordedNotice')),
@@ -240,8 +365,8 @@ class _IncomingView extends ConsumerWidget {
       Padding(
         padding: const EdgeInsets.only(bottom: 28),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          _CallButton(icon: Icons.call_end, onTap: calls.reject, bg: Ledger.danger600, label: t('call.decline'), showLabel: true),
-          _CallButton(icon: c.video ? Icons.videocam : Icons.call, onTap: () => calls.accept(), bg: Ledger.success600, label: t('call.accept'), showLabel: true),
+          _CallButton(icon: Icons.call_end, onTap: calls.reject, bg: CallColors.danger, label: t('call.decline'), showLabel: true),
+          _CallButton(icon: c.video ? Icons.videocam : Icons.call, onTap: () => calls.accept(), bg: CallColors.success, label: t('call.accept'), showLabel: true),
         ]),
       ),
     ]);
@@ -254,9 +379,9 @@ class _RecordedNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: Ledger.danger600.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10), border: Border.all(color: Ledger.danger600)),
+        decoration: BoxDecoration(color: CallColors.danger.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10), border: Border.all(color: CallColors.danger)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.fiber_manual_record, color: Ledger.danger600, size: 16),
+          const Icon(Icons.fiber_manual_record, color: CallColors.danger, size: 16),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 14))),
         ]),
@@ -275,17 +400,17 @@ class _PreJoinView extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.fiber_manual_record, color: Ledger.danger600, size: 40),
+          const Icon(Icons.fiber_manual_record, color: CallColors.danger, size: 40),
           const SizedBox(height: 12),
           Text(t('call.prejoinTitle'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
-          Text(t('call.recordedNotice'), textAlign: TextAlign.center, style: const TextStyle(color: Ledger.ink300, fontSize: 15)),
+          Text(t('call.recordedNotice'), textAlign: TextAlign.center, style: const TextStyle(color: CallColors.soft, fontSize: 15)),
           const SizedBox(height: 24),
           Wrap(spacing: 12, runSpacing: 12, alignment: WrapAlignment.center, children: [
             OutlinedButton(
               key: const Key('prejoin-cancel'),
               onPressed: calls.hangup,
-              style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Ledger.ink400)),
+              style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: CallColors.muted)),
               child: Text(t('common.cancel')),
             ),
             FilledButton.icon(
@@ -352,7 +477,7 @@ class _OneToOneView extends ConsumerWidget {
                 const SizedBox(height: 16),
                 Text(name, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
-                Text(stateText, style: const TextStyle(color: Ledger.ink400)),
+                Text(stateText, style: const TextStyle(color: CallColors.muted)),
               ]),
             ),
           if (hasRemoteVideo)
@@ -362,7 +487,7 @@ class _OneToOneView extends ConsumerWidget {
               end: 110,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                Text(remoteIsScreen ? t('call.userIsSharing', {'name': name}) : stateText, style: const TextStyle(color: Ledger.ink300)),
+                Text(remoteIsScreen ? t('call.userIsSharing', {'name': name}) : stateText, style: const TextStyle(color: CallColors.soft)),
               ]),
             ),
           if (c.recording) const PositionedDirectional(top: 16, end: 16, child: _RecordingBadge()),
@@ -391,7 +516,7 @@ class _OneToOneView extends ConsumerWidget {
           if (c.video) _CallButton(icon: Icons.cameraswitch_outlined, label: t('mobile.switchCamera'), onTap: () => _run(context, ref, calls.switchCamera())),
           if (!c.video) _CallButton(icon: c.speaker ? Icons.volume_up : Icons.hearing, label: t('mobile.speaker'), active: c.speaker, onTap: () => _run(context, ref, calls.toggleSpeaker())),
           ?share,
-          _CallButton(icon: Icons.call_end, label: t('call.hangup'), bg: Ledger.danger600, onTap: calls.hangup),
+          _CallButton(icon: Icons.call_end, label: t('call.hangup'), bg: CallColors.danger, onTap: calls.hangup),
         ]),
       ),
     ]);
@@ -415,9 +540,9 @@ class _Tile extends ConsumerWidget {
     return Container(
       key: ValueKey('tile-${tile.userId}'),
       decoration: BoxDecoration(
-        color: Ledger.ink700,
+        color: CallColors.raised,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: tile.speaking ? Ledger.success600 : Colors.transparent, width: 3),
+        border: Border.all(color: tile.speaking ? CallColors.success : Colors.transparent, width: 3),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(children: [
@@ -548,7 +673,7 @@ class _GroupCallView extends ConsumerWidget {
               Text(title, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
               Text(
                 '${c.status == CallStatus.active ? callClock(secs) : t('call.connecting')} · ${t('call.participants', {'count': count})}',
-                style: const TextStyle(color: Ledger.ink300, fontSize: 13),
+                style: const TextStyle(color: CallColors.soft, fontSize: 13),
               ),
             ]),
           ),
@@ -567,7 +692,7 @@ class _GroupCallView extends ConsumerWidget {
           ?share,
           _CallButton(icon: Icons.people_outline, label: t('call.participantsTitle'), onTap: () => _showParticipants(context)),
           _CallButton(icon: c.speaker ? Icons.volume_up : Icons.hearing, label: t('mobile.speaker'), active: c.speaker, onTap: () => _run(context, ref, calls.toggleSpeaker())),
-          _CallButton(icon: Icons.call_end, label: t('call.leave'), bg: Ledger.danger600, onTap: calls.hangup),
+          _CallButton(icon: Icons.call_end, label: t('call.leave'), bg: CallColors.danger, onTap: calls.hangup),
         ]),
       ),
     ]);
@@ -733,7 +858,7 @@ class _RecordingNoticeLayerState extends ConsumerState<RecordingNoticeLayer> {
                 padding: const EdgeInsets.all(20),
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    Icon(notice.recordCalls ? Icons.fiber_manual_record : Icons.shield_outlined, color: notice.recordCalls ? Ledger.danger600 : scheme.primary),
+                    Icon(notice.recordCalls ? Icons.fiber_manual_record : Icons.shield_outlined, color: notice.recordCalls ? CallColors.danger : scheme.primary),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(

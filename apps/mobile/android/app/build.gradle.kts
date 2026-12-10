@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.messenger.messenger_mobile"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android compiles against 37; the app must too (SDKs are backward compatible).
+    compileSdk = maxOf(37, flutter.compileSdkVersion)
     // Override locally with -Pmessenger.ndkVersion=<installed version> if the default NDK is missing.
     ndkVersion = (project.findProperty("messenger.ndkVersion") as String?) ?: flutter.ndkVersion
 

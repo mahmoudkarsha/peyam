@@ -1,68 +1,168 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/i18n.dart';
 import '../state/session.dart';
 import 'common.dart';
+import 'theme.dart';
 
-/// Shared layout: logo, title, form card, language chips.
+/// Brand gradient (the web's auth panel): primary into violet.
+LinearGradient brandGradient(BuildContext context) {
+  final c = AppColors.of(context);
+  return LinearGradient(
+    colors: [c.primary, oklch(0.5, 0.2, 300), oklch(0.45, 0.18, 320)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+}
+
+/// Logo tile and app name.
+class Brand extends StatelessWidget {
+  const Brand({super.key, this.light = false});
+  final bool light;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: light ? Colors.white : null,
+          gradient: light ? null : brandGradient(context),
+          borderRadius: BorderRadius.circular(Radii.md),
+        ),
+        child: Icon(LucideIcons.messageCircle, size: 20, color: light ? c.primary : Colors.white),
+      ),
+      const SizedBox(width: 10),
+      Text('Messenger', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: light ? Colors.white : c.foreground)),
+    ]);
+  }
+}
+
+class SplashScreen extends StatelessWidget {
+  const SplashScreen({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Container(
+          decoration: BoxDecoration(gradient: brandGradient(context)),
+          alignment: Alignment.center,
+          child: const Column(mainAxisSize: MainAxisSize.min, children: [
+            Brand(light: true),
+            SizedBox(height: 28),
+            SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+          ]),
+        ),
+      );
+}
+
+/// Shared layout, as the web's AuthLayout: a brand panel with a chat preview, then the form card
+/// and the language chips.
 class AuthScaffold extends ConsumerWidget {
-  const AuthScaffold({super.key, required this.title, required this.children});
+  const AuthScaffold({super.key, required this.title, required this.children, this.subtitle});
   final String title;
+  final String? subtitle;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(tProvider);
+    final c = AppColors.of(context);
     final code = ref.watch(sessionProvider.select((s) => s.translations?.code ?? 'ku'));
+    final top = MediaQuery.paddingOf(context).top;
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 424),
-              child: Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-                  boxShadow: const [BoxShadow(color: Color(0x14101828), blurRadius: 12, offset: Offset(0, 4))],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset('assets/icon.png', width: 40, height: 40)),
-                        const SizedBox(width: 10),
-                        const SizedBox(width: 2),
-                        Text('Messenger', style: Theme.of(context).textTheme.titleLarge),
-                      ],
+      body: SingleChildScrollView(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Container(
+            decoration: BoxDecoration(gradient: brandGradient(context)),
+            padding: EdgeInsets.fromLTRB(24, top + 20, 24, 56),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Brand(light: true),
+              const SizedBox(height: 22),
+              Text(t('auth.tagline'), style: const TextStyle(color: Colors.white, fontSize: 24, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: -0.4)),
+              const SizedBox(height: 18),
+              ExcludeSemantics(child: _PreviewBubbles(hello: t('auth.previewHello'), reply: t('auth.previewReply'))),
+            ]),
+          ),
+          Transform.translate(
+            offset: const Offset(0, -32),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                    decoration: BoxDecoration(
+                      color: c.card,
+                      borderRadius: BorderRadius.circular(Radii.xxl),
+                      border: Border.all(color: c.border),
+                      boxShadow: const [BoxShadow(color: Color(0x1A000000), blurRadius: 24, offset: Offset(0, 8))],
                     ),
-                    const SizedBox(height: 24),
-                    Text(title, style: Theme.of(context).textTheme.headlineSmall),
-                    const SizedBox(height: 24),
-                    ...children,
-                    const SizedBox(height: 24),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final l in supportedLocales)
-                          ChoiceChip(label: Text(l.label), selected: code == l.code, onSelected: (_) => ref.read(sessionProvider.notifier).setLocale(l.code)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 4),
+                        Text(subtitle!, style: TextStyle(color: c.mutedForeground)),
                       ],
-                    ),
-                  ],
+                      const SizedBox(height: 20),
+                      ...children,
+                    ]),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final l in supportedLocales)
+                  ChoiceChip(label: Text(l.label), selected: code == l.code, onSelected: (_) => ref.read(sessionProvider.notifier).setLocale(l.code)),
+              ],
+            ),
+          ),
+        ]),
       ),
     );
+  }
+}
+
+class _PreviewBubbles extends StatelessWidget {
+  const _PreviewBubbles({required this.hello, required this.reply});
+  final String hello;
+  final String reply;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    const r = Radius.circular(18);
+    const s = Radius.circular(6);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: const BorderRadiusDirectional.only(topStart: s, topEnd: r, bottomStart: r, bottomEnd: r)),
+          child: Text('👋 $hello', style: const TextStyle(color: Colors.white, fontSize: 14)),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadiusDirectional.only(topStart: r, topEnd: s, bottomStart: r, bottomEnd: r)),
+          child: Text(reply, style: TextStyle(color: c.primary, fontSize: 14)),
+        ),
+      ),
+    ]);
   }
 }
 
@@ -186,7 +286,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         const SizedBox(height: 16),
         FilledButton(key: const Key('signIn'), onPressed: _busy ? null : _submit, child: Text(_busy ? t('common.loading') : t('auth.signIn'))),
         TextButton(onPressed: () => context.push('/forgot'), child: Text(t('auth.forgotPassword'))),
-        OutlinedButton.icon(onPressed: () => context.push('/invite'), icon: const Icon(Icons.mail_outline), label: Text(t('mobile.joinWithInvite'))),
+        OutlinedButton.icon(onPressed: () => context.push('/invite'), icon: const Icon(LucideIcons.mail, size: 18), label: Text(t('mobile.joinWithInvite'))),
         const SizedBox(height: 8),
         Text(t('auth.inviteOnly'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
         TextButton(
@@ -321,7 +421,14 @@ class _InviteState extends ConsumerState<InviteScreen> {
         ] else ...[
           Text(t('invite.invitedAs', {'email': info['email'], 'role': t('roles.${info['role']}')})),
           const SizedBox(height: 16),
-          if (me != null)
+          if (me != null && me.email.toLowerCase() != info['email']?.toString().toLowerCase())
+            Container(
+              key: const Key('invite-wrong-account'),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: AppColors.of(context).warningSoft, borderRadius: BorderRadius.circular(Radii.lg)),
+              child: Text(t('invite.wrongAccount', {'email': me.email}), style: TextStyle(color: AppColors.of(context).warningText)),
+            )
+          else if (me != null)
             FilledButton(onPressed: _busy ? null : () => _run(() => session.acceptInvite(_token!)), child: Text(t('invite.accept')))
           else if (info['userExists'] == true) ...[
             Text(t('invite.signInToAccept')),
@@ -377,7 +484,7 @@ class NoOrgScreen extends ConsumerWidget {
         ] else
           Text(t('noOrg.none')),
         const SizedBox(height: 8),
-        OutlinedButton.icon(onPressed: () => context.push('/invite'), icon: const Icon(Icons.mail_outline), label: Text(t('mobile.joinWithInvite'))),
+        OutlinedButton.icon(onPressed: () => context.push('/invite'), icon: const Icon(LucideIcons.mail, size: 18), label: Text(t('mobile.joinWithInvite'))),
         TextButton(onPressed: session.signOut, child: Text(t('auth.signOut'))),
       ],
     );

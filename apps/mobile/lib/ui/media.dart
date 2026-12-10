@@ -5,7 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:just_audio/just_audio.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_view/photo_view.dart';
@@ -28,12 +28,12 @@ class ImageContent extends ConsumerWidget {
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => Scaffold(
           backgroundColor: Colors.black,
-          appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white),
+          appBar: viewerAppBar(),
           body: PhotoView(imageProvider: CachedNetworkImageProvider(url, headers: api.mediaHeaders)),
         ),
       )),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 320, minWidth: 120),
           child: CachedNetworkImage(
@@ -41,80 +41,9 @@ class ImageContent extends ConsumerWidget {
             httpHeaders: api.mediaHeaders,
             fit: BoxFit.cover,
             placeholder: (_, _) => const SizedBox(width: 200, height: 160, child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
-            errorWidget: (_, _, _) => const SizedBox(width: 200, height: 120, child: Icon(Icons.broken_image_outlined)),
+            errorWidget: (_, _, _) => const SizedBox(width: 200, height: 120, child: Icon(LucideIcons.imageOff)),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Inline audio / voice-note player (streams with the bearer header).
-class AudioContent extends ConsumerStatefulWidget {
-  const AudioContent({super.key, required this.file, required this.color});
-  final FileRef file;
-  final Color color;
-  @override
-  ConsumerState<AudioContent> createState() => _AudioContentState();
-}
-
-class _AudioContentState extends ConsumerState<AudioContent> {
-  final _player = AudioPlayer();
-  bool _loaded = false;
-
-  @override
-  void dispose() {
-    _player.dispose();
-    super.dispose();
-  }
-
-  Future<void> _toggle() async {
-    if (!_loaded) {
-      final api = ref.read(sessionProvider).api!;
-      await _player.setAudioSource(AudioSource.uri(Uri.parse(api.fileUrl(widget.file.fileId)), headers: api.mediaHeaders));
-      _loaded = true;
-    }
-    if (_player.playing) {
-      await _player.pause();
-    } else {
-      if (_player.processingState == ProcessingState.completed) await _player.seek(Duration.zero);
-      await _player.play();
-    }
-  }
-
-  String _fmt(Duration d) => '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 240,
-      child: StreamBuilder<PlayerState>(
-        stream: _player.playerStateStream,
-        builder: (_, snap) {
-          final playing = snap.data?.playing == true && snap.data?.processingState != ProcessingState.completed;
-          return Row(children: [
-            IconButton(onPressed: _toggle, icon: Icon(playing ? Icons.pause_circle_filled : Icons.play_circle_fill, size: 36, color: widget.color)),
-            Expanded(
-              child: StreamBuilder<Duration>(
-                stream: _player.positionStream,
-                builder: (_, pos) {
-                  final total = _player.duration ?? Duration.zero;
-                  final p = pos.data ?? Duration.zero;
-                  return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    LinearProgressIndicator(
-                      value: total.inMilliseconds == 0 ? 0 : (p.inMilliseconds / total.inMilliseconds).clamp(0, 1),
-                      color: widget.color,
-                      backgroundColor: widget.color.withValues(alpha: 0.25),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(total == Duration.zero ? fileSize(widget.file.size) : '${_fmt(p)} / ${_fmt(total)}',
-                        style: TextStyle(fontSize: 11, color: widget.color)),
-                  ]);
-                },
-              ),
-            ),
-          ]);
-        },
       ),
     );
   }
@@ -133,9 +62,14 @@ class VideoContent extends ConsumerWidget {
       child: Container(
         width: 220,
         height: 140,
-        decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(14)),
         child: Stack(alignment: Alignment.center, children: [
-          const Icon(Icons.play_circle_fill, color: Colors.white, size: 56),
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle),
+            child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 34),
+          ),
           PositionedDirectional(bottom: 6, start: 8, child: Text(fileSize(file.size), style: const TextStyle(color: Colors.white70, fontSize: 11))),
         ]),
       ),
@@ -174,7 +108,7 @@ class _VideoScreenState extends ConsumerState<_VideoScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(widget.file.name)),
+      appBar: viewerAppBar(title: widget.file.name),
       body: Center(
         child: _c.value.isInitialized
             ? GestureDetector(
@@ -227,9 +161,9 @@ class _FileContentState extends ConsumerState<FileContent> {
           Container(
             width: 42,
             height: 42,
-            decoration: BoxDecoration(color: widget.color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: widget.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
             child: _progress == null
-                ? Icon(Icons.insert_drive_file_outlined, color: widget.color)
+                ? Icon(LucideIcons.fileText, color: widget.color, size: 20)
                 : Padding(padding: const EdgeInsets.all(10), child: CircularProgressIndicator(value: _progress, strokeWidth: 2, color: widget.color)),
           ),
           const SizedBox(width: 10),
@@ -244,3 +178,14 @@ class _FileContentState extends ConsumerState<FileContent> {
     );
   }
 }
+
+/// Dark app bar for the full-screen image and video viewers. The back arrow gets an explicit
+/// white colour because the app's icon-button theme (muted foreground) otherwise wins over
+/// the app bar's foreground, and the themed bottom border is dropped on black.
+PreferredSizeWidget viewerAppBar({String? title}) => AppBar(
+      backgroundColor: Colors.black,
+      foregroundColor: Colors.white,
+      shape: const Border(),
+      leading: const BackButton(color: Colors.white),
+      title: title == null ? null : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+    );

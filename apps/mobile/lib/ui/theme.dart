@@ -1,240 +1,294 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
-/// Ledgerline design system (Penpot "Web App", board D00 Foundations), shared with
-/// the web app's `styles/global.css`. The light theme is the design; the dark theme
-/// is derived from the same scales.
-abstract final class Ledger {
-  static const ink900 = Color(0xFF101828);
-  static const ink700 = Color(0xFF344054);
-  static const ink600 = Color(0xFF475467);
-  static const ink500 = Color(0xFF667085);
-  static const ink400 = Color(0xFF98A2B3);
-  static const ink300 = Color(0xFFD0D5DD);
-  static const ink200 = Color(0xFFEAECF0);
-  static const ink100 = Color(0xFFF2F4F7);
-  static const ink50 = Color(0xFFF9FAFB);
-
-  static const brand900 = Color(0xFF0B1F4D);
-  static const brand800 = Color(0xFF132B66);
-  static const brand700 = Color(0xFF1E40AF);
-  static const brand600 = Color(0xFF2451D6);
-  static const brand500 = Color(0xFF3B6CF0);
-  static const brand200 = Color(0xFFB9CCFF);
-  static const brand100 = Color(0xFFDCE6FF);
-  static const brand50 = Color(0xFFEEF3FF);
-
-  static const success700 = Color(0xFF05603A);
-  static const success600 = Color(0xFF067647);
-  static const success50 = Color(0xFFECFDF3);
-  static const warning700 = Color(0xFF93370D);
-  static const warning600 = Color(0xFFB54708);
-  static const warning50 = Color(0xFFFFFAEB);
-  static const danger700 = Color(0xFF912018);
-  static const danger600 = Color(0xFFB42318);
-  static const danger50 = Color(0xFFFEF3F2);
-
-  static const canvas = Color(0xFFF5F6F8);
-
-  /// Avatar tints, drawn from the brand, status and ink scales.
-  static const avatarPalette = [brand700, success600, warning600, danger600, brand600, success700, warning700, ink600];
-}
-
-/// Semantic colors Material's [ColorScheme] has no slot for.
+/// The web app's shadcn/ui design tokens (`apps/web/src/styles/app.css`), converted from
+/// oklch to sRGB. Keep the two in step: a token changed there changes here.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
+    required this.background,
+    required this.foreground,
+    required this.card,
+    required this.popover,
+    required this.primary,
+    required this.primaryForeground,
+    required this.secondary,
+    required this.secondaryForeground,
+    required this.muted,
+    required this.mutedForeground,
+    required this.accent,
+    required this.accentForeground,
+    required this.destructive,
     required this.success,
-    required this.successSoft,
-    required this.successText,
-    required this.warningSoft,
-    required this.warningText,
-    required this.bubbleOther,
-    required this.bubbleOtherBorder,
-    required this.readTickOnMe,
+    required this.warning,
+    required this.online,
+    required this.border,
+    required this.input,
+    required this.ring,
+    required this.chat,
+    required this.bubbleOut,
+    required this.bubbleOutForeground,
+    required this.bubbleIn,
+    required this.bubbleInForeground,
+    required this.dark,
   });
 
+  final Color background;
+  final Color foreground;
+  final Color card;
+  final Color popover;
+  final Color primary;
+  final Color primaryForeground;
+  final Color secondary;
+  final Color secondaryForeground;
+  final Color muted;
+  final Color mutedForeground;
+  final Color accent;
+  final Color accentForeground;
+  final Color destructive;
   final Color success;
-  final Color successSoft;
-  final Color successText;
-  final Color warningSoft;
-  final Color warningText;
-  final Color bubbleOther;
-  final Color bubbleOtherBorder;
-  final Color readTickOnMe;
+  final Color warning;
+  final Color online;
+  final Color border;
+  final Color input;
+  final Color ring;
+  final Color chat;
+  final Color bubbleOut;
+  final Color bubbleOutForeground;
+  final Color bubbleIn;
+  final Color bubbleInForeground;
+  final bool dark;
+
+  Color get successSoft => success.withValues(alpha: dark ? 0.16 : 0.1);
+  Color get warningSoft => warning.withValues(alpha: dark ? 0.16 : 0.12);
+  Color get warningText => dark ? warning : const Color(0xFF9A5A00);
+  Color get destructiveSoft => destructive.withValues(alpha: dark ? 0.18 : 0.1);
 
   static const light = AppColors(
-    success: Ledger.success600,
-    successSoft: Ledger.success50,
-    successText: Ledger.success700,
-    warningSoft: Ledger.warning50,
-    warningText: Ledger.warning700,
-    bubbleOther: Colors.white,
-    bubbleOtherBorder: Ledger.ink200,
-    readTickOnMe: Ledger.brand200,
+    background: Color(0xFFFBFCFD),
+    foreground: Color(0xFF15151F),
+    card: Color(0xFFFFFFFF),
+    popover: Color(0xFFFFFFFF),
+    primary: Color(0xFF654EE7),
+    primaryForeground: Color(0xFFFCFCFC),
+    secondary: Color(0xFFF1F1FA),
+    secondaryForeground: Color(0xFF2C2B41),
+    muted: Color(0xFFF3F3F7),
+    mutedForeground: Color(0xFF686774),
+    accent: Color(0xFFECECFF),
+    accentForeground: Color(0xFF352D76),
+    destructive: Color(0xFFDF202E),
+    success: Color(0xFF009956),
+    warning: Color(0xFFE78C08),
+    online: Color(0xFF37BB62),
+    border: Color(0xFFE2E2E8),
+    input: Color(0xFFDDDDE4),
+    ring: Color(0xFF756BE6),
+    chat: Color(0xFFF6F6FB),
+    bubbleOut: Color(0xFF654EE7),
+    bubbleOutForeground: Color(0xFFFCFCFC),
+    bubbleIn: Color(0xFFFFFFFF),
+    bubbleInForeground: Color(0xFF15151F),
+    dark: false,
   );
 
-  static const dark = AppColors(
-    success: Color(0xFF17B26A),
-    successSoft: Color(0x2417B26A),
-    successText: Color(0xFF75E0A7),
-    warningSoft: Color(0x24F79009),
-    warningText: Color(0xFFFEC84B),
-    bubbleOther: Color(0xFF1F2531),
-    bubbleOtherBorder: Color(0xFF262C38),
-    readTickOnMe: Ledger.brand200,
+  static const darkTheme = AppColors(
+    background: Color(0xFF0F0F14),
+    foreground: Color(0xFFF1F1F5),
+    card: Color(0xFF18171F),
+    popover: Color(0xFF1A1A21),
+    primary: Color(0xFF867CFF),
+    primaryForeground: Color(0xFF0C0C16),
+    secondary: Color(0xFF23232D),
+    secondaryForeground: Color(0xFFEAEAF2),
+    muted: Color(0xFF212129),
+    mutedForeground: Color(0xFF9D9DAB),
+    accent: Color(0xFF28293F),
+    accentForeground: Color(0xFFE0E2FF),
+    destructive: Color(0xFFF75C61),
+    success: Color(0xFF43C07A),
+    warning: Color(0xFFF5AE39),
+    online: Color(0xFF4BCB71),
+    border: Color(0x17FFFFFF),
+    input: Color(0x24FFFFFF),
+    ring: Color(0xFF8680F5),
+    chat: Color(0xFF0B0B0F),
+    bubbleOut: Color(0xFF5A4EBF),
+    bubbleOutForeground: Color(0xFFFCFCFC),
+    bubbleIn: Color(0xFF1E1E27),
+    bubbleInForeground: Color(0xFFF1F1F5),
+    dark: true,
   );
 
   static AppColors of(BuildContext context) => Theme.of(context).extension<AppColors>()!;
 
   @override
-  AppColors copyWith({
-    Color? success,
-    Color? successSoft,
-    Color? successText,
-    Color? warningSoft,
-    Color? warningText,
-    Color? bubbleOther,
-    Color? bubbleOtherBorder,
-    Color? readTickOnMe,
-  }) => AppColors(
-    success: success ?? this.success,
-    successSoft: successSoft ?? this.successSoft,
-    successText: successText ?? this.successText,
-    warningSoft: warningSoft ?? this.warningSoft,
-    warningText: warningText ?? this.warningText,
-    bubbleOther: bubbleOther ?? this.bubbleOther,
-    bubbleOtherBorder: bubbleOtherBorder ?? this.bubbleOtherBorder,
-    readTickOnMe: readTickOnMe ?? this.readTickOnMe,
-  );
+  AppColors copyWith() => this;
 
   @override
   AppColors lerp(AppColors? other, double t) {
     if (other == null) return this;
+    Color l(Color a, Color b) => Color.lerp(a, b, t)!;
     return AppColors(
-      success: Color.lerp(success, other.success, t)!,
-      successSoft: Color.lerp(successSoft, other.successSoft, t)!,
-      successText: Color.lerp(successText, other.successText, t)!,
-      warningSoft: Color.lerp(warningSoft, other.warningSoft, t)!,
-      warningText: Color.lerp(warningText, other.warningText, t)!,
-      bubbleOther: Color.lerp(bubbleOther, other.bubbleOther, t)!,
-      bubbleOtherBorder: Color.lerp(bubbleOtherBorder, other.bubbleOtherBorder, t)!,
-      readTickOnMe: Color.lerp(readTickOnMe, other.readTickOnMe, t)!,
+      background: l(background, other.background),
+      foreground: l(foreground, other.foreground),
+      card: l(card, other.card),
+      popover: l(popover, other.popover),
+      primary: l(primary, other.primary),
+      primaryForeground: l(primaryForeground, other.primaryForeground),
+      secondary: l(secondary, other.secondary),
+      secondaryForeground: l(secondaryForeground, other.secondaryForeground),
+      muted: l(muted, other.muted),
+      mutedForeground: l(mutedForeground, other.mutedForeground),
+      accent: l(accent, other.accent),
+      accentForeground: l(accentForeground, other.accentForeground),
+      destructive: l(destructive, other.destructive),
+      success: l(success, other.success),
+      warning: l(warning, other.warning),
+      online: l(online, other.online),
+      border: l(border, other.border),
+      input: l(input, other.input),
+      ring: l(ring, other.ring),
+      chat: l(chat, other.chat),
+      bubbleOut: l(bubbleOut, other.bubbleOut),
+      bubbleOutForeground: l(bubbleOutForeground, other.bubbleOutForeground),
+      bubbleIn: l(bubbleIn, other.bubbleIn),
+      bubbleInForeground: l(bubbleInForeground, other.bubbleInForeground),
+      dark: t < 0.5 ? dark : other.dark,
     );
   }
 }
 
-const _lightScheme = ColorScheme(
-  brightness: Brightness.light,
-  primary: Ledger.brand600,
-  onPrimary: Colors.white,
-  primaryContainer: Ledger.brand50,
-  onPrimaryContainer: Ledger.brand700,
-  secondary: Ledger.ink600,
-  onSecondary: Colors.white,
-  secondaryContainer: Ledger.ink100,
-  onSecondaryContainer: Ledger.ink700,
-  tertiary: Ledger.success600,
-  onTertiary: Colors.white,
-  error: Ledger.danger600,
-  onError: Colors.white,
-  errorContainer: Ledger.danger50,
-  onErrorContainer: Ledger.danger700,
-  surface: Colors.white,
-  onSurface: Ledger.ink900,
-  onSurfaceVariant: Ledger.ink500,
-  surfaceContainerLowest: Colors.white,
-  surfaceContainerLow: Ledger.ink50,
-  surfaceContainer: Ledger.canvas,
-  surfaceContainerHigh: Ledger.ink100,
-  surfaceContainerHighest: Ledger.ink200,
-  outline: Ledger.ink300,
-  outlineVariant: Ledger.ink200,
-  shadow: Ledger.ink900,
-  scrim: Ledger.ink900,
-  inverseSurface: Ledger.ink900,
-  onInverseSurface: Colors.white,
-  inversePrimary: Ledger.brand200,
-  surfaceTint: Colors.transparent,
-);
+/// Fixed colours for the always-dark call screen.
+abstract final class CallColors {
+  static const background = Color(0xFF0F0F14);
+  static const surface = Color(0xFF23232D);
+  static const raised = Color(0xFF2E2E3A);
+  static const text = Color(0xFFF1F1F5);
+  static const muted = Color(0xFF9D9DAB);
+  static const subtle = Color(0xFF686774);
+  static const danger = Color(0xFFDF202E);
+  static const success = Color(0xFF009956);
+  static const primary = Color(0xFF867CFF);
+  static const primaryDeep = Color(0xFF5A4EBF);
+  static const soft = Color(0xFFC9C9D3);
+}
 
-const _darkScheme = ColorScheme(
-  brightness: Brightness.dark,
-  primary: Ledger.brand500,
-  onPrimary: Colors.white,
-  primaryContainer: Color(0x293B6CF0),
-  onPrimaryContainer: Ledger.brand200,
-  secondary: Color(0xFFCECFD2),
-  onSecondary: Ledger.ink900,
-  secondaryContainer: Color(0xFF1F2531),
-  onSecondaryContainer: Color(0xFFCECFD2),
-  tertiary: Color(0xFF17B26A),
-  onTertiary: Colors.white,
-  error: Color(0xFFF04438),
-  onError: Colors.white,
-  errorContainer: Color(0x24F04438),
-  onErrorContainer: Color(0xFFFDA29B),
-  surface: Color(0xFF161B26),
-  onSurface: Color(0xFFF5F5F6),
-  onSurfaceVariant: Color(0xFF94969C),
-  surfaceContainerLowest: Color(0xFF0C111D),
-  surfaceContainerLow: Color(0xFF1B212C),
-  surfaceContainer: Color(0xFF0C111D),
-  surfaceContainerHigh: Color(0xFF1F2531),
-  surfaceContainerHighest: Color(0xFF2A303C),
-  outline: Color(0xFF333A47),
-  outlineVariant: Color(0xFF262C38),
-  shadow: Colors.black,
-  scrim: Colors.black,
-  inverseSurface: Color(0xFF333A47),
-  onInverseSurface: Colors.white,
-  inversePrimary: Ledger.brand600,
-  surfaceTint: Colors.transparent,
-);
+/// Radii of the web's `--radius: 0.75rem` scale.
+abstract final class Radii {
+  static const sm = 7.2;
+  static const md = 9.6;
+  static const lg = 12.0;
+  static const xl = 16.8;
+  static const xxl = 21.6;
+}
 
-const _font = 'IBM Plex Sans';
+/// oklch → sRGB, for colours the web computes from a hue (avatars, sender names).
+Color oklch(double l, double c, double hueDeg) {
+  final h = hueDeg * math.pi / 180;
+  final a = c * math.cos(h), b = c * math.sin(h);
+  final l1 = math.pow(l + 0.3963377774 * a + 0.2158037573 * b, 3).toDouble();
+  final m1 = math.pow(l - 0.1055613458 * a - 0.0638541728 * b, 3).toDouble();
+  final s1 = math.pow(l - 0.0894841775 * a - 1.291485548 * b, 3).toDouble();
+  int g(double x) {
+    x = x.clamp(0.0, 1.0);
+    return (255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * math.pow(x, 1 / 2.4) - 0.055)).round();
+  }
+
+  return Color.fromARGB(
+    255,
+    g(4.0767416621 * l1 - 3.3077115913 * m1 + 0.2309699292 * s1),
+    g(-1.2684380046 * l1 + 2.6097574011 * m1 - 0.3413193965 * s1),
+    g(-0.0041960863 * l1 - 0.7034186147 * m1 + 1.707614701 * s1),
+  );
+}
+
+/// Same hue as the web's `hueFor(seed)`: 12 steps of 30°.
+int hueFor(String seed) {
+  var h = 0;
+  for (final c in seed.codeUnits) {
+    h = (h * 31 + c) & 0xffffffff;
+  }
+  return (h % 12) * 30 + 10;
+}
+
+const _font = 'Geist';
 const _fontFallback = ['Noto Sans Arabic'];
 
-/// Type scale: H1 24/32 · H2 20/28 · H3 16/24 semibold, body 14/20, label 13/18, caption 12/16.
-TextTheme _textTheme(ColorScheme s) {
-  // The family is set on every style: component themes take these styles directly,
-  // bypassing ThemeData.fontFamily.
-  TextStyle st(double size, double line, FontWeight w, [Color? c]) => TextStyle(
+TextTheme _textTheme(AppColors c) {
+  // The family is set on every style: component themes take these styles directly.
+  TextStyle st(double size, double line, FontWeight w, [Color? color, double spacing = 0]) => TextStyle(
         fontFamily: _font,
         fontFamilyFallback: _fontFallback,
         fontSize: size,
         height: line / size,
         fontWeight: w,
-        color: c ?? s.onSurface,
-        letterSpacing: 0,
+        color: color ?? c.foreground,
+        letterSpacing: spacing,
       );
-  const r = FontWeight.w400, sb = FontWeight.w600;
+  const r = FontWeight.w400, md = FontWeight.w500, sb = FontWeight.w600;
   return TextTheme(
-    displaySmall: st(28, 36, sb),
-    headlineLarge: st(28, 36, sb),
-    headlineMedium: st(24, 32, sb),
-    headlineSmall: st(24, 32, sb),
-    titleLarge: st(20, 28, sb),
+    displaySmall: st(30, 36, sb, null, -0.6),
+    headlineLarge: st(28, 34, sb, null, -0.5),
+    headlineMedium: st(24, 30, sb, null, -0.4),
+    headlineSmall: st(22, 28, sb, null, -0.3),
+    titleLarge: st(18, 26, sb, null, -0.2),
     titleMedium: st(16, 24, sb),
     titleSmall: st(14, 20, sb),
     bodyLarge: st(15, 22, r),
     bodyMedium: st(14, 20, r),
-    bodySmall: st(12, 16, r, s.onSurfaceVariant),
-    labelLarge: st(14, 20, sb),
-    labelMedium: st(13, 18, sb),
-    labelSmall: st(12, 16, sb),
+    bodySmall: st(12.5, 16, r, c.mutedForeground),
+    labelLarge: st(14, 20, md),
+    labelMedium: st(13, 18, md),
+    labelSmall: st(11.5, 16, md),
   );
 }
 
 ThemeData buildTheme(Brightness brightness) {
   final light = brightness == Brightness.light;
-  final s = light ? _lightScheme : _darkScheme;
-  final text = _textTheme(s);
-  final r8 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
-  final label = WidgetStatePropertyAll(text.labelLarge);
-  OutlineInputBorder field(Color c, [double w = 1]) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: BorderSide(color: c, width: w),
+  final c = light ? AppColors.light : AppColors.darkTheme;
+  final s = ColorScheme(
+    brightness: brightness,
+    primary: c.primary,
+    onPrimary: c.primaryForeground,
+    primaryContainer: c.accent,
+    onPrimaryContainer: c.accentForeground,
+    secondary: c.secondaryForeground,
+    onSecondary: c.secondary,
+    secondaryContainer: c.secondary,
+    onSecondaryContainer: c.secondaryForeground,
+    tertiary: c.success,
+    onTertiary: Colors.white,
+    error: c.destructive,
+    onError: Colors.white,
+    errorContainer: c.destructiveSoft,
+    onErrorContainer: c.destructive,
+    surface: c.card,
+    onSurface: c.foreground,
+    onSurfaceVariant: c.mutedForeground,
+    surfaceContainerLowest: c.card,
+    surfaceContainerLow: c.muted,
+    surfaceContainer: c.background,
+    surfaceContainerHigh: c.secondary,
+    surfaceContainerHighest: c.muted,
+    outline: c.input,
+    outlineVariant: c.border,
+    shadow: Colors.black,
+    scrim: Colors.black,
+    inverseSurface: c.foreground,
+    onInverseSurface: c.background,
+    inversePrimary: c.accent,
+    surfaceTint: Colors.transparent,
   );
+  final text = _textTheme(c);
+  final rMd = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md));
+  final rLg = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.lg));
+  final label = WidgetStatePropertyAll(text.labelLarge);
+  OutlineInputBorder field(Color color, [double w = 1]) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.md),
+        borderSide: BorderSide(color: color, width: w),
+      );
 
   return ThemeData(
     useMaterial3: true,
@@ -243,173 +297,251 @@ ThemeData buildTheme(Brightness brightness) {
     fontFamily: _font,
     fontFamilyFallback: _fontFallback,
     textTheme: text,
-    scaffoldBackgroundColor: light ? Ledger.canvas : const Color(0xFF0C111D),
-    dividerColor: s.outlineVariant,
-    hintColor: light ? Ledger.ink400 : const Color(0xFF6C727E),
-    extensions: [light ? AppColors.light : AppColors.dark],
+    scaffoldBackgroundColor: c.background,
+    canvasColor: c.background,
+    dividerColor: c.border,
+    hintColor: c.mutedForeground,
+    splashFactory: InkSparkle.splashFactory,
+    extensions: [c],
     appBarTheme: AppBarTheme(
-      backgroundColor: s.surface,
-      foregroundColor: s.onSurface,
+      backgroundColor: c.background,
+      foregroundColor: c.foreground,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      shape: Border(bottom: BorderSide(color: s.outlineVariant)),
+      shape: Border(bottom: BorderSide(color: c.border)),
       titleTextStyle: text.titleMedium,
-      iconTheme: IconThemeData(color: s.onSurface),
-      actionsIconTheme: IconThemeData(color: s.secondary),
+      iconTheme: IconThemeData(color: c.foreground, size: 22),
+      actionsIconTheme: IconThemeData(color: c.mutedForeground, size: 22),
     ),
+    // shadcn Tabs: a muted track with the active tab raised on it.
     tabBarTheme: TabBarThemeData(
-      labelColor: s.primary,
-      unselectedLabelColor: s.onSurfaceVariant,
+      labelColor: c.foreground,
+      unselectedLabelColor: c.mutedForeground,
       labelStyle: text.labelLarge,
       unselectedLabelStyle: text.labelLarge,
-      indicatorColor: s.primary,
-      indicatorSize: TabBarIndicatorSize.label,
-      dividerColor: s.outlineVariant,
+      indicatorSize: TabBarIndicatorSize.tab,
+      dividerHeight: 0,
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      splashFactory: NoSplash.splashFactory,
+      indicator: BoxDecoration(
+        color: light ? c.card : c.input,
+        borderRadius: BorderRadius.circular(Radii.md),
+        boxShadow: light ? const [BoxShadow(color: Color(0x14000000), blurRadius: 3, offset: Offset(0, 1))] : null,
+      ),
     ),
-    // Buttons: 40 px, radius 8, 14/600 (D00 "Buttons").
+    // shadcn Button: h-10, radius md, 14/500.
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: s.primary,
-        foregroundColor: s.onPrimary,
-        minimumSize: const Size(64, 40),
+        backgroundColor: c.primary,
+        foregroundColor: c.primaryForeground,
+        disabledBackgroundColor: c.primary.withValues(alpha: 0.5),
+        disabledForegroundColor: c.primaryForeground.withValues(alpha: 0.8),
+        minimumSize: const Size(64, 42),
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        shape: r8,
+        shape: rMd,
         elevation: 0,
       ).copyWith(textStyle: label),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: s.primary,
-        foregroundColor: s.onPrimary,
-        minimumSize: const Size(64, 40),
+        backgroundColor: c.secondary,
+        foregroundColor: c.secondaryForeground,
+        minimumSize: const Size(64, 42),
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        shape: r8,
+        shape: rMd,
         elevation: 0,
       ).copyWith(textStyle: label),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        backgroundColor: s.surface,
-        foregroundColor: light ? Ledger.ink700 : s.onSurface,
-        minimumSize: const Size(64, 40),
+        backgroundColor: light ? c.card : c.input.withValues(alpha: 0.06),
+        foregroundColor: c.foreground,
+        minimumSize: const Size(64, 42),
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        shape: r8,
-        side: BorderSide(color: s.outline),
+        shape: rMd,
+        side: BorderSide(color: c.input),
       ).copyWith(textStyle: label),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: s.primary,
+        foregroundColor: c.primary,
         minimumSize: const Size(48, 40),
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        shape: r8,
+        shape: rMd,
       ).copyWith(textStyle: label),
     ),
-    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: r8)),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: s.primary,
-      foregroundColor: s.onPrimary,
-      elevation: 2,
-      focusElevation: 2,
-      hoverElevation: 3,
-      highlightElevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(
+        shape: const CircleBorder(),
+        foregroundColor: c.mutedForeground,
+        disabledForegroundColor: c.mutedForeground.withValues(alpha: 0.4),
+      ),
     ),
-    // Inputs: 40 px, ink-300 border, brand-500 focus (D00 "Inputs").
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: c.primary,
+      foregroundColor: c.primaryForeground,
+      elevation: 3,
+      focusElevation: 3,
+      hoverElevation: 4,
+      highlightElevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.xl)),
+    ),
+    // shadcn Input: h-10, input border, ring on focus.
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: s.surface,
+      fillColor: light ? c.card : c.input.withValues(alpha: 0.1),
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      hintStyle: text.bodyMedium?.copyWith(color: light ? Ledger.ink400 : const Color(0xFF6C727E)),
-      labelStyle: text.bodyMedium?.copyWith(color: s.onSurfaceVariant),
-      floatingLabelStyle: text.labelMedium?.copyWith(color: s.primary),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      hintStyle: text.bodyMedium?.copyWith(color: c.mutedForeground),
+      labelStyle: text.bodyMedium?.copyWith(color: c.mutedForeground),
+      floatingLabelStyle: text.labelMedium?.copyWith(color: c.primary),
       helperStyle: text.bodySmall,
-      errorStyle: text.bodySmall?.copyWith(color: s.error),
-      prefixIconColor: light ? Ledger.ink400 : const Color(0xFF85888E),
-      suffixIconColor: light ? Ledger.ink400 : const Color(0xFF85888E),
-      border: field(s.outline),
-      enabledBorder: field(s.outline),
-      disabledBorder: field(s.outlineVariant),
-      focusedBorder: field(Ledger.brand500, 1.5),
-      errorBorder: field(s.error),
-      focusedErrorBorder: field(s.error, 1.5),
+      errorStyle: text.bodySmall?.copyWith(color: c.destructive),
+      prefixIconColor: c.mutedForeground,
+      suffixIconColor: c.mutedForeground,
+      border: field(c.input),
+      enabledBorder: field(c.input),
+      disabledBorder: field(c.border),
+      focusedBorder: field(c.ring, 1.5),
+      errorBorder: field(c.destructive),
+      focusedErrorBorder: field(c.destructive, 1.5),
     ),
-    // Cards: flat, ink-200 border, radius 12.
+    // shadcn Card: border, radius xl, a faint shadow in light mode.
     cardTheme: CardThemeData(
-      color: s.surface,
+      color: c.card,
       elevation: 0,
+      margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: s.outlineVariant),
+        borderRadius: BorderRadius.circular(Radii.xl),
+        side: BorderSide(color: c.border),
       ),
     ),
-    // Dialogs: radius 16, title 20/600, body ink-500 (G08).
     dialogTheme: DialogThemeData(
-      backgroundColor: s.surface,
+      backgroundColor: c.popover,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.xl),
+        side: BorderSide(color: c.border),
+      ),
       titleTextStyle: text.titleLarge,
-      contentTextStyle: text.bodyMedium?.copyWith(color: s.onSurfaceVariant),
+      contentTextStyle: text.bodyMedium?.copyWith(color: c.mutedForeground),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: s.surface,
+      backgroundColor: c.popover,
       surfaceTintColor: Colors.transparent,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+      modalBarrierColor: Colors.black.withValues(alpha: light ? 0.3 : 0.55),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.xxl))),
       showDragHandle: true,
-      dragHandleColor: s.outline,
+      dragHandleColor: c.input,
+      dragHandleSize: const Size(36, 4),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: s.surface,
+      color: c.popover,
       surfaceTintColor: Colors.transparent,
-      elevation: 4,
+      elevation: 6,
+      shadowColor: Colors.black.withValues(alpha: 0.2),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: s.outlineVariant),
+        borderRadius: BorderRadius.circular(Radii.lg),
+        side: BorderSide(color: c.border),
       ),
       textStyle: text.bodyMedium,
+      labelTextStyle: WidgetStatePropertyAll(text.bodyMedium),
     ),
-    // Toasts: ink-900, 13/600 white, radius 8 (G07).
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(c.popover),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radii.lg),
+          side: BorderSide(color: c.border),
+        )),
+      ),
+    ),
+    // sonner-style toast: popover card, foreground text.
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: light ? Ledger.ink900 : const Color(0xFF333A47),
-      contentTextStyle: text.labelMedium?.copyWith(color: Colors.white),
-      actionTextColor: Ledger.brand200,
-      closeIconColor: Ledger.ink400,
+      backgroundColor: light ? c.foreground : c.popover,
+      contentTextStyle: text.labelMedium?.copyWith(color: light ? c.background : c.foreground),
+      actionTextColor: c.primary,
+      closeIconColor: c.mutedForeground,
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      elevation: 4,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.lg),
+        side: light ? BorderSide.none : BorderSide(color: c.border),
+      ),
     ),
-    dividerTheme: DividerThemeData(color: s.outlineVariant, thickness: 1, space: 1),
+    dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
     listTileTheme: ListTileThemeData(
-      iconColor: s.secondary,
-      titleTextStyle: text.bodyLarge,
-      subtitleTextStyle: text.bodyMedium?.copyWith(fontSize: 13, color: s.onSurfaceVariant),
-      shape: r8,
+      iconColor: c.mutedForeground,
+      titleTextStyle: text.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+      subtitleTextStyle: text.bodyMedium?.copyWith(fontSize: 13, color: c.mutedForeground),
+      shape: rLg,
+      minLeadingWidth: 24,
     ),
     badgeTheme: BadgeThemeData(
-      backgroundColor: s.primary,
-      textColor: s.onPrimary,
-      textStyle: text.labelSmall,
+      backgroundColor: c.primary,
+      textColor: c.primaryForeground,
+      textStyle: text.labelSmall?.copyWith(fontWeight: FontWeight.w600),
       padding: const EdgeInsets.symmetric(horizontal: 6),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: s.surface,
-      selectedColor: s.primaryContainer,
-      labelStyle: text.labelMedium?.copyWith(color: s.secondary),
-      secondaryLabelStyle: text.labelMedium?.copyWith(color: s.onPrimaryContainer),
-      side: BorderSide(color: s.outline),
-      shape: r8,
+      backgroundColor: c.card,
+      selectedColor: c.accent,
+      labelStyle: text.labelMedium?.copyWith(color: c.foreground),
+      secondaryLabelStyle: text.labelMedium?.copyWith(color: c.accentForeground),
+      side: BorderSide(color: c.border),
+      shape: const StadiumBorder(),
       showCheckmark: false,
     ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        backgroundColor: c.muted,
+        foregroundColor: c.mutedForeground,
+        selectedBackgroundColor: light ? c.card : c.input,
+        selectedForegroundColor: c.foreground,
+        side: BorderSide(color: c.border),
+        shape: rMd,
+        textStyle: text.labelMedium,
+      ),
+    ),
     checkboxTheme: CheckboxThemeData(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-      side: BorderSide(color: s.outline),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      side: BorderSide(color: c.input, width: 1.5),
+      fillColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? c.primary : Colors.transparent),
+      checkColor: WidgetStatePropertyAll(c.primaryForeground),
+    ),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? c.primary : c.input),
     ),
     switchTheme: SwitchThemeData(
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
-      thumbColor: const WidgetStatePropertyAll(Colors.white),
-      trackColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? s.primary : s.surfaceContainerHighest),
+      thumbColor: WidgetStatePropertyAll(light ? Colors.white : c.foreground),
+      trackColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? c.primary : c.input),
     ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: s.primary, linearTrackColor: s.surfaceContainerHighest),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: c.primary,
+      linearTrackColor: c.primary.withValues(alpha: 0.15),
+      circularTrackColor: Colors.transparent,
+      linearMinHeight: 4,
+      borderRadius: BorderRadius.circular(4),
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(color: c.foreground, borderRadius: BorderRadius.circular(Radii.md)),
+      textStyle: text.labelSmall?.copyWith(color: c.background),
+    ),
+  );
+}
+
+/// A filled round icon button (send, primary actions). The theme's icon buttons are muted ghosts.
+ButtonStyle filledIconStyle(BuildContext context, {double size = 40}) {
+  final c = AppColors.of(context);
+  return IconButton.styleFrom(
+    backgroundColor: c.primary,
+    foregroundColor: c.primaryForeground,
+    disabledBackgroundColor: c.primary.withValues(alpha: 0.4),
+    disabledForegroundColor: c.primaryForeground.withValues(alpha: 0.8),
+    fixedSize: Size(size, size),
+    minimumSize: Size(size, size),
   );
 }
