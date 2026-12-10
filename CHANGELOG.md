@@ -4,7 +4,7 @@ All notable changes to Messenger are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - 2026-12-10
+## [1.0.0] - 2026-12-10
 
 First version of Messenger, a multi-tenant chat, voice and video system for
 organizations. It replaces the earlier Electron/Express prototype, which is
@@ -118,4 +118,4 @@ removed (it remains in git history before commit `16d3b61`).
 - Since the redesign, the browser test suites have not been run against the new
   web UI, and the mobile app has not been built for iOS.
 
-[0.1.0]: https://github.com/mahmoudkarsha/messenger/releases/tag/v0.1.0
+[1.0.0]: https://github.com/mahmoudkarsha/messenger/releases/tag/v1.0.0

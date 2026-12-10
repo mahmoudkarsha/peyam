@@ -6086,7 +6086,7 @@
   "info": {
     "title": "Messenger API",
     "description": "REST API of Messenger. Authentication endpoints live under /api/auth (Better Auth). Web clients use session cookies; mobile clients send `Authorization: Bearer <token>`.",
-    "version": "1.0",
+    "version": "1.0.0",
     "contact": {}
   },
   "tags": [],
