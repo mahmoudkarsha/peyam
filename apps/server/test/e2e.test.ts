@@ -15,6 +15,7 @@ import {
   inviteAndRegister,
   REPLICAS,
   type ChatClientSocket,
+  bearerSocket,
   emitAck,
   latestLinkFor,
   mobileRequest,
@@ -272,6 +273,24 @@ describe('Messenger e2e', () => {
     const active = await mobileRequest(`${BASE}/api/auth/organization/set-active`, 'POST', auth, { organizationId: orgA.orgId });
     expect(active.status, JSON.stringify(active.json)).toBe(200);
     expect((await mobileRequest(`${BASE}/api/push/devices`, 'DELETE', auth, { token: 'fcm-token-1234567890' })).status).toBe(204);
+  });
+
+  it('accepts socket events from mobile clients (bearer token in the handshake auth)', async () => {
+    // Regression: Better Auth's global guard only reads handshake headers, so it used to answer
+    // every event from a bearer-token socket with `exception: UNAUTHORIZED` and no ack.
+    const signIn = await mobileRequest(`${BASE}/api/auth/sign-in/email`, 'POST', {}, { email: m1.email, password: PW });
+    const token = signIn.headers['set-auth-token'] as string;
+    const sock = await bearerSocket(BASE, token);
+    sockets.push(sock);
+    const conv = (await orgA.owner.post('/api/conversations/direct', { userId: m1.userId })).data;
+    const ack = await emitAck(sock, 'message:send', {
+      uid: crypto.randomUUID(),
+      conversationId: conv.id,
+      type: 'text',
+      text: 'from mobile',
+    });
+    expect(ack.ok, JSON.stringify(ack)).toBe(true);
+    expect(ack.message.senderId).toBe(m1.userId);
   });
 
   it('exports org data as NDJSON for owners only', async () => {

@@ -96,6 +96,21 @@ export class Client {
   }
 }
 
+/** A mobile-style socket: bearer token in the Socket.IO `auth`, no cookie and no Origin. */
+export function bearerSocket(base: string, token: string): Promise<ChatClientSocket> {
+  return new Promise((resolve, reject) => {
+    const s: ChatClientSocket = io(base, {
+      path: '/socket.io',
+      transports: ['websocket'],
+      auth: { token, callProtocol: 2 },
+      reconnection: false,
+      forceNew: true,
+    });
+    s.once('connect', () => resolve(s));
+    s.once('connect_error', (e) => reject(e));
+  });
+}
+
 export function waitFor<E extends keyof ServerToClientEvents>(
   s: ChatClientSocket,
   event: E,

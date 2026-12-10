@@ -9,7 +9,7 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
-import { AuthService } from '@thallesp/nestjs-better-auth';
+import { AllowAnonymous, AuthService } from '@thallesp/nestjs-better-auth';
 import type { Server, Socket } from 'socket.io';
 import type { z } from 'zod';
 import {
@@ -60,7 +60,13 @@ type Result<T = unknown> = { ok: true; data?: T } | { ok: false; error: string; 
  * Realtime entry point. Authenticates the handshake once (cookie for web, bearer token
  * for mobile), then joins tenant-scoped rooms. Membership checks for hot events use the
  * socket's rooms (no DB round trip).
+ *
+ * `@AllowAnonymous()` exempts the events from Better Auth's global HTTP guard: that guard only
+ * reads the handshake headers, so it rejected every event from mobile clients (bearer token in
+ * `auth`). Sockets are already authenticated by the handshake middleware in `afterInit`, and
+ * revoked sessions are disconnected by the session hooks.
  */
+@AllowAnonymous()
 @WebSocketGateway()
 export class ChatGateway
   implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect, OnApplicationShutdown

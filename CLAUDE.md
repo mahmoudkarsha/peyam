@@ -48,6 +48,7 @@ On this Windows machine, `docker compose up` sometimes hangs at "Starting". Runn
    - Writes are idempotent: messages are unique on `(orgId, uid)`.
 3. **Auth** is Better Auth (`src/auth/auth.factory.ts`) with the `organization`, `admin` and `bearer` plugins, mounted at `/api/auth` via `@thallesp/nestjs-better-auth`.
    - Its global guard protects every route; mark public routes `@AllowAnonymous()`.
+   - `ChatGateway` is `@AllowAnonymous()` on purpose: the guard reads only handshake headers, so it would reject every event from mobile (bearer token in the Socket.IO `auth`). Sockets are authenticated once by the handshake middleware in `afterInit`.
    - Sign-up is disabled. New users exist only via platform-created orgs (`POST /api/platform/orgs`) or invitation links (`/api/invitations/:token/*`, random tokens, hashed in Mongo).
    - Session hooks live in `auth.hooks.ts` (`@DatabaseHook` provider): default active org, the per-org single-device policy, and socket disconnect on revoke.
    - Better Auth collections (`user`, `session`, `member`, `organization`, `invitation`, …) store ids as ObjectId. Read them via `AuthDbService` (use `oid()`), and write them through `auth.api` / `$context.internalAdapter`.
