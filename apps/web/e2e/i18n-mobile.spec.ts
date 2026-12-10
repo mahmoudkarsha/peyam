@@ -11,15 +11,15 @@ test('Arabic RTL on a phone and Kurmanji on desktop', async ({ browser }) => {
   const p = await phone.newPage();
   await signIn(p, seed.memberEmail, PW);
   await expect(p.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(p.locator('.tab').first()).toHaveText('المحادثات');
+  await expect(p.locator('[data-testid="tab-chats"]')).toHaveText('المحادثات');
   await p.screenshot({ path: 'test-results/ar-mobile-list.png' });
   await p.goto(`/c/${conv.data.id}`);
-  await expect(p.locator('.composer textarea')).toBeVisible();
+  await expect(p.locator('[data-testid="composer"] textarea')).toBeVisible();
   // On phones the list is hidden while a conversation is open.
-  await expect(p.locator('.sidebar')).toBeHidden();
-  await p.locator('.composer textarea').fill('مرحبا');
-  await p.locator('.composer textarea').press('Enter');
-  await expect(p.locator('.msg-row.me .text').last()).toHaveText('مرحبا');
+  await expect(p.locator('[data-testid="sidebar"]')).toBeHidden();
+  await p.locator('[data-testid="composer"] textarea').fill('مرحبا');
+  await p.locator('[data-testid="composer"] textarea').press('Enter');
+  await expect(p.locator('[data-testid="message"][data-me] [data-testid="message-text"]').last()).toHaveText('مرحبا');
   await p.screenshot({ path: 'test-results/ar-mobile-chat.png' });
   await phone.close();
 
@@ -30,8 +30,8 @@ test('Arabic RTL on a phone and Kurmanji on desktop', async ({ browser }) => {
   await signIn(d, seed.ownerEmail, PW);
   await expect(d.locator('html')).toHaveAttribute('dir', 'ltr');
   await d.goto(`/c/${conv.data.id}`);
-  await expect(d.locator('.msg-row:not(.me) .text').last()).toHaveText('مرحبا');
-  await expect(d.locator('.chat-header .name')).toHaveText('Mira Member');
+  await expect(d.locator('[data-testid="message"]:not([data-me]) [data-testid="message-text"]').last()).toHaveText('مرحبا');
+  await expect(d.locator('[data-testid="chat-title"]')).toHaveText('Mira Member');
   await d.screenshot({ path: 'test-results/ku-desktop-chat.png' });
   await desk.close();
 });

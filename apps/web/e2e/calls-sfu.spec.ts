@@ -27,7 +27,7 @@ const UNAVAILABLE = /not available on this server|did not respond in time/i;
 async function callOrError(page: Page, ui: string): Promise<string | null> {
   const callUi = page.locator(ui);
   const prejoin = page.locator('[data-action="prejoin-continue"]');
-  const error = page.locator('.toast.error');
+  const error = page.locator('[data-sonner-toast][data-type="error"]');
   await expect(callUi.or(prejoin).or(error).first()).toBeVisible({ timeout: 20_000 });
   if (await error.isVisible()) return (await error.first().textContent()) ?? 'error';
   if (await prejoin.isVisible()) await prejoin.click();
@@ -37,7 +37,7 @@ async function callOrError(page: Page, ui: string): Promise<string | null> {
 
 /** Answers a ring or uses the "Join" banner, whichever shows up first. */
 async function answer(page: Page) {
-  const btn = page.locator('.call-btn.accept').or(page.locator('[data-action="join-call"]'));
+  const btn = page.locator('[data-testid="call-accept"]').or(page.locator('[data-action="join-call"]'));
   await expect(btn.first()).toBeVisible({ timeout: 20_000 });
   await btn.first().click();
   const prejoin = page.locator('[data-action="prejoin-continue"]');
@@ -70,55 +70,55 @@ test('group call with three browsers: grid, mute, screen share, remove, end for 
   await signIn(other.page, third.email, PW);
   for (const p of [owner.page, member.page, other.page]) {
     await p.goto(`/c/${group.id}`);
-    await expect(p.locator('.chat-header')).toBeVisible();
+    await expect(p.locator('[data-testid="chat-header"]')).toBeVisible();
   }
 
   // Group call buttons exist in groups (allowGroupCalls is on by default).
-  await owner.page.locator('.chat-header [data-call="video"]').click();
-  const refused = await callOrError(owner.page, '.group-call');
+  await owner.page.locator('[data-testid="chat-header"] [data-call="video"]').click();
+  const refused = await callOrError(owner.page, '[data-testid="group-call"]');
   test.skip(refused !== null && UNAVAILABLE.test(refused), `SFU not deployed: ${refused}`);
   expect(refused).toBeNull();
 
   await answer(member.page);
   await answer(other.page);
   for (const p of [owner.page, member.page, other.page]) {
-    await expect(p.locator('.group-call .gc-tile')).toHaveCount(3, { timeout: 30_000 });
+    await expect(p.locator('[data-testid="group-call"] [data-testid="call-tile"]')).toHaveCount(3, { timeout: 30_000 });
   }
-  expect(await videoHasFrames(owner.page, `.gc-tile[data-user="${memberId}"] video`)).toBe(true);
+  expect(await videoHasFrames(owner.page, `[data-testid="call-tile"][data-user="${memberId}"] video`)).toBe(true);
   await owner.page.screenshot({ path: 'test-results/group-call-grid.png' });
 
   // Host mutes the member: the member's own mic control turns off.
   await owner.page.locator('[data-ctl="people"]').click();
-  await expect(owner.page.locator('.gc-people')).toBeVisible();
-  await owner.page.locator(`.gc-person[data-user="${memberId}"] [data-action="mute-audio"]`).click();
-  await expect(member.page.locator('.group-call [data-ctl="mic"]')).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
+  await expect(owner.page.locator('[data-testid="call-people"]')).toBeVisible();
+  await owner.page.locator(`[data-testid="call-participant"][data-user="${memberId}"] [data-action="mute-audio"]`).click();
+  await expect(member.page.locator('[data-testid="group-call"] [data-ctl="mic"]')).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
 
   // The third participant shares a screen; everyone else sees the stage.
-  await other.page.locator('.group-call [data-ctl="screen"]').click();
-  await expect(other.page.locator('.share-banner')).toBeVisible({ timeout: 15_000 });
-  await expect(owner.page.locator('.gc-stage video.gc-screen')).toBeVisible({ timeout: 20_000 });
-  await expect(member.page.locator('.gc-stage video.gc-screen')).toBeVisible({ timeout: 20_000 });
-  expect(await videoHasFrames(member.page, '.gc-stage video.gc-screen')).toBe(true);
+  await other.page.locator('[data-testid="group-call"] [data-ctl="screen"]').click();
+  await expect(other.page.locator('[data-testid="share-banner"]')).toBeVisible({ timeout: 15_000 });
+  await expect(owner.page.locator('[data-testid="gc-stage"] video.gc-screen')).toBeVisible({ timeout: 20_000 });
+  await expect(member.page.locator('[data-testid="gc-stage"] video.gc-screen')).toBeVisible({ timeout: 20_000 });
+  expect(await videoHasFrames(member.page, '[data-testid="gc-stage"] video.gc-screen')).toBe(true);
   await member.page.screenshot({ path: 'test-results/group-call-screen.png' });
 
   // Host stops that share.
-  await owner.page.locator(`.gc-person[data-user="${third.id}"] [data-action="stop-screen"]`).click();
-  await expect(owner.page.locator('.gc-stage video.gc-screen')).toBeHidden({ timeout: 15_000 });
+  await owner.page.locator(`[data-testid="call-participant"][data-user="${third.id}"] [data-action="stop-screen"]`).click();
+  await expect(owner.page.locator('[data-testid="gc-stage"] video.gc-screen')).toBeHidden({ timeout: 15_000 });
 
   // Host removes the third participant.
-  await owner.page.locator(`.gc-person[data-user="${third.id}"] [data-action="remove"]`).click();
-  await owner.page.locator('.modal .btn.danger').click();
-  await expect(other.page.locator('.group-call')).toBeHidden({ timeout: 15_000 });
-  await expect(owner.page.locator('.group-call .gc-tile')).toHaveCount(2, { timeout: 15_000 });
+  await owner.page.locator(`[data-testid="call-participant"][data-user="${third.id}"] [data-action="remove"]`).click();
+  await owner.page.locator('[data-testid="confirm-action"]').click();
+  await expect(other.page.locator('[data-testid="group-call"]')).toBeHidden({ timeout: 15_000 });
+  await expect(owner.page.locator('[data-testid="group-call"] [data-testid="call-tile"]')).toHaveCount(2, { timeout: 15_000 });
 
   // Host ends the call for everyone.
   await owner.page.locator('[data-action="end-all"]').click();
-  await owner.page.locator('.modal .btn.danger').click();
-  await expect(member.page.locator('.group-call')).toBeHidden({ timeout: 15_000 });
-  await expect(owner.page.locator('.group-call')).toBeHidden();
+  await owner.page.locator('[data-testid="confirm-action"]').click();
+  await expect(member.page.locator('[data-testid="group-call"]')).toBeHidden({ timeout: 15_000 });
+  await expect(owner.page.locator('[data-testid="group-call"]')).toBeHidden();
 
   // The call log entry appears in the conversation.
-  await expect(member.page.locator('.call-log').last()).toBeVisible({ timeout: 15_000 });
+  await expect(member.page.locator('[data-testid="call-log"]').last()).toBeVisible({ timeout: 15_000 });
 
   for (const s of [owner, member, other]) await s.ctx.close();
 });
@@ -130,8 +130,8 @@ test('no call buttons in channels', async ({ browser }) => {
   const owner = await newPage(browser);
   await signIn(owner.page, seed.ownerEmail, PW);
   await owner.page.goto(`/c/${res.data.id}`);
-  await expect(owner.page.locator('.chat-header')).toBeVisible();
-  await expect(owner.page.locator('.chat-header [data-call]')).toHaveCount(0);
+  await expect(owner.page.locator('[data-testid="chat-header"]')).toBeVisible();
+  await expect(owner.page.locator('[data-testid="chat-header"] [data-call]')).toHaveCount(0);
   await owner.ctx.close();
 });
 
@@ -147,16 +147,16 @@ test('P2P 1:1 call shares a screen through replaceTrack', async ({ browser }) =>
   await signIn(member.page, seed.memberEmail, PW);
   await owner.page.goto(`/c/${conv.data.id}`);
   await member.page.goto(`/c/${conv.data.id}`);
-  await expect(owner.page.locator('.chat-header')).toBeVisible();
-  await expect(member.page.locator('.chat-header')).toBeVisible();
+  await expect(owner.page.locator('[data-testid="chat-header"]')).toBeVisible();
+  await expect(member.page.locator('[data-testid="chat-header"]')).toBeVisible();
   await owner.page.waitForTimeout(500);
 
   // A voice call: the video transceiver is still negotiated, so sharing needs no new offer.
-  await owner.page.locator('.chat-header [data-call="voice"]').click();
-  await expect(member.page.locator('.call-btn.accept')).toBeVisible({ timeout: 20_000 });
-  await member.page.locator('.call-btn.accept').click();
-  await expect(owner.page.locator('.call-overlay[data-mode="p2p"]')).toBeVisible({ timeout: 20_000 });
-  const share = owner.page.locator('.call-overlay [data-ctl="screen"]');
+  await owner.page.locator('[data-testid="chat-header"] [data-call="voice"]').click();
+  await expect(member.page.locator('[data-testid="call-accept"]')).toBeVisible({ timeout: 20_000 });
+  await member.page.locator('[data-testid="call-accept"]').click();
+  await expect(owner.page.locator('[data-testid="call-overlay"][data-mode="p2p"]')).toBeVisible({ timeout: 20_000 });
+  const share = owner.page.locator('[data-testid="call-overlay"] [data-ctl="screen"]');
   await expect(share).toBeEnabled({ timeout: 20_000 });
 
   // Count SDP offers the owner sends from here on: there must be none.
@@ -171,17 +171,17 @@ test('P2P 1:1 call shares a screen through replaceTrack', async ({ browser }) =>
   });
 
   await share.click();
-  await expect(owner.page.locator('.share-banner')).toBeVisible({ timeout: 15_000 });
-  await expect(member.page.locator('.call-overlay video.remote.screen')).toBeVisible({ timeout: 20_000 });
-  expect(await videoHasFrames(member.page, '.call-overlay video.remote.screen')).toBe(true);
+  await expect(owner.page.locator('[data-testid="share-banner"]')).toBeVisible({ timeout: 15_000 });
+  await expect(member.page.locator('[data-testid="call-overlay"] video.remote.screen')).toBeVisible({ timeout: 20_000 });
+  expect(await videoHasFrames(member.page, '[data-testid="call-overlay"] video.remote.screen')).toBe(true);
   expect(await owner.page.evaluate(() => (window as unknown as { __offers: number }).__offers)).toBe(0);
   await member.page.screenshot({ path: 'test-results/p2p-screen.png' });
 
-  await owner.page.locator('.share-banner .btn').click();
-  await expect(member.page.locator('.call-overlay video.remote.screen')).toBeHidden({ timeout: 15_000 });
+  await owner.page.locator('[data-testid="share-banner"] button').click();
+  await expect(member.page.locator('[data-testid="call-overlay"] video.remote.screen')).toBeHidden({ timeout: 15_000 });
 
-  await owner.page.locator('.call-btn.hangup').click();
-  await expect(member.page.locator('.call-overlay')).toBeHidden({ timeout: 15_000 });
+  await owner.page.locator('[data-testid="call-hangup"]').click();
+  await expect(member.page.locator('[data-testid="call-overlay"]')).toBeHidden({ timeout: 15_000 });
   await owner.ctx.close();
   await member.ctx.close();
 });
@@ -195,7 +195,7 @@ test('recording notice: live modal, notice at sign-in, and a recorded 1:1 call',
 
   const member = await newPage(browser);
   await signIn(member.page, seed.memberEmail, PW);
-  await expect(member.page.locator('.sidebar')).toBeVisible();
+  await expect(member.page.locator('[data-testid="sidebar"]')).toBeVisible();
 
   // Only the owner may turn recording on; Egress must be deployed.
   const on = await seed.owner.req('PATCH', '/api/org/settings', { recordCalls: true });
@@ -204,19 +204,19 @@ test('recording notice: live modal, notice at sign-in, and a recorded 1:1 call',
   expect(on.status).toBe(200);
 
   // Online member: the notice arrives live and must be acknowledged.
-  await expect(member.page.locator('.recording-notice')).toBeVisible({ timeout: 15_000 });
+  await expect(member.page.locator('[data-testid="recording-notice"]')).toBeVisible({ timeout: 15_000 });
   await member.page.keyboard.press('Escape');
-  await expect(member.page.locator('.recording-notice')).toBeVisible(); // cannot be dismissed
+  await expect(member.page.locator('[data-testid="recording-notice"]')).toBeVisible(); // cannot be dismissed
   await member.page.locator('[data-action="ack-recording-notice"]').click();
-  await expect(member.page.locator('.recording-notice')).toBeHidden();
+  await expect(member.page.locator('[data-testid="recording-notice"]')).toBeHidden();
   await member.page.reload();
-  await expect(member.page.locator('.sidebar')).toBeVisible();
-  await expect(member.page.locator('.recording-notice')).toBeHidden();
+  await expect(member.page.locator('[data-testid="sidebar"]')).toBeVisible();
+  await expect(member.page.locator('[data-testid="recording-notice"]')).toBeHidden();
 
   // A member who was offline sees it at sign-in.
   const lateMember = await newPage(browser);
   await signIn(lateMember.page, late.email, PW);
-  await expect(lateMember.page.locator('.recording-notice')).toBeVisible({ timeout: 15_000 });
+  await expect(lateMember.page.locator('[data-testid="recording-notice"]')).toBeVisible({ timeout: 15_000 });
   await lateMember.ctx.close();
 
   // A recorded 1:1 call goes through the SFU: pre-join notice, then the indicator on both sides.
@@ -226,19 +226,19 @@ test('recording notice: live modal, notice at sign-in, and a recorded 1:1 call',
   await owner.page.goto(`/c/${conv.data.id}`);
   await member.page.goto(`/c/${conv.data.id}`);
   // The callee's socket must be connected before the ring, which is not replayed.
-  await expect(owner.page.locator('.chat-header')).toBeVisible();
-  await expect(member.page.locator('.chat-header')).toBeVisible();
+  await expect(owner.page.locator('[data-testid="chat-header"]')).toBeVisible();
+  await expect(member.page.locator('[data-testid="chat-header"]')).toBeVisible();
   await owner.page.waitForTimeout(500);
-  await expect(owner.page.locator('.chat-header [data-call="voice"]')).toHaveAttribute('title', /recorded/i);
-  await owner.page.locator('.chat-header [data-call="voice"]').click();
-  const refused = await callOrError(owner.page, '.call-overlay[data-mode="sfu"]');
+  await expect(owner.page.locator('[data-testid="chat-header"] [data-call="voice"]')).toHaveAttribute('data-recorded', 'true');
+  await owner.page.locator('[data-testid="chat-header"] [data-call="voice"]').click();
+  const refused = await callOrError(owner.page, '[data-testid="call-overlay"][data-mode="sfu"]');
   if (refused === null) {
-    await expect(member.page.locator('.call-overlay .call-rec-notice')).toBeVisible({ timeout: 20_000 });
-    await member.page.locator('.call-btn.accept').click();
-    await expect(owner.page.locator('.rec-indicator')).toBeVisible({ timeout: 30_000 });
-    await expect(member.page.locator('.rec-indicator')).toBeVisible({ timeout: 30_000 });
-    await owner.page.locator('.call-btn.hangup').click();
-    await expect(member.page.locator('.call-overlay')).toBeHidden({ timeout: 15_000 });
+    await expect(member.page.locator('[data-testid="call-overlay"] [data-testid="call-rec-notice"]')).toBeVisible({ timeout: 20_000 });
+    await member.page.locator('[data-testid="call-accept"]').click();
+    await expect(owner.page.locator('[data-testid="rec-indicator"]')).toBeVisible({ timeout: 30_000 });
+    await expect(member.page.locator('[data-testid="rec-indicator"]')).toBeVisible({ timeout: 30_000 });
+    await owner.page.locator('[data-testid="call-hangup"]').click();
+    await expect(member.page.locator('[data-testid="call-overlay"]')).toBeHidden({ timeout: 15_000 });
   } else {
     // Recording is on, so Egress and LiveKit are deployed: a refused call is a real failure.
     expect(refused, 'recorded call was refused').toBeNull();
@@ -273,16 +273,16 @@ test('a recorded call is stored as mp4 and only the owner and platform admin can
   await owner.page.goto(`/c/${conv.data.id}`);
   await member.page.goto(`/c/${conv.data.id}`);
   // The callee's socket must be connected before the ring, which is not replayed.
-  await expect(owner.page.locator('.chat-header')).toBeVisible();
-  await expect(member.page.locator('.chat-header')).toBeVisible();
+  await expect(owner.page.locator('[data-testid="chat-header"]')).toBeVisible();
+  await expect(member.page.locator('[data-testid="chat-header"]')).toBeVisible();
   await owner.page.waitForTimeout(500);
-  await owner.page.locator('.chat-header [data-call="video"]').click();
-  expect(await callOrError(owner.page, '.call-overlay[data-mode="sfu"]')).toBeNull();
-  await member.page.locator('.call-btn.accept').click();
-  await expect(owner.page.locator('.rec-indicator')).toBeVisible({ timeout: 45_000 });
+  await owner.page.locator('[data-testid="chat-header"] [data-call="video"]').click();
+  expect(await callOrError(owner.page, '[data-testid="call-overlay"][data-mode="sfu"]')).toBeNull();
+  await member.page.locator('[data-testid="call-accept"]').click();
+  await expect(owner.page.locator('[data-testid="rec-indicator"]')).toBeVisible({ timeout: 45_000 });
   await owner.page.waitForTimeout(10_000);
-  await owner.page.locator('.call-btn.hangup').click();
-  await expect(member.page.locator('.call-overlay')).toBeHidden({ timeout: 15_000 });
+  await owner.page.locator('[data-testid="call-hangup"]').click();
+  await expect(member.page.locator('[data-testid="call-overlay"]')).toBeHidden({ timeout: 15_000 });
 
   // Egress uploads, then the worker finalizes the recording.
   let rec: { callId: string; status: string } | undefined;

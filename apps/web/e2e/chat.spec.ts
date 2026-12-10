@@ -47,8 +47,8 @@ async function signIn(page: Page, email: string, password: string) {
   await page.goto('/login');
   await page.locator('#email').fill(email);
   await page.locator('#password').fill(password);
-  await page.locator('form button').click();
-  await expect(page.locator('.sidebar')).toBeVisible();
+  await page.locator('[data-testid="login-form"] button[type="submit"]').click();
+  await expect(page.locator('[data-testid="sidebar"]')).toBeVisible();
 }
 
 test('owner and member chat in real time through the UI', async ({ browser }) => {
@@ -68,7 +68,7 @@ test('owner and member chat in real time through the UI', async ({ browser }) =>
   await owner.goto(resetLink);
   await owner.locator('#pw').fill(PW);
   await owner.locator('#pw2').fill(PW);
-  await owner.locator('form button').click();
+  await owner.locator('form button[type="submit"]').click();
   await expect(owner).toHaveURL(/\/login/, { timeout: 10_000 });
   await signIn(owner, ownerEmail, PW);
 
@@ -86,32 +86,32 @@ test('owner and member chat in real time through the UI', async ({ browser }) =>
   await member.goto(inviteLink.replace(/^https?:\/\/[^/]+/, WEB));
   await member.locator('#name').fill('Mira Member');
   await member.locator('#pw').fill(PW);
-  await member.locator('form button').click();
-  await expect(member.locator('.sidebar')).toBeVisible();
-  const memberHandle = (await member.locator('.org-sub').innerText()).split('@')[1]!.trim();
+  await member.locator('form button[type="submit"]').click();
+  await expect(member.locator('[data-testid="sidebar"]')).toBeVisible();
+  const memberHandle = (await member.locator('[data-testid="my-handle"]').innerText()).split('@')[1]!.trim();
 
   // --- owner adds the member as a contact and starts a chat ---------------
-  await owner.locator('.tab').nth(1).click();
-  await owner.locator('.sidebar-body form input').fill(memberHandle);
-  await owner.locator('.sidebar-body form button').click();
-  await owner.locator('.list-item', { hasText: 'Mira Member' }).click();
-  await expect(owner.locator('.chat-header .name')).toHaveText('Mira Member');
-  await owner.locator('.composer textarea').fill('Hello from the UI 👋');
-  await owner.locator('.composer textarea').press('Enter');
-  await expect(owner.locator('.msg-row.me .text').last()).toHaveText('Hello from the UI 👋');
+  await owner.locator('[data-testid="tab-contacts"]').click();
+  await owner.locator('[data-testid="add-contact"] input').fill(memberHandle);
+  await owner.locator('[data-testid="add-contact"] button').click();
+  await owner.locator('[data-testid="contact-item"]', { hasText: 'Mira Member' }).click();
+  await expect(owner.locator('[data-testid="chat-title"]')).toHaveText('Mira Member');
+  await owner.locator('[data-testid="composer"] textarea').fill('Hello from the UI 👋');
+  await owner.locator('[data-testid="composer"] textarea').press('Enter');
+  await expect(owner.locator('[data-testid="message"][data-me] [data-testid="message-text"]').last()).toHaveText('Hello from the UI 👋');
 
   // --- member receives it live, replies ------------------------------------
-  const conv = member.locator('.list-item', { hasText: 'Olivia Owner' });
+  const conv = member.locator('[data-testid="conversation-item"]', { hasText: 'Olivia Owner' });
   await expect(conv).toBeVisible();
-  await expect(conv.locator('.badge')).toHaveText('1');
+  await expect(conv.locator('[data-testid="unread-badge"]')).toHaveText('1');
   await conv.click();
-  await expect(member.locator('.msg-row:not(.me) .text').last()).toHaveText('Hello from the UI 👋');
-  await member.locator('.composer textarea').fill('Hi Olivia!');
-  await member.locator('.composer textarea').press('Enter');
-  await expect(owner.locator('.msg-row:not(.me) .text').last()).toHaveText('Hi Olivia!');
+  await expect(member.locator('[data-testid="message"]:not([data-me]) [data-testid="message-text"]').last()).toHaveText('Hello from the UI 👋');
+  await member.locator('[data-testid="composer"] textarea').fill('Hi Olivia!');
+  await member.locator('[data-testid="composer"] textarea').press('Enter');
+  await expect(owner.locator('[data-testid="message"]:not([data-me]) [data-testid="message-text"]').last()).toHaveText('Hi Olivia!');
 
   // Read receipt: owner's message turns "read" once the member opened the chat.
-  await expect(owner.locator('.msg-row.me .ticks.read').last()).toBeVisible();
+  await expect(owner.locator('[data-testid="message"][data-me] [data-tick="read"]').last()).toBeVisible();
 
   // --- language switch to Arabic flips the layout to RTL --------------------
   await member.goto('/login');

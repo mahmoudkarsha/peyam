@@ -64,7 +64,13 @@ On this Windows machine, `docker compose up` sometimes hangs at "Starting". Runn
 
 - All strings go through `t()`. `src/locales/en.json` is the source; keep `ku.json` (Kurmanji, **Latin script**, informal "tu"), `ar.json` (RTL, 6 plural forms) and `tr.json` complete.
   - The dayjs "ku" locale is the custom Kurmanji one in `src/lib/dayjs-kmr.ts`; dayjs's own "ku" is Sorani.
-- Use CSS logical properties (`inset-inline-*`, `margin-inline-*`) so RTL works. Use the tokens in `styles/global.css`; there is no UI library.
+- UI is **Tailwind CSS v4 + shadcn/ui** (Radix, `components.json`, style `radix-nova`, RTL on). Theme tokens (light and `.dark`) live in `src/styles/app.css`; there is no other stylesheet.
+  - `src/components/ui/*` are shadcn components: add more with `npx shadcn@latest add <name>` (from `apps/web`). Keep their visible strings going through i18n (`i18n.t`).
+  - App-level building blocks are in `src/components/app/` (`UserAvatar`, `AppDialog`/`ConfirmDialog`, `ConsoleShell` for /admin and /platform, `AppProviders`, `useDir`). Icons are `lucide-react`; toasts are sonner via `toast()` in `stores/toasts.ts`.
+  - Use logical utilities (`ms-*`, `pe-*`, `start-*`, `text-start`, `rtl:` variants) so RTL works; mirror directional icons with `rtl:-scale-x-100`. Flip a Sheet or Sidebar `side` with `useDir()`.
+  - Dark mode is the `.dark` class on `<html>`, set by `lib/theme.ts` (system / light / dark).
+  - e2e tests select by `data-testid` / `data-action` / roles, never by Tailwind classes.
+- Voice notes: `features/chat/voice/` (hold-to-record gestures, live waveform, pause and preview, waveform playback computed in the browser).
 - zustand v5: selectors that build new arrays or objects must use `useShallow`.
 - eslint-plugin-react-hooks v7 (React Compiler rules) is on: no `setState` in effect bodies, and no impure calls during render.
 - Never use `innerHTML`. Render user text as React text (`linkify` in `features/chat/helpers.tsx`).

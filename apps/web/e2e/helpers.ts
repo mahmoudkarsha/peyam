@@ -50,8 +50,8 @@ export async function signIn(page: Page, email: string, password: string) {
   await page.goto('/login');
   await page.locator('#email').fill(email);
   await page.locator('#password').fill(password);
-  await page.locator('form button').click();
-  await expect(page.locator('.sidebar, .admin')).toBeVisible();
+  await page.locator('[data-testid="login-form"] button[type="submit"]').click();
+  await expect(page.locator('[data-testid="sidebar"], [data-testid="admin"], [data-testid="platform"]').first()).toBeVisible();
 }
 
 /** Creates an org + owner (password set via the emailed link) and one member, all via the API. */
@@ -110,6 +110,6 @@ export async function ackRecordingNotice(page: Page) {
   const btn = page.locator('[data-action="ack-recording-notice"]');
   if (await btn.isVisible().catch(() => false)) {
     await btn.click();
-    await expect(page.locator('.recording-notice')).toBeHidden();
+    await expect(page.locator('[data-testid="recording-notice"]')).toBeHidden();
   }
 }
