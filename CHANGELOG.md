@@ -1,0 +1,121 @@
+# Changelog
+
+All notable changes to Messenger are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-10
+
+First version of Messenger, a multi-tenant chat, voice and video system for
+organizations. It replaces the earlier Electron/Express prototype, which is
+removed (it remains in git history before commit `16d3b61`).
+
+### Added
+
+#### Organizations and accounts
+
+- Multi-tenant organizations: every conversation, message, file and socket room
+  belongs to one organization, and a user can belong to several and switch
+  between them.
+- Invite-only onboarding: the platform admin creates organizations with their
+  owner, and owners and admins invite members by email link. Public sign-up is
+  disabled.
+- Sign-in with email and password (Better Auth), with cookie sessions on the web
+  and bearer tokens on mobile, sign-in rate limits, and password reset.
+- Optional single-device policy per organization: signing in on a new device
+  signs out the old one.
+- Profiles with display name, bio, handle and avatar.
+
+#### Chat
+
+- Direct chats, groups and channels (only admins post), with group management
+  (members, roles, rename, leave, remove).
+- Contacts found and verified by `@handle`.
+- Text messages with links, replies, edit and delete, and large emoji for
+  emoji-only messages.
+- Files, images and videos, stored in S3-compatible storage.
+- Voice notes:
+  - Recording: hold to record and release to send, slide to cancel, swipe up
+    to lock, or tap for hands-free recording, with a live waveform, timer,
+    pause and resume, a 10-minute limit and a preview before sending.
+  - Playback: a seekable waveform with duration and 1×, 1.5× and 2× speed.
+- Delivered and read ticks, typing indicators, online presence and last seen,
+  and pokes.
+- Day separators, a "beginning of conversation" marker, jump to latest, and
+  chat export.
+- Offline support on the web: a local cache and an outbox that sends queued
+  messages after reconnecting.
+- Push notifications: Web Push on the web, and Firebase Cloud Messaging on
+  mobile (optional, enabled by configuration).
+
+#### Calls
+
+- 1:1 voice and video calls over WebRTC (peer to peer, with a TURN server).
+- Group calls through a LiveKit SFU, with moderation (mute and remove) and
+  screen sharing on both call paths.
+- Call log messages in the chat (for example, missed calls).
+- Call recording for organizations whose owner turns it on: calls go through the
+  SFU and are recorded by LiveKit Egress, every member is told that calls are
+  recorded, and recordings are available to owners and the platform admin with
+  an access log and a retention period.
+- Native incoming-call screen on mobile (CallKit), including when the app is
+  woken by a push.
+
+#### Web app
+
+- React progressive web app with the chat, an organization admin console
+  (`/admin`) and a platform console (`/platform`).
+- Org admin console: overview stats, members and roles, invitations, policies
+  (including the single-device policy and call recording), recordings, and an
+  export of the organization's data (NDJSON).
+- Platform console: organizations, users, stats and recordings, and
+  impersonation with a visible banner.
+- Built with Tailwind CSS v4 and shadcn/ui: a violet-indigo theme with light,
+  dark and system modes, the Geist font with Noto Sans Arabic, and full
+  right-to-left layouts.
+
+#### Mobile app
+
+- Flutter app for Android and iOS with the member features of the web app:
+  chat, groups and channels, files, voice notes, calls, contacts, profile,
+  organization switching and invitations.
+- The same design as the web app (theme colors, Geist, Lucide icons), light,
+  dark and system modes, an emoji panel and swipe to reply.
+- Plays voice notes recorded on the web (WebM/Opus) on Android, with waveform
+  and duration.
+- A configurable server address.
+
+#### Languages
+
+- Kurmanji (Latin script), Arabic (right to left), Turkish and English on the
+  web, on mobile and in emails.
+- Message text follows its own direction, so English messages read correctly in
+  the Arabic interface.
+
+#### Server and deployment
+
+- NestJS API and a separate BullMQ worker, both stateless and horizontally
+  scalable: shared state is in Redis, real-time events are delivered across
+  replicas, and files are streamed to S3.
+- MongoDB (replica set), Redis, SeaweedFS (S3), LiveKit and coturn.
+- Docker images for the API/worker and for the edge (Caddy serving the web app
+  and load-balancing API replicas with health checks), plus a production
+  compose file.
+- Generated API contract in `docs/api` (OpenAPI for REST, AsyncAPI for
+  Socket.IO events).
+- CI: lint, typecheck, build, server end-to-end tests across two replicas,
+  browser tests, an API contract drift check, Flutter analyze, test and APK
+  build, and a mobile translation drift check.
+- A k6 load test.
+
+### Known issues
+
+- iPhones cannot play voice notes recorded on the web (WebM/Opus). Android and
+  web play every voice note.
+- On mobile, messages waiting to be sent are kept only in memory: closing the
+  app before it reconnects loses them.
+- The mobile app's launch screen and icon still use the older blue design.
+- Since the redesign, the browser test suites have not been run against the new
+  web UI, and the mobile app has not been built for iOS.
+
+[0.1.0]: https://github.com/mahmoudkarsha/messenger/releases/tag/v0.1.0
