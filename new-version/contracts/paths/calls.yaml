@@ -1,0 +1,351 @@
+calls:
+  x-internal: true
+
+  get:
+    operationId: listCalls
+    tags: [calls]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: List the calls that go on
+    description: "Those of your conversations, also the one that rings for you: with its offer, for a phone that a notification woke. Needs `call:read` (every member)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/Limit" }
+      - { $ref: "../openapi.yaml#/components/parameters/Cursor" }
+      - name: myState
+        in: query
+        description: "Only calls with this state, such as `RINGING`."
+        schema: { $ref: "../schemas/calls.yaml#/MyCallState" }
+    responses:
+      "200":
+        description: "One page of calls, the newest first."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/calls.yaml#/CallList" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  post:
+    operationId: startCall
+    tags: [calls]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Start a call
+    description: "The same as `CALL_START` of the live connection. The server chooses the route. With `MEDIA_SERVER` it rings at once, and the answer has the access. With `DIRECT` it rings when `CALL_OFFER` comes over the live connection within 15 seconds. Needs `call:create` (every member)."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/calls.yaml#/NewCall" }
+    responses:
+      "201":
+        description: "How to get into the call."
+        headers:
+          Location: { $ref: "../openapi.yaml#/components/headers/Location" }
+        content:
+          application/json:
+            schema: { $ref: "../schemas/calls.yaml#/CallConnection" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403":
+        description: "`FORBIDDEN`, or the organization switched it off: `CALL_DISABLED`, `CALL_VIDEO_DISABLED` or `CALL_GROUP_DISABLED`."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "`CALL_IN_PROGRESS` (with `callId`), `CALL_ALREADY_JOINED` or `CALL_BUSY`."
+        content:
+          application/problem+json:
+            schema: { $ref: "../schemas/calls.yaml#/CallProblem" }
+      "422":
+        description: "A channel has no calls (`CALL_NOT_SUPPORTED`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+      "503":
+        description: "`MEDIA_SERVER_UNAVAILABLE`, `RECORDING_UNAVAILABLE`, or there is no room for a recording that must be made (`RECORDING_SPACE_FULL`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+
+call:
+  x-internal: true
+  parameters:
+    - name: callId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  get:
+    operationId: getCall
+    tags: [calls]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Get a call
+    description: "One call that goes on in one of your conversations. One that ended is `CALL_NOT_FOUND`, and its message says how it went. Needs `call:read` (every member)."
+    responses:
+      "200":
+        description: "The call."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/calls.yaml#/Call" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+callJoin:
+  x-internal: true
+  parameters:
+    - name: callId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  post:
+    operationId: joinCall
+    tags: [calls]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Join a call
+    description: "Answers a call through the media server, or gets into one that goes on. Again from another device moves you there. A `DIRECT` call is answered with `CALL_ANSWER`. Needs `call:create` (every member)."
+    responses:
+      "200":
+        description: "How to get into the call."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/calls.yaml#/CallConnection" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403":
+        description: "`FORBIDDEN`, or you were removed less than 5 minutes ago (`CALL_REMOVED`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "`CALL_FULL`, `CALL_ALREADY_JOINED` (another call), or it is a `DIRECT` call (`CALL_IS_DIRECT`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+      "503":
+        description: "`MEDIA_SERVER_UNAVAILABLE`."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+
+callReject:
+  x-internal: true
+  parameters:
+    - name: callId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  post:
+    operationId: rejectCall
+    tags: [calls]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Reject a call that rings
+    description: "The same as `CALL_REJECT` of the live connection, for a phone that a notification woke. A call between two ends; a group goes on without you. Needs `call:create` (every member)."
+    responses:
+      "204":
+        description: "Rejected."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "It doesn't ring for you (`CALL_NOT_RINGING`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+callMute:
+  x-internal: true
+  parameters:
+    - name: callId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  post:
+    operationId: muteParticipant
+    tags: [calls]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Mute somebody in a call
+    description: "Switches off their microphone, camera or shared screen. They can switch it on again. Needs `call:create`, and to be in the call as who started it, as an admin of the group, or as an owner or admin of the organization."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/calls.yaml#/CallMute" }
+    responses:
+      "204":
+        description: "Muted."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404":
+        description: "`CALL_NOT_FOUND`, or this person isn't in it (`CALL_PARTICIPANT_NOT_FOUND`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "409":
+        description: "You aren't in the call (`CALL_NOT_JOINED`), or it is a `DIRECT` call (`CALL_IS_DIRECT`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+      "503":
+        description: "`MEDIA_SERVER_UNAVAILABLE`."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+
+callParticipant:
+  x-internal: true
+  parameters:
+    - name: callId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    - name: userId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  delete:
+    operationId: removeParticipant
+    tags: [calls]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Remove somebody from a call
+    description: "They can't join again for 5 minutes. Needs `call:create`, and to be in the call as who started it, as an admin of the group, or as an owner or admin of the organization."
+    responses:
+      "204":
+        description: "Removed."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404":
+        description: "`CALL_NOT_FOUND`, or this person isn't in it (`CALL_PARTICIPANT_NOT_FOUND`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "409":
+        description: "You aren't in the call (`CALL_NOT_JOINED`), or it is a `DIRECT` call (`CALL_IS_DIRECT`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "422":
+        description: "It is yourself (`CALL_PARTICIPANT_IS_SELF`): hang up instead."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+      "503":
+        description: "`MEDIA_SERVER_UNAVAILABLE`."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+
+callEnd:
+  x-internal: true
+  parameters:
+    - name: callId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  post:
+    operationId: endCall
+    tags: [calls]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: End a call for everybody
+    description: "To leave it only yourself, use `CALL_HANG_UP`. Needs `call:create`, and to be in the call as who started it, as an admin of the group, or as an owner or admin of the organization."
+    responses:
+      "204":
+        description: "Ended."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "You aren't in the call (`CALL_NOT_JOINED`), or it is a `DIRECT` call (`CALL_IS_DIRECT`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+relayCredentials:
+  x-internal: true
+
+  get:
+    operationId: getRelayCredentials
+    tags: [calls]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Get credentials for the relay
+    description: "For calls between two people, where a network blocks the direct way. Valid for one hour, and never stored by a cache. Needs `call:create` (every member)."
+    responses:
+      "200":
+        description: "The credentials."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/calls.yaml#/RelayCredentials" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+mediaServerEvents:
+  x-internal: true
+
+  post:
+    operationId: receiveMediaServerEvent
+    tags: [calls]
+    x-internal: true
+    x-no-client: true
+    security: [{ mediaServer: [] }]
+    summary: Receive an event of the media server
+    description: "Only for the media server, not for an app: the generated clients leave it out. The signature covers the body. The same event again, and one for a room that isn't ours, is answered with `204` and does nothing. At most 1 MiB."
+    requestBody:
+      required: true
+      content:
+        application/webhook+json:
+          schema: { $ref: "../schemas/calls.yaml#/MediaServerEvent" }
+    responses:
+      "204":
+        description: "Taken over."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401":
+        description: "The signature is missing or wrong (`MEDIA_SERVER_SIGNATURE_INVALID`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "403":
+        description: "The room and its call belong to different organizations (`MEDIA_SERVER_EVENT_MISMATCH`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "413":
+        description: "`REQUEST_TOO_LARGE`."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+      "503":
+        description: "The server has no media server (`MEDIA_SERVER_UNAVAILABLE`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }

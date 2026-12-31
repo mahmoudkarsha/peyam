@@ -1,0 +1,101 @@
+MemberRole:
+  type: string
+  enum: [OWNER, ADMIN, MEMBER]
+  description: "The role in the organization, not in a conversation."
+Person:
+  type: object
+  description: Enough to draw somebody. It is in every answer that names a person, so no app asks for names one by one.
+  required: [userId, name]
+  properties:
+    userId: { type: string, format: uuid }
+    name: { type: string }
+    handle: { type: string }
+    pictureFileId:
+      type: string
+      format: uuid
+      description: "Load it from `getFileContent`. A new picture has a new ID, so a stored one never gets old."
+MemberProfile:
+  description: What every member sees of another one.
+  allOf:
+    - { $ref: "#/Person" }
+    - type: object
+      required: [role, online]
+      properties:
+        role: { $ref: "#/MemberRole" }
+        bio: { type: string }
+        online: { type: boolean }
+        lastSeenAt:
+          type: string
+          format: date-time
+          description: Missing while they are online, and when they never were.
+MemberProfileList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, items: { $ref: "#/MemberProfile" } }
+    nextCursor: { type: string, description: Missing on the last page. }
+MyMemberProfileChanges:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    bio:
+      type: [string, "null"]
+      maxLength: 280
+      description: "`null` removes it."
+    pictureFileId:
+      type: [string, "null"]
+      format: uuid
+      description: "A `READY` file of your own with the purpose `MEMBER_PICTURE`. `null` removes the picture."
+Member:
+  description: What the people who manage members see.
+  allOf:
+    - { $ref: "#/MemberProfile" }
+    - type: object
+      required: [email, createsGroups, joinedAt]
+      properties:
+        email: { type: string }
+        createsGroups:
+          type: boolean
+          description: "May make groups and channels. Always `true` for owners and admins."
+        joinedAt: { type: string, format: date-time }
+MemberList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, items: { $ref: "#/Member" } }
+    nextCursor: { type: string, description: Missing on the last page. }
+NewMember:
+  type: object
+  additionalProperties: false
+  required: [name, email, role, temporaryPassword]
+  properties:
+    name: { type: string, minLength: 1, maxLength: 80 }
+    email: { type: string, format: email, maxLength: 254 }
+    role: { $ref: "#/MemberRole" }
+    temporaryPassword:
+      type: string
+      format: password
+      minLength: 12
+      maxLength: 128
+      description: "Works once, to choose a password of their own. It is in no answer, email or log: whoever adds the person tells them."
+    handle:
+      type: string
+      minLength: 2
+      maxLength: 32
+      pattern: '^[\p{L}\p{N}._-]+$'
+      description: Made from the email address when it is missing.
+    createsGroups: { type: boolean, default: false }
+MemberChanges:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    handle:
+      type: string
+      minLength: 2
+      maxLength: 32
+      pattern: '^[\p{L}\p{N}._-]+$'
+      description: "Letters and digits of every script, `.`, `_` and `-`. Unique in the organization; upper and lower case count as the same."
+    role: { $ref: "#/MemberRole" }
+    createsGroups: { type: boolean }

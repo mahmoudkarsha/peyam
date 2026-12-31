@@ -1,0 +1,416 @@
+# The error catalog (DES-ERR-02). The ErrorCode list in openapi.yaml has the same codes.
+errors:
+  VALIDATION_FAILED:
+    status: 400
+    title: "The request is not valid"
+    when: "The request is not valid."
+    action: "Correct the fields named in errors[]."
+    feature: shared
+  UNAUTHENTICATED:
+    status: 401
+    title: "Not logged in"
+    when: "No valid session or API key."
+    action: "Log in, or check the API key."
+    feature: shared
+  FORBIDDEN:
+    status: 403
+    title: "Not allowed"
+    when: "The permission is missing."
+    action: "Ask an admin of the organization."
+    feature: shared
+  NO_ORGANIZATION:
+    status: 403
+    title: "No organization is chosen"
+    when: "No organization is chosen, or the person is no longer a member of it."
+    action: "Choose an organization."
+    feature: shared
+  PASSWORD_CHANGE_REQUIRED:
+    status: 403
+    title: "The password must be changed first"
+    when: "The password is a temporary one."
+    action: "Choose a password of your own."
+    feature: shared
+  LOGIN_DISABLED:
+    status: 403
+    title: "Logging in is switched off"
+    when: "Logging in is switched off, for everybody or for this customer."
+    action: "Try again later, or ask support."
+    feature: shared
+  NOT_FOUND:
+    status: 404
+    title: "This address doesn't exist"
+    when: "This address doesn't exist."
+    action: "Check the address."
+    feature: shared
+  CONCURRENT_CHANGE:
+    status: 409
+    title: "Somebody else changed this at the same moment"
+    when: "Somebody else changed this at the same moment."
+    action: "Load it again."
+    feature: shared
+  REQUEST_TOO_LARGE:
+    status: 413
+    title: "The request is too large"
+    when: "The body of the request has more than 1 MB and isn't an upload."
+    action: "Send less at once, or send a long text as a file."
+    feature: shared
+  RATE_LIMITED:
+    status: 429
+    title: "Too many requests"
+    when: "Too many requests."
+    action: "Wait for the time in Retry-After."
+    feature: shared
+  OVERLOADED:
+    status: 503
+    title: "Too busy at the moment"
+    when: "Too busy at the moment."
+    action: "Try again after the time in Retry-After."
+    feature: shared
+  INTERNAL_ERROR:
+    status: 500
+    title: "Something went wrong"
+    when: "Something went wrong."
+    action: "Try again later, and send us the traceId."
+    feature: shared
+  ACCOUNT_EXISTS:
+    status: 409
+    title: "An account with this address exists"
+    when: "Inviting an address that has an account."
+    action: "Invite them into an organization instead."
+    feature: registration
+  ORGANIZATION_SUSPENDED:
+    status: 403
+    title: "This organization is suspended"
+    when: "We suspended it."
+    action: "Contact support."
+    feature: customer-organizations
+  PLAN_LIMIT_REACHED:
+    status: 403
+    title: "Your plan has no room for this"
+    when: "The plan of the organization allows no more. `planLimit` says which limit it is and how much it allows."
+    action: "Delete something you no longer need, or ask an owner for a larger plan."
+    feature: plans
+  MEMBER_NOT_FOUND:
+    status: 404
+    title: "Member not found"
+    when: "There is no such person in this organization."
+    action: "Check the ID."
+    feature: members
+  MEMBER_EXISTS:
+    status: 409
+    title: "Already a member"
+    when: "The person with this address is in the organization already."
+    action: "Change the member instead."
+    feature: members
+  MEMBER_IS_SELF:
+    status: 422
+    title: "You can't remove yourself"
+    when: "Somebody removes themselves with the endpoint for others."
+    action: "Leave the organization instead."
+    feature: members
+  MEMBER_HANDLE_TAKEN:
+    status: 409
+    title: "This handle is taken"
+    when: "Somebody else in the organization has this handle."
+    action: "Choose another one."
+    feature: members
+  ORGANIZATION_LAST_OWNER:
+    status: 409
+    title: "An organization needs an owner"
+    when: "The last owner of an organization leaves, gets another role or is removed."
+    action: "Make somebody else an owner first."
+    feature: organizations
+  ORGANIZATION_UPLOAD_LIMIT_TOO_HIGH:
+    status: 422
+    title: "The server takes no files as large as this"
+    when: "The limit for uploads is above what the server and its virus check allow."
+    action: "Choose a lower limit."
+    feature: organization-settings
+  CONVERSATION_NOT_FOUND:
+    status: 404
+    title: "Conversation not found"
+    when: "There is no such conversation, or the person isn't in it."
+    action: "Load the conversations again."
+    feature: conversations
+  CONVERSATION_IS_DIRECT:
+    status: 409
+    title: "This isn't possible in a direct conversation"
+    when: "A direct conversation is renamed, deleted or left, or its members are changed."
+    action: "Make a group instead."
+    feature: conversations
+  CONVERSATION_WITH_SELF:
+    status: 422
+    title: "Choose somebody else"
+    when: "Somebody opens a direct conversation with themselves."
+    action: "Choose another member."
+    feature: conversations
+  CONVERSATION_MEMBER_NOT_FOUND:
+    status: 404
+    title: "This person is not in the conversation"
+    when: "The person isn't in the conversation."
+    action: "Load its members again."
+    feature: conversations
+  CONVERSATION_LAST_ADMIN:
+    status: 409
+    title: "A conversation needs an admin"
+    when: "The last admin gives up the role."
+    action: "Make somebody else an admin first."
+    feature: conversations
+  CONVERSATION_READ_ONLY:
+    status: 403
+    title: "Only admins write here"
+    when: "Somebody who isn't an admin writes in a channel."
+    action: "Ask an admin of the channel."
+    feature: conversations
+  MESSAGE_NOT_FOUND:
+    status: 404
+    title: "Message not found"
+    when: "There is no such message, or the person can't see it."
+    action: "Load the conversation again."
+    feature: messages
+  MESSAGE_NOT_EDITABLE:
+    status: 409
+    title: "This message can't be edited"
+    when: "It isn't a text, or was deleted."
+    action: "Send a new message."
+    feature: messages
+  MESSAGE_CLIENT_ID_TAKEN:
+    status: 409
+    title: "This message could not be sent"
+    when: "Another person sent a message with the same clientMessageId."
+    action: "Send it again with a new clientMessageId."
+    feature: messages
+  MESSAGE_QUOTE_NOT_FOUND:
+    status: 422
+    title: "The message you answer is gone"
+    when: "The message to answer isn't in this conversation, or the person can't see it."
+    action: "Send it without the quote."
+    feature: messages
+  CHANGES_CURSOR_EXPIRED:
+    status: 410
+    title: "The conversations must be loaded again"
+    when: "The cursor is older than 7 days."
+    action: "Load the conversations from the start."
+    feature: messages
+  FILE_NOT_FOUND:
+    status: 404
+    title: "File not found"
+    when: "There is no such file, or the person can't see it."
+    action: "Check the ID."
+    feature: files
+  FILE_TOO_LARGE:
+    status: 422
+    title: "The file is too large"
+    when: "It is larger than the organization, the purpose or this endpoint allows."
+    action: "Send a smaller file, or upload it with createFileUpload."
+    feature: files
+  FILE_TYPE_NOT_SUPPORTED:
+    status: 422
+    title: "This type of file isn't accepted"
+    when: "The content isn't one of the allowed types, or not a photo where one is needed."
+    action: "Save it as another type."
+    feature: files
+  FILE_PENDING_LIMIT_REACHED:
+    status: 422
+    title: "Too many files are being checked"
+    when: "A person has 20 files that are PENDING."
+    action: "Wait until some of them are checked."
+    feature: files
+  FILE_NOT_READY:
+    status: 409
+    title: "The file isn't ready"
+    when: "It is still being checked, or was rejected."
+    action: "Wait until it is READY. Choose another file when it was rejected."
+    feature: files
+  FILE_NOT_USABLE:
+    status: 422
+    title: "This file can't be used here"
+    when: "It isn't the person's own file, or has another purpose."
+    action: "Upload it again for this purpose."
+    feature: files
+  FILE_NOT_VIEWABLE:
+    status: 422
+    title: "This file can't be shown"
+    when: "It isn't a picture, PDF, video or sound."
+    action: "Download it."
+    feature: files
+  FILE_IN_USE:
+    status: 409
+    title: "The file is used"
+    when: "A message, a person or a group uses it."
+    action: "Delete the message, or choose another picture first."
+    feature: files
+  PUSH_SUBSCRIPTION_NOT_FOUND:
+    status: 404
+    title: "Subscription not found"
+    when: "There is no such subscription, or it belongs to somebody else."
+    action: "Nothing needs to be done: it is gone."
+    feature: notifications
+  PUSH_DEVICE_NOT_FOUND:
+    status: 404
+    title: "Device not found"
+    when: "There is no such device, or it belongs to somebody else."
+    action: "Nothing needs to be done: it is gone."
+    feature: notifications
+  LIVE_TICKET_INVALID:
+    status: 401
+    title: "The connection could not be opened"
+    when: "The ticket is unknown, used or older than a minute."
+    action: "Get a new ticket."
+    feature: live-tickets
+  LIVE_ORIGIN_NOT_ALLOWED:
+    status: 403
+    title: "This website may not connect"
+    when: "The connection comes from a website that isn't ours."
+    action: "Open the app at its own address."
+    feature: live-tickets
+  LIVE_CONNECTION_LIMIT_REACHED:
+    status: 429
+    title: "Open in too many places"
+    when: "A person has 10 live connections, or the organization has as many as it may have."
+    action: "Close the app somewhere else."
+    feature: live-tickets
+  CALL_NOT_FOUND:
+    status: 404
+    title: "This call has ended"
+    when: "There is no such call now, or the person isn't in its conversation."
+    action: "Close the call."
+    feature: calls
+  CALL_NOT_SUPPORTED:
+    status: 422
+    title: "A channel can't be called"
+    when: "Somebody starts a call in a channel."
+    action: "Make a group instead."
+    feature: calls
+  CALL_DISABLED:
+    status: 403
+    title: "Calls are switched off"
+    when: "The organization has switched calls off."
+    action: "Ask an owner of the organization."
+    feature: calls
+  CALL_VIDEO_DISABLED:
+    status: 403
+    title: "Video is switched off"
+    when: "The organization has switched video off."
+    action: "Start the call without video."
+    feature: calls
+  CALL_GROUP_DISABLED:
+    status: 403
+    title: "Group calls are switched off"
+    when: "The organization has switched group calls off."
+    action: "Call the people one by one."
+    feature: calls
+  CALL_SCREEN_SHARING_DISABLED:
+    status: 403
+    title: "Sharing the screen is switched off"
+    when: "The organization has switched it off."
+    action: "Ask an owner of the organization."
+    feature: calls
+  CALL_IN_PROGRESS:
+    status: 409
+    title: "There is a call here already"
+    when: "The conversation has a call. `callId` says which."
+    action: "Join it."
+    feature: calls
+  CALL_ALREADY_JOINED:
+    status: 409
+    title: "You are in another call"
+    when: "The person is in another call, on this or another device."
+    action: "End the other call first."
+    feature: calls
+  CALL_BUSY:
+    status: 409
+    title: "The other person is in a call"
+    when: "The other person is in a call, or is being called."
+    action: "Try again later."
+    feature: calls
+  CALL_FULL:
+    status: 409
+    title: "The call is full"
+    when: "The call has as many people as the organization allows."
+    action: "Wait until somebody leaves."
+    feature: calls
+  CALL_REMOVED:
+    status: 403
+    title: "You were removed from this call"
+    when: "Somebody removed the person less than 5 minutes ago."
+    action: "Wait 5 minutes."
+    feature: calls
+  CALL_IS_DIRECT:
+    status: 409
+    title: "This isn't possible in this call"
+    when: "The call goes directly from one person to the other."
+    action: "Answer with CALL_ANSWER, or end it with CALL_HANG_UP."
+    feature: calls
+  CALL_NEEDS_MEDIA_SERVER:
+    status: 409
+    title: "Start the call again"
+    when: "Recording was switched on between the start of a direct call and its offer."
+    action: "Start the call again: it then goes through the media server."
+    feature: calls
+  CALL_NOT_RINGING:
+    status: 409
+    title: "The call no longer rings"
+    when: "It was answered or rejected, or never rang for this person."
+    action: "Close the call."
+    feature: calls
+  CALL_NOT_JOINED:
+    status: 409
+    title: "You aren't in this call"
+    when: "Somebody changes a call that they are not in."
+    action: "Join it first."
+    feature: calls
+  CALL_PARTICIPANT_NOT_FOUND:
+    status: 404
+    title: "This person is not in the call"
+    when: "The person has left, or was never in it."
+    action: "Load the call again."
+    feature: calls
+  CALL_PARTICIPANT_IS_SELF:
+    status: 422
+    title: "You can't remove yourself"
+    when: "Somebody removes themselves from a call."
+    action: "Hang up instead."
+    feature: calls
+  MEDIA_SERVER_UNAVAILABLE:
+    status: 503
+    title: "This call isn't possible right now"
+    when: "The media server isn't set up, or doesn't answer."
+    action: "Try again later."
+    feature: calls
+  MEDIA_SERVER_SIGNATURE_INVALID:
+    status: 401
+    title: "The signature is wrong"
+    when: "The event of the media server has no valid signature."
+    action: "Check that the media server and the API have the same key."
+    feature: calls
+  MEDIA_SERVER_EVENT_MISMATCH:
+    status: 403
+    title: "The event does not fit its call"
+    when: "The room and its call belong to different organizations."
+    action: "Look into the log of the API."
+    feature: calls
+  RECORDING_UNAVAILABLE:
+    status: 503
+    title: "Calls can't be recorded right now"
+    when: "The recorder isn't set up, or doesn't answer, and the call must be recorded."
+    action: "Try again later, or ask support."
+    feature: recordings
+  RECORDING_SPACE_FULL:
+    status: 503
+    title: "This call must be recorded, and there is no room for it: ask support"
+    when: "The server has no room for another recording. Only calls that must be recorded are refused."
+    action: "Ask support to make room. Calls that are not recorded still work."
+    feature: recordings
+  RECORDING_NOT_FOUND:
+    status: 404
+    title: "Recording not found"
+    when: "There is no such recording, or it was deleted."
+    action: "Load the recordings again."
+    feature: recordings
+  RECORDING_NOT_READY:
+    status: 409
+    title: "The recording isn't ready"
+    when: "The call still goes on, or recording it failed."
+    action: "Wait until the call has ended."
+    feature: recordings

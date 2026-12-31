@@ -1,0 +1,110 @@
+ConversationType:
+  type: string
+  enum: [DIRECT, GROUP, CHANNEL]
+  description: "`DIRECT` is between two people. In a `CHANNEL` only its admins write."
+NewConversationType:
+  type: string
+  enum: [GROUP, CHANNEL]
+ConversationRole:
+  type: string
+  enum: [ADMIN, MEMBER]
+Conversation:
+  type: object
+  description: "One conversation as the person who gets it sees it. It is the same over HTTP and over the live connection, and has all that a list of chats draws."
+  required: [id, type, myRole, memberCount, lastNumber, unreadCount, myDeliveredNumber, myReadNumber, lastActivityAt, createdAt]
+  properties:
+    id: { type: string, format: uuid }
+    type: { $ref: "#/ConversationType" }
+    name: { type: string, description: "Missing with `DIRECT`: take the name of `otherMember`." }
+    pictureFileId: { type: string, format: uuid, description: "Of the group or channel. Load it from `getFileContent`." }
+    otherMember:
+      description: "Only with `DIRECT`. They stay here when they leave the organization."
+      $ref: "members.yaml#/Person"
+    createdByUserId: { type: string, format: uuid }
+    myRole: { $ref: "#/ConversationRole" }
+    memberCount: { type: integer }
+    lastNumber: { type: integer, description: "The number of the newest message. `0` when there is none." }
+    lastMessage:
+      description: "Missing when there is none that this person may see."
+      $ref: "messages.yaml#/Message"
+    unreadCount: { type: integer }
+    myDeliveredNumber: { type: integer }
+    myReadNumber: { type: integer }
+    deliveredToAllNumber:
+      type: integer
+      description: "All others got the messages up to this one. Missing with more than 256 members."
+    readByAllNumber:
+      type: integer
+      description: "All others read the messages up to this one. Missing with more than 256 members."
+    lastActivityAt:
+      type: string
+      format: date-time
+      description: "The time of the last message, or when the conversation was made. Lists are sorted by it."
+    createdAt: { type: string, format: date-time }
+ConversationList:
+  type: object
+  required: [items, changesCursor]
+  properties:
+    items: { type: array, items: { $ref: "#/Conversation" } }
+    nextCursor: { type: string, description: Missing on the last page. }
+    changesCursor:
+      type: string
+      description: "Keep the one of the first page, and give it to `listChanges` after being offline."
+NewConversation:
+  type: object
+  additionalProperties: false
+  required: [type, name, memberUserIds]
+  properties:
+    type: { $ref: "#/NewConversationType" }
+    name: { type: string, minLength: 1, maxLength: 80 }
+    memberUserIds:
+      type: array
+      maxItems: 1000
+      uniqueItems: true
+      items: { type: string, format: uuid }
+      description: "Without yourself: you are its first admin. Who isn't in the organization is left out."
+    pictureFileId: { type: string, format: uuid }
+ConversationChanges:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    name: { type: string, minLength: 1, maxLength: 80 }
+    pictureFileId:
+      type: [string, "null"]
+      format: uuid
+      description: "A `READY` file of your own with the purpose `CONVERSATION_PICTURE`. `null` removes the picture."
+ConversationMember:
+  description: "Somebody in a conversation. The two numbers are missing with more than 256 members."
+  allOf:
+    - { $ref: "members.yaml#/Person" }
+    - type: object
+      required: [role, joinedAt]
+      properties:
+        role: { $ref: "#/ConversationRole" }
+        deliveredNumber: { type: integer }
+        readNumber: { type: integer }
+        joinedAt: { type: string, format: date-time }
+ConversationMemberList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, items: { $ref: "#/ConversationMember" } }
+    nextCursor: { type: string, description: Missing on the last page. }
+NewConversationMembers:
+  type: object
+  additionalProperties: false
+  required: [userIds]
+  properties:
+    userIds:
+      type: array
+      minItems: 1
+      maxItems: 1000
+      uniqueItems: true
+      items: { type: string, format: uuid }
+ConversationMemberChanges:
+  type: object
+  additionalProperties: false
+  required: [role]
+  properties:
+    role: { $ref: "#/ConversationRole" }
