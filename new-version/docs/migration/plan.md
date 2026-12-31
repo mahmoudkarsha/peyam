@@ -125,6 +125,7 @@ Found while reading the old version. The first four are about security: the new 
 
 ## Before the replacement
 
+- [ ] The old local services are gone: they have the same Compose project name, `peyam-dev`, as those of the new version. The owner says when their data may go
 - [ ] Every module, and every fix in the old version, is in the new one
 - [ ] `new-version/.gitignore` hides what the old one hid
 - [ ] All tests in `e2e/same-as-before/` passed on both versions, on: <!-- date -->
