@@ -55,19 +55,20 @@ npm run dev:web        # http://localhost:5173
 | 15 | What does a super admin see of people? | Name and email of everybody. Can block and sign out. Never chats, files or recordings | **Yes** (owner) |
 | 16 | Deleting a customer? | Closed at once, can be undone for 30 days, then erased | **Yes** (owner) |
 | 17 | The name of the platform? | A setting, read when the app starts | **Yes** (owner) |
+| 18 | What happens to a call that should be recorded when the storage of the plan is full? | It is recorded all the same, and the owners and the super admins are warned at 80 % and at 100 %. New **files** are refused above 100 %. Today no call goes unrecorded silently, and a recording may be a duty of the organization. The other way: calls that must be recorded can't start | <!-- asked on 2026-12-31. Only the module "plans" waits for it --> **Open**: only plans wait for it |
 
 These follow from the guide and from the answers above, so the lead decided them:
 
 | # | Subject | Decision |
 | --- | --- | --- |
-| 18 | Contract | A new one by the guide, with generated clients ([ADR 0001](../adr/0001-new-contract-and-database.md)) |
-| 19 | Library for the database | MikroORM, as `ddd` asks (TECH-DATA-01) |
-| 20 | Areas of the API | `organizations`, `authentication`, `chat`, `calls`, `operations`. Each asks only those before it. A later one hears from an earlier one by an event |
-| 21 | API keys and the switch for them | Left out: no program calls the API |
-| 22 | Live connection | Socket.IO, with the guide's rules ([ADR 0004](../adr/0004-live-connection-with-socket-io.md)). It has its own role `api-realtime` |
-| 23 | Phone app | `distribution: store`, because the guide has no other way to an iPhone (DEP-DIST). An APK can still be sent by hand |
-| 24 | Jenkins | Checks everything, as the guide says. Hevkar and Armanc leave the tests out there: the owner may choose that here too |
-| 25 | Security faults of the old version | Closed in the new one, never moved |
+| 19 | Contract | A new one by the guide, with generated clients ([ADR 0001](../adr/0001-new-contract-and-database.md)) |
+| 20 | Library for the database | MikroORM, as `ddd` asks (TECH-DATA-01) |
+| 21 | Areas of the API | `organizations`, `authentication`, `chat`, `calls`, `operations`. Each asks only those before it. A later one hears from an earlier one by an event |
+| 22 | API keys and the switch for them | Left out: no program calls the API |
+| 23 | Live connection | Socket.IO, with the guide's rules ([ADR 0004](../adr/0004-live-connection-with-socket-io.md)). It has its own role `api-realtime` |
+| 24 | Phone app | `distribution: store`, because the guide has no other way to an iPhone (DEP-DIST). An APK can still be sent by hand. **A working assumption: the owner is asked** |
+| 25 | Jenkins | Builds, scans and pushes the images. Checks and tests run on the owner's computer, as in Hevkar and Armanc ([ADR 0007](../adr/0007-tests-on-the-developers-computer.md)). The owner was told, and can change it |
+| 26 | Security faults of the old version | Closed in the new one, never moved |
 
 ## Expected problems
 
