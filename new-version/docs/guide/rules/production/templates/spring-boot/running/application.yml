@@ -1,0 +1,22 @@
+# Merge these lines into src/main/resources/application.yml.
+server:
+  # After SIGTERM, open requests are finished before the app closes its connections (PROD-STOP-01).
+  shutdown: graceful
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: ${STOP_TIMEOUT_SECONDS:20}s
+  threads:
+    virtual:
+      # Each request has a thread of its own. With Tomcat's 200 threads, nobody would be left to refuse or to answer
+      # the health check when 200 requests are open.
+      enabled: true
+running:
+  memory-percent: ${OVERLOAD_MEMORY_PERCENT:85}
+  delay-ms: ${OVERLOAD_DELAY_MS:500}
+  open-requests: ${OVERLOAD_OPEN_REQUESTS:200}
+  stop-timeout: ${STOP_TIMEOUT_SECONDS:20}s
+  slow-job: ${HEAVY_JOB_SECONDS:60}s
+  result-rows: ${HEAVY_RESULT_ROWS:5000}
+# With async.jobs: database. Its own default is 30 minutes.
+db-scheduler:
+  shutdown-max-wait: ${STOP_TIMEOUT_SECONDS:20}s

@@ -1,0 +1,74 @@
+// The project's CI on a Jenkins server (DEP-JENKINS-01). The work is in scripts/: this file has only the order and the
+// logins.
+//
+//   every branch     check
+//   main             check, and then what is only done with merged code, such as building and pushing the images
+//   a tag v1.5.0     release what was already built on main (DEP-CI-03a)
+
+pipeline {
+  agent any
+  options {
+    disableConcurrentBuilds()                       // one after the other, so "latest" is always the newest
+    timeout(time: 60, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '30'))
+  }
+  environment {
+    UV_LOCKED = '1'                                 // uv stops when uv.lock is not up to date
+  }
+  stages {
+    // Nothing from the build before may help this one. The installed packages stay, because that is much faster.
+    stage('Clean') {
+      steps { sh 'git clean -ffdx --quiet --exclude=node_modules --exclude=.venv' }
+    }
+    stage('Install') {
+      when { not { buildingTag() } }
+      steps { sh 'pnpm install --frozen-lockfile' }
+    }
+    // Secrets, dependencies, format, lint, contracts and tests (DEP-CI-02). The guide tool isn't published, so this server
+    // can't install it. It runs on your own computer.
+    stage('Check') {
+      when { not { buildingTag() } }
+      steps { sh 'bash scripts/verify.sh --skip-guide' }
+    }
+    stage('Build images') {
+      when { branch 'main' }
+      steps { sh 'bash scripts/build.sh' }
+    }
+    stage('Scan images') {                          // before anybody can use them (SEC-DEP-02)
+      when { branch 'main' }
+      steps { sh 'bash scripts/scan.sh images' }
+    }
+    stage('E2E tests') {                            // with exactly these images (TEST-RUN-02)
+      when { branch 'main' }
+      steps { sh 'bash scripts/e2e.sh' }
+    }
+    stage('Push images') {
+      when { branch 'main' }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'registry', usernameVariable: 'REGISTRY_USER', passwordVariable: 'REGISTRY_TOKEN')]) {
+          sh 'bash scripts/push.sh'
+        }
+      }
+    }
+    stage('Release images') {                       // gives them the version. Nothing is built again (DEP-IMG-03)
+      when { buildingTag() }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'registry', usernameVariable: 'REGISTRY_USER', passwordVariable: 'REGISTRY_TOKEN')]) {
+          sh 'bash scripts/tag-images.sh "$TAG_NAME"'
+        }
+      }
+    }
+    stage('Upload source maps') {                   // so GlitchTip names the real file and line (OBS-FE-05)
+      when { branch 'main' }
+      steps {
+        script {
+          // Without SENTRY_URL there is no credential to ask for. The script then says that it uploaded nothing.
+          def logins = env.SENTRY_URL ? [string(credentialsId: 'glitchtip', variable: 'SENTRY_AUTH_TOKEN')] : []
+          withCredentials(logins) {
+            sh 'bash scripts/upload-source-maps.sh'
+          }
+        }
+      }
+    }
+  }
+}

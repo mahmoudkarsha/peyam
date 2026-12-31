@@ -1,0 +1,30 @@
+# Grafana on this computer, with the telemetry of the full stack (OBS-INFRA-06). Start it with:
+#   scripts/up.sh observability
+# Grafana is at http://localhost:3001 (admin / admin).
+services:
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.44.0
+    ports:
+      - "127.0.0.1:3001:3000"   # Grafana, only for this computer
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 60s
+      retries: 6
+
+  api:
+    environment:
+      OTEL_SDK_DISABLED: "false"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+    depends_on:
+      otel-lgtm: { condition: service_healthy }
+
+  api-worker:
+    environment:
+      OTEL_SDK_DISABLED: "false"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+    depends_on:
+      otel-lgtm: { condition: service_healthy }

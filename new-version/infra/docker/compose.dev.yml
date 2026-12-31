@@ -1,0 +1,184 @@
+# What the apps need on this computer while you work on them (DEP-LOCAL-01). The apps run outside Docker.
+# scripts/dev-up.sh starts it. The settings are in .env.
+name: peyam-dev
+
+x-service: &service
+  logging: { driver: local }
+
+services:
+  postgres:
+    <<: *service
+    image: ${IMAGE_PREFIX}postgres:${IMAGE_TAG}
+    # Finds slow queries, and keeps the values in them out of the log (PROD-HEAVY-03).
+    command:
+      - --log_min_duration_statement=${POSTGRES_SLOW_QUERY_MS:--1}
+      - --log_min_error_statement=panic
+      - --log_error_verbosity=terse
+      - --log_parameter_max_length=0
+      - --log_parameter_max_length_on_error=0
+      - --shared_preload_libraries=pg_stat_statements
+    healthcheck:
+      # Over TCP: during the first start, Postgres runs init.sh while listening on its socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 5
+    build: ./postgres
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - "postgres-data:/var/lib/postgresql/data"
+    environment:
+      POSTGRES_DB: ${DB_NAME:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?}
+      DB_BACKUP_PASSWORD: ${DB_BACKUP_PASSWORD:?}
+
+  # For what may be lost (DATA-MEM-02). Delete this service when the project has only a queue, sessions or counters.
+  redis-cache:
+    <<: *service
+    image: ${IMAGE_PREFIX}redis:${IMAGE_TAG}
+    mem_limit: 512m                        # about twice MEMORY_SIZE (DATA-MEM-02b)
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --user health --pass any --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 5
+    build: ./redis
+    ports:
+      - "127.0.0.1:6379:6379"
+    environment:
+      MEMORY_ROLE: cache
+      MEMORY_SIZE: 256mb
+      MEMORY_APPS: api
+      MEMORY_API_PASSWORD: ${MEMORY_API_PASSWORD:?}
+      MEMORY_ADMIN_PASSWORD: ${MEMORY_ADMIN_PASSWORD:?}
+
+  # For a queue, sessions or counters (DATA-MEM-02). Delete it, and its backup, when the project has only a cache.
+  redis-store:
+    <<: *service
+    image: ${IMAGE_PREFIX}redis:${IMAGE_TAG}
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --user health --pass any --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 5
+    build: ./redis
+    ports:
+      - "127.0.0.1:6479:6379"
+    volumes:
+      - "redis-store-data:/data"
+    environment:
+      MEMORY_ROLE: store
+      MEMORY_SIZE: 256mb
+      MEMORY_APPS: api
+      MEMORY_API_PASSWORD: ${MEMORY_API_PASSWORD:?}
+      MEMORY_ADMIN_PASSWORD: ${MEMORY_ADMIN_PASSWORD:?}
+      MEMORY_BACKUP_PASSWORD: ${MEMORY_BACKUP_PASSWORD:?}
+
+  seaweedfs:
+    <<: *service
+    image: ${IMAGE_PREFIX}seaweedfs:${IMAGE_TAG}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 5
+    build: ./seaweedfs
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - "seaweedfs-data:/data"
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+      S3_PUBLIC_BUCKET: ${S3_BUCKET:?}-public
+
+  # Creates the bucket, and stops (DEP-FILE-04).
+  storage-init:
+    image: ${IMAGE_PREFIX}seaweedfs:${IMAGE_TAG}
+    restart: "no"
+    network_mode: service:seaweedfs # what it needs listens only inside that container (DEP-FILE-04f)
+    entrypoint: ["/bin/sh", "/project/create-bucket.sh"]
+    environment:
+      S3_BUCKET: ${S3_BUCKET:?}
+      S3_PUBLIC_BUCKET: ${S3_BUCKET:?}-public
+    depends_on:
+      seaweedfs: { condition: service_healthy }
+
+  # Catches every email and shows it in the browser. Nothing leaves this computer (DES-MAIL-06).
+  mailpit:
+    <<: *service
+    image: axllent/mailpit:v1.34.1
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+  postgres-viewer:
+    <<: *service
+    image: sosedoff/pgweb:0.17.0
+    command: ["--no-ssh"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8081/api/info"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    ports:
+      - "127.0.0.1:8120:8081"
+    environment:
+      PGWEB_DATABASE_URL: postgresql://${DB_NAME:?}_owner:${DB_OWNER_PASSWORD:?}@postgres:5432/${DB_NAME:?}?sslmode=disable
+      PGWEB_LOCK_SESSION: "true"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  redis-viewer:
+    <<: *service
+    image: redis/redisinsight:3.12.0
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5540/api/health/"]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 5
+    ports:
+      - "127.0.0.1:8121:5540"
+    environment:
+      RI_REDIS_HOST_0: redis-cache
+      RI_REDIS_PORT_0: "6379"
+      RI_REDIS_ALIAS_0: redis-cache
+      RI_REDIS_USERNAME_0: admin
+      RI_REDIS_PASSWORD_0: ${MEMORY_ADMIN_PASSWORD:?}
+      RI_REDIS_HOST_1: redis-store
+      RI_REDIS_PORT_1: "6379"
+      RI_REDIS_ALIAS_1: redis-store
+      RI_REDIS_USERNAME_1: admin
+      RI_REDIS_PASSWORD_1: ${MEMORY_ADMIN_PASSWORD:?}
+      RI_DATABASE_MANAGEMENT: "false"
+      RI_ACCEPT_TERMS_AND_CONDITIONS: "true"
+    depends_on:
+      redis-cache: { condition: service_healthy }
+      redis-store: { condition: service_healthy }
+
+volumes:
+  postgres-data:
+  redis-store-data:
+  seaweedfs-data:

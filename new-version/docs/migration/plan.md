@@ -1,0 +1,127 @@
+# Migration plan
+
+<!-- How it works: docs/guide/choices/adopting/index.md. Keep this file up to date in the same commit as the work. Never write values of secrets or personal data here. -->
+
+Started on 2026-12-31, on the local branch `refactor/move-to-guide`. Nothing is pushed.
+
+## What is there
+
+| App | Written in | Who uses it | Its page |
+| --- | --- | --- | --- |
+| `apps/server` with `packages/shared` | NestJS, Mongoose, Better Auth, Socket.IO: 9,000 lines, 58 endpoints, 17 messages from the client and 21 to it, 4 email texts in 4 languages | The web app, the phone app, the media server | [api.md](api.md) |
+| `apps/web`, the chat and the administration of an organization | React, Vite: 14,300 lines | People | [web.md](web.md) |
+| `apps/web`, the part `platform` | The same app | Us | [operations-console.md](operations-console.md) |
+| `apps/mobile` | Flutter: 9,000 lines | People, on Android. iPhone was never built | [mobile.md](mobile.md) |
+
+**Data:** MongoDB as a replica set, Redis, and files in SeaweedFS (S3). No production server and nothing to keep ([ADR 0001](../adr/0001-new-contract-and-database.md)).
+
+**Runs by itself:** in the worker, with BullMQ: emails, push messages, the end of calls that nobody answers, recordings, and every day or every 30 seconds the clean-up of presence, old recordings and deleted organizations.
+
+**Talks to:** a mail server, web push and Firebase, LiveKit with its webhook, coturn.
+
+**Not moved:** signing in as another user, and everything with which the platform reaches recordings ([ADR 0006](../adr/0006-recordings-belong-to-the-organization.md), owner, 2026-12-31).
+
+## How to start the old version
+
+In a worktree of its own with a `.env` made from `.env.example`, never with the real one:
+
+```bash
+npm install && npm run build:shared
+docker compose -p peyam-old -f deploy/docker-compose.dev.yml up -d     # with --profile recording for the recorder
+npm run bootstrap-admin:dev -w @peyam/server -- --password '<any>'
+npm run dev:server     # http://localhost:3000
+npm run dev:worker
+npm run dev:web        # http://localhost:5173
+```
+
+## Questions
+
+| # | Question | Suggestion, and why | Decision |
+| --- | --- | --- | --- |
+| 1 | Which database? | PostgreSQL, because it keeps the organizations apart by itself. Redis stays | **Yes** (owner, 2026-12-31) |
+| 2 | May a super admin sign in as a user? | No | **No, removed** (owner) |
+| 3 | How many organizations has a customer? | One. We can raise it. The switcher is only for people in two or more | **Yes** (owner) |
+| 4 | May one person belong to two customers? | No. The invitation is refused with a clear message | **No** (owner) |
+| 5 | How does a customer start? | In the console, by invitation or with a password. Also a public sign-up, with a switch that is off at first | **Yes** (owner) |
+| 6 | How do customers pay? | Plans with limits, paid by hand. 14 days after the end: read-only | **Yes** (owner) |
+| 7 | How does an owner add people? | By invitation, or with a temporary password | **Yes** (owner) |
+| 8 | Who sees recordings? | Only the owners of the organization. Kept for ever unless the owner sets a time | **Yes** (owner), [ADR 0006](../adr/0006-recordings-belong-to-the-organization.md) |
+| 9 | A second step at the login? | Each user's choice; an owner can require it; always for super admins | **Yes** (owner) |
+| 10 | Are files checked for viruses? | Yes, with ClamAV | **Yes** (owner) |
+| 11 | Where do calls and recording run? | On the same server, as switches | **Yes** (owner), [ADR 0005](../adr/0005-calls-with-livekit-and-coturn.md) |
+| 12 | The phone app? | Moves completely, Android and iPhone. iPhone can't be built here | **Yes** (owner) |
+| 13 | How does it look? | Like Hevseng, with Peyam's own colour | **Yes** (owner) |
+| 14 | The first language? | The one of the browser or phone if we have it, else English | **Yes** (owner) |
+| 15 | What does a super admin see of people? | Name and email of everybody. Can block and sign out. Never chats, files or recordings | **Yes** (owner) |
+| 16 | Deleting a customer? | Closed at once, can be undone for 30 days, then erased | **Yes** (owner) |
+| 17 | The name of the platform? | A setting, read when the app starts | **Yes** (owner) |
+
+These follow from the guide and from the answers above, so the lead decided them:
+
+| # | Subject | Decision |
+| --- | --- | --- |
+| 18 | Contract | A new one by the guide, with generated clients ([ADR 0001](../adr/0001-new-contract-and-database.md)) |
+| 19 | Library for the database | MikroORM, as `ddd` asks (TECH-DATA-01) |
+| 20 | Areas of the API | `organizations`, `authentication`, `chat`, `calls`, `operations`. Each asks only those before it. A later one hears from an earlier one by an event |
+| 21 | API keys and the switch for them | Left out: no program calls the API |
+| 22 | Live connection | Socket.IO, with the guide's rules ([ADR 0004](../adr/0004-live-connection-with-socket-io.md)). It has its own role `api-realtime` |
+| 23 | Phone app | `distribution: store`, because the guide has no other way to an iPhone (DEP-DIST). An APK can still be sent by hand |
+| 24 | Jenkins | Checks everything, as the guide says. Hevkar and Armanc leave the tests out there: the owner may choose that here too |
+| 25 | Security faults of the old version | Closed in the new one, never moved |
+
+## Expected problems
+
+| Problem | What we do |
+| --- | --- |
+| A call can't be tested without a browser and a media server | Rules of calls are in the domain and tested there. Browsers with a false camera and the real LiveKit run once at the end |
+| Several copies of the API answer the same conversation | Every test of the live connection runs against two copies |
+| Row-level security in connections that stay open | Every message that comes in is one `runFor` of its own. Nothing keeps a transaction open |
+| Order and gaps of messages | The number of a message is taken in the same transaction as the message, with the conversation's row locked |
+| Coolify and open UDP ports | Looked up in the current documentation, and written down in `infra/README.md` |
+| Old and new texts about recordings say that the platform can see them | New texts in all four languages, marked for a native reader |
+
+## Parts
+
+- [x] The new folder and its choices
+- [ ] The contract describes the API
+- [ ] Shared code from Hevkar: settings, logging, errors, login, organizations, customers. The empty API starts
+- [ ] The tests for both versions can run: one passes on the old version
+- [ ] `packages/ui`, and the empty web app and console with the look of Hevseng
+- [ ] The API's modules ([api.md](api.md))
+- [ ] The web app ([web.md](web.md)) and the console ([operations-console.md](operations-console.md))
+- [ ] The phone app ([mobile.md](mobile.md))
+- [ ] New features, each with its tests: customers, members with a password, plans and payments, second step, sign-up, virus check, deletion that can be undone
+- [ ] Images, deployment and backups: everything runs from its images
+
+## Fixes in the old version
+
+Only urgent ones from now on.
+
+| Date | What | Test | In the new version |
+| --- | --- | --- | --- |
+
+## Bugs for later
+
+Found while reading the old version. The first four are about security: the new version doesn't have them.
+
+- A super admin can list, play and delete every organization's recordings, switch recording on, and sign in as anybody.
+- The API trusts every proxy header (`trust proxy: true`), so a caller can choose the address that its limits count.
+- The message that a reply quotes is looked up without the organization.
+- A quoted message can show something from before the reader joined the group.
+- The title of a push message is always "Peyam", whatever the platform is called.
+- A new user's language is always Kurmanji.
+- The list of organizations asks the database once for each of them, and so does telling the members about a changed group.
+
+## Before the replacement
+
+- [ ] Every module, and every fix in the old version, is in the new one
+- [ ] `new-version/.gitignore` hides what the old one hid
+- [ ] All tests in `e2e/same-as-before/` passed on both versions, on: <!-- date -->
+- [ ] A super admin can't reach a recording by any endpoint: the test of ADR 0006 passes
+- [ ] `guide check` finds nothing, except the open lines of `docs/go-live.md`
+- [ ] A real call: two people, a group, and one with recording
+- [ ] The owner has used the new version, and said yes: <!-- name, date -->
+
+## For the guide
+
+What the move showed about the guide itself. The owner decides there.

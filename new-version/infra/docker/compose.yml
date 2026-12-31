@@ -1,0 +1,363 @@
+# The whole project on this computer, from images, like on a server (DEP-LOCAL-02). scripts/up.sh starts it.
+# The settings are in .env. The server's Compose file has the same services.
+name: peyam
+
+x-service: &service
+  logging: { driver: local }
+
+x-backup: &backup
+  <<: *service
+  cap_drop: [ALL]
+  cap_add: [DAC_OVERRIDE]        # read and write the mounted folders, whoever owns them
+  healthcheck:
+    test: ["CMD-SHELL", "pgrep supercronic > /dev/null"]
+    interval: 30s
+    timeout: 3s
+    start_period: 10m            # the first start takes a backup before the schedule begins
+  command: ["--schedule", "0 3 * * *", "--to", "local", "--to", "s3"]
+
+x-backup-env: &backup-env
+  BACKUP_ENCRYPTION_PASSWORD: ${BACKUP_ENCRYPTION_PASSWORD:?}
+  REMOTE_BACKUP_OFF: ${REMOTE_BACKUP_OFF:-true}
+  BACKUP_S3_PATH: ${BACKUP_S3_PATH:-}
+  RCLONE_CONFIG_S3_TYPE: s3
+  RCLONE_CONFIG_S3_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
+  RCLONE_CONFIG_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+  RCLONE_CONFIG_S3_REGION: ${BACKUP_S3_REGION:-}
+  RCLONE_CONFIG_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:-}
+  RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
+
+services:
+  caddy:
+    <<: *service
+    image: ${IMAGE_PREFIX}caddy:${IMAGE_TAG}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    ports:
+      - "127.0.0.1:8101:8101"
+      - "127.0.0.1:8102:8102"
+      - "127.0.0.1:8103:8103"
+      - "127.0.0.1:8100:8100"
+    volumes:
+      - "caddy-data:/data"
+    environment:
+      API_HOST: http://localhost:8101
+      API_ORIGIN: http://localhost:8101
+      WEB_HOST: http://localhost:8102
+      OPERATIONS_CONSOLE_HOST: http://localhost:8103
+      FILES_HOST: http://localhost:8100
+      FILES_ORIGIN: http://localhost:8100
+      S3_BUCKET: ${S3_BUCKET:?}
+
+  web:
+    <<: *service
+    image: ${IMAGE_PREFIX}web:${IMAGE_TAG}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    environment:
+      API_URL: http://localhost:8101
+      ENVIRONMENT: local
+
+  operations-console:
+    <<: *service
+    image: ${IMAGE_PREFIX}operations-console:${IMAGE_TAG}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    environment:
+      API_URL: http://localhost:8101
+      ENVIRONMENT: local
+
+  # Brings the database up to date, and stops. The apps wait for it (DEP-MIG-01).
+  migrate:
+    image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
+    restart: "no"
+    command: ["node", "dist/db/migrate.js"]
+    environment:
+      DATABASE_URL: postgresql://${DB_NAME:?}_owner:${DB_OWNER_PASSWORD:?}@postgres:5432/${DB_NAME:?}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *service
+    image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
+    mem_limit: 512m
+    stop_grace_period: 30s      # the app finishes open requests for up to 20 (PROD-STOP-02)
+    init: true        # without it, Node doesn't stop until Docker kills it, when the app forgets protectApp()
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health/ready"]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 3
+    environment:
+      ENVIRONMENT: local
+      OTEL_SERVICE_NAME: api
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=local
+      OTEL_SDK_DISABLED: "true"
+      DATABASE_URL: postgresql://${DB_NAME:?}_app:${DB_APP_PASSWORD:?}@postgres:5432/${DB_NAME:?}
+      MEMORY_CACHE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-cache:6379
+      MEMORY_STORE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-store:6379
+      STORAGE: seaweedfs
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_PUBLIC_ENDPOINT: http://localhost:8100
+      S3_REGION: us-east-1
+      S3_BUCKET: ${S3_BUCKET:?}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+      S3_PUBLIC_BUCKET: ${S3_BUCKET:?}-public
+      PUBLIC_FILES_URL: http://localhost:8100/${S3_BUCKET:?}-public
+      FILE_SCAN: clamav
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      SECURITY_EVENTS_KEY: ${SECURITY_EVENTS_KEY:?}
+      PUBLIC_URL: http://localhost:8101
+      WEB_ORIGIN: http://localhost:8102
+      OPERATIONS_CONSOLE_ORIGIN: http://localhost:8103
+      CORS_ORIGINS: http://localhost:8102,http://localhost:8103
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      MAIL_FROM: ${MAIL_FROM:?}
+      RUNS_RECEIVERS: "false"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis-cache: { condition: service_healthy }
+      redis-store: { condition: service_healthy }
+      storage-init: { condition: service_completed_successfully }
+
+  api-worker:
+    <<: *service
+    image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
+    mem_limit: 512m
+    stop_grace_period: 30s      # the app finishes open requests for up to 20 (PROD-STOP-02)
+    init: true        # without it, Node doesn't stop until Docker kills it, when the app forgets protectApp()
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health/ready"]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 3
+    environment:
+      ENVIRONMENT: local
+      OTEL_SERVICE_NAME: api-worker
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=local
+      OTEL_SDK_DISABLED: "true"
+      DATABASE_URL: postgresql://${DB_NAME:?}_app:${DB_APP_PASSWORD:?}@postgres:5432/${DB_NAME:?}
+      MEMORY_CACHE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-cache:6379
+      MEMORY_STORE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-store:6379
+      STORAGE: seaweedfs
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_PUBLIC_ENDPOINT: http://localhost:8100
+      S3_REGION: us-east-1
+      S3_BUCKET: ${S3_BUCKET:?}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+      S3_PUBLIC_BUCKET: ${S3_BUCKET:?}-public
+      PUBLIC_FILES_URL: http://localhost:8100/${S3_BUCKET:?}-public
+      FILE_SCAN: clamav
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      SECURITY_EVENTS_KEY: ${SECURITY_EVENTS_KEY:?}
+      PUBLIC_URL: http://localhost:8101
+      WEB_ORIGIN: http://localhost:8102
+      OPERATIONS_CONSOLE_ORIGIN: http://localhost:8103
+      CORS_ORIGINS: http://localhost:8102,http://localhost:8103
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      MAIL_FROM: ${MAIL_FROM:?}
+      RUNS_RECEIVERS: "true"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis-cache: { condition: service_healthy }
+      redis-store: { condition: service_healthy }
+      storage-init: { condition: service_completed_successfully }
+
+  postgres:
+    <<: *service
+    image: ${IMAGE_PREFIX}postgres:${IMAGE_TAG}
+    # Finds slow queries, and keeps the values in them out of the log (PROD-HEAVY-03).
+    command:
+      - --log_min_duration_statement=${POSTGRES_SLOW_QUERY_MS:--1}
+      - --log_min_error_statement=panic
+      - --log_error_verbosity=terse
+      - --log_parameter_max_length=0
+      - --log_parameter_max_length_on_error=0
+      - --shared_preload_libraries=pg_stat_statements
+    healthcheck:
+      # Over TCP: during the first start, Postgres runs init.sh while listening on its socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 5
+    volumes:
+      - "postgres-data:/var/lib/postgresql/data"
+    environment:
+      POSTGRES_DB: ${DB_NAME:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?}
+      DB_BACKUP_PASSWORD: ${DB_BACKUP_PASSWORD:?}
+
+  # For what may be lost (DATA-MEM-02). Delete this service when the project has only a queue, sessions or counters.
+  redis-cache:
+    <<: *service
+    image: ${IMAGE_PREFIX}redis:${IMAGE_TAG}
+    mem_limit: 512m                        # about twice MEMORY_SIZE (DATA-MEM-02b)
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --user health --pass any --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 5
+    environment:
+      MEMORY_ROLE: cache
+      MEMORY_SIZE: 256mb
+      MEMORY_APPS: api
+      MEMORY_API_PASSWORD: ${MEMORY_API_PASSWORD:?}
+      MEMORY_ADMIN_PASSWORD: ${MEMORY_ADMIN_PASSWORD:?}
+
+  # For a queue, sessions or counters (DATA-MEM-02). Delete it, and its backup, when the project has only a cache.
+  redis-store:
+    <<: *service
+    image: ${IMAGE_PREFIX}redis:${IMAGE_TAG}
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --user health --pass any --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 5
+    volumes:
+      - "redis-store-data:/data"
+    environment:
+      MEMORY_ROLE: store
+      MEMORY_SIZE: 256mb
+      MEMORY_APPS: api
+      MEMORY_API_PASSWORD: ${MEMORY_API_PASSWORD:?}
+      MEMORY_ADMIN_PASSWORD: ${MEMORY_ADMIN_PASSWORD:?}
+      MEMORY_BACKUP_PASSWORD: ${MEMORY_BACKUP_PASSWORD:?}
+
+  seaweedfs:
+    <<: *service
+    image: ${IMAGE_PREFIX}seaweedfs:${IMAGE_TAG}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 5
+    volumes:
+      - "seaweedfs-data:/data"
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+      S3_PUBLIC_BUCKET: ${S3_BUCKET:?}-public
+
+  # Creates the bucket, and stops (DEP-FILE-04).
+  storage-init:
+    image: ${IMAGE_PREFIX}seaweedfs:${IMAGE_TAG}
+    restart: "no"
+    network_mode: service:seaweedfs # what it needs listens only inside that container (DEP-FILE-04f)
+    entrypoint: ["/bin/sh", "/project/create-bucket.sh"]
+    environment:
+      S3_BUCKET: ${S3_BUCKET:?}
+      S3_PUBLIC_BUCKET: ${S3_BUCKET:?}-public
+    depends_on:
+      seaweedfs: { condition: service_healthy }
+
+  # Checks uploaded files for viruses (DEP-CLAMAV-01). The apps don't wait for it: files stay pending while it is down.
+  clamav:
+    <<: *service
+    image: clamav/clamav:1.5.5
+    mem_limit: 3g                          # what ClamAV's makers advise as the least (DEP-CLAMAV-02)
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10m                    # it downloads the newest signatures first
+      retries: 3
+    volumes:
+      - "clamav-data:/var/lib/clamav"
+    environment:
+      CLAMD_CONF_StreamMaxLength: 100M
+      CLAMD_CONF_MaxFileSize: 100M
+      CLAMD_CONF_MaxScanSize: 400M
+      CLAMD_CONF_AlertExceedsMax: "yes"
+      CLAMD_CONF_ConcurrentDatabaseReload: "no"
+
+  # Catches every email and shows it in the browser. Nothing leaves this computer (DES-MAIL-06).
+  mailpit:
+    <<: *service
+    image: axllent/mailpit:v1.34.1
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    ports:
+      - "127.0.0.1:8125:8025"
+
+  postgres-backup:
+    <<: *backup
+    image: ${IMAGE_PREFIX}postgres-backup:${IMAGE_TAG}
+    volumes:
+      - "${BACKUP_DIR:?}:/backups"
+    environment:
+      <<: *backup-env
+      BACKUP_NAME: postgres
+      PGHOST: postgres
+      PGDATABASE: ${DB_NAME:?}
+      PGUSER: ${DB_NAME:?}_backup
+      PGPASSWORD: ${DB_BACKUP_PASSWORD:?}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  redis-store-backup:
+    <<: *backup
+    image: ${IMAGE_PREFIX}redis-backup:${IMAGE_TAG}
+    volumes:
+      - "${BACKUP_DIR:?}:/backups"
+    environment:
+      <<: *backup-env
+      BACKUP_NAME: redis-store
+      MEMORY_HOST: redis-store
+      MEMORY_BACKUP_PASSWORD: ${MEMORY_BACKUP_PASSWORD:?}
+    depends_on:
+      redis-store: { condition: service_healthy }
+
+  files-backup:
+    <<: *backup
+    cap_add: [DAC_OVERRIDE, CHOWN]   # restored files belong to the app again
+    image: ${IMAGE_PREFIX}files-backup:${IMAGE_TAG}
+    volumes:
+      - "${BACKUP_DIR:?}:/backups"
+    environment:
+      <<: *backup-env
+      BACKUP_SOURCE: files
+      BACKUP_SOURCE_PATH: ${S3_BUCKET:?}
+      RCLONE_CONFIG_FILES_TYPE: s3
+      RCLONE_CONFIG_FILES_PROVIDER: SeaweedFS
+      RCLONE_CONFIG_FILES_ENDPOINT: http://seaweedfs:8333
+      RCLONE_CONFIG_FILES_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?}
+      RCLONE_CONFIG_FILES_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?}
+    depends_on:
+      storage-init: { condition: service_completed_successfully }
+
+volumes:
+  caddy-data:
+  postgres-data:
+  redis-store-data:
+  seaweedfs-data:
+  clamav-data:

@@ -1,0 +1,11 @@
+# trivy.yaml at the repo root: license policy (SEC-DEP-04).
+# The allowed licenses of TECH-DEP-01 are "ignored"; any other license, unknown or missing, is a finding.
+license:
+  ignored:
+    - MIT
+    - Apache-2.0
+    - BSD-2-Clause
+    - BSD-3-Clause
+    - 0BSD
+    - ISC
+    - MPL-2.0

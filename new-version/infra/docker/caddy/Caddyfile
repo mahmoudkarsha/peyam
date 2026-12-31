@@ -1,0 +1,181 @@
+# The project's gateway: every request comes in here (DEP-GW-*). The same file is used on a developer's computer and
+# on servers. What differs, such as {$API_HOST}, comes from the environment of the caddy service.
+{
+	servers {
+		trusted_proxies static {$TRUSTED_PROXIES:127.0.0.1/32}
+		# Takes the address that the proxy in front saw, not one that a visitor wrote into the header (DEP-GW-07c).
+		trusted_proxies_strict
+	}
+	# When an app dies in the middle of an answer, Caddy logs the request. A token can be in its address or its headers (DEP-GW-07g).
+	log {
+		format filter {
+			request>uri regexp `\?.*` "?..."
+			request>headers delete
+		}
+	}
+}
+
+# The headers of every answer (SEC-HTTP-02, 03)
+(security-headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+}
+
+(api-headers) {
+	import security-headers
+	header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+}
+
+# While an app is replaced, nobody accepts connections for some seconds. Caddy holds the requests until the new one is
+# ready (PROD-STOP-03). It repeats only what never reached the app: a request that crashes it must not be sent again.
+(until-ready) {
+	lb_try_duration 30s
+	lb_try_interval 250ms
+	lb_retry_match {
+		method NEVER
+	}
+}
+
+# An app that gives no answer at all: the same answer as when it refuses requests itself (PROD-LOAD-04c)
+(busy) {
+	handle_errors 502 503 504 {
+		# So that a web app on another address may read it. It holds nothing private.
+		@browser header Origin *
+		header @browser {
+			Access-Control-Allow-Origin {header.Origin}
+			Access-Control-Allow-Credentials true
+			Access-Control-Expose-Headers Retry-After
+			Vary Origin
+		}
+		@preflight {
+			method OPTIONS
+			header Access-Control-Request-Method *
+		}
+		handle @preflight {
+			header Access-Control-Allow-Methods {header.Access-Control-Request-Method}
+			header Access-Control-Allow-Headers {header.Access-Control-Request-Headers}
+			respond 204
+		}
+		handle {
+			header Retry-After 10
+			header Content-Type application/problem+json
+			respond `{"type":"about:blank","title":"Too much load at the moment","status":503,"code":"OVERLOADED"}` 503
+		}
+	}
+}
+
+# The policy of a website. The argument is what else its pages may connect to.
+(web-policy) {
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: {$FILES_ORIGIN}; connect-src 'self' {$API_ORIGIN} {$FILES_ORIGIN} {$GLITCHTIP_ORIGIN} {args[0]}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+}
+
+(web-headers) {
+	import security-headers
+	import web-policy ""
+}
+
+# What a visitor sees when a website gives no answer (PROD-LOAD-04c)
+(busy-page) {
+	handle_errors 502 503 504 {
+		header Retry-After 10
+		header Content-Type "text/html; charset=utf-8"
+		respond `<!doctype html><meta name="viewport" content="width=device-width"><title>Please try again</title><p style="font:1.2rem system-ui;margin:20vh auto;max-width:30rem;padding:0 1rem;text-align:center">We are very busy right now. Please try again in a moment.</p>` 503
+	}
+}
+
+{$API_HOST} {
+	import api-headers
+	import busy
+	encode zstd gzip
+
+	# Bodies are small, except of files that people upload: the app limits those itself (SEC-IO-01d)
+	@no-upload {
+		not header Content-Type multipart/form-data*
+	}
+	request_body @no-upload {
+		max_size 1MB
+	}
+	request_body /api/auth/* {
+		max_size 1MB
+	}
+
+	# Only the answer to "is it ready?" is for the outside (OBS-HEALTH-03)
+	handle /health/ready {
+		reverse_proxy api:3000
+	}
+	handle /health/* {
+		respond 404
+	}
+	@operations path /v1/operations /v1/operations/*
+	handle @operations {
+		respond 404
+	}
+	handle {
+		reverse_proxy api:3000 {
+			import until-ready
+		}
+	}
+}
+
+{$WEB_HOST} {
+	# From browser-features in project.yml. With the > this value wins over the one for all websites.
+	header >Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=()"
+	import security-headers
+	# The address of its WebSockets: with ws or wss instead of http or https
+	map {$API_ORIGIN} {live_api} {
+		~^http(.*)$ "ws${1}"
+	}
+	import web-policy "{live_api}"
+	reverse_proxy web:8080 {
+		import until-ready
+	}
+	import busy-page
+}
+
+{$OPERATIONS_CONSOLE_HOST} {
+	import web-headers
+	import busy-page
+	@backend path /api/auth/* /v1/operations /v1/operations/*
+	handle @backend {
+		reverse_proxy api:3000 {
+			import until-ready
+		}
+	}
+	handle /v1/* {
+		respond 404
+	}
+	handle {
+		reverse_proxy operations-console:8080 {
+			import until-ready
+		}
+	}
+}
+
+# Uploaded files (DEP-FILE-04c). The storage checks the signature of every link itself
+{$FILES_HOST:http://files.invalid} {
+	import api-headers
+	# To read: private files with a signed link, and the public copies without one
+	@read {
+		method GET HEAD
+		path /{$S3_BUCKET}/* /{$S3_BUCKET}-public/*
+	}
+	handle @read {
+		reverse_proxy seaweedfs:8333
+	}
+	# To upload a large file directly, with a signed link (DEP-FILE-11)
+	@upload {
+		method PUT OPTIONS
+		path /{$S3_BUCKET}/incoming/*
+	}
+	handle @upload {
+		reverse_proxy seaweedfs:8333
+	}
+	handle {
+		respond 404
+	}
+}

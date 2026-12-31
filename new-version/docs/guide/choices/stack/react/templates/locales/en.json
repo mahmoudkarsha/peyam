@@ -1,0 +1,82 @@
+{
+  "menu": {
+    "appName": "Shop",
+    "title": "Menu",
+    "main": "Main",
+    "skip": "Skip to content",
+    "open": "Open menu",
+    "close": "Close menu"
+  },
+  "page": {
+    "loading": "Loading…",
+    "loadFailed": "This couldn't be loaded.",
+    "tryAgain": "Try again",
+    "broken": "This page doesn't work",
+    "notFound": "There is nothing here",
+    "home": "Go to the start page"
+  },
+  "form": {
+    "saving": "Saving…",
+    "leaveTitle": "Leave without saving?",
+    "leaveText": "What you typed will be lost.",
+    "stay": "Stay",
+    "leave": "Leave"
+  },
+  "list": {
+    "rows_one": "{{count}} row",
+    "rows_other": "{{count}} rows",
+    "nothingFound": "Nothing found.",
+    "clearFilters": "Clear filters",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "first": "First page"
+  },
+  "authentication": {
+    "logIn": "Log in",
+    "logOut": "Log out",
+    "signUp": "Sign up",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 12 characters",
+    "noAccount": "No account yet? Sign up",
+    "hasAccount": "You have an account? Log in",
+    "checkEmails": "Check your emails",
+    "linkSent": "We sent a link to {{email}}. Open it to finish.",
+    "linkFailed": "This link doesn't work any more. Log in, and we send you a new one.",
+    "forgotPassword": "Forgot your password?",
+    "sendLink": "Send me a link",
+    "resetLinkSent": "If {{email}} has an account, we sent a link to it.",
+    "setPassword": "Set your password",
+    "newPassword": "New password",
+    "passwordSet": "Your password is set",
+    "newLink": "Send me a new link"
+  },
+  "fieldErrors": {
+    "REQUIRED": "Fill this in",
+    "WRONG_FORMAT": "This doesn't look right",
+    "TOO_SHORT": "This is too short",
+    "TOO_LONG": "This is too long",
+    "TOO_SMALL": "This is too small",
+    "TOO_LARGE": "This is too large",
+    "NOT_ALLOWED": "Choose one of the values",
+    "UNKNOWN_FIELD": "This can't be saved"
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Some values are wrong. Check them and try again.",
+    "INTERNAL_ERROR": "Something went wrong. Try again later.",
+    "NO_CONNECTION": "There is no connection. Your input is still here: try again.",
+    "CONCURRENT_CHANGE": "Someone changed this in the meantime. Load it again to see the new version.",
+    "UNAUTHENTICATED": "Log in first.",
+    "FORBIDDEN": "You aren't allowed to do this.",
+    "REQUEST_TOO_LARGE": "This is too large to be sent.",
+    "RATE_LIMITED": "That was too fast. Wait a moment and try again.",
+    "OVERLOADED": "We are very busy right now. Please try again in a moment.",
+    "INVALID_EMAIL_OR_PASSWORD": "The email or the password is wrong.",
+    "EMAIL_NOT_VERIFIED": "Confirm your address first. We sent you a new link.",
+    "PASSWORD_TOO_SHORT": "This password is too short.",
+    "BANNED_USER": "This account is closed.",
+    "INVALID_TOKEN": "This link doesn't work any more."
+  }
+}

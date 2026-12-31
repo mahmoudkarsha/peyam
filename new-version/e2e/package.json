@@ -1,0 +1,15 @@
+{
+  "name": "e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tests of the whole project, in a real browser.",
+  "type": "module",
+  "scripts": {
+    "lint": "tsc --noEmit && oxlint --deny-warnings",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5"
+  }
+}

@@ -1,0 +1,868 @@
+# Every choice a project makes, in the order they are asked.
+#
+# This is the only place that lists the options. The guide tool (cli/) reads it to ask the questions
+# and to check project.yml. To add an option, add it here,
+# write its page in choices/, and list the files it copies in contents.yml.
+#
+# A choice:
+#   set        project (a line in project.yml) or app (a key on the app's line under "apps:")
+#   question   what is asked
+#   when       asked only when this is true; left out: always. A project choice may name app keys: it is
+#              then asked after the apps, when this is true for at least one of them
+#   required   true: project.yml must state it. Otherwise a missing value means the default
+#   rule       the rule that defines it
+#   default    left out: the first option allowed for this project or app
+#   default-<option>   use <option> as the default when this condition is true
+#   planned    true: the rules are not written yet. It may be set, and the checker says so
+#   multiple   true: several options may be picked, written as a list: [postgres, mongodb]
+#   change     what it means to change it later: easy (only the guide's files), code, or data (it moves data that people need)
+#   change-first      the same when nothing is replaced, such as the first database. Left out: as change
+#   change-easy-when  it is always easy for an app for which this is true
+#   change-page       how to do it, in changing/
+#   min-apps   for a project choice about the apps: made only when "when" is true for this many of them
+#
+# An option:
+#   text       when to pick it
+#   needs      allowed only when this is true
+#   files      its pages, under choices/. {stack} is the app's stack
+#   adr        an ADR in docs/adr/ must name this rule ID
+#   planned    as above
+#   alone      true: it can't be picked together with any other option
+#   not-with   the options it can't be picked together with, as a list
+#   only-with  it is picked only next to one of these options, as a list
+#
+# A condition is "key=value,value": the key has one of these values. Several, separated by spaces,
+# must all be true. "code-quality-check.sonarqube" is the key "sonarqube" inside "code-quality-check: { … }".
+
+version: 1
+
+choices:
+  # ---- The project ------------------------------------------------------------------------------
+  tier:
+    set: project
+    question: Who will use it?
+    required: true
+    rule: CLS-TIER-01
+    change: code
+    change-page: changing/code.md
+    options:
+      production:
+        text: Real users or real data
+        files: [tier/index.md]
+      prototype:
+        text: An experiment, with no real users and no real data
+        files: [tier/index.md]
+
+  adopting:
+    set: project
+    question: Does an existing project move to this guide?
+    rule: ADOPT-01
+    change: easy
+    options:
+      no:
+        text: No, it is new, or follows the guide already
+      yes:
+        text: Yes. A new version grows in new-version/, and replaces the old one at the end
+        files: [adopting/index.md, adopting/plan.md, adopting/tests-first.md, adopting/modules.md, adopting/replacement.md, adopting/expected-problems.md]
+
+  versioning:
+    set: project
+    question: How are versions counted?
+    rule: REL-VER-01
+    change: easy
+    options:
+      single:
+        text: One version for everything. Everything ships together, or the project is small
+        files: [versioning/index.md, versioning/single.md]
+      manifest:
+        text: One global version plus one per app. Apps ship at different times
+        files: [versioning/index.md, versioning/manifest.md]
+
+  storage:
+    set: project
+    question: Where are uploaded files kept?
+    rule: DEP-FILE-01
+    change: data
+    change-first: easy
+    change-page: changing/files.md
+    options:
+      none:
+        text: The project stores no uploaded files
+      disk:
+        text: A volume on the server. A small app with few files, on one server
+        files: [storage/index.md, storage/uploads.md, storage/serving.md, storage/disk.md]
+      seaweedfs:
+        text: A SeaweedFS container. The S3 way of working without an outside provider
+        files: [storage/index.md, storage/uploads.md, storage/serving.md, storage/seaweedfs/index.md]
+      s3:
+        text: A remote S3 provider. Many or large files, or several servers
+        files: [storage/index.md, storage/uploads.md, storage/serving.md, storage/s3.md]
+
+  file-scan:
+    set: project
+    question: Are uploaded files checked for viruses?
+    when: storage=disk,seaweedfs,s3
+    rule: DEP-SCAN-01
+    change: code
+    change-page: changing/code.md
+    options:
+      none:
+        text: No scanner. Only photos that the backend saves again, or files that nobody else opens
+        files: [file-scan/index.md]
+      clamav:
+        text: A ClamAV container. Users open each other's documents. Takes 2 to 3 GB of memory
+        files: [file-scan/index.md, file-scan/clamav.md]
+
+  repository:
+    set: project
+    question: Where is the code? The place that everybody pushes to
+    rule: REPO-01
+    change: easy
+    options:
+      github:
+        text: GitHub. Nothing to run yourself
+        files: [repository/index.md, repository/github.md]
+      forgejo:
+        text: Your own Forgejo. It can also build, and keep the images and packages
+        files: [repository/index.md, repository/forgejo.md]
+
+  standby:
+    set: project
+    question: Is there a second place with a copy of the code, for the day the first one is down?
+    when: repository=forgejo
+    rule: REPO-STANDBY-01
+    change: easy
+    options:
+      none:
+        text: No. The backup of Forgejo is the only copy
+      github:
+        text: GitHub. Forgejo sends every push there by itself
+        files: [repository/standby.md]
+
+  ci:
+    set: project
+    question: What builds and pushes the images?
+    rule: DEP-CI-01
+    default-forgejo-actions: repository=forgejo
+    change: easy
+    options:
+      jenkins:
+        text: Your own Jenkins server
+        files: [ci/index.md, ci/jenkins.md]
+      github-actions:
+        text: GitHub. The registry must be reachable from GitHub
+        needs: repository=github
+        files: [ci/index.md, ci/github-actions.md]
+      forgejo-actions:
+        text: Your own Forgejo, with a runner on another machine
+        needs: repository=forgejo
+        files: [ci/index.md, ci/forgejo-actions.md]
+      local:
+        text: Your own computer, with one script. Nothing checks main after you
+        files: [ci/index.md, ci/local.md]
+
+  # The linters always run: they are rules, not a choice. Every extra tool has a key of its own here, so a project can
+  # have several.
+  code-quality-check.sonarqube:
+    set: project
+    question: "Extra quality checks, on top of the linters: does SonarQube run too?"
+    rule: QUAL-SONAR-01
+    change: easy
+    options:
+      none:
+        text: No, the linters and limits that every project has are enough
+      both:
+        text: On your computer and in CI
+        needs: ci=jenkins,github-actions,forgejo-actions
+        files: [code-quality-check/index.md, code-quality-check/sonarqube.md]
+      ci:
+        text: In CI, on every build
+        needs: ci=jenkins,github-actions,forgejo-actions
+        files: [code-quality-check/index.md, code-quality-check/sonarqube.md]
+      local:
+        text: On your computer, with scripts/sonar.sh
+        files: [code-quality-check/index.md, code-quality-check/sonarqube.md]
+
+  registry:
+    set: project
+    question: Where are the Docker images kept?
+    default-forgejo: repository=forgejo
+    when: tier=production deployment=coolify,compose
+    rule: DEP-REG-01
+    change: code
+    change-first: easy
+    change-page: changing/servers.md
+    options:
+      docker-registry:
+        text: Your own simple registry (registry:3)
+        files: [registry/index.md, registry/docker-registry.md]
+      forgejo:
+        text: Your own Forgejo, with a web page and cleanup rules
+        files: [registry/index.md, registry/forgejo.md]
+      ghcr:
+        text: GitHub's registry. Nothing to run yourself
+        files: [registry/index.md, registry/ghcr.md]
+      docker-hub:
+        text: Docker Hub. Public images, or a paid plan
+        files: [registry/index.md, registry/docker-hub.md]
+
+  observability:
+    set: project
+    question: How much do you want to see of the running project?
+    default-basic: tier=prototype
+    change: code
+    change-page: changing/code.md
+    options:
+      external:
+        text: Logs, traces, metrics and alerts, in a Grafana that already runs somewhere
+        files: [observability/index.md, observability/external.md, observability/telemetry/index.md, observability/telemetry/traces-and-metrics.md, observability/telemetry/frontend-errors.md, observability/telemetry/stack.md, observability/telemetry/alerts.md]
+      in-project:
+        text: The same, in containers next to the apps
+        files: [observability/index.md, observability/in-project/index.md, observability/telemetry/index.md, observability/telemetry/traces-and-metrics.md, observability/telemetry/frontend-errors.md, observability/telemetry/stack.md, observability/telemetry/alerts.md]
+      basic:
+        text: Only logs on the server, and a check from outside
+        files: [observability/index.md, observability/basic.md]
+
+  # ---- Each app and package ---------------------------------------------------------------------
+  type:
+    set: app
+    question: What is it?
+    required: true
+    rule: CLS-TYPE-01
+    change: code
+    change-page: changing/code.md
+    options:
+      backend:
+        text: An API or a background worker
+        files: [app-type/index.md]
+      web:
+        text: A browser app
+        files: [app-type/index.md]
+      mobile:
+        text: A phone app
+        # A Dart package has the same stack, but no screens. So the pages about them are here.
+        files: [app-type/index.md, "stack/{stack}/styling.md", "stack/{stack}/screens.md", "stack/{stack}/forms.md", "stack/{stack}/lists.md", "stack/{stack}/accessibility.md"]
+      library:
+        text: Code that other apps or projects import
+        files: [app-type/index.md]
+      cli:
+        text: A command-line tool
+        files: [app-type/index.md]
+      docs-site:
+        text: The public docs app
+        files: [app-type/index.md]
+
+  stack:
+    set: app
+    question: Which stack?
+    when: type=backend,web,mobile,library,cli
+    required: true
+    rule: CLS-DECL-04
+    change: code
+    change-page: changing/code.md
+    options:
+      nestjs:
+        text: NestJS. Also plain TypeScript packages and command-line tools
+        needs: type=backend,library,cli
+        files: [stack/index.md, stack/nestjs.md]
+      fastapi:
+        text: FastAPI. Also plain Python packages and command-line tools
+        needs: type=backend,library,cli
+        files: [stack/index.md, stack/fastapi.md]
+      spring-boot:
+        text: Spring Boot. Also plain Java packages and command-line tools
+        needs: type=backend,library,cli
+        files: [stack/index.md, stack/spring-boot.md]
+      react:
+        text: React with Vite. Also React component packages
+        needs: type=web,library
+        files: [stack/index.md, stack/react/index.md]
+      flutter:
+        text: Flutter. Also Dart and Flutter packages
+        needs: type=mobile,library
+        files: [stack/index.md, stack/flutter/index.md]
+
+  architecture:
+    set: app
+    question: Which architecture?
+    when: type=backend,web,mobile,library,cli
+    required: true
+    rule: DES-ARCH-02
+    change: code
+    change-page: changing/code.md
+    options:
+      layered:
+        text: Real business rules, one database, a few external systems
+        needs: type=backend,library,cli stack=nestjs,fastapi,spring-boot
+        files: [architecture/index.md, architecture/layered/index.md, "architecture/layered/{stack}.md"]
+      hexagonal:
+        text: Many external systems, or several entry points into the same use cases
+        needs: type=backend,library,cli stack=nestjs,fastapi,spring-boot
+        files: [architecture/index.md, architecture/hexagonal/index.md, "architecture/hexagonal/{stack}.md"]
+      clean:
+        text: A long-lived core that must outlive its frameworks
+        needs: type=backend,library,cli stack=nestjs,fastapi,spring-boot
+        files: [architecture/index.md, architecture/clean/index.md, "architecture/clean/{stack}.md"]
+      vertical-slice:
+        text: Mostly CRUD, with little logic shared between endpoints
+        needs: type=backend
+        files: [architecture/index.md, architecture/vertical-slice/index.md, "architecture/vertical-slice/{stack}.md"]
+      feature-layered:
+        text: The default for frontends
+        needs: type=web,mobile
+        files: [architecture/index.md, architecture/feature-layered/index.md, "architecture/feature-layered/{stack}.md"]
+      flutter-mvvm:
+        text: Several screens share the same data; Flutter's official architecture
+        needs: type=mobile stack=flutter
+        files: [architecture/index.md, architecture/flutter-mvvm/index.md, architecture/flutter-mvvm/flutter.md]
+      none:
+        text: A library without business code, such as a UI kit, utilities or a generated SDK
+        needs: type=library
+
+  domain:
+    set: app
+    question: Where do the business rules live?
+    when: architecture=layered,hexagonal,clean,vertical-slice
+    required: true
+    rule: DES-DOM-01
+    change: code
+    change-page: changing/code.md
+    options:
+      rich:
+        text: In entities, value objects and domain services
+        needs: architecture=layered,hexagonal,clean
+        files: [domain/index.md]
+      ddd:
+        text: The same, plus aggregates and bounded contexts, for several business areas
+        needs: architecture=layered,hexagonal,clean
+        files: [domain/index.md, domain/ddd/index.md, "domain/ddd/{stack}.md"]
+      simple:
+        text: In the handler of each use case
+        needs: architecture=vertical-slice
+        files: [domain/index.md]
+
+  styling:
+    set: app
+    question: How is it styled?
+    when: type=web
+    rule: UI-01
+    change: code
+    change-page: changing/code.md
+    options:
+      tailwind-shadcn:
+        text: Tailwind with shadcn's ready-made components, in your own colours
+        files: [styling/index.md, styling/tailwind-shadcn.md, stack/react/pages.md, stack/react/forms.md, stack/react/lists.md, stack/react/login.md, stack/react/translations.md, stack/react/accessibility.md]
+      tailwind:
+        text: Tailwind alone, for a site whose look has little in common with an app
+        files: [styling/index.md, styling/tailwind.md, stack/react/pages.md, stack/react/forms.md, stack/react/lists.md, stack/react/login.md, stack/react/translations.md, stack/react/accessibility.md]
+
+  database:
+    set: app
+    question: Which databases?
+    when: type=backend
+    required: true
+    multiple: true
+    rule: DEP-DB-01
+    change: data
+    change-first: easy
+    change-page: changing/databases.md
+    options:
+      postgres:
+        text: PostgreSQL, unless there is a reason not to
+        files: [database/index.md, database/postgres/index.md]
+      pgvector:
+        text: Adds search by meaning to Postgres (vectors)
+        adr: DATA-VECTOR-01
+        only-with: [postgres, timescale]
+        files: [database/several.md, database/pgvector/index.md]
+      mongodb:
+        text: Data without a fixed shape, or more than one Postgres server handles
+        adr: DATA-MONGO-01
+        files: [database/index.md, database/several.md, database/mongodb/index.md]
+      timescale:
+        text: Postgres with an extension, for very many measurements over time
+        adr: DATA-TIME-01
+        not-with: [postgres]
+        files: [database/index.md, database/several.md, database/timescale/index.md]
+      valkey:
+        text: In memory, for a cache, queues, sessions or counters
+        adr: DATA-MEM-01
+        files: [database/index.md, database/several.md, database/in-memory/index.md]
+      redis:
+        text: Like valkey, for an app that needs the search or JSON commands of Redis
+        adr: DATA-MEM-01
+        not-with: [valkey]
+        files: [database/index.md, database/several.md, database/in-memory/index.md]
+      arcadedb:
+        text: A graph, for questions over many steps of relationships
+        adr: DATA-GRAPH-01
+        files: [database/index.md, database/several.md, database/graph/index.md, database/graph/arcadedb.md]
+      memgraph:
+        text: A graph that changes all the time, must answer in milliseconds, and fits in memory
+        adr: DATA-GRAPH-01
+        not-with: [arcadedb]
+        files: [database/index.md, database/several.md, database/graph/index.md, database/graph/memgraph.md]
+      none:
+        text: The app keeps no data of its own
+        alone: true
+
+  authentication:
+    set: project
+    question: Who checks the users' logins?
+    when: type=backend
+    rule: AUTHN-01
+    change: data
+    change-first: code
+    change-page: changing/logins.md
+    options:
+      none:
+        text: Nobody logs in
+      in-backend:
+        text: The backend itself. For a project with one backend
+        needs: stack=nestjs,spring-boot
+        files: [authentication/index.md, authentication/in-backend.md, authentication/api-keys.md]
+      service:
+        text: An app of its own, apps/authentication. For several backends, or FastAPI
+        files: [authentication/index.md, authentication/in-backend.md, authentication/api-keys.md, authentication/service.md]
+
+  authorization:
+    set: project
+    question: What decides what a user may do?
+    when: type=backend authentication=in-backend,service
+    rule: AUTHZ-01
+    change: code
+    change-page: changing/logins.md
+    options:
+      roles:
+        text: Fixed roles made of permissions, written in the code
+        files: [authorization/index.md, authorization/policies.md, authorization/roles.md, authorization/first-administrator.md]
+      custom-roles:
+        text: The same, and customers make their own roles in the app
+        files: [authorization/index.md, authorization/policies.md, authorization/roles.md, authorization/custom-roles.md]
+      relations:
+        text: Roles, plus sharing between users, teams and folders, with OpenFGA
+        files: [authorization/index.md, authorization/policies.md, authorization/roles.md, authorization/first-administrator.md, authorization/relations.md]
+      none:
+        text: All users may do the same, each with their own things
+        files: [authorization/index.md, authorization/policies.md]
+
+  multitenancy:
+    set: project
+    question: Do several customers use it, each with their own data?
+    when: type=backend authentication=in-backend,service
+    rule: TENANT-01
+    change: data
+    change-first: data
+    change-page: changing/organizations.md
+    options:
+      none:
+        text: No, one company or people for themselves
+      shared-tables:
+        text: Yes, in the same tables. The database shows each one only their own rows
+        files: [authorization/custom-roles.md, multitenancy/index.md, multitenancy/shared-tables.md, multitenancy/other-databases.md]
+      schema-per-organization:
+        text: Yes, each in a Postgres schema. Up to a few hundred
+        needs: database=postgres
+        files: [authorization/custom-roles.md, multitenancy/index.md, multitenancy/schema-or-database.md, multitenancy/other-databases.md]
+      database-per-organization:
+        text: Yes, each in a Postgres database, which can be restored alone. Up to a few hundred
+        needs: database=postgres
+        files: [authorization/custom-roles.md, multitenancy/index.md, multitenancy/schema-or-database.md, multitenancy/other-databases.md]
+      deployment-per-organization:
+        text: Yes, each with their own app, database and address. For a few
+        files: [multitenancy/index.md, multitenancy/deployment-per-organization.md]
+
+  operations-console:
+    set: project
+    question: Do you want an app to manage the customers (for yourself, not for them)?
+    when: multitenancy=shared-tables,schema-per-organization,database-per-organization
+    rule: OPS-01
+    change: code
+    change-page: changing/code.md
+    options:
+      no:
+        text: No, a script or SQL creates them
+      yes:
+        text: Yes, apps/operations-console. Creates customers, and switches login, registration or API off
+        needs: stack=nestjs
+        files: [operations-console/index.md, operations-console/tables.md, operations-console/setup.md, operations-console/customers.md, operations-console/switches.md]
+
+  payments:
+    set: project
+    question: How do the customers pay you?
+    when: multitenancy=shared-tables,schema-per-organization,database-per-organization
+    rule: PAY-01
+    change: code
+    change-page: changing/code.md
+    options:
+      none:
+        text: They don't, or a contract covers everything. No plans and limits
+      by-hand:
+        text: By invoice or bank transfer. You set the plan in the operations console
+        needs: operations-console=yes
+        files: [payments/index.md, payments/plans-and-limits.md, payments/by-hand.md]
+      by-card:
+        text: Online, on the page of a payment provider
+        files: [payments/index.md, payments/plans-and-limits.md, payments/by-card.md, operations-console/tables.md]
+      both:
+        text: Some by invoice, others by card
+        needs: operations-console=yes
+        files: [payments/index.md, payments/plans-and-limits.md, payments/by-hand.md, payments/by-card.md]
+
+  # ---- The whole system: how the backends are cut, find each other, and talk to each other ------
+  system:
+    set: project
+    question: Is the backend one system, or many services?
+    when: type=backend
+    rule: SYS-01
+    change: code
+    change-page: changing/code.md
+    options:
+      monolith:
+        text: One backend with clear modules, and at most a few helpers beside it
+        files: [system/index.md, system/monolith.md]
+      microservices:
+        text: Services that are built, deployed and scaled apart, each with its own data
+        adr: SYS-MICRO-01
+        files: [system/index.md, system/microservices.md, system/sagas.md]
+
+  service-discovery:
+    set: project
+    question: How does a service find another one?
+    when: type=backend
+    rule: DISC-01
+    change: easy
+    options:
+      dns:
+        text: By name, over DNS. The address is a setting
+        files: [service-discovery/index.md, service-discovery/dns.md]
+
+  sync:
+    set: project
+    question: How does a service ask another one something, and wait for the answer?
+    when: system=microservices
+    rule: SYNC-01
+    change: code
+    change-page: changing/code.md
+    options:
+      rest:
+        text: HTTP with JSON, from an OpenAPI contract
+        files: [sync/index.md, sync/rest.md]
+      grpc:
+        text: Binary, over one open connection. Very many small calls, or answers that keep coming
+        files: [sync/index.md, sync/grpc/index.md]
+
+  async.jobs:
+    set: project
+    question: Work that is done later, such as sending an email. Where does it wait?
+    when: type=backend
+    rule: ASYNC-01
+    change: data
+    change-first: code
+    change-page: changing/messages.md
+    options:
+      none:
+        text: There is no such work yet
+      database:
+        text: In a table of the app's own Postgres. Nothing else to run
+        needs: database=postgres,timescale
+        files: [async/index.md, async/jobs/index.md, async/jobs/database.md]
+      redis:
+        text: In Valkey or Redis, with BullMQ in a NestJS app. Thousands of jobs a minute
+        needs: database=valkey,redis
+        files: [async/index.md, async/jobs/index.md, async/jobs/redis.md]
+      rabbitmq:
+        text: In RabbitMQ. When the project has it for events anyway
+        adr: ASYNC-RABBIT-01
+        files: [async/index.md, async/jobs/index.md, async/rabbitmq/index.md]
+
+  async.events:
+    set: project
+    question: How does a backend tell the others that something happened?
+    when: type=backend
+    min-apps: 2
+    rule: ASYNC-01
+    change: data
+    change-first: code
+    change-page: changing/messages.md
+    options:
+      none:
+        text: It doesn't. They ask each other, or have nothing to tell
+      rabbitmq:
+        text: RabbitMQ. Each message goes to every backend that wants it
+        adr: ASYNC-RABBIT-01
+        files: [async/index.md, async/events/index.md, async/rabbitmq/index.md]
+      kafka:
+        text: Kafka. Events stay for days and can be read again. Very many of them, or data streams
+        adr: ASYNC-KAFKA-01
+        files: [async/index.md, async/events/index.md, async/kafka/index.md]
+
+  databases.postgres:
+    set: project
+    question: How do the backends share Postgres?
+    when: database=postgres
+    min-apps: 2
+    default-database-per-app: system=microservices
+    rule: DEP-DB-08
+    change: data
+    change-page: changing/databases.md
+    options:
+      shared:
+        text: One database, and a schema for each further backend
+        files: [database/sharing.md]
+      database-per-app:
+        text: One container, and a database for each backend
+        files: [database/sharing.md]
+      container-per-app:
+        text: A container for each backend
+        files: [database/sharing.md]
+
+  databases.mongodb:
+    set: project
+    question: How do the backends share MongoDB?
+    when: database=mongodb
+    min-apps: 2
+    rule: DEP-DB-08
+    change: data
+    change-page: changing/databases.md
+    options:
+      database-per-app:
+        text: One container, and a database for each backend
+        files: [database/sharing.md]
+      container-per-app:
+        text: A container for each backend
+        files: [database/sharing.md]
+      shared:
+        text: One database. MongoDB can't keep the backends out of each other's data
+        adr: DEP-DB-08
+        files: [database/sharing.md]
+
+  databases.timescale:
+    set: project
+    question: How do the backends share TimescaleDB?
+    when: database=timescale
+    min-apps: 2
+    default-database-per-app: system=microservices
+    rule: DEP-DB-08
+    change: data
+    change-page: changing/databases.md
+    options:
+      shared:
+        text: One database, where each backend has its own schema and logins
+        files: [database/sharing.md]
+      database-per-app:
+        text: One container with a database for each backend
+        files: [database/sharing.md]
+      container-per-app:
+        text: A container for each backend
+        files: [database/sharing.md]
+
+  databases.arcadedb:
+    set: project
+    question: How do the backends share ArcadeDB?
+    when: database=arcadedb
+    min-apps: 2
+    rule: DEP-DB-08
+    change: data
+    change-page: changing/databases.md
+    options:
+      database-per-app:
+        text: One container, and a database for each backend
+        files: [database/sharing.md]
+      container-per-app:
+        text: A container for each backend
+        files: [database/sharing.md]
+
+  databases.valkey:
+    set: project
+    question: How do the backends share Valkey?
+    when: database=valkey
+    min-apps: 2
+    rule: DEP-DB-08
+    change: data
+    change-page: changing/databases.md
+    options:
+      shared:
+        text: One container, where each backend reaches only its own keys
+        files: [database/sharing.md]
+      container-per-app:
+        text: A container for each backend
+        files: [database/sharing.md]
+
+  databases.redis:
+    set: project
+    question: How do the backends share Redis?
+    when: database=redis
+    min-apps: 2
+    rule: DEP-DB-08
+    change: data
+    change-page: changing/databases.md
+    options:
+      shared:
+        text: One container, where each backend reaches only its own keys
+        files: [database/sharing.md]
+      container-per-app:
+        text: A container for each backend
+        files: [database/sharing.md]
+
+  deployment:
+    set: app
+    question: Where does it run?
+    when: type=backend,web,docs-site
+    rule: DEP-RUN-01
+    change: data
+    change-first: easy
+    change-easy-when: type=web,docs-site
+    change-page: changing/servers.md
+    options:
+      coolify:
+        text: A server that Coolify manages
+        files: [deployment/index.md, deployment/coolify.md]
+      compose:
+        text: Any other server, with Docker Compose
+        files: [deployment/index.md, deployment/compose.md]
+      cloudflare:
+        text: Cloudflare's network. Only files, no server
+        needs: type=web,docs-site
+        files: [deployment/index.md, deployment/cloudflare/index.md]
+      github-pages:
+        text: GitHub Pages. For public docs
+        needs: type=docs-site
+        files: [deployment/index.md, deployment/github-pages.md]
+      none:
+        text: Nowhere yet
+        files: [deployment/index.md]
+
+  access:
+    set: app
+    question: Who can call it?
+    when: type=backend
+    rule: ACCESS-01
+    change: easy
+    options:
+      public:
+        text: Browsers, phones or customers' programs
+        files: [access/index.md]
+      private:
+        text: Only the other apps of this project
+        files: [access/index.md]
+      isolated:
+        text: Only the other apps, and it opens files or pages from strangers. It gets a network of its own, and no secrets
+        needs: database=none
+        files: [access/index.md]
+
+  worker:
+    set: app
+    question: Where does its background work run?
+    when: type=backend
+    rule: ASYNC-RUN-01
+    change: easy
+    options:
+      in-app:
+        text: In the backend itself, next to the requests
+      own-container:
+        text: In a second container of the same image, because heavy work slows down the requests
+
+  browser-features:
+    set: app
+    question: What does it need from the browser?
+    when: type=web
+    multiple: true
+    rule: SEC-HTTP-02
+    change: easy
+    options:
+      none:
+        text: Nothing special
+        alone: true
+      microphone:
+        text: The microphone
+      camera:
+        text: The camera
+      geolocation:
+        text: Where the user is
+      payment:
+        text: The browser's own payment window
+      live-connection:
+        text: A WebSocket to the backends
+
+  db-viewer:
+    set: project
+    question: Is there a web page to look into the databases?
+    when: type=backend
+    rule: DEP-VIEW-01
+    change: code
+    change-page: changing/servers.md
+    options:
+      none:
+        text: No. People use a program on their own computer
+      local:
+        text: Only on developers' computers
+        needs: database=postgres,timescale,mongodb,valkey,redis,arcadedb,memgraph
+        files: [db-viewer/index.md]
+      server:
+        text: On servers too, only to read, behind a password at the gateway
+        needs: tier=production deployment=coolify,compose database=postgres,timescale,mongodb,valkey,redis,arcadedb,memgraph
+        files: [db-viewer/index.md, db-viewer/server.md]
+
+  attack-detection:
+    set: project
+    question: Does the gateway look for attacks in every request?
+    when: tier=production deployment=coolify,compose
+    rule: ATTACK-01
+    change: easy
+    options:
+      none:
+        text: No. The apps still log what they refuse
+        files: [attack-detection/index.md]
+      coraza:
+        text: Yes. It logs what looks like an attack, and blocks nothing
+        files: [attack-detection/index.md, attack-detection/coraza.md]
+
+  package-registry:
+    set: app
+    question: Where is it published?
+    when: type=library,cli
+    rule: DEP-PKG-01
+    change: easy
+    options:
+      none:
+        text: Nowhere. Only this project uses it
+        files: [package-registry/index.md]
+      forgejo:
+        text: Your own Forgejo. For your other projects
+        files: [package-registry/index.md, package-registry/forgejo.md]
+      github-packages:
+        text: GitHub Packages. For your other projects
+        needs: stack=nestjs,react,spring-boot
+        files: [package-registry/index.md, package-registry/github-packages.md]
+      npm:
+        text: npmjs.com. Public, for everybody
+        needs: stack=nestjs,react
+        files: [package-registry/index.md, package-registry/npm.md]
+      pypi:
+        text: PyPI. Public, for everybody
+        needs: stack=fastapi
+        files: [package-registry/index.md, package-registry/pypi.md]
+      maven-central:
+        text: Maven Central. Public, for everybody
+        needs: stack=spring-boot
+        files: [package-registry/index.md, package-registry/maven-central.md]
+      pub-dev:
+        text: pub.dev. Public, for everybody
+        needs: stack=flutter
+        files: [package-registry/index.md, package-registry/pub-dev.md]
+
+  distribution:
+    set: app
+    question: How does the app reach its users?
+    when: type=mobile
+    rule: DEP-DIST-01
+    change: code
+    change-page: changing/code.md
+    options:
+      direct:
+        text: You send a signed APK to your clients. Android only
+        files: [distribution/index.md, distribution/android-signing.md, distribution/direct.md]
+      store:
+        text: Google Play and the App Store
+        files: [distribution/index.md, distribution/android-signing.md, distribution/store.md]

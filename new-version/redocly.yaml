@@ -1,0 +1,29 @@
+# redocly.yaml at the repo root: Redocly lint rules for every spec (API-CON-05, API-CHK-01).
+extends:
+  - recommended
+rules:
+  paths-kebab-case: error
+  operation-operationId: error
+  operation-description: error
+  operation-4xx-response: error
+  rule/operation-id-camel-case:
+    subject: { type: Operation, property: operationId }
+    assertions: { casing: camelCase }
+    message: operationId is camelCase (API-DES-01)
+  rule/property-camel-case:
+    subject: { type: SchemaProperties }
+    assertions: { casing: camelCase }
+    message: JSON fields are camelCase (API-DES-03)
+  rule/enum-upper-snake:
+    subject: { type: Schema, property: enum }
+    assertions: { casing: MACRO_CASE }
+    message: Enum values are UPPER_SNAKE (API-DES-03)
+  rule/public-or-internal:
+    subject: { type: Operation, property: x-internal }
+    assertions: { defined: true }
+    message: Every operation says x-internal true or false (API-PUB-01)
+  rule/path-version:
+    subject: { type: Paths }
+    assertions:
+      pattern: '/^\/v[0-9]+\//'
+    message: Paths start with the major version, /v1/ (API-VER-01)

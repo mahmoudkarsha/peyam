@@ -1,0 +1,32 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": ["docs/guide/**"],
+  "ignoreExportsUsedInFile": true,
+  "ignoreBinaries": ["uvx"],
+  "ignoreIssues": {
+    "oxlint.base.ts": ["exports"],
+    "**/shared/ui/primitives/**": ["exports", "types"]
+  },
+  "workspaces": {
+    ".": {
+      "entry": [
+        "src/{main,instrumentation}.{ts,tsx}",
+        "src/{db,scripts}/*.ts",
+        "migrations/*.ts",
+        "**/generated/**"
+      ],
+      "ignoreDependencies": ["jscpd", "prettier"]
+    },
+    "apps/*": {
+      "entry": [
+        "src/{main,instrumentation}.{ts,tsx}",
+        "src/{db,scripts}/*.ts",
+        "migrations/*.ts",
+        "**/generated/**"
+      ]
+    },
+    "packages/*": {
+      "entry": ["src/index.{ts,tsx}", "**/generated/**"]
+    }
+  }
+}

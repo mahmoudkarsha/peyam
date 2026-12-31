@@ -1,0 +1,16 @@
+{
+  "minTokens": 50,
+  "gitignore": true,
+  "ignore": [
+    "**/generated/**",
+    "**/*.g.dart",
+    "**/*.freezed.dart",
+    "**/test/**",
+    "**/tests/**",
+    "**/testing/**",
+    "**/e2e/**",
+    "**/integration_test/**",
+    "**/*.test.ts",
+    "**/*.test.tsx"
+  ]
+}

@@ -1,0 +1,15 @@
+# Contract tests (API-CHK-04). contract.int.test.ts starts them, and gives the values in ${…}.
+seed = 1    # the same requests in every run
+headers = { Origin = "${WEB_ORIGIN}" }    # as from the web app, or a request that changes something is refused
+
+[warnings]
+fail-on = ["missing_auth"]    # without a login that works, nothing behind it is tested
+
+[generation]
+max-examples = 25
+
+[auth.openapi.session]    # the name in securitySchemes of the contract
+api_key = "${SESSION}"
+
+[checks]
+unsupported_method.enabled = false    # we answer 404, not 405

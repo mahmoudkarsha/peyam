@@ -1,0 +1,21 @@
+# Migration of web
+
+From `apps/web` without its part `platform` to `apps/web`. The look changes to Hevseng's ([plan](plan.md), question 13), what people can do doesn't.
+
+## Modules
+
+| Module | Old code in `apps/web/src/` | Lines | New code in `apps/web/src/features/` | Needs | Tests pass on the old version | Moved, the same tests pass |
+| --- | --- | --- | --- | --- | --- | --- |
+| shell, languages, colours, name of the platform | `app`, `lib`, `components` | 3,400 | `shell`, `packages/ui` | – | [ ] | [ ] |
+| sign in, forgotten password, invitation | `features/auth` | 600 | `authentication` | shell | [ ] | [ ] |
+| conversations and contacts | `features/chat` (`Sidebar`, `ConversationInfo`, …) | 1,500 | `conversations` | sign in | [ ] | [ ] |
+| messages, offline store, live connection | `features/chat`, `stores/chat`, `lib/db`, `realtime` | 2,400 | `messages`, `shared/live` | conversations | [ ] | [ ] |
+| voice notes | `features/chat/voice` | 1,000 | `voice-notes` | messages | [ ] | [ ] |
+| calls | `features/calls`, `stores/calls` | 1,700 | `calls` | messages | [ ] | [ ] |
+| members, invitations, settings, overview | `features/admin` | 1,400 | `administration` | sign in | [ ] | [ ] |
+| recordings | `features/recordings` | 500 | `recordings` | administration | [ ] | [ ] |
+| push, installing the app, working offline | `sw.ts`, `lib/push` | 200 | `notifications` | messages | [ ] | [ ] |
+
+## Good to know
+
+Messages that are written without a connection wait in the browser, and go out in the order in which they were written. The history that was read before is there without a connection too.

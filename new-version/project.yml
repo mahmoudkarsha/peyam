@@ -1,0 +1,46 @@
+# The choices made for this project. Every setting: docs/guide/project-file.md
+name: peyam                             # kebab-case, unique across all projects
+tier: production                        # production | prototype
+adopting: yes                           # no | yes
+versioning: single                      # single | manifest
+storage: seaweedfs                      # none | disk | seaweedfs | s3
+file-scan: clamav                       # none | clamav
+repository: github                      # github | forgejo
+ci: jenkins                             # jenkins | github-actions | forgejo-actions | local
+code-quality-check: { sonarqube: none } # sonarqube: none | both | ci | local
+registry: docker-registry               # docker-registry | forgejo | ghcr | docker-hub
+observability: external                 # external | in-project | basic
+authentication: in-backend              # none | in-backend | service
+authorization: roles                    # roles | custom-roles | relations | none
+multitenancy: shared-tables             # none | shared-tables | schema-per-organization | database-per-organization | deployment-per-organization
+operations-console: yes                 # no | yes
+payments: by-hand                       # none | by-hand | by-card | both
+system: monolith                        # monolith | microservices
+service-discovery: dns                  # dns
+async: { jobs: redis }                  # jobs: none | database | redis | rabbitmq
+db-viewer: local                        # none | local | server
+attack-detection: none                  # none | coraza
+
+# One line for every folder in apps/ and packages/; a single-app repo uses ".".
+#   type:             backend | web | mobile | library | cli | docs-site
+#   stack:            nestjs | fastapi | spring-boot | react | flutter
+#   architecture:     layered | hexagonal | clean | vertical-slice | feature-layered | flutter-mvvm | none
+#   domain:           rich | ddd | simple
+#   styling:          tailwind-shadcn | tailwind
+#   database:         postgres | pgvector | mongodb | timescale | valkey | redis | arcadedb | memgraph | none (one, or several: [a, b])
+#   deployment:       coolify | compose | cloudflare | github-pages | none
+#   access:           public | private | isolated
+#   worker:           in-app | own-container
+#   browser-features: none | microphone | camera | geolocation | payment | live-connection (one, or several: [a, b])
+#   package-registry: none | forgejo | github-packages | npm | pypi | maven-central | pub-dev
+#   distribution:     direct | store
+apps:
+  apps/api:                { type: backend, stack: nestjs, architecture: hexagonal, domain: ddd, database: [postgres, redis], deployment: coolify, access: public, worker: own-container }
+  apps/web:                { type: web, stack: react, architecture: feature-layered, styling: tailwind-shadcn, deployment: coolify, browser-features: [microphone, camera, live-connection] }
+  apps/operations-console: { type: web, stack: react, architecture: feature-layered, styling: tailwind-shadcn, deployment: coolify, browser-features: none }
+  apps/mobile:             { type: mobile, stack: flutter, architecture: flutter-mvvm, distribution: store }
+  packages/authorization:  { type: library, stack: nestjs, architecture: none, package-registry: none }
+  packages/sdk-api-ts:     { type: library, stack: nestjs, architecture: none, package-registry: none }
+  packages/ui:             { type: library, stack: react, architecture: none, package-registry: none }
+
+# Limits stricter or looser than the guide's, per app: docs/guide/project-file.md#limits
