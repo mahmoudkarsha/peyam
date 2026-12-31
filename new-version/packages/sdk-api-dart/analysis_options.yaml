@@ -1,0 +1,6 @@
+# The generated code is not linted: it is written by openapi-generator.
+include: package:lints/recommended.yaml
+
+analyzer:
+  exclude:
+    - lib/src/generated/**

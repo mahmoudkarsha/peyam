@@ -1,0 +1,153 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/data/repositories/account/account_repository_remote.dart';
+import 'package:mobile/data/repositories/registration/registration_repository_remote.dart';
+import 'package:mobile/data/services/account_api.dart';
+import 'package:mobile/data/services/api_client.dart';
+import 'package:mobile/domain/models/me.dart';
+
+import '../../testing/fakes/api_adapter.dart';
+import '../../testing/fakes/session_store_fake.dart';
+
+void main() {
+  late ApiAdapter api;
+  late AccountRepositoryRemote account;
+  late RegistrationRepositoryRemote registration;
+
+  setUp(() {
+    api = ApiAdapter();
+    final client = ApiClient(
+      baseUrl: 'https://api.example.com',
+      store: SessionStoreFake('t'),
+      language: () => 'en',
+      report: (_) {},
+      adapter: api,
+    );
+    addTearDown(client.close);
+    final accountApi = AccountApi(client.dio);
+    account = AccountRepositoryRemote(
+      api: accountApi,
+      members: client.sdk.getMembersApi(),
+    );
+    registration = RegistrationRepositoryRemote(
+      api: accountApi,
+      webUrl: 'https://chat.example.com',
+    );
+  });
+
+  const profile = Answer({
+    'userId': 'user-1',
+    'name': 'Sara',
+    'handle': 'sara',
+    'role': 'MEMBER',
+    'bio': 'Hello',
+    'online': true,
+  });
+
+  test('the profile comes from the generated client', () async {
+    api.answers['GET /v1/me/member-profile'] = profile;
+    api.answers['PATCH /v1/me/member-profile'] = profile;
+
+    final result = await account.profile();
+    await account.describe('Hi');
+
+    expect(result.handle, 'sara');
+    expect(result.bio, 'Hello');
+    expect(jsonDecode(api.requests.last.data as String), {'bio': 'Hi'});
+  });
+
+  test('name and language are a merge patch', () async {
+    await account.rename('Sara B');
+    await account.setLanguage('ku');
+
+    expect(api.requests.first.data, {'name': 'Sara B'});
+    expect(api.requests.last.data, {'locale': 'ku'});
+    expect(
+      api.requests.last.headers['content-type'],
+      'application/merge-patch+json',
+    );
+  });
+
+  test('logins are listed and ended', () async {
+    api.answers['GET /v1/me/sessions'] = const Answer({
+      'items': [
+        {
+          'id': 's1',
+          'current': true,
+          'updatedAt': '2026-12-31T10:00:00Z',
+          'userAgent': 'Browser',
+        },
+      ],
+    });
+
+    final logins = await account.logins();
+    await account.signOutLogin('s2');
+    await account.signOutOthers();
+
+    expect(logins.single.isThisDevice, isTrue);
+    expect(logins.single.device, 'Browser');
+    expect(api.calls, [
+      'GET /v1/me/sessions',
+      'DELETE /v1/me/sessions/s2',
+      'POST /v1/me/sessions/revoke-others',
+    ]);
+  });
+
+  test('sign-up sends the invitation in a header', () async {
+    api.answers['GET /v1/registration'] = const Answer({
+      'registrationEnabled': false,
+      'invitedEmail': 'sara@example.com',
+    });
+
+    final offer = await registration.offer('secret');
+    await registration.signUp(
+      name: 'Sara',
+      email: 'sara@example.com',
+      password: 'long-password',
+      locale: 'ku',
+      inviteToken: 'secret',
+    );
+    await registration.offer(null);
+
+    expect(offer.isOpen, isFalse);
+    expect(offer.invitedEmail, 'sara@example.com');
+    expect(api.requests[0].uri.query, 'inviteToken=secret');
+    expect(api.requests[1].headers['x-invite-token'], 'secret');
+  });
+
+  test('an invitation is read, accepted or registered', () async {
+    api.answers['GET /v1/invitations/abc'] = const Answer({
+      'organization': {'name': 'Rojava Press'},
+      'email': 'sara@example.com',
+      'role': 'OWNER',
+      'hasAccount': true,
+    });
+
+    final invitation = await registration.invitation('abc');
+    await registration.register('abc', 'Sara', 'long-password');
+    await registration.accept('abc');
+
+    expect(invitation.organizationName, 'Rojava Press');
+    expect(invitation.role, OrganizationRole.owner);
+    expect(invitation.hasAccount, isTrue);
+    expect(api.calls.skip(1), [
+      'POST /v1/invitations/abc/register',
+      'POST /v1/invitations/abc/accept',
+    ]);
+  });
+
+  test('the reset link leads to the web app', () async {
+    await registration.requestPasswordReset('sara@example.com');
+    await registration.resetPassword('tok', 'long-password');
+
+    expect(api.requests.first.data, {
+      'email': 'sara@example.com',
+      'redirectTo': 'https://chat.example.com/reset-password',
+    });
+    expect(api.requests.last.data, {
+      'token': 'tok',
+      'newPassword': 'long-password',
+    });
+  });
+}
