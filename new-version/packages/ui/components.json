@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/theme.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "ui": "@peyam/ui/primitives",
+    "components": "@peyam/ui/components",
+    "lib": "@peyam/ui/lib",
+    "utils": "@peyam/ui/cn",
+    "hooks": "@peyam/ui/hooks"
+  },
+  "rtl": true
+}

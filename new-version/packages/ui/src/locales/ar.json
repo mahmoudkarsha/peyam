@@ -1,0 +1,107 @@
+{
+  "page": {
+    "loading": "جارٍ التحميل…",
+    "loadFailed": "تعذّر تحميل هذا.",
+    "tryAgain": "أعد المحاولة",
+    "broken": "هذه الصفحة لا تعمل",
+    "notFound": "لا يوجد شيء هنا",
+    "home": "الانتقال إلى الصفحة الرئيسية"
+  },
+  "form": {
+    "saving": "جارٍ الحفظ…",
+    "leaveTitle": "هل تريد المغادرة دون حفظ؟",
+    "leaveText": "سيضيع ما كتبته.",
+    "stay": "البقاء",
+    "leave": "مغادرة"
+  },
+  "list": {
+    "rows_zero": "لا توجد صفوف",
+    "rows_one": "صف واحد",
+    "rows_two": "صفّان",
+    "rows_few": "{{count}} صفوف",
+    "rows_many": "{{count}} صفًا",
+    "rows_other": "{{count}} صف",
+    "nothingFound": "لم يُعثر على شيء.",
+    "clearFilters": "مسح عوامل التصفية",
+    "pages": "الصفحات",
+    "previous": "السابق",
+    "next": "التالي",
+    "first": "الصفحة الأولى"
+  },
+  "fieldErrors": {
+    "REQUIRED": "املأ هذا الحقل",
+    "WRONG_FORMAT": "هذا لا يبدو صحيحًا",
+    "TOO_SHORT": "هذا قصير جدًا",
+    "TOO_LONG": "هذا طويل جدًا",
+    "TOO_SMALL": "هذا صغير جدًا",
+    "TOO_LARGE": "هذا كبير جدًا",
+    "NOT_ALLOWED": "اختر إحدى القيم",
+    "UNKNOWN_FIELD": "لا يمكن حفظ هذا"
+  },
+  "errors": {
+    "INTERNAL_ERROR": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "OVERLOADED": "الخدمة مشغولة جدًا الآن. يرجى المحاولة بعد قليل."
+  },
+  "confirm": {
+    "confirm": "تأكيد",
+    "cancel": "إلغاء",
+    "working": "جارٍ التنفيذ…",
+    "type": "اكتب <code>{{text}}</code> للتأكيد"
+  },
+  "copy": {
+    "copy": "نسخ",
+    "copied": "تم النسخ"
+  },
+  "theme": {
+    "change": "تغيير المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "النظام"
+  },
+  "language": {
+    "change": "اللغة"
+  },
+  "overlay": {
+    "close": "إغلاق"
+  },
+  "sidebar": {
+    "title": "القائمة",
+    "description": "قائمة التطبيق",
+    "toggle": "إظهار الشريط الجانبي أو إخفاؤه"
+  },
+  "toaster": {
+    "label": "الإشعارات"
+  },
+  "breadcrumb": {
+    "label": "مسار الصفحة",
+    "more": "المزيد"
+  },
+  "avatar": {
+    "online": "متصل"
+  },
+  "code": {
+    "digit": "الرقم {{position}} من {{length}}"
+  },
+  "recoveryCodes": {
+    "list": "رموز الاسترداد",
+    "copy": "نسخ الكل"
+  },
+  "setupKey": {
+    "key": "مفتاح الإعداد",
+    "copy": "نسخ مفتاح الإعداد",
+    "openApp": "افتحه في تطبيق المصادقة",
+    "qrCode": "رمز QR لتطبيق المصادقة"
+  },
+  "password": {
+    "show": "إظهار كلمة المرور",
+    "hide": "إخفاء كلمة المرور",
+    "strength": {
+      "empty": "12 حرفًا على الأقل",
+      "tooShort": "قصيرة جدًا: 12 حرفًا على الأقل",
+      "isEmail": "لا تستخدم عنوان بريدك الإلكتروني",
+      "fair": "مقبولة. إضافة رقم تجعلها أقوى",
+      "strong": "قوية",
+      "veryStrong": "قوية جدًا"
+    }
+  }
+}

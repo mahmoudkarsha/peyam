@@ -2,5 +2,41 @@
 
 Texts that were written new for this version. Old texts that were taken over are not here.
 
-| Where | Key | ku | tr | ar | Read by |
-| --- | --- | --- | --- | --- | --- |
+One line is a file and the first part of its keys, with the number of new texts in each language: the texts themselves are in
+`ku.json`, `tr.json` and `ar.json` of that folder.
+
+| Where                                  | Key                | ku  | tr  | ar  | Read by |
+| -------------------------------------- | ------------------ | --- | --- | --- | ------- |
+| `packages/ui/src/locales/`             | `page.*`           | 4   | 4   | 5   |         |
+| `packages/ui/src/locales/`             | `form.*`           | 4   | 5   | 5   |         |
+| `packages/ui/src/locales/`             | `list.*`           | 8   | 5   | 9   |         |
+| `packages/ui/src/locales/`             | `fieldErrors.*`    | 8   | 8   | 8   |         |
+| `packages/ui/src/locales/`             | `errors.*`         | 1   | 1   | 1   |         |
+| `packages/ui/src/locales/`             | `confirm.*`        | 3   | 3   | 3   |         |
+| `packages/ui/src/locales/`             | `theme.*`          | 1   | 1   | 1   |         |
+| `packages/ui/src/locales/`             | `sidebar.*`        | 1   | 1   | 1   |         |
+| `packages/ui/src/locales/`             | `breadcrumb.*`     | 2   | 2   | 2   |         |
+| `packages/ui/src/locales/`             | `avatar.*`         | 1   | 1   | 0   |         |
+| `packages/ui/src/locales/`             | `code.*`           | 1   | 1   | 1   |         |
+| `packages/ui/src/locales/`             | `recoveryCodes.*`  | 2   | 2   | 2   |         |
+| `packages/ui/src/locales/`             | `setupKey.*`       | 4   | 4   | 4   |         |
+| `packages/ui/src/locales/`             | `password.*`       | 8   | 8   | 8   |         |
+| `apps/web/src/locales/`                | `account.*`        | 12  | 12  | 12  |         |
+| `apps/web/src/locales/`                | `administration.*` | 4   | 4   | 4   |         |
+| `apps/web/src/locales/`                | `authentication.*` | 30  | 31  | 30  |         |
+| `apps/web/src/locales/`                | `brand.*`          | 5   | 5   | 5   |         |
+| `apps/web/src/locales/`                | `calls.*`          | 3   | 3   | 3   |         |
+| `apps/web/src/locales/`                | `chats.*`          | 4   | 4   | 5   |         |
+| `apps/web/src/locales/`                | `errors.*`         | 21  | 21  | 21  |         |
+| `apps/web/src/locales/`                | `invitation.*`     | 5   | 5   | 5   |         |
+| `apps/web/src/locales/`                | `menu.*`           | 5   | 5   | 5   |         |
+| `apps/web/src/locales/`                | `organization.*`   | 2   | 2   | 2   |         |
+| `apps/web/src/locales/`                | `recordings.*`     | 3   | 3   | 3   |         |
+| `apps/web/src/locales/`                | `twoFactor.*`      | 25  | 24  | 25  |         |
+| `apps/operations-console/src/locales/` | `account.*`        | 5   | 5   | 5   |         |
+| `apps/operations-console/src/locales/` | `authentication.*` | 15  | 15  | 15  |         |
+| `apps/operations-console/src/locales/` | `brand.*`          | 6   | 6   | 6   |         |
+| `apps/operations-console/src/locales/` | `errors.*`         | 24  | 24  | 24  |         |
+| `apps/operations-console/src/locales/` | `menu.*`           | 10  | 11  | 11  |         |
+| `apps/operations-console/src/locales/` | `overview.*`       | 3   | 3   | 3   |         |
+| `apps/operations-console/src/locales/` | `twoFactor.*`      | 26  | 25  | 26  |         |

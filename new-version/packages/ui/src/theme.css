@@ -1,0 +1,232 @@
+/*
+ * How everything looks: the only file with colours, fonts and corner sizes (UI-02).
+ * When to use which: ../DESIGN.md. Rules: docs/guide/choices/styling/
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* Latin with the letters of Kurmanji and Turkish, and Arabic. A browser loads only the parts that a page shows. */
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/noto-sans-arabic/400.css";
+@import "@fontsource/noto-sans-arabic/500.css";
+@import "@fontsource/noto-sans-arabic/600.css";
+@source "."; /* the components here, so that the apps' builds see their classes */
+
+@custom-variant dark (&:is(.dark *));
+/*
+ * By the attribute, not with :dir() as Tailwind does it: the build turns :dir(rtl) into a list of languages for older browsers,
+ * and `ku` is on that list. Kurmanji in Latin letters goes from left to right.
+ */
+@custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *));
+@custom-variant ltr (&:where([dir="ltr"], [dir="ltr"] *));
+
+/* ---- The values. Change the look here ---------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+  --font-body: "IBM Plex Sans", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-title: var(--font-body);
+  --font-code:
+    ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, monospace;
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.54 0.22 283);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-hover: oklch(0.48 0.22 283);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.95 0.025 286);
+  --accent-foreground: oklch(0.35 0.12 283);
+  /* Dark enough to be read on a light tint of themselves. */
+  --destructive: oklch(0.505 0.213 27.518);
+  --success: oklch(0.47 0.12 155);
+  --warning: oklch(0.49 0.14 55);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.6 0.18 283);
+  --chart-1: oklch(0.54 0.22 283);
+  --chart-2: oklch(0.6 0.12 200);
+  --chart-3: oklch(0.6 0.15 150);
+  --chart-4: oklch(0.63 0.14 70);
+  --chart-5: oklch(0.62 0.2 25);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.54 0.22 283);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.95 0.02 286);
+  --sidebar-accent-foreground: oklch(0.3 0.08 283);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.6 0.18 283);
+  /* The conversation: what lies behind it, what others wrote, and what the reader wrote. */
+  --chat: oklch(0.975 0.006 286);
+  --bubble-in: oklch(1 0 0);
+  --bubble-in-foreground: oklch(0.2 0.02 286);
+  --bubble-out: oklch(0.54 0.22 283);
+  --bubble-out-foreground: oklch(0.99 0 0);
+  --online: oklch(0.62 0.17 150);
+  --overlay: oklch(0 0 0);
+  --qr-ground: oklch(1 0 0);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.66 0.19 283);
+  --primary-foreground: oklch(0.16 0.02 286);
+  --primary-hover: oklch(0.72 0.17 283);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.29 0.04 283);
+  --accent-foreground: oklch(0.92 0.04 283);
+  --destructive: oklch(0.704 0.191 22.216);
+  --success: oklch(0.72 0.15 155);
+  --warning: oklch(0.78 0.14 75);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.66 0.17 283);
+  --chart-1: oklch(0.66 0.19 283);
+  --chart-2: oklch(0.7 0.13 200);
+  --chart-3: oklch(0.72 0.15 150);
+  --chart-4: oklch(0.77 0.14 70);
+  --chart-5: oklch(0.68 0.18 25);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.66 0.19 283);
+  --sidebar-primary-foreground: oklch(0.16 0.02 286);
+  --sidebar-accent: oklch(0.26 0.025 286);
+  --sidebar-accent-foreground: oklch(0.94 0.02 283);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.66 0.17 283);
+  --chat: oklch(0.15 0.01 286);
+  --bubble-in: oklch(0.24 0.016 286);
+  --bubble-in-foreground: oklch(0.96 0.005 286);
+  --bubble-out: oklch(0.5 0.17 283);
+  --bubble-out-foreground: oklch(0.99 0 0);
+  --online: oklch(0.75 0.17 150);
+  --overlay: oklch(0 0 0);
+  --qr-ground: oklch(1 0 0);
+}
+
+/* ---- The names that classes use: --color-primary makes bg-primary, text-primary, … ------------- */
+
+/* Tailwind's own colours are off, so bg-blue-500 doesn't exist and the linter reports it (UI-03). */
+@theme {
+  --color-*: initial;
+  --color-black: #000;
+  --color-white: #fff;
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-title);
+  --font-mono: var(--font-code);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chat: var(--chat);
+  --color-bubble-in: var(--bubble-in);
+  --color-bubble-in-foreground: var(--bubble-in-foreground);
+  --color-bubble-out: var(--bubble-out);
+  --color-bubble-out-foreground: var(--bubble-out-foreground);
+  --color-online: var(--online);
+  --color-overlay: var(--overlay);
+  --color-qr-ground: var(--qr-ground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply min-h-dvh bg-background font-sans text-sm text-foreground antialiased;
+  }
+  /* The marks over and under Arabic letters need more room between the lines. */
+  :lang(ar) body {
+    line-height: 1.6;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  /* Someone who gets dizzy from movement has switched it off on their device (REACT-A11Y-07). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* A thin scrollbar for the lists beside a page. */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent)
+    transparent;
+}
+
+/* What lies behind a conversation: the colour of the chat, with small dots. */
+@utility chat-backdrop {
+  background-color: var(--chat);
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--foreground) 7%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
