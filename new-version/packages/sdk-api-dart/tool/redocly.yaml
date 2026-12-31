@@ -1,0 +1,6 @@
+# How the contract is made ready for the generator (tool/generate.sh).
+extends: []
+decorators:
+  filter-out:
+    property: x-no-client
+    value: true

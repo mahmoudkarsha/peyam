@@ -1,0 +1,2 @@
+// The launcher name on iPhone. Written by tool/ios-name.sh from the settings.
+APP_DISPLAY_NAME = Chat
