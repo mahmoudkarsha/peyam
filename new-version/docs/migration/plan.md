@@ -55,7 +55,7 @@ npm run dev:web        # http://localhost:5173
 | 15 | What does a super admin see of people? | Name and email of everybody. Can block and sign out. Never chats, files or recordings | **Yes** (owner) |
 | 16 | Deleting a customer? | Closed at once, can be undone for 30 days, then erased | **Yes** (owner) |
 | 17 | The name of the platform? | A setting, read when the app starts | **Yes** (owner) |
-| 18 | What happens to a call that should be recorded when the storage of the plan is full? | It is recorded all the same, and the owners and the super admins are warned at 80 % and at 100 %. New **files** are refused above 100 %. Today no call goes unrecorded silently, and a recording may be a duty of the organization. The other way: calls that must be recorded can't start | <!-- asked on 2026-12-31. Only the module "plans" waits for it --> **Open**: only plans wait for it |
+| 18 | What happens to a call that should be recorded when the storage of the plan is full? | It is recorded all the same. The owners and the super admins are warned at 80 % and at 100 %; above 100 % new files in chats are refused until something is deleted or the plan is larger. **When the disk of the server itself is nearly full, a call that must be recorded can't start**, with a clear message, so that one customer can't stop Peyam for everybody. The threshold is the guide's `DISK_URGENT_PERCENT`, 90 % when nothing is set (PROD-DISK-02d). Super admins see only numbers | **Yes** (owner, 2026-12-31) |
 
 These follow from the guide and from the answers above, so the lead decided them:
 
@@ -66,8 +66,8 @@ These follow from the guide and from the answers above, so the lead decided them
 | 21 | Areas of the API | `organizations`, `authentication`, `chat`, `calls`, `operations`. Each asks only those before it. A later one hears from an earlier one by an event |
 | 22 | API keys and the switch for them | Left out: no program calls the API |
 | 23 | Live connection | Socket.IO, with the guide's rules ([ADR 0004](../adr/0004-live-connection-with-socket-io.md)). It has its own role `api-realtime` |
-| 24 | Phone app | `distribution: store`, because the guide has no other way to an iPhone (DEP-DIST). An APK can still be sent by hand. **A working assumption: the owner is asked** |
-| 25 | Jenkins | Builds, scans and pushes the images. Checks and tests run on the owner's computer, as in Hevkar and Armanc ([ADR 0007](../adr/0007-tests-on-the-developers-computer.md)). The owner was told, and can change it |
+| 24 | Phone app | `distribution: store`, because the guide has no other way to an iPhone (DEP-DIST). An APK can still be sent by hand. **Confirmed** (owner, 2026-12-31): prepared for both stores |
+| 25 | Jenkins | Builds, scans and pushes the images. Checks and tests run on the owner's computer, as in Hevkar and Armanc ([ADR 0007](../adr/0007-tests-on-the-developers-computer.md)). The owner was told and didn't object |
 | 26 | Security faults of the old version | Closed in the new one, never moved |
 
 ## Expected problems
