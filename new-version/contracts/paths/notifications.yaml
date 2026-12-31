@@ -1,0 +1,124 @@
+pushSettings:
+  x-internal: true
+
+  get:
+    operationId: getPushSettings
+    tags: [notifications]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Get the settings for notifications
+    description: "What this server can send, and the public key for browsers. Needs a login only."
+    responses:
+      "200":
+        description: "The settings."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/notifications.yaml#/PushSettings" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+pushSubscriptions:
+  x-internal: true
+
+  post:
+    operationId: createPushSubscription
+    tags: [notifications]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Get notifications in this browser
+    description: "For your login on this browser. The same `endpoint` again gives the same subscription, and moves it to who is logged in now. Needs a login only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/notifications.yaml#/NewPushSubscription" }
+    responses:
+      "201":
+        description: "The subscription."
+        headers:
+          Location: { $ref: "../openapi.yaml#/components/headers/Location" }
+        content:
+          application/json:
+            schema: { $ref: "../schemas/notifications.yaml#/PushSubscription" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+pushSubscription:
+  x-internal: true
+  parameters:
+    - name: subscriptionId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  delete:
+    operationId: deletePushSubscription
+    tags: [notifications]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Stop notifications in a browser
+    description: "Your own one. Logging out does it too. Needs a login only."
+    responses:
+      "204":
+        description: "Stopped."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+pushDevices:
+  x-internal: true
+
+  post:
+    operationId: createPushDevice
+    tags: [notifications]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Get notifications on this phone
+    description: "For your login on this phone. The same `token` again gives the same device, and moves it to who is logged in now. Needs a login only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/notifications.yaml#/NewPushDevice" }
+    responses:
+      "201":
+        description: "The device."
+        headers:
+          Location: { $ref: "../openapi.yaml#/components/headers/Location" }
+        content:
+          application/json:
+            schema: { $ref: "../schemas/notifications.yaml#/PushDevice" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+pushDevice:
+  x-internal: true
+  parameters:
+    - name: deviceId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  delete:
+    operationId: deletePushDevice
+    tags: [notifications]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Stop notifications on a phone
+    description: "Your own one. Logging out does it too. Needs a login only."
+    responses:
+      "204":
+        description: "Stopped."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }

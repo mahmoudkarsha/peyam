@@ -1,0 +1,114 @@
+CallRoute:
+  type: string
+  enum: [DIRECT, MEDIA_SERVER]
+  description: "The server chooses. `DIRECT`: from one person to the other, with offer and answer over the live connection. `MEDIA_SERVER`: groups, and every call that is recorded."
+CallStatus:
+  type: string
+  enum: [RINGING, ONGOING]
+  description: "`ONGOING` from the moment that somebody answered."
+MyCallState:
+  type: string
+  enum: [NONE, RINGING, JOINED]
+  description: "`RINGING`: it waits for your answer."
+SessionDescription:
+  type: string
+  minLength: 1
+  maxLength: 100000
+  description: An SDP of WebRTC.
+Call:
+  type: object
+  required: [id, conversationId, route, status, myState, video, recorded, startedBy, participants, startedAt]
+  properties:
+    id: { type: string, format: uuid }
+    conversationId: { type: string, format: uuid }
+    conversationName: { type: string, description: "Missing with a direct conversation: take the name of `startedBy`." }
+    route: { $ref: "#/CallRoute" }
+    status: { $ref: "#/CallStatus" }
+    myState: { $ref: "#/MyCallState" }
+    video: { type: boolean }
+    recorded: { type: boolean, description: "Show it before the person answers or joins, and during the call." }
+    startedBy: { $ref: "members.yaml#/Person" }
+    participants: { type: array, items: { $ref: "members.yaml#/Person" }, description: Who is in it now. }
+    screenSharedByUserId: { type: string, format: uuid }
+    offer: { $ref: "#/CallOffer" }
+    startedAt: { type: string, format: date-time }
+CallOffer:
+  type: string
+  description: "The SDP of the caller. Only with `DIRECT`, and only while it rings for you."
+CallList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, items: { $ref: "#/Call" } }
+    nextCursor: { type: string, description: Missing on the last page. }
+NewCall:
+  type: object
+  additionalProperties: false
+  required: [conversationId, video]
+  properties:
+    conversationId: { type: string, format: uuid }
+    video: { type: boolean }
+MediaServerAccess:
+  type: object
+  required: [url, token, expiresAt]
+  properties:
+    url: { type: string }
+    token: { type: string, description: "For one person and this call. Never stored or logged." }
+    expiresAt: { type: string, format: date-time }
+CallConnection:
+  type: object
+  description: "How to get into a call. The same over HTTP and over the live connection."
+  required: [callId, conversationId, route, video, recorded]
+  properties:
+    callId: { type: string, format: uuid }
+    conversationId: { type: string, format: uuid }
+    route: { $ref: "#/CallRoute" }
+    video: { type: boolean }
+    recorded: { type: boolean }
+    mediaServer: { $ref: "#/MediaServerAccess" }
+CallSource:
+  type: string
+  enum: [MICROPHONE, CAMERA, SCREEN]
+CallMute:
+  type: object
+  additionalProperties: false
+  required: [userId, source]
+  properties:
+    userId: { type: string, format: uuid }
+    source: { $ref: "#/CallSource" }
+RelayServer:
+  type: object
+  required: [urls]
+  properties:
+    urls: { type: array, items: { type: string } }
+    username: { type: string }
+    credential: { type: string }
+RelayCredentials:
+  type: object
+  description: "`iceServers` fits into `RTCPeerConnection` as it is."
+  required: [iceServers, expiresAt]
+  properties:
+    iceServers: { type: array, items: { $ref: "#/RelayServer" }, description: "Empty when the server has no relay." }
+    expiresAt: { type: string, format: date-time }
+CallProblem:
+  description: "A `Problem`, with the call that is in the way."
+  allOf:
+    - { $ref: "../openapi.yaml#/components/schemas/Problem" }
+    - type: object
+      properties:
+        callId:
+          type: string
+          format: uuid
+          description: "Only with `CALL_IN_PROGRESS`: the call of this conversation, to join it."
+MediaServerEvent:
+  type: object
+  description: "An event of LiveKit, in its own form. Only the fields that are read are named here, and others are ignored."
+  required: [id, event]
+  properties:
+    id: { type: string, maxLength: 200 }
+    event: { type: string, maxLength: 100, examples: [participant_joined] }
+    createdAt: { type: string, maxLength: 40 }
+    room: { type: object }
+    participant: { type: object }
+    track: { type: object }
+    egressInfo: { type: object }

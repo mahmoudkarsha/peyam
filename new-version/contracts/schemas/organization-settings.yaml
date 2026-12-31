@@ -1,0 +1,85 @@
+OrganizationSettings:
+  type: object
+  required:
+    - singleDevice
+    - maxUploadSizeBytes
+    - callsEnabled
+    - videoEnabled
+    - groupCallsEnabled
+    - screenSharingEnabled
+    - maxCallParticipants
+    - recordingEnabled
+    - recordingRetentionDays
+    - groupCallsAvailable
+    - recordingAvailable
+  properties:
+    singleDevice:
+      type: boolean
+      description: A new login ends the other logins of the same person.
+    maxUploadSizeBytes: { type: integer }
+    callsEnabled: { type: boolean }
+    videoEnabled: { type: boolean }
+    groupCallsEnabled: { type: boolean }
+    screenSharingEnabled: { type: boolean }
+    maxCallParticipants: { type: integer }
+    recordingEnabled:
+      type: boolean
+      description: Every call is recorded, and goes through the media server.
+    recordingChangedAt:
+      type: string
+      format: date-time
+      description: "When `recordingEnabled` changed last. Missing when it never did."
+    recordingRetentionDays:
+      type: [integer, "null"]
+      description: "Recordings are deleted after so many days. `null`: they are kept for ever."
+    groupCallsAvailable:
+      type: boolean
+      description: "The server has a media server. Without one the apps don't offer group calls."
+    recordingAvailable:
+      type: boolean
+      description: "The server can record. Without it `recordingEnabled` can't be switched on."
+OrganizationSettingsChanges:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    singleDevice: { type: boolean }
+    maxUploadSizeBytes:
+      type: integer
+      minimum: 1048576
+      maximum: 2147483648
+      description: "1 MiB to 2 GiB. The server may allow less: `ORGANIZATION_UPLOAD_LIMIT_TOO_HIGH`."
+    callsEnabled: { type: boolean }
+    videoEnabled: { type: boolean }
+    groupCallsEnabled: { type: boolean }
+    screenSharingEnabled: { type: boolean }
+    maxCallParticipants: { type: integer, minimum: 2, maximum: 200 }
+    recordingEnabled: { type: boolean }
+    recordingRetentionDays:
+      type: [integer, "null"]
+      minimum: 1
+      maximum: 3650
+      description: "`null` keeps recordings for ever."
+RecordingNoticeStatus:
+  type: string
+  enum: [NONE, PENDING, CONFIRMED]
+  description: "`NONE`: there is nothing to tell this person. `PENDING`: show the notice until they confirm it."
+RecordingNotice:
+  type: object
+  required: [status, recordingEnabled]
+  properties:
+    status: { $ref: "#/RecordingNoticeStatus" }
+    recordingEnabled: { type: boolean }
+    changedAt:
+      type: string
+      format: date-time
+      description: "When recording was switched on or off. Send it back to confirm. Missing with `NONE`."
+RecordingNoticeConfirmation:
+  type: object
+  additionalProperties: false
+  required: [changedAt]
+  properties:
+    changedAt:
+      type: string
+      format: date-time
+      description: "Of the notice that the person read. A newer one stays `PENDING`."

@@ -1,0 +1,194 @@
+conversationMessages:
+  x-internal: true
+  parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  get:
+    operationId: listMessages
+    tags: [messages]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: List messages by number
+    description: "The newest ones, or those next to a number. It has no `cursor`: messages are numbered without gaps, so an app knows from the numbers what it lacks, also between two parts that it has. Who joined later sees only what came after. Needs `message:read` (every member)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/Limit" }
+      - name: beforeNumber
+        in: query
+        description: "Only messages with a lower number, those next to it."
+        schema: { type: integer, minimum: 1 }
+      - name: afterNumber
+        in: query
+        description: "Only messages with a higher number, those next to it. With `beforeNumber` too: between both, from the lower end."
+        schema: { type: integer, minimum: 0 }
+    responses:
+      "200":
+        description: "The messages."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/messages.yaml#/MessageHistory" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  post:
+    operationId: sendMessage
+    tags: [messages]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Send a message
+    description: "The same as `MESSAGE_SEND` of the live connection, for an app without one. Sent again with the same `clientMessageId`, nothing is made, and the answer is the stored message. Needs `message:create` (every member)."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/messages.yaml#/NewMessage" }
+    responses:
+      "201":
+        description: "The message."
+        headers:
+          Location: { $ref: "../openapi.yaml#/components/headers/Location" }
+        content:
+          application/json:
+            schema: { $ref: "../schemas/messages.yaml#/Message" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403":
+        description: "`FORBIDDEN`, or only admins write in this channel (`CONVERSATION_READ_ONLY`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "The file is still being checked (`FILE_NOT_READY`), or somebody else used this `clientMessageId` (`MESSAGE_CLIENT_ID_TAKEN`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "422":
+        description: "The file can't be used (`FILE_NOT_USABLE`), or the message to answer isn't in this conversation (`MESSAGE_QUOTE_NOT_FOUND`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+message:
+  x-internal: true
+  parameters:
+    - name: messageId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  patch:
+    operationId: updateMessage
+    tags: [messages]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Edit a message
+    description: "Changes the text of your own message. Needs `message:create` (every member)."
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema: { $ref: "../schemas/messages.yaml#/MessageChanges" }
+    responses:
+      "200":
+        description: "The message as it is now."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/messages.yaml#/Message" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "It has no text of its own, or was deleted (`MESSAGE_NOT_EDITABLE`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  delete:
+    operationId: deleteMessage
+    tags: [messages]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Delete a message
+    description: "For everybody: your own, or any as an admin of a group or channel. Its number stays. Doing it again changes nothing. Needs `message:create` (every member)."
+    responses:
+      "204":
+        description: "Deleted."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+conversationReceipt:
+  x-internal: true
+  parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  put:
+    operationId: updateReceipt
+    tags: [messages]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Say what was delivered and read
+    description: "The same as `RECEIPT_SEND` of the live connection, for a phone that a notification woke. A lower number than before changes nothing. Needs `message:read` (every member)."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/messages.yaml#/Receipt" }
+    responses:
+      "200":
+        description: "How far you are now."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/messages.yaml#/ConversationReceipt" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+changes:
+  x-internal: true
+
+  get:
+    operationId: listChanges
+    tags: [messages]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: List what changed since
+    description: "Everything that an app missed in all your conversations: new, edited and deleted messages, and new, changed and removed conversations. The first cursor is `changesCursor` of `listConversations`. One older than 7 days is refused: load the conversations again. Needs `message:read` (every member)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/Limit" }
+      - name: cursor
+        in: query
+        description: "`changesCursor` of `listConversations`, or `nextCursor` of the answer before."
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 500 }
+    responses:
+      "200":
+        description: "One part of the changes, the oldest first."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/messages.yaml#/ChangeList" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "410":
+        description: "The cursor is too old (`CHANGES_CURSOR_EXPIRED`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }

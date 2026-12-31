@@ -1,0 +1,24 @@
+organizationExport:
+  x-internal: true
+
+  get:
+    operationId: exportOrganization
+    tags: [organization-export]
+    x-internal: true
+    security: [{ session: [] }]
+    summary: Export the data of the organization
+    description: "A file with one JSON object in each line: the organization, its members, conversations and messages, and at last a line with `END`. Without that line the file isn't complete. Files are named, and not in it. Needs `organizationExport:read` (owners)."
+    responses:
+      "200":
+        description: "The file. It is sent while it is read."
+        headers:
+          Content-Disposition:
+            description: Saves it as a file with the date in its name.
+            schema: { type: string }
+        content:
+          application/x-ndjson:
+            schema: { $ref: "../schemas/organization-export.yaml#/OrganizationExportRecord" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
