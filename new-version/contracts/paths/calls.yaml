@@ -5,7 +5,6 @@ calls:
     operationId: listCalls
     tags: [calls]
     x-internal: true
-    security: [{ session: [] }]
     summary: List the calls that go on
     description: "Those of your conversations, also the one that rings for you: with its offer, for a phone that a notification woke. Needs `call:read` (every member)."
     parameters:
@@ -30,7 +29,6 @@ calls:
     operationId: startCall
     tags: [calls]
     x-internal: true
-    security: [{ session: [] }]
     summary: Start a call
     description: "The same as `CALL_START` of the live connection. The server chooses the route. With `MEDIA_SERVER` it rings at once, and the answer has the access. With `DIRECT` it rings when `CALL_OFFER` comes over the live connection within 15 seconds. Needs `call:create` (every member)."
     requestBody:
@@ -83,7 +81,6 @@ call:
     operationId: getCall
     tags: [calls]
     x-internal: true
-    security: [{ session: [] }]
     summary: Get a call
     description: "One call that goes on in one of your conversations. One that ended is `CALL_NOT_FOUND`, and its message says how it went. Needs `call:read` (every member)."
     responses:
@@ -110,7 +107,6 @@ callJoin:
     operationId: joinCall
     tags: [calls]
     x-internal: true
-    security: [{ session: [] }]
     summary: Join a call
     description: "Answers a call through the media server, or gets into one that goes on. Again from another device moves you there. A `DIRECT` call is answered with `CALL_ANSWER`. Needs `call:create` (every member)."
     responses:
@@ -151,7 +147,6 @@ callReject:
     operationId: rejectCall
     tags: [calls]
     x-internal: true
-    security: [{ session: [] }]
     summary: Reject a call that rings
     description: "The same as `CALL_REJECT` of the live connection, for a phone that a notification woke. A call between two ends; a group goes on without you. Needs `call:create` (every member)."
     responses:
@@ -180,7 +175,6 @@ callMute:
     operationId: muteParticipant
     tags: [calls]
     x-internal: true
-    security: [{ session: [] }]
     summary: Mute somebody in a call
     description: "Switches off their microphone, camera or shared screen. They can switch it on again. Needs `call:create`, and to be in the call as who started it, as an admin of the group, or as an owner or admin of the organization."
     requestBody:
@@ -227,7 +221,6 @@ callParticipant:
     operationId: removeParticipant
     tags: [calls]
     x-internal: true
-    security: [{ session: [] }]
     summary: Remove somebody from a call
     description: "They can't join again for 5 minutes. Needs `call:create`, and to be in the call as who started it, as an admin of the group, or as an owner or admin of the organization."
     responses:
@@ -270,7 +263,6 @@ callEnd:
     operationId: endCall
     tags: [calls]
     x-internal: true
-    security: [{ session: [] }]
     summary: End a call for everybody
     description: "To leave it only yourself, use `CALL_HANG_UP`. Needs `call:create`, and to be in the call as who started it, as an admin of the group, or as an owner or admin of the organization."
     responses:
@@ -294,7 +286,6 @@ relayCredentials:
     operationId: getRelayCredentials
     tags: [calls]
     x-internal: true
-    security: [{ session: [] }]
     summary: Get credentials for the relay
     description: "For calls between two people, where a network blocks the direct way. Valid for one hour, and never stored by a cache. Needs `call:create` (every member)."
     responses:

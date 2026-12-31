@@ -1,11 +1,20 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignore": ["docs/guide/**"],
+  "ignore": [
+    "docs/guide/**"
+  ],
   "ignoreExportsUsedInFile": true,
-  "ignoreBinaries": ["uvx"],
+  "ignoreBinaries": [
+    "uvx"
+  ],
   "ignoreIssues": {
-    "oxlint.base.ts": ["exports"],
-    "**/shared/ui/primitives/**": ["exports", "types"]
+    "oxlint.base.ts": [
+      "exports"
+    ],
+    "**/shared/ui/primitives/**": [
+      "exports",
+      "types"
+    ]
   },
   "workspaces": {
     ".": {
@@ -15,18 +24,41 @@
         "migrations/*.ts",
         "**/generated/**"
       ],
-      "ignoreDependencies": ["jscpd", "prettier"]
+      "ignoreDependencies": [
+        "jscpd",
+        "prettier"
+      ]
     },
     "apps/*": {
       "entry": [
         "src/{main,instrumentation}.{ts,tsx}",
         "src/{db,scripts}/*.ts",
         "migrations/*.ts",
+        "test/support/**/migrations/*.ts",
         "**/generated/**"
+      ],
+      "ignoreDependencies": [
+        "@glitchtip/cli"
       ]
     },
     "packages/*": {
-      "entry": ["src/index.{ts,tsx}", "**/generated/**"]
+      "entry": [
+        "src/index.{ts,tsx}",
+        "**/generated/**"
+      ]
+    },
+    "e2e": {
+      "entry": [
+        "same-as-before/playwright.config.ts",
+        "**/*.test.ts"
+      ],
+      "ignoreDependencies": [
+        "@aws-sdk/client-s3",
+        "bullmq",
+        "ioredis",
+        "mongodb",
+        "socket.io-client"
+      ]
     }
   }
 }

@@ -20,7 +20,11 @@ File:
   properties:
     id: { type: string, format: uuid }
     name: { type: string }
-    contentType: { type: string, description: Read from the content once the file is checked. }
+    contentType:
+      {
+        type: string,
+        description: Read from the content once the file is checked.,
+      }
     sizeBytes: { type: integer }
     purpose: { $ref: "#/FilePurpose" }
     status: { $ref: "#/FileStatus" }
@@ -31,9 +35,18 @@ FileWithLinks:
     - { $ref: "#/File" }
     - type: object
       properties:
-        downloadUrl: { type: string, description: "Saves the file. Only when it is `READY`." }
-        viewUrl: { type: string, description: "Opens it in the browser, with ranges. Only for pictures, PDF, MP4 and MP3 that are `READY`. A player takes `getFileContent`, which plays every video and sound." }
-        urlExpiresAt: { type: string, format: date-time, description: Of both links. }
+        downloadUrl:
+          {
+            type: string,
+            description: "Saves the file. Only when it is `READY`.",
+          }
+        viewUrl:
+          {
+            type: string,
+            description: "Opens it in the browser, with ranges. Only for pictures, PDF, MP4 and MP3 that are `READY`. A player takes `getFileContent`, which plays every video and sound.",
+          }
+        urlExpiresAt:
+          { type: string, format: date-time, description: Of both links. }
 NewFile:
   type: object
   additionalProperties: false
@@ -51,8 +64,20 @@ NewFileUpload:
   required: [name, contentType, sizeBytes]
   properties:
     name: { type: string, minLength: 1, maxLength: 255 }
-    contentType: { type: string, minLength: 1, maxLength: 200, description: "One of the types that `createFile` takes." }
-    sizeBytes: { type: integer, minimum: 1, maximum: 2147483648, description: "At most `maxUploadSizeBytes` of the organization." }
+    contentType:
+      {
+        type: string,
+        minLength: 1,
+        maxLength: 200,
+        description: "One of the types that `createFile` takes.",
+      }
+    sizeBytes:
+      {
+        type: integer,
+        minimum: 1,
+        maximum: 2147483648,
+        description: "At most `maxUploadSizeBytes` of the organization.",
+      }
 FileUpload:
   type: object
   required: [file, uploadUrl, uploadExpiresAt]

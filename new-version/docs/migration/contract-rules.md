@@ -8,143 +8,143 @@ Old files are in `apps/server/src/` unless a path says otherwise. **Fault** mark
 
 ### Words
 
-| Old | New | Old | New |
-| --- | --- | --- | --- |
-| `uid` | `clientMessageId` (a UUID) | `mode: p2p`, `sfu` | `route: DIRECT`, `MEDIA_SERVER` |
-| `seq`, `lastSeq` | `number`, `lastNumber` | `durationSec` | `durationSeconds` |
-| `deliveredSeq`, `readSeq` | `deliveredNumber`, `readNumber` | `canCreateGroups` | `createsGroups` |
-| `updatedAt` of a message | `changedAt` | `recordCalls`, `recordCallsChangedAt` | `recordingEnabled`, `recordingChangedAt` |
-| `mime`, `size` | `contentType`, `sizeBytes` | `allowCalls`, `allowVideo`, … | `callsEnabled`, `videoEnabled`, … |
-| `image`, `avatarFileId` | `pictureFileId` | `maxUploadMB` | `maxUploadSizeBytes` |
-| `lastSeen` | `lastSeenAt` | kinds `audio`, `video`, `screen` | `MICROPHONE`, `CAMERA`, `SCREEN` |
-| `sdp` | `offer`, `answer` | values such as `group`, `admin` | `GROUP`, `ADMIN` |
-| `senderId`, `startedBy` (an ID) | `sender`, `startedBy` (a `Person`) | `status: ended`, `missed` of a call | `outcome: COMPLETED`, `MISSED` |
-| `null` for "there is none" | the field is missing | `active` of a recording | `RECORDING` |
+| Old                             | New                                | Old                                   | New                                      |
+| ------------------------------- | ---------------------------------- | ------------------------------------- | ---------------------------------------- |
+| `uid`                           | `clientMessageId` (a UUID)         | `mode: p2p`, `sfu`                    | `route: DIRECT`, `MEDIA_SERVER`          |
+| `seq`, `lastSeq`                | `number`, `lastNumber`             | `durationSec`                         | `durationSeconds`                        |
+| `deliveredSeq`, `readSeq`       | `deliveredNumber`, `readNumber`    | `canCreateGroups`                     | `createsGroups`                          |
+| `updatedAt` of a message        | `changedAt`                        | `recordCalls`, `recordCallsChangedAt` | `recordingEnabled`, `recordingChangedAt` |
+| `mime`, `size`                  | `contentType`, `sizeBytes`         | `allowCalls`, `allowVideo`, …         | `callsEnabled`, `videoEnabled`, …        |
+| `image`, `avatarFileId`         | `pictureFileId`                    | `maxUploadMB`                         | `maxUploadSizeBytes`                     |
+| `lastSeen`                      | `lastSeenAt`                       | kinds `audio`, `video`, `screen`      | `MICROPHONE`, `CAMERA`, `SCREEN`         |
+| `sdp`                           | `offer`, `answer`                  | values such as `group`, `admin`       | `GROUP`, `ADMIN`                         |
+| `senderId`, `startedBy` (an ID) | `sender`, `startedBy` (a `Person`) | `status: ended`, `missed` of a call   | `outcome: COMPLETED`, `MISSED`           |
+| `null` for "there is none"      | the field is missing               | `active` of a recording               | `RECORDING`                              |
 
 ### Endpoints
 
 "Other half" is the contract of login, customers and the console, which another part of the migration writes.
 
-| Old | New | What is different |
-| --- | --- | --- |
-| `GET /api/health/live`, `/ready` | Not in the contract | The guide's health checks |
-| `GET /api/me` | Other half, `GET /v1/me` | Settings are `getOrganizationSettings`, the notice is `getRecordingNotice`, handle and bio are `getMyMemberProfile` |
-| `POST /api/me/recording-notice/ack` | `POST /v1/recording-notice/confirm` | Answers with the notice |
-| `PATCH /api/me/profile` | `PATCH /v1/me/member-profile` for `bio` | `name` is in the other half |
-| `PUT`, `DELETE /api/me/avatar` | `PATCH /v1/me/member-profile` with `pictureFileId` | `null` removes it. The picture belongs to one organization, see decision 9 |
-| `GET /api/contacts/verify` | `GET /v1/member-profiles?handle=` | Not found is an empty list, not `HANDLE_NOT_FOUND` |
-| `GET /api/members/lookup?ids=` | `GET /v1/member-profiles?userId=` | At most 100, and seldom needed: names and pictures come with everything |
-| `GET /api/members` | `GET /v1/members` | Pages, and a search |
-| – | `POST /v1/members`, `GET /v1/members/{userId}` | New: plan question 7 |
-| `PATCH /api/members/{userId}` | `PATCH /v1/members/{userId}` | – |
-| `DELETE /api/members/{userId}` | `DELETE /v1/members/{userId}` | – |
-| `POST /api/members/{userId}/revoke-sessions` | `DELETE /v1/members/{userId}/sessions` | No count in the answer |
-| `POST /api/org/force-logout-all` | `DELETE /v1/member-sessions` | No count in the answer |
-| `GET`, `PATCH /api/org/settings` | `GET`, `PATCH /v1/organization-settings` | Says too what the server can do: `groupCallsAvailable`, `recordingAvailable` |
-| `GET /api/org/stats` | `GET /v1/organization-overview` | With the storage of the plan |
-| `GET /api/org/export` | `GET /v1/organization-export` | A last line `END` shows that it is complete |
-| `POST /api/org/leave` | Other half (organizations) | Its effects here are those of removing a member |
-| `/api/invitations/…` (3) | Other half | – |
-| `GET /api/conversations` | `GET /v1/conversations` | Pages. Names, pictures and `changesCursor` are in it |
-| `GET`, `PATCH`, `DELETE /api/conversations/{id}` | The same under `/v1` | – |
-| `POST /api/conversations/direct` | `PUT /v1/direct-conversations/{userId}` | `PUT`, because again gives the same one |
-| `POST /api/conversations/groups` | `POST /v1/conversations` | `memberUserIds`, and a picture at once |
-| `POST /api/conversations/{id}/members` | The same under `/v1` | – |
-| `DELETE /api/conversations/{id}/members/{userId}` | The same under `/v1` | – |
-| `PUT /api/conversations/{id}/members/{userId}/role` | `PATCH /v1/conversations/{conversationId}/members/{userId}` | – |
-| – | `GET /v1/conversations/{conversationId}/members` | New: the members left the conversation itself, see decision 4 |
-| `GET /api/conversations/{id}/messages?beforeSeq=` | `GET /v1/conversations/{conversationId}/messages?beforeNumber=` | Also `afterNumber`. At most 100, not 200 |
-| `GET /api/conversations/{id}/messages?updatedSince=` | `GET /v1/changes?cursor=` | One request for all conversations |
-| – | `POST /v1/conversations/{conversationId}/messages`, `PUT …/receipt` | New: over HTTP too |
-| `POST /api/files` | `POST /v1/files`, over 20 MB `POST /v1/file-uploads` and `/complete` | `purpose` is in the form, not in the address. New: the states of the virus check |
-| `GET /api/files/{id}` | `GET /v1/files/{fileId}` for links, `GET /v1/files/{fileId}/content` for `src` | The storage sends the file and answers to ranges |
-| – | `DELETE /v1/files/{fileId}` | New: for a file that wasn't sent |
-| `GET /api/avatars/{userId}` | `GET /v1/files/{fileId}/content?size=SMALL` | `pictureFileId` comes with every person |
-| `GET /api/push/config` | `GET /v1/push-settings` | – |
-| `POST`, `DELETE /api/push/subscriptions` | `POST /v1/push-subscriptions`, `DELETE …/{subscriptionId}` | Deleted by ID, not by address |
-| `POST`, `DELETE /api/push/devices` | `POST /v1/push-devices`, `DELETE …/{deviceId}` | Deleted by ID, so the token isn't sent again |
-| `/api/platform/orgs…`, `/api/platform/stats` (6) | Other half | – |
-| `GET /api/calls/turn-credentials` | `GET /v1/relay-credentials` | `expiresAt`, not `ttlSeconds` |
-| `GET /api/calls/pending` | `GET /v1/calls?myState=RINGING`, `GET /v1/calls/{callId}` | – |
-| `GET /api/calls/active` | `GET /v1/calls` | – |
-| `POST /api/calls/{id}/join` | `POST /v1/calls/{callId}/join` | – |
-| `POST /api/calls/{id}/mute` | `POST /v1/calls/{callId}/mute` | – |
-| `POST /api/calls/{id}/remove` | `DELETE /v1/calls/{callId}/participants/{userId}` | – |
-| `POST /api/calls/{id}/end-all` | `POST /v1/calls/{callId}/end` | – |
-| – | `POST /v1/calls`, `POST /v1/calls/{callId}/reject` | New: a phone that a notification woke can reject without a live connection |
-| `POST /api/calls/livekit/webhook` | `POST /v1/media-server-events` | In the contract, with `x-no-client: true`: generated clients leave it out |
-| `GET /api/org/recordings` | `GET /v1/recordings`, `GET /v1/recordings/{recordingId}` | An ID of its own, not that of the call |
-| `GET /api/org/recordings/{callId}/file` | `POST /v1/recordings/{recordingId}/links` | A link for 5 minutes. `POST`, because each is written down |
-| `DELETE /api/org/recordings/{callId}` | `DELETE /v1/recordings/{recordingId}` | – |
-| `GET /api/org/recordings/access-log` | `GET /v1/recording-accesses` | Pages, and for one recording |
-| `/api/platform/orgs/{orgId}/recordings…` (4) | **None** | [ADR 0006](../adr/0006-recordings-belong-to-the-organization.md) |
+| Old                                                  | New                                                                            | What is different                                                                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health/live`, `/ready`                     | Not in the contract                                                            | The guide's health checks                                                                                           |
+| `GET /api/me`                                        | Other half, `GET /v1/me`                                                       | Settings are `getOrganizationSettings`, the notice is `getRecordingNotice`, handle and bio are `getMyMemberProfile` |
+| `POST /api/me/recording-notice/ack`                  | `POST /v1/recording-notice/confirm`                                            | Answers with the notice                                                                                             |
+| `PATCH /api/me/profile`                              | `PATCH /v1/me/member-profile` for `bio`                                        | `name` is in the other half                                                                                         |
+| `PUT`, `DELETE /api/me/avatar`                       | `PATCH /v1/me/member-profile` with `pictureFileId`                             | `null` removes it. The picture belongs to one organization, see decision 9                                          |
+| `GET /api/contacts/verify`                           | `GET /v1/member-profiles?handle=`                                              | Not found is an empty list, not `HANDLE_NOT_FOUND`                                                                  |
+| `GET /api/members/lookup?ids=`                       | `GET /v1/member-profiles?userId=`                                              | At most 100, and seldom needed: names and pictures come with everything                                             |
+| `GET /api/members`                                   | `GET /v1/members`                                                              | Pages, and a search                                                                                                 |
+| –                                                    | `POST /v1/members`, `GET /v1/members/{userId}`                                 | New: plan question 7                                                                                                |
+| `PATCH /api/members/{userId}`                        | `PATCH /v1/members/{userId}`                                                   | –                                                                                                                   |
+| `DELETE /api/members/{userId}`                       | `DELETE /v1/members/{userId}`                                                  | –                                                                                                                   |
+| `POST /api/members/{userId}/revoke-sessions`         | `DELETE /v1/members/{userId}/sessions`                                         | No count in the answer                                                                                              |
+| `POST /api/org/force-logout-all`                     | `DELETE /v1/member-sessions`                                                   | No count in the answer                                                                                              |
+| `GET`, `PATCH /api/org/settings`                     | `GET`, `PATCH /v1/organization-settings`                                       | Says too what the server can do: `groupCallsAvailable`, `recordingAvailable`                                        |
+| `GET /api/org/stats`                                 | `GET /v1/organization-overview`                                                | With the storage of the plan                                                                                        |
+| `GET /api/org/export`                                | `GET /v1/organization-export`                                                  | A last line `END` shows that it is complete                                                                         |
+| `POST /api/org/leave`                                | Other half (organizations)                                                     | Its effects here are those of removing a member                                                                     |
+| `/api/invitations/…` (3)                             | Other half                                                                     | –                                                                                                                   |
+| `GET /api/conversations`                             | `GET /v1/conversations`                                                        | Pages. Names, pictures and `changesCursor` are in it                                                                |
+| `GET`, `PATCH`, `DELETE /api/conversations/{id}`     | The same under `/v1`                                                           | –                                                                                                                   |
+| `POST /api/conversations/direct`                     | `PUT /v1/direct-conversations/{userId}`                                        | `PUT`, because again gives the same one                                                                             |
+| `POST /api/conversations/groups`                     | `POST /v1/conversations`                                                       | `memberUserIds`, and a picture at once                                                                              |
+| `POST /api/conversations/{id}/members`               | The same under `/v1`                                                           | –                                                                                                                   |
+| `DELETE /api/conversations/{id}/members/{userId}`    | The same under `/v1`                                                           | –                                                                                                                   |
+| `PUT /api/conversations/{id}/members/{userId}/role`  | `PATCH /v1/conversations/{conversationId}/members/{userId}`                    | –                                                                                                                   |
+| –                                                    | `GET /v1/conversations/{conversationId}/members`                               | New: the members left the conversation itself, see decision 4                                                       |
+| `GET /api/conversations/{id}/messages?beforeSeq=`    | `GET /v1/conversations/{conversationId}/messages?beforeNumber=`                | Also `afterNumber`. At most 100, not 200                                                                            |
+| `GET /api/conversations/{id}/messages?updatedSince=` | `GET /v1/changes?cursor=`                                                      | One request for all conversations                                                                                   |
+| –                                                    | `POST /v1/conversations/{conversationId}/messages`, `PUT …/receipt`            | New: over HTTP too                                                                                                  |
+| `POST /api/files`                                    | `POST /v1/files`, over 20 MB `POST /v1/file-uploads` and `/complete`           | `purpose` is in the form, not in the address. New: the states of the virus check                                    |
+| `GET /api/files/{id}`                                | `GET /v1/files/{fileId}` for links, `GET /v1/files/{fileId}/content` for `src` | The storage sends the file and answers to ranges                                                                    |
+| –                                                    | `DELETE /v1/files/{fileId}`                                                    | New: for a file that wasn't sent                                                                                    |
+| `GET /api/avatars/{userId}`                          | `GET /v1/files/{fileId}/content?size=SMALL`                                    | `pictureFileId` comes with every person                                                                             |
+| `GET /api/push/config`                               | `GET /v1/push-settings`                                                        | –                                                                                                                   |
+| `POST`, `DELETE /api/push/subscriptions`             | `POST /v1/push-subscriptions`, `DELETE …/{subscriptionId}`                     | Deleted by ID, not by address                                                                                       |
+| `POST`, `DELETE /api/push/devices`                   | `POST /v1/push-devices`, `DELETE …/{deviceId}`                                 | Deleted by ID, so the token isn't sent again                                                                        |
+| `/api/platform/orgs…`, `/api/platform/stats` (6)     | Other half                                                                     | –                                                                                                                   |
+| `GET /api/calls/turn-credentials`                    | `GET /v1/relay-credentials`                                                    | `expiresAt`, not `ttlSeconds`                                                                                       |
+| `GET /api/calls/pending`                             | `GET /v1/calls?myState=RINGING`, `GET /v1/calls/{callId}`                      | –                                                                                                                   |
+| `GET /api/calls/active`                              | `GET /v1/calls`                                                                | –                                                                                                                   |
+| `POST /api/calls/{id}/join`                          | `POST /v1/calls/{callId}/join`                                                 | –                                                                                                                   |
+| `POST /api/calls/{id}/mute`                          | `POST /v1/calls/{callId}/mute`                                                 | –                                                                                                                   |
+| `POST /api/calls/{id}/remove`                        | `DELETE /v1/calls/{callId}/participants/{userId}`                              | –                                                                                                                   |
+| `POST /api/calls/{id}/end-all`                       | `POST /v1/calls/{callId}/end`                                                  | –                                                                                                                   |
+| –                                                    | `POST /v1/calls`, `POST /v1/calls/{callId}/reject`                             | New: a phone that a notification woke can reject without a live connection                                          |
+| `POST /api/calls/livekit/webhook`                    | `POST /v1/media-server-events`                                                 | In the contract, with `x-no-client: true`: generated clients leave it out                                           |
+| `GET /api/org/recordings`                            | `GET /v1/recordings`, `GET /v1/recordings/{recordingId}`                       | An ID of its own, not that of the call                                                                              |
+| `GET /api/org/recordings/{callId}/file`              | `POST /v1/recordings/{recordingId}/links`                                      | A link for 5 minutes. `POST`, because each is written down                                                          |
+| `DELETE /api/org/recordings/{callId}`                | `DELETE /v1/recordings/{recordingId}`                                          | –                                                                                                                   |
+| `GET /api/org/recordings/access-log`                 | `GET /v1/recording-accesses`                                                   | Pages, and for one recording                                                                                        |
+| `/api/platform/orgs/{orgId}/recordings…` (4)         | **None**                                                                       | [ADR 0006](../adr/0006-recordings-belong-to-the-organization.md)                                                    |
 
 ### Live messages to the server
 
-| Old | New | What is different |
-| --- | --- | --- |
-| the connection with `auth.token` | `auth.ticket` of `createLiveTicket` | [ADR 0004](../adr/0004-live-connection-with-socket-io.md) |
-| `auth.callProtocol` | None | It told old phone apps from new ones. An old app can't speak to this API at all |
-| `message:send` | `MESSAGE_SEND` | – |
-| `message:edit`, `message:delete` | `updateMessage`, `deleteMessage` | HTTP only, see decision 5 |
-| `receipt:delivered`, `receipt:read` | `RECEIPT_SEND` | One message with one or both numbers |
-| `typing` | `TYPING_SEND` | – |
-| `poke` | `POKE_SEND` | – |
-| `presence:query` | `listPresences` | HTTP only |
-| `call:start` | `CALL_START` | `callId` is there for a direct call too, not empty |
-| `call:invite` | `CALL_OFFER` | Only the offer: the call was made by `CALL_START` |
-| `call:answer` | `CALL_ANSWER` | – |
-| `call:ice` | `ICE_CANDIDATE_SEND` | – |
-| `call:reject` | `CALL_REJECT` | – |
-| `call:end` | `CALL_HANG_UP` | – |
-| `call:screen` | `SCREEN_SHARING_SEND` | – |
-| `call:join`, `call:mute`, `call:remove`, `call:end-all` | `joinCall`, `muteParticipant`, `removeParticipant`, `endCall` | HTTP only, as they were already |
+| Old                                                     | New                                                           | What is different                                                               |
+| ------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| the connection with `auth.token`                        | `auth.ticket` of `createLiveTicket`                           | [ADR 0004](../adr/0004-live-connection-with-socket-io.md)                       |
+| `auth.callProtocol`                                     | None                                                          | It told old phone apps from new ones. An old app can't speak to this API at all |
+| `message:send`                                          | `MESSAGE_SEND`                                                | –                                                                               |
+| `message:edit`, `message:delete`                        | `updateMessage`, `deleteMessage`                              | HTTP only, see decision 5                                                       |
+| `receipt:delivered`, `receipt:read`                     | `RECEIPT_SEND`                                                | One message with one or both numbers                                            |
+| `typing`                                                | `TYPING_SEND`                                                 | –                                                                               |
+| `poke`                                                  | `POKE_SEND`                                                   | –                                                                               |
+| `presence:query`                                        | `listPresences`                                               | HTTP only                                                                       |
+| `call:start`                                            | `CALL_START`                                                  | `callId` is there for a direct call too, not empty                              |
+| `call:invite`                                           | `CALL_OFFER`                                                  | Only the offer: the call was made by `CALL_START`                               |
+| `call:answer`                                           | `CALL_ANSWER`                                                 | –                                                                               |
+| `call:ice`                                              | `ICE_CANDIDATE_SEND`                                          | –                                                                               |
+| `call:reject`                                           | `CALL_REJECT`                                                 | –                                                                               |
+| `call:end`                                              | `CALL_HANG_UP`                                                | –                                                                               |
+| `call:screen`                                           | `SCREEN_SHARING_SEND`                                         | –                                                                               |
+| `call:join`, `call:mute`, `call:remove`, `call:end-all` | `joinCall`, `muteParticipant`, `removeParticipant`, `endCall` | HTTP only, as they were already                                                 |
 
 ### Live messages from the server
 
-| Old | New | What is different |
-| --- | --- | --- |
-| `message:new` | `MESSAGE_CREATED` | – |
-| `message:updated` | `MESSAGE_CHANGED` | – |
-| `receipt:update` | `RECEIPT_CHANGED` | With `deliveredToAllNumber` and `readByAllNumber` |
-| `conversation:upsert` | `CONVERSATION_CHANGED` | – |
-| `conversation:removed` | `CONVERSATION_REMOVED` | – |
-| `typing` | `TYPING_CHANGED` | With the person |
-| `poke` | `POKED` | With the person |
-| `presence` | `PRESENCE_CHANGED` | – |
-| `call:incoming` | `CALL_RINGING` | A whole `Call` |
-| `call:ringing` | None | The old server never sends it |
-| `call:started` | `CALL_STARTED` | A whole `Call` |
-| `call:answered` | `CALL_ANSWERED` | – |
-| `call:ice` | `ICE_CANDIDATE_ADDED` | – |
-| `call:ended` | `CALL_ENDED` | No `busy`: that was never sent, and comes as an error to who calls |
-| `call:participants` | `CALL_PARTICIPANTS_CHANGED` | With names, at most once a second |
-| `call:recording` | `CALL_RECORDING_CHANGED` | – |
-| `call:screen` | `SCREEN_SHARING_CHANGED` | – |
-| `call:recording-failed` | `RECORDING_FAILED` | – |
-| `org:recording-notice` | `RECORDING_NOTICE_CHANGED` | – |
-| `org:settings` | `ORGANIZATION_SETTINGS_CHANGED` | With the settings, so that nobody asks for them |
-| `session:force-logout` | `ENDED` with a reason | – |
-| – | `READY`, `FILE_CHECKED` | New |
+| Old                     | New                             | What is different                                                  |
+| ----------------------- | ------------------------------- | ------------------------------------------------------------------ |
+| `message:new`           | `MESSAGE_CREATED`               | –                                                                  |
+| `message:updated`       | `MESSAGE_CHANGED`               | –                                                                  |
+| `receipt:update`        | `RECEIPT_CHANGED`               | With `deliveredToAllNumber` and `readByAllNumber`                  |
+| `conversation:upsert`   | `CONVERSATION_CHANGED`          | –                                                                  |
+| `conversation:removed`  | `CONVERSATION_REMOVED`          | –                                                                  |
+| `typing`                | `TYPING_CHANGED`                | With the person                                                    |
+| `poke`                  | `POKED`                         | With the person                                                    |
+| `presence`              | `PRESENCE_CHANGED`              | –                                                                  |
+| `call:incoming`         | `CALL_RINGING`                  | A whole `Call`                                                     |
+| `call:ringing`          | None                            | The old server never sends it                                      |
+| `call:started`          | `CALL_STARTED`                  | A whole `Call`                                                     |
+| `call:answered`         | `CALL_ANSWERED`                 | –                                                                  |
+| `call:ice`              | `ICE_CANDIDATE_ADDED`           | –                                                                  |
+| `call:ended`            | `CALL_ENDED`                    | No `busy`: that was never sent, and comes as an error to who calls |
+| `call:participants`     | `CALL_PARTICIPANTS_CHANGED`     | With names, at most once a second                                  |
+| `call:recording`        | `CALL_RECORDING_CHANGED`        | –                                                                  |
+| `call:screen`           | `SCREEN_SHARING_CHANGED`        | –                                                                  |
+| `call:recording-failed` | `RECORDING_FAILED`              | –                                                                  |
+| `org:recording-notice`  | `RECORDING_NOTICE_CHANGED`      | –                                                                  |
+| `org:settings`          | `ORGANIZATION_SETTINGS_CHANGED` | With the settings, so that nobody asks for them                    |
+| `session:force-logout`  | `ENDED` with a reason           | –                                                                  |
+| –                       | `READY`, `FILE_CHECKED`         | New                                                                |
 
 ### Error codes with another name
 
-| Old | New |
-| --- | --- |
-| `OWNER_ONLY` | `FORBIDDEN` |
-| `INVALID`, `INTERNAL` | `VALIDATION_FAILED`, `INTERNAL_ERROR` |
-| `HANDLE_TAKEN` | `MEMBER_HANDLE_TAKEN` |
-| `CANNOT_CREATE_GROUPS`, `CHANNEL_READ_ONLY` | `FORBIDDEN`, `CONVERSATION_READ_ONLY` |
-| `UNSUPPORTED_TYPE`, `NOT_AN_IMAGE` | `FILE_TYPE_NOT_SUPPORTED` |
+| Old                                                                                 | New                                                                                           |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `OWNER_ONLY`                                                                        | `FORBIDDEN`                                                                                   |
+| `INVALID`, `INTERNAL`                                                               | `VALIDATION_FAILED`, `INTERNAL_ERROR`                                                         |
+| `HANDLE_TAKEN`                                                                      | `MEMBER_HANDLE_TAKEN`                                                                         |
+| `CANNOT_CREATE_GROUPS`, `CHANNEL_READ_ONLY`                                         | `FORBIDDEN`, `CONVERSATION_READ_ONLY`                                                         |
+| `UNSUPPORTED_TYPE`, `NOT_AN_IMAGE`                                                  | `FILE_TYPE_NOT_SUPPORTED`                                                                     |
 | `CALLS_DISABLED`, `VIDEO_DISABLED`, `GROUP_CALLS_DISABLED`, `SCREEN_SHARE_DISABLED` | `CALL_DISABLED`, `CALL_VIDEO_DISABLED`, `CALL_GROUP_DISABLED`, `CALL_SCREEN_SHARING_DISABLED` |
-| `CALLS_NOT_ALLOWED` | `CALL_NOT_SUPPORTED` |
-| `ALREADY_IN_CALL`, `BUSY` | `CALL_ALREADY_JOINED`, `CALL_BUSY` |
-| `NOT_IN_CALL` | `CALL_NOT_JOINED` (you), `CALL_PARTICIPANT_NOT_FOUND` (the other person) |
-| `SFU_REQUIRED`, `SFU_UNAVAILABLE` | `CALL_NEEDS_MEDIA_SERVER`, `MEDIA_SERVER_UNAVAILABLE` |
-| `INVALID_SIGNATURE`, `TENANT_MISMATCH` | `MEDIA_SERVER_SIGNATURE_INVALID`, `MEDIA_SERVER_EVENT_MISMATCH` |
-| `NO_ACTIVE_ORG`, `NOT_MEMBER` | `NO_ORGANIZATION` |
-| `ORG_SUSPENDED` | `ORGANIZATION_SUSPENDED` |
-| `CLIENT_UPGRADE_REQUIRED` | None, see `auth.callProtocol` |
+| `CALLS_NOT_ALLOWED`                                                                 | `CALL_NOT_SUPPORTED`                                                                          |
+| `ALREADY_IN_CALL`, `BUSY`                                                           | `CALL_ALREADY_JOINED`, `CALL_BUSY`                                                            |
+| `NOT_IN_CALL`                                                                       | `CALL_NOT_JOINED` (you), `CALL_PARTICIPANT_NOT_FOUND` (the other person)                      |
+| `SFU_REQUIRED`, `SFU_UNAVAILABLE`                                                   | `CALL_NEEDS_MEDIA_SERVER`, `MEDIA_SERVER_UNAVAILABLE`                                         |
+| `INVALID_SIGNATURE`, `TENANT_MISMATCH`                                              | `MEDIA_SERVER_SIGNATURE_INVALID`, `MEDIA_SERVER_EVENT_MISMATCH`                               |
+| `NO_ACTIVE_ORG`, `NOT_MEMBER`                                                       | `NO_ORGANIZATION`                                                                             |
+| `ORG_SUSPENDED`                                                                     | `ORGANIZATION_SUSPENDED`                                                                      |
+| `CLIENT_UPGRADE_REQUIRED`                                                           | None, see `auth.callProtocol`                                                                 |
 
 ## 2. Rules for each tag
 
@@ -152,17 +152,17 @@ Everything here happens in the organization of the login. What belongs to anothe
 
 ### Who may
 
-| Permission | Owner | Admin | Member |
-| --- | --- | --- | --- |
-| `member:read`, `create`, `update`, `delete` | Yes | Yes, but not for owners | – |
-| `memberProfile:read` | Yes | Yes | Yes |
-| `organizationSettings:read` | Yes | Yes | Yes |
-| `organizationSettings:update` | Yes | – | – |
-| `organizationOverview:read` | Yes | Yes | – |
-| `organizationExport:read` | Yes | – | – |
-| `conversation:read`, `message:read`, `message:create`, `file:read`, `file:create`, `call:read`, `call:create` | Yes | Yes | Yes |
-| `conversation:create` | Yes | Yes | Only with `createsGroups` |
-| `recording:read`, `recording:delete` | Yes | – | – |
+| Permission                                                                                                    | Owner | Admin                   | Member                    |
+| ------------------------------------------------------------------------------------------------------------- | ----- | ----------------------- | ------------------------- |
+| `member:read`, `create`, `update`, `delete`                                                                   | Yes   | Yes, but not for owners | –                         |
+| `memberProfile:read`                                                                                          | Yes   | Yes                     | Yes                       |
+| `organizationSettings:read`                                                                                   | Yes   | Yes                     | Yes                       |
+| `organizationSettings:update`                                                                                 | Yes   | –                       | –                         |
+| `organizationOverview:read`                                                                                   | Yes   | Yes                     | –                         |
+| `organizationExport:read`                                                                                     | Yes   | –                       | –                         |
+| `conversation:read`, `message:read`, `message:create`, `file:read`, `file:create`, `call:read`, `call:create` | Yes   | Yes                     | Yes                       |
+| `conversation:create`                                                                                         | Yes   | Yes                     | Only with `createsGroups` |
+| `recording:read`, `recording:delete`                                                                          | Yes   | –                       | –                         |
 
 From `auth/access.ts`, `auth/org-context.ts`. The role in a conversation is another thing: an owner of the organization who isn't an admin of a group can't change it, and one who isn't in it doesn't see it.
 
@@ -264,13 +264,13 @@ From `auth/access.ts`, `auth/org-context.ts`. The role in a conversation is anot
 
 What comes with a notification, for the phone and the service worker:
 
-| `type` | Old | Fields | Lives |
-| --- | --- | --- | --- |
-| `MESSAGE_CREATED` | `message` | `organizationId`, `conversationId`, `messageId` | 1 hour |
-| `CALL_RINGING` | `call`, `sfu-call` | `organizationId`, `conversationId`, `callId`, `route`, `video`, `recorded`, `callerName` | 45 seconds, high priority |
-| `CALL_ENDED` | `call-ended` | `callId` | 45 seconds, high priority |
-| `CALL_STARTED` | `call-started` | `organizationId`, `conversationId`, `callId` | 10 minutes |
-| `RECORDING_NOTICE_CHANGED` | `recording-notice` | `organizationId`, `recordingEnabled`, `changedAt` | 1 hour |
+| `type`                     | Old                | Fields                                                                                   | Lives                     |
+| -------------------------- | ------------------ | ---------------------------------------------------------------------------------------- | ------------------------- |
+| `MESSAGE_CREATED`          | `message`          | `organizationId`, `conversationId`, `messageId`                                          | 1 hour                    |
+| `CALL_RINGING`             | `call`, `sfu-call` | `organizationId`, `conversationId`, `callId`, `route`, `video`, `recorded`, `callerName` | 45 seconds, high priority |
+| `CALL_ENDED`               | `call-ended`       | `callId`                                                                                 | 45 seconds, high priority |
+| `CALL_STARTED`             | `call-started`     | `organizationId`, `conversationId`, `callId`                                             | 10 minutes                |
+| `RECORDING_NOTICE_CHANGED` | `recording-notice` | `organizationId`, `recordingEnabled`, `changedAt`                                        | 1 hour                    |
 
 ### live-tickets
 
@@ -315,29 +315,29 @@ What comes with a notification, for the phone and the service worker:
 
 ## 3. What was decided, and why
 
-| # | Decision | Why |
-| --- | --- | --- |
-| 1 | History goes by `number`, not by `cursor` | Numbers have no gaps. An app sees from them what it lacks between two parts, and can load exactly that. A cursor only knows "further" |
-| 2 | One `listChanges` for all conversations, with an opaque cursor for 7 days | The old apps asked once for each open conversation, by time. Two changes in the same millisecond, or a slow transaction, could be missed |
-| 3 | `Person` (name, handle, picture) is in every answer that names somebody | No app asks for names one by one. A stored name may be old until the next answer |
-| 4 | The members aren't in a conversation. It has `deliveredToAllNumber` and `readByAllNumber` instead | A list of 50 groups with 200 members each had 10,000 entries. The ticks of a message need only the lowest number |
-| 5 | Over the live connection only what must be quick or belongs to it: sending, receipts, typing, poke, the start and the signals of a call. The rest is HTTP | One way for one thing: half the tests. `sendMessage`, `updateReceipt`, `startCall` and `rejectCall` have both, for a phone without a connection |
-| 6 | A member is addressed by `userId`, without a second ID | Conversations, presence and calls know only the person |
-| 7 | An answer is `ok: true`, or `ok: false` with a `Problem` | The apps show errors of both ways with the same code |
-| 8 | A message takes only a `READY` file | Nobody gets a file before it is checked (SEC-IO-05e). The app shows its own message as "being checked", and sends it after `FILE_CHECKED` |
-| 9 | The picture belongs to the profile in one organization, as handle and bio do | A file belongs to one organization, and the database keeps organizations apart. Who is in two sets it twice. The move of the data copies it |
-| 10 | `.doc`, `.xls` and `.ppt` are no longer taken | SEC-IO-05b: they hide macros. Old ones that are stored stay |
-| 11 | Files come from the storage by a link. `getFileContent` is a fixed address that leads to a new link | Pictures fit into `src`, and the API doesn't send files. Sound and video that the guide lists as "saved" play in a player, and aren't opened as a page |
-| 12 | `CALL_START` makes the call, `CALL_OFFER` lets it ring | The app must know the route before it makes an offer. The old one had no ID for a direct call at that moment |
-| 13 | A recording has its own ID | The ID of a call is in a message that every member sees. It must not lead to a recording |
-| 14 | A full plan is `403 PLAN_LIMIT_REACHED` with `planLimit`, the same for storage and for members | PAY-PLAN-04. DEP-FILE-13d says `422`. Decided with plan question 18, on 2026-12-31 |
-| 15 | No room on the server is `503 RECORDING_SPACE_FULL`, apart from `RECORDING_UNAVAILABLE` | It passes when somebody makes room, and support must know which of both it is |
+| #   | Decision                                                                                                                                                  | Why                                                                                                                                                    |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | History goes by `number`, not by `cursor`                                                                                                                 | Numbers have no gaps. An app sees from them what it lacks between two parts, and can load exactly that. A cursor only knows "further"                  |
+| 2   | One `listChanges` for all conversations, with an opaque cursor for 7 days                                                                                 | The old apps asked once for each open conversation, by time. Two changes in the same millisecond, or a slow transaction, could be missed               |
+| 3   | `Person` (name, handle, picture) is in every answer that names somebody                                                                                   | No app asks for names one by one. A stored name may be old until the next answer                                                                       |
+| 4   | The members aren't in a conversation. It has `deliveredToAllNumber` and `readByAllNumber` instead                                                         | A list of 50 groups with 200 members each had 10,000 entries. The ticks of a message need only the lowest number                                       |
+| 5   | Over the live connection only what must be quick or belongs to it: sending, receipts, typing, poke, the start and the signals of a call. The rest is HTTP | One way for one thing: half the tests. `sendMessage`, `updateReceipt`, `startCall` and `rejectCall` have both, for a phone without a connection        |
+| 6   | A member is addressed by `userId`, without a second ID                                                                                                    | Conversations, presence and calls know only the person                                                                                                 |
+| 7   | An answer is `ok: true`, or `ok: false` with a `Problem`                                                                                                  | The apps show errors of both ways with the same code                                                                                                   |
+| 8   | A message takes only a `READY` file                                                                                                                       | Nobody gets a file before it is checked (SEC-IO-05e). The app shows its own message as "being checked", and sends it after `FILE_CHECKED`              |
+| 9   | The picture belongs to the profile in one organization, as handle and bio do                                                                              | A file belongs to one organization, and the database keeps organizations apart. Who is in two sets it twice. The move of the data copies it            |
+| 10  | `.doc`, `.xls` and `.ppt` are no longer taken                                                                                                             | SEC-IO-05b: they hide macros. Old ones that are stored stay                                                                                            |
+| 11  | Files come from the storage by a link. `getFileContent` is a fixed address that leads to a new link                                                       | Pictures fit into `src`, and the API doesn't send files. Sound and video that the guide lists as "saved" play in a player, and aren't opened as a page |
+| 12  | `CALL_START` makes the call, `CALL_OFFER` lets it ring                                                                                                    | The app must know the route before it makes an offer. The old one had no ID for a direct call at that moment                                           |
+| 13  | A recording has its own ID                                                                                                                                | The ID of a call is in a message that every member sees. It must not lead to a recording                                                               |
+| 14  | A full plan is `403 PLAN_LIMIT_REACHED` with `planLimit`, the same for storage and for members                                                            | PAY-PLAN-04. DEP-FILE-13d says `422`. Decided with plan question 18, on 2026-12-31                                                                     |
+| 15  | No room on the server is `503 RECORDING_SPACE_FULL`, apart from `RECORDING_UNAVAILABLE`                                                                   | It passes when somebody makes room, and support must know which of both it is                                                                          |
 
 ## 4. Open questions
 
-| # | Question | Suggestion |
-| --- | --- | --- |
-| 1 | An owner can require a second step at the login (plan question 9). Where is the switch? | A field `secondStepRequired` in `OrganizationSettings`, added with the login's half. It isn't in the contract yet |
-| 2 | What does an app get while an organization is read-only, 14 days after the end of its plan (plan question 6)? | One code of the payments module, `403`, for everything here that isn't `GET`, for `MESSAGE_SEND` and for `CALL_START`. Receipts, logging out and the owners' export still work |
-| 3 | Must a new name or picture of a person be told to everybody at once? | No: it comes with the next answer, as today |
-| 4 | Should the export have the files too? | Not now, as today: it names them. A customer who leaves may ask for them |
+| #   | Question                                                                                                      | Suggestion                                                                                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | An owner can require a second step at the login (plan question 9). Where is the switch?                       | A field `secondStepRequired` in `OrganizationSettings`, added with the login's half. It isn't in the contract yet                                                              |
+| 2   | What does an app get while an organization is read-only, 14 days after the end of its plan (plan question 6)? | One code of the payments module, `403`, for everything here that isn't `GET`, for `MESSAGE_SEND` and for `CALL_START`. Receipts, logging out and the owners' export still work |
+| 3   | Must a new name or picture of a person be told to everybody at once?                                          | No: it comes with the next answer, as today                                                                                                                                    |
+| 4   | Should the export have the files too?                                                                         | Not now, as today: it names them. A customer who leaves may ask for them                                                                                                       |

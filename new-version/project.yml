@@ -41,6 +41,8 @@ apps:
   apps/mobile:             { type: mobile, stack: flutter, architecture: flutter-mvvm, distribution: store }
   packages/authorization:  { type: library, stack: nestjs, architecture: none, package-registry: none }
   packages/sdk-api-ts:     { type: library, stack: nestjs, architecture: none, package-registry: none }
+  packages/sdk-api-dart:
+    { type: library, stack: flutter, architecture: none, package-registry: none }
   packages/ui:             { type: library, stack: react, architecture: none, package-registry: none }
 
 # Limits stricter or looser than the guide's, per app: docs/guide/project-file.md#limits

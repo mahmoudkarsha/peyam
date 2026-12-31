@@ -5,7 +5,6 @@ members:
     operationId: listMembers
     tags: [members]
     x-internal: true
-    security: [{ session: [] }]
     summary: List members
     description: "All members with their email address, by name. Needs `member:read` (owners and admins)."
     parameters:
@@ -34,7 +33,6 @@ members:
     operationId: createMember
     tags: [members]
     x-internal: true
-    security: [{ session: [] }]
     summary: Add a member with a temporary password
     description: "For people who get no email. They choose their own password at the first login, and until then every other answer is `PASSWORD_CHANGE_REQUIRED`. An address that has an account is refused with `ACCOUNT_EXISTS`: invite that person instead. Only owners add owners. Needs `member:create` (owners and admins)."
     parameters:
@@ -78,7 +76,6 @@ member:
     operationId: getMember
     tags: [members]
     x-internal: true
-    security: [{ session: [] }]
     summary: Get a member
     description: "One member with the email address. Needs `member:read` (owners and admins)."
     responses:
@@ -97,7 +94,6 @@ member:
     operationId: updateMember
     tags: [members]
     x-internal: true
-    security: [{ session: [] }]
     summary: Change a member
     description: "Changes the handle, the role or the right to make groups. Name, bio and picture belong to the person. Only owners make somebody an owner or change an owner. Needs `member:update` (owners and admins)."
     requestBody:
@@ -126,7 +122,6 @@ member:
     operationId: removeMember
     tags: [members]
     x-internal: true
-    security: [{ session: [] }]
     summary: Remove a member
     description: "Ends their live connections and their call, and takes them out of every group and channel. Their messages and direct conversations stay. Only owners remove an owner. Needs `member:delete` (owners and admins)."
     responses:
@@ -160,7 +155,6 @@ memberSessions:
     operationId: endMemberSessions
     tags: [members]
     x-internal: true
-    security: [{ session: [] }]
     summary: Sign a member out everywhere
     description: "Ends every login of this person, with their live connections and their call. Needs `member:update` (owners and admins)."
     responses:
@@ -179,7 +173,6 @@ allMemberSessions:
     operationId: endAllMemberSessions
     tags: [members]
     x-internal: true
-    security: [{ session: [] }]
     summary: Sign everybody out
     description: "Ends every login of all other members. Your own stay. Needs `member:update` (owners and admins)."
     responses:
@@ -197,7 +190,6 @@ memberProfiles:
     operationId: listMemberProfiles
     tags: [members]
     x-internal: true
-    security: [{ session: [] }]
     summary: Look members up
     description: "Members by their handle or their ID, without email addresses. One of `handle` and `userId` is needed, because only owners and admins see everybody. Who isn't a member of the organization isn't in the answer. Needs `memberProfile:read` (every member)."
     parameters:
@@ -234,7 +226,6 @@ myMemberProfile:
     operationId: getMyMemberProfile
     tags: [members]
     x-internal: true
-    security: [{ session: [] }]
     summary: Get your own member profile
     description: "What others see of you in this organization. Needs a login in an organization only."
     responses:
@@ -252,7 +243,6 @@ myMemberProfile:
     operationId: updateMyMemberProfile
     tags: [members]
     x-internal: true
-    security: [{ session: [] }]
     summary: Change your own member profile
     description: "Changes your bio and picture in this organization. The handle is changed by an admin, and the name with `updateMe`. Needs a login in an organization only."
     requestBody:

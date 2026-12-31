@@ -10,7 +10,6 @@ conversationMessages:
     operationId: listMessages
     tags: [messages]
     x-internal: true
-    security: [{ session: [] }]
     summary: List messages by number
     description: "The newest ones, or those next to a number. It has no `cursor`: messages are numbered without gaps, so an app knows from the numbers what it lacks, also between two parts that it has. Who joined later sees only what came after. Needs `message:read` (every member)."
     parameters:
@@ -39,7 +38,6 @@ conversationMessages:
     operationId: sendMessage
     tags: [messages]
     x-internal: true
-    security: [{ session: [] }]
     summary: Send a message
     description: "The same as `MESSAGE_SEND` of the live connection, for an app without one. Sent again with the same `clientMessageId`, nothing is made, and the answer is the stored message. Needs `message:create` (every member)."
     requestBody:
@@ -87,7 +85,6 @@ message:
     operationId: updateMessage
     tags: [messages]
     x-internal: true
-    security: [{ session: [] }]
     summary: Edit a message
     description: "Changes the text of your own message. Needs `message:create` (every member)."
     requestBody:
@@ -116,7 +113,6 @@ message:
     operationId: deleteMessage
     tags: [messages]
     x-internal: true
-    security: [{ session: [] }]
     summary: Delete a message
     description: "For everybody: your own, or any as an admin of a group or channel. Its number stays. Doing it again changes nothing. Needs `message:create` (every member)."
     responses:
@@ -140,7 +136,6 @@ conversationReceipt:
     operationId: updateReceipt
     tags: [messages]
     x-internal: true
-    security: [{ session: [] }]
     summary: Say what was delivered and read
     description: "The same as `RECEIPT_SEND` of the live connection, for a phone that a notification woke. A lower number than before changes nothing. Needs `message:read` (every member)."
     requestBody:
@@ -167,7 +162,6 @@ changes:
     operationId: listChanges
     tags: [messages]
     x-internal: true
-    security: [{ session: [] }]
     summary: List what changed since
     description: "Everything that an app missed in all your conversations: new, edited and deleted messages, and new, changed and removed conversations. The first cursor is `changesCursor` of `listConversations`. One older than 7 days is refused: load the conversations again. Needs `message:read` (every member)."
     parameters:

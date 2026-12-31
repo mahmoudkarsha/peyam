@@ -3,7 +3,11 @@ PushSettings:
   required: [webPushEnabled, phonePushEnabled]
   properties:
     webPushEnabled: { type: boolean }
-    webPushPublicKey: { type: string, description: "The VAPID key for `PushManager.subscribe`. Missing when web push is off." }
+    webPushPublicKey:
+      {
+        type: string,
+        description: "The VAPID key for `PushManager.subscribe`. Missing when web push is off.",
+      }
     phonePushEnabled: { type: boolean }
 NewPushSubscription:
   type: object
@@ -11,7 +15,8 @@ NewPushSubscription:
   description: "What `PushSubscription.toJSON()` of the browser gives, without `expirationTime`."
   required: [endpoint, keys]
   properties:
-    endpoint: { type: string, format: uri, maxLength: 2000, pattern: "^https://" }
+    endpoint:
+      { type: string, format: uri, maxLength: 2000, pattern: "^https://" }
     keys:
       type: object
       additionalProperties: false
@@ -33,7 +38,13 @@ NewPushDevice:
   additionalProperties: false
   required: [token, platform]
   properties:
-    token: { type: string, minLength: 10, maxLength: 4096, description: The token of Firebase. }
+    token:
+      {
+        type: string,
+        minLength: 10,
+        maxLength: 4096,
+        description: The token of Firebase.,
+      }
     platform: { $ref: "#/PhonePlatform" }
 PushDevice:
   type: object

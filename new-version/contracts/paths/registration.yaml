@@ -1,0 +1,126 @@
+registration:
+  x-internal: true
+  get:
+    operationId: getRegistration
+    tags:
+      - registration
+    x-internal: true
+    security: []
+    summary: See whether people can sign up
+    description: Needs no login. What the sign-up form may offer. Sign-up is off in a new installation.
+    parameters:
+      - name: inviteToken
+        in: query
+        description: The token from a sign-up link, of an account invitation.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+    responses:
+      "200":
+        description: What may be offered.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/registration.yaml#/Registration
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsAccountInvitations:
+  x-internal: true
+  get:
+    operationId: listAccountInvitations
+    tags:
+      - registration
+    x-internal: true
+    summary: List account invitations
+    description: Needs `accountInvitation:read` (super admins). The newest first.
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/Limit
+      - $ref: ../openapi.yaml#/components/parameters/Cursor
+    responses:
+      "200":
+        description: One page of invitations.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/registration.yaml#/AccountInvitationList
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+  post:
+    operationId: createAccountInvitation
+    tags:
+      - registration
+    x-internal: true
+    summary: Invite somebody to create an account
+    description: Needs `accountInvitation:create` (super admins). Emails a sign-up link, in the language of `locale`, and ends the earlier open invitations of the address.
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/registration.yaml#/NewAccountInvitation
+    responses:
+      "201":
+        description: The new invitation.
+        headers:
+          Location:
+            $ref: ../openapi.yaml#/components/headers/Location
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/registration.yaml#/CreatedAccountInvitation
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsAccountInvitationRevoke:
+  x-internal: true
+  parameters:
+    - name: invitationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  post:
+    operationId: revokeAccountInvitation
+    tags:
+      - registration
+    x-internal: true
+    summary: Revoke an account invitation
+    description: Needs `accountInvitation:delete` (super admins). The link stops working and the invitation stays in the list.
+    responses:
+      "200":
+        description: The revoked invitation.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/registration.yaml#/AccountInvitation
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests

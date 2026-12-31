@@ -1,0 +1,26 @@
+{
+  "name": "@peyam/authorization",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The roles of people and members, and what each may do.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "tsc --noEmit && oxlint --deny-warnings",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.32"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}

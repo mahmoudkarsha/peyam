@@ -8,10 +8,25 @@ NewMessageType:
 Message:
   type: object
   description: The same over HTTP and over the live connection.
-  required: [id, clientMessageId, conversationId, number, sender, type, createdAt, changedAt]
+  required:
+    [
+      id,
+      clientMessageId,
+      conversationId,
+      number,
+      sender,
+      type,
+      createdAt,
+      changedAt,
+    ]
   properties:
     id: { type: string, format: uuid }
-    clientMessageId: { type: string, format: uuid, description: "What the sender's app called it. An app finds its own waiting message by it." }
+    clientMessageId:
+      {
+        type: string,
+        format: uuid,
+        description: "What the sender's app called it. An app finds its own waiting message by it.",
+      }
     conversationId: { type: string, format: uuid }
     number:
       type: integer
@@ -23,9 +38,24 @@ Message:
     call: { $ref: "#/MessageCall" }
     replyTo: { $ref: "#/MessageQuote" }
     createdAt: { type: string, format: date-time }
-    changedAt: { type: string, format: date-time, description: "The last change of any kind." }
-    editedAt: { type: string, format: date-time, description: Only when the sender changed the text. }
-    deletedAt: { type: string, format: date-time, description: "The message was deleted: text, file and quote are gone, and its number stays." }
+    changedAt:
+      {
+        type: string,
+        format: date-time,
+        description: "The last change of any kind.",
+      }
+    editedAt:
+      {
+        type: string,
+        format: date-time,
+        description: Only when the sender changed the text.,
+      }
+    deletedAt:
+      {
+        type: string,
+        format: date-time,
+        description: "The message was deleted: text, file and quote are gone, and its number stays.",
+      }
 MessageFile:
   type: object
   required: [id, name, contentType, sizeBytes]
@@ -45,7 +75,11 @@ MessageCall:
     video: { type: boolean }
     outcome: { $ref: "#/MessageCallOutcome" }
     durationSeconds: { type: integer, description: "`0` when nobody answered." }
-    recorded: { type: boolean, description: "Says only that it was. A recording is never reached from here." }
+    recorded:
+      {
+        type: boolean,
+        description: "Says only that it was. A recording is never reached from here.",
+      }
 MessageQuote:
   type: object
   description: "The message that this one answers. `sender` and `text` are missing when it was deleted, or when it is from before the reader joined."
@@ -68,8 +102,18 @@ NewMessage:
       description: "Made by the app, once for each message. Sent again with the same ID, the answer is the stored message."
     type: { $ref: "#/NewMessageType" }
     text: { type: string, minLength: 1, maxLength: 10000 }
-    fileId: { type: string, format: uuid, description: "A `READY` file of your own with the purpose `MESSAGE`." }
-    replyToMessageId: { type: string, format: uuid, description: A message of the same conversation. }
+    fileId:
+      {
+        type: string,
+        format: uuid,
+        description: "A `READY` file of your own with the purpose `MESSAGE`.",
+      }
+    replyToMessageId:
+      {
+        type: string,
+        format: uuid,
+        description: A message of the same conversation.,
+      }
 MessageChanges:
   type: object
   additionalProperties: false
@@ -80,8 +124,17 @@ MessageHistory:
   type: object
   required: [items, hasMore]
   properties:
-    items: { type: array, items: { $ref: "#/Message" }, description: "By `number`, the lowest first." }
-    hasMore: { type: boolean, description: "There are more in the direction that was asked for." }
+    items:
+      {
+        type: array,
+        items: { $ref: "#/Message" },
+        description: "By `number`, the lowest first.",
+      }
+    hasMore:
+      {
+        type: boolean,
+        description: "There are more in the direction that was asked for.",
+      }
 Receipt:
   type: object
   additionalProperties: false
@@ -98,15 +151,34 @@ ConversationReceipt:
     userId: { type: string, format: uuid }
     deliveredNumber: { type: integer }
     readNumber: { type: integer }
-    deliveredToAllNumber: { type: integer, description: "As in `Conversation`." }
+    deliveredToAllNumber:
+      { type: integer, description: "As in `Conversation`." }
     readByAllNumber: { type: integer, description: "As in `Conversation`." }
 ChangeList:
   type: object
   description: "What happened since a cursor. Take over `conversations`, then `messages`, then `removedConversationIds`."
-  required: [conversations, messages, removedConversationIds, nextCursor, hasMore]
+  required:
+    [conversations, messages, removedConversationIds, nextCursor, hasMore]
   properties:
-    conversations: { type: array, items: { $ref: "conversations.yaml#/Conversation" }, description: "New and changed ones, as they are now." }
-    messages: { type: array, items: { $ref: "#/Message" }, description: "New, edited and deleted ones, as they are now." }
-    removedConversationIds: { type: array, items: { type: string, format: uuid }, description: "Deleted, or you are no longer in them." }
-    nextCursor: { type: string, description: "Always there. Keep it for the next time." }
-    hasMore: { type: boolean, description: "Ask again at once with `nextCursor`." }
+    conversations:
+      {
+        type: array,
+        items: { $ref: "conversations.yaml#/Conversation" },
+        description: "New and changed ones, as they are now.",
+      }
+    messages:
+      {
+        type: array,
+        items: { $ref: "#/Message" },
+        description: "New, edited and deleted ones, as they are now.",
+      }
+    removedConversationIds:
+      {
+        type: array,
+        items: { type: string, format: uuid },
+        description: "Deleted, or you are no longer in them.",
+      }
+    nextCursor:
+      { type: string, description: "Always there. Keep it for the next time." }
+    hasMore:
+      { type: boolean, description: "Ask again at once with `nextCursor`." }

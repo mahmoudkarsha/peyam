@@ -1,0 +1,41 @@
+# Personal Data
+
+## What we hold
+
+So far. Every feature that stores something about people adds its row.
+
+| Data                | Fields                                                | Feature                       | Why                                                 | Kept for                                                      | Stored in                            |
+| ------------------- | ----------------------------------------------------- | ----------------------------- | --------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------ |
+| Account             | Name, email, language                                 | `shared/authentication`       | To log in, to write to them, to show who is who     | Until the account is deleted                                  | `users`                              |
+| Ways to log in      | Hash of the password, second factor                   | `shared/authentication`       | To log in                                           | Until the account is deleted                                  | `accounts`, `two_factors`            |
+| Logins              | Client address, browser                               | `shared/authentication`       | So that people see where they are logged in         | Until they log out. Old ones aren't deleted by themselves yet | `sessions`                           |
+| Membership          | User ID, role                                         | `shared/authentication`       | To know who may do what                             | Until they leave, or the organization is removed              | `members`                            |
+| Account invitations | Email, language, and who invited                      | `authentication/registration` | To let somebody create an account                   | Until somebody deletes them by hand                           | `authentication.account_invitations` |
+| Owner of a customer | User ID                                               | `organizations/customers`     | To know who a customer is                           | Until the account is deleted                                  | `customers`                          |
+| Deleted accounts    | User ID, date                                         | The script `delete-account`   | To delete them again after a backup is brought back | Without end                                                   | `authentication.erasures`            |
+| What was changed    | User ID, address (IP), and the change                 | `shared/audit`                | To answer who did something                         | Without end                                                   | `audit_log`                          |
+| Security events     | Client address, and a key that stands for the account | The backend, the gateway      | To find attacks                                     | As long as the logs                                           | The logs                             |
+
+An organization that is deleted is switched off at once, and removed 30 days later, so that a deletion can be undone ([TENANT-07b](guide/choices/multitenancy/index.md)). Nobody can use it in that time.
+
+## Third parties
+
+| Service         | Receives               | Why                 | Stored in (region)             | How to erase a person          |
+| --------------- | ---------------------- | ------------------- | ------------------------------ | ------------------------------ |
+| The mail server | Email address, message | Emails of the login | Written down before going live | Written down before going live |
+
+## When data leaks
+
+The person who decides, and the authority to tell, are written down before going live ([SEC-PII-09](guide/rules/security/personal-data.md)).
+
+## Encrypted fields
+
+The secret of the second factor and its recovery codes, by Better Auth. The password of the mail server, with `PII_KEYS`.
+
+## Retention jobs
+
+`delete-old-messages`, every hour: messages that were sent or received ([message-cleaner.ts](../apps/api/src/shared/jobs/message-cleaner.ts)). `purge-deleted-data`, every minute: organizations that were deleted 30 days ago, and what is left of them ([data-deletion](../apps/api/src/contexts/organizations/features/data-deletion/README.md)).
+
+## When a person asks
+
+An operator deletes an account with `delete-account` ([the commands](../apps/api/README.md#commands-for-an-operator)). The only owner of an organization has to hand it over or delete it first. There is no `export-person` (SEC-PII-06) yet, and nobody can delete their own account yet.

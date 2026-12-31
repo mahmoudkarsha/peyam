@@ -69,13 +69,18 @@ channels:
       callStarted: { $ref: "#/components/messages/callStarted" }
       callAnswered: { $ref: "#/components/messages/callAnswered" }
       iceCandidateAdded: { $ref: "#/components/messages/iceCandidateAdded" }
-      callParticipantsChanged: { $ref: "#/components/messages/callParticipantsChanged" }
-      screenSharingChanged: { $ref: "#/components/messages/screenSharingChanged" }
-      callRecordingChanged: { $ref: "#/components/messages/callRecordingChanged" }
+      callParticipantsChanged:
+        { $ref: "#/components/messages/callParticipantsChanged" }
+      screenSharingChanged:
+        { $ref: "#/components/messages/screenSharingChanged" }
+      callRecordingChanged:
+        { $ref: "#/components/messages/callRecordingChanged" }
       callEnded: { $ref: "#/components/messages/callEnded" }
       recordingFailed: { $ref: "#/components/messages/recordingFailed" }
-      recordingNoticeChanged: { $ref: "#/components/messages/recordingNoticeChanged" }
-      organizationSettingsChanged: { $ref: "#/components/messages/organizationSettingsChanged" }
+      recordingNoticeChanged:
+        { $ref: "#/components/messages/recordingNoticeChanged" }
+      organizationSettingsChanged:
+        { $ref: "#/components/messages/organizationSettingsChanged" }
       ended: { $ref: "#/components/messages/ended" }
       doneReply: { $ref: "#/components/messages/doneReply" }
       messageReply: { $ref: "#/components/messages/messageReply" }
@@ -253,7 +258,9 @@ operations:
       - { $ref: "#/channels/liveConnection/messages/callEnded" }
       - { $ref: "#/channels/liveConnection/messages/recordingFailed" }
       - { $ref: "#/channels/liveConnection/messages/recordingNoticeChanged" }
-      - { $ref: "#/channels/liveConnection/messages/organizationSettingsChanged" }
+      - {
+          $ref: "#/channels/liveConnection/messages/organizationSettingsChanged",
+        }
       - { $ref: "#/channels/liveConnection/messages/ended" }
 
 components:
@@ -498,7 +505,8 @@ components:
         properties:
           callId: { type: string, format: uuid }
           conversationId: { type: string, format: uuid }
-          participants: { type: array, items: { $ref: "./schemas/members.yaml#/Person" } }
+          participants:
+            { type: array, items: { $ref: "./schemas/members.yaml#/Person" } }
     screenSharingChanged:
       name: SCREEN_SHARING_CHANGED
       summary: "Somebody shares their screen, or stopped."
@@ -544,7 +552,8 @@ components:
         type: object
         required: [notice]
         properties:
-          notice: { $ref: "./schemas/organization-settings.yaml#/RecordingNotice" }
+          notice:
+            { $ref: "./schemas/organization-settings.yaml#/RecordingNotice" }
     organizationSettingsChanged:
       name: ORGANIZATION_SETTINGS_CHANGED
       summary: "The settings of the organization, as they are now."
@@ -552,7 +561,10 @@ components:
         type: object
         required: [settings]
         properties:
-          settings: { $ref: "./schemas/organization-settings.yaml#/OrganizationSettings" }
+          settings:
+            {
+              $ref: "./schemas/organization-settings.yaml#/OrganizationSettings",
+            }
     ended:
       name: ENDED
       summary: "The last message. The server then closes the connection."
@@ -605,7 +617,16 @@ components:
         sdpMLineIndex: { type: integer, minimum: 0, maximum: 1000 }
     CallEndReason:
       type: string
-      enum: [ENDED, REJECTED, NO_ANSWER, ANSWERED_ELSEWHERE, FAILED, ENDED_BY_MODERATOR, REMOVED]
+      enum:
+        [
+          ENDED,
+          REJECTED,
+          NO_ANSWER,
+          ANSWERED_ELSEWHERE,
+          FAILED,
+          ENDED_BY_MODERATOR,
+          REMOVED,
+        ]
       description: |
         `ENDED`: somebody hung up. `REJECTED`: the other person, or you on another device, said no. `NO_ANSWER`: it rang for
         45 seconds. `ANSWERED_ELSEWHERE`: you took it on another device. `FAILED`: a connection was lost, or the media server

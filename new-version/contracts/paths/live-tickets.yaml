@@ -5,7 +5,6 @@ liveTickets:
     operationId: createLiveTicket
     tags: [live-tickets]
     x-internal: true
-    security: [{ session: [] }]
     summary: Get a ticket for the live connection
     description: "For one connection within one minute; `asyncapi.yaml` says how it goes on. A client that connects again asks for a new one. Needs `message:read` (every member)."
     responses:

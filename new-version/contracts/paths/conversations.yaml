@@ -5,7 +5,6 @@ conversations:
     operationId: listConversations
     tags: [conversations]
     x-internal: true
-    security: [{ session: [] }]
     summary: List conversations
     description: "Your conversations, the last active first, each with all that a list of chats draws. Needs `conversation:read` (every member)."
     parameters:
@@ -26,7 +25,6 @@ conversations:
     operationId: createConversation
     tags: [conversations]
     x-internal: true
-    security: [{ session: [] }]
     summary: Make a group or a channel
     description: "You become its admin. A direct conversation is opened with `openDirectConversation`. Needs `conversation:create`: owners, admins, and members with `createsGroups`."
     parameters:
@@ -71,7 +69,6 @@ directConversation:
     operationId: openDirectConversation
     tags: [conversations]
     x-internal: true
-    security: [{ session: [] }]
     summary: Open the direct conversation with a member
     description: "Answers with the one conversation of the two of you, and makes it when there is none. Needs `conversation:read` (every member)."
     responses:
@@ -107,7 +104,6 @@ conversation:
     operationId: getConversation
     tags: [conversations]
     x-internal: true
-    security: [{ session: [] }]
     summary: Get a conversation
     description: "One of your conversations. Needs `conversation:read` (every member)."
     responses:
@@ -126,7 +122,6 @@ conversation:
     operationId: updateConversation
     tags: [conversations]
     x-internal: true
-    security: [{ session: [] }]
     summary: Change a group or a channel
     description: "Changes its name or picture. Only for admins of the conversation. Needs `conversation:read` (every member)."
     requestBody:
@@ -160,7 +155,6 @@ conversation:
     operationId: deleteConversation
     tags: [conversations]
     x-internal: true
-    security: [{ session: [] }]
     summary: Delete a group or a channel
     description: "For everybody, with all its messages and files. Recordings of its calls stay. Only for admins of the conversation. Needs `conversation:read` (every member)."
     responses:
@@ -189,7 +183,6 @@ conversationMembers:
     operationId: listConversationMembers
     tags: [conversations]
     x-internal: true
-    security: [{ session: [] }]
     summary: List the members of a conversation
     description: "Admins first, then by name. Needs `conversation:read` (every member)."
     parameters:
@@ -200,7 +193,8 @@ conversationMembers:
         description: "One page of members."
         content:
           application/json:
-            schema: { $ref: "../schemas/conversations.yaml#/ConversationMemberList" }
+            schema:
+              { $ref: "../schemas/conversations.yaml#/ConversationMemberList" }
       "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
       "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
       "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
@@ -211,14 +205,14 @@ conversationMembers:
     operationId: addConversationMembers
     tags: [conversations]
     x-internal: true
-    security: [{ session: [] }]
     summary: Add members to a group or a channel
     description: "They see what is written from now on. Who is in it already, or isn't in the organization, is left out. Only for admins of the conversation. Needs `conversation:read` (every member)."
     requestBody:
       required: true
       content:
         application/json:
-          schema: { $ref: "../schemas/conversations.yaml#/NewConversationMembers" }
+          schema:
+            { $ref: "../schemas/conversations.yaml#/NewConversationMembers" }
     responses:
       "200":
         description: "The conversation as it is now."
@@ -252,20 +246,21 @@ conversationMember:
     operationId: updateConversationMember
     tags: [conversations]
     x-internal: true
-    security: [{ session: [] }]
     summary: Change the role of a member of a conversation
     description: "Only for admins of the conversation. Needs `conversation:read` (every member)."
     requestBody:
       required: true
       content:
         application/merge-patch+json:
-          schema: { $ref: "../schemas/conversations.yaml#/ConversationMemberChanges" }
+          schema:
+            { $ref: "../schemas/conversations.yaml#/ConversationMemberChanges" }
     responses:
       "200":
         description: "The member as they are now."
         content:
           application/json:
-            schema: { $ref: "../schemas/conversations.yaml#/ConversationMember" }
+            schema:
+              { $ref: "../schemas/conversations.yaml#/ConversationMember" }
       "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
       "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
       "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
@@ -285,7 +280,6 @@ conversationMember:
     operationId: removeConversationMember
     tags: [conversations]
     x-internal: true
-    security: [{ session: [] }]
     summary: Remove a member of a conversation, or leave it
     description: "With your own ID you leave. When the last admin leaves, the oldest member becomes admin; when the last member leaves, the conversation is deleted. Only its admins remove others. Needs `conversation:read` (every member)."
     responses:

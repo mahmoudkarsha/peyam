@@ -1,0 +1,11 @@
+/**
+ * The tables with something of an organization that have no row-level security (TENANT-SHARED-04): they are read before
+ * anybody knows which organization it is. Whoever adds one says here why.
+ */
+export const UNPROTECTED: Readonly<Record<string, string>> = {
+  "public.members": "the login reads which organizations a person is in",
+  "public.invitations": "the login reads it for somebody who isn't a member",
+  "public.outbox": "a worker sends the messages of everybody",
+  "organizations.deletions":
+    "read by the jobs, also when the organization is gone. IDs, times and the last error",
+};
