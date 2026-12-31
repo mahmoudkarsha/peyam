@@ -1,0 +1,272 @@
+members:
+  x-internal: true
+
+  get:
+    operationId: listMembers
+    tags: [members]
+    x-internal: true
+    summary: List members
+    description: "All members with their email address, by name. Needs `member:read` (owners and admins)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/Limit" }
+      - { $ref: "../openapi.yaml#/components/parameters/Cursor" }
+      - name: query
+        in: query
+        description: "A part of the name, the handle or the email address."
+        schema: { type: string, minLength: 1, maxLength: 100 }
+      - name: role
+        in: query
+        description: "Only members with this role."
+        schema: { $ref: "../schemas/members.yaml#/MemberRole" }
+    responses:
+      "200":
+        description: "One page of members."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/members.yaml#/MemberList" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  post:
+    operationId: createMember
+    tags: [members]
+    x-internal: true
+    summary: Add a member with a temporary password
+    description: "For people who get no email. They choose their own password at the first login, and until then every other answer is `PASSWORD_CHANGE_REQUIRED`. An address that has an account is refused with `ACCOUNT_EXISTS`: invite that person instead. Only owners add owners. Needs `member:create` (owners and admins)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/IdempotencyKey" }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/members.yaml#/NewMember" }
+    responses:
+      "201":
+        description: "The new member."
+        headers:
+          Location: { $ref: "../openapi.yaml#/components/headers/Location" }
+        content:
+          application/json:
+            schema: { $ref: "../schemas/members.yaml#/Member" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403":
+        description: "`FORBIDDEN`, or the plan has no room for another member (`PLAN_LIMIT_REACHED`, with `planLimit`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../schemas/plan-limits.yaml#/PlanLimitProblem" }
+      "409":
+        description: "`ACCOUNT_EXISTS`, `MEMBER_EXISTS` or `MEMBER_HANDLE_TAKEN`."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+member:
+  x-internal: true
+  parameters:
+    - name: userId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  get:
+    operationId: getMember
+    tags: [members]
+    x-internal: true
+    summary: Get a member
+    description: "One member with the email address. Needs `member:read` (owners and admins)."
+    responses:
+      "200":
+        description: "The member."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/members.yaml#/Member" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  patch:
+    operationId: updateMember
+    tags: [members]
+    x-internal: true
+    summary: Change a member
+    description: "Changes the handle, the role or the right to make groups. Name, bio and picture belong to the person. Only owners make somebody an owner or change an owner. Needs `member:update` (owners and admins)."
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema: { $ref: "../schemas/members.yaml#/MemberChanges" }
+    responses:
+      "200":
+        description: "The member as they are now."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/members.yaml#/Member" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "`MEMBER_HANDLE_TAKEN`, or it is the last owner (`ORGANIZATION_LAST_OWNER`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  delete:
+    operationId: removeMember
+    tags: [members]
+    x-internal: true
+    summary: Remove a member
+    description: "Ends their live connections and their call, and takes them out of every group and channel. Their messages and direct conversations stay. Only owners remove an owner. Needs `member:delete` (owners and admins)."
+    responses:
+      "204":
+        description: "Removed."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "It is the last owner (`ORGANIZATION_LAST_OWNER`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "422":
+        description: "It is yourself (`MEMBER_IS_SELF`): leave the organization instead."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+memberSessions:
+  x-internal: true
+  parameters:
+    - name: userId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  delete:
+    operationId: endMemberSessions
+    tags: [members]
+    x-internal: true
+    summary: Sign a member out everywhere
+    description: "Ends every login of this person, with their live connections and their call. Needs `member:update` (owners and admins)."
+    responses:
+      "204":
+        description: "Signed out."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+allMemberSessions:
+  x-internal: true
+
+  delete:
+    operationId: endAllMemberSessions
+    tags: [members]
+    x-internal: true
+    summary: Sign everybody out
+    description: "Ends every login of all other members. Your own stay. Needs `member:update` (owners and admins)."
+    responses:
+      "204":
+        description: "Signed out."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+memberProfiles:
+  x-internal: true
+
+  get:
+    operationId: listMemberProfiles
+    tags: [members]
+    x-internal: true
+    summary: Look members up
+    description: "Members by their handle or their ID, without email addresses. One of `handle` and `userId` is needed, because only owners and admins see everybody. Who isn't a member of the organization isn't in the answer. Needs `memberProfile:read` (every member)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/Limit" }
+      - { $ref: "../openapi.yaml#/components/parameters/Cursor" }
+      - name: handle
+        in: query
+        description: "The whole handle; upper and lower case count as the same. The answer has one person, or none."
+        schema: { type: string, minLength: 2, maxLength: 32 }
+      - name: userId
+        in: query
+        description: "These people. Repeat it for each one."
+        style: form
+        explode: true
+        schema:
+          type: array
+          maxItems: 100
+          items: { type: string, format: uuid }
+    responses:
+      "200":
+        description: "The members that were found."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/members.yaml#/MemberProfileList" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+myMemberProfile:
+  x-internal: true
+
+  get:
+    operationId: getMyMemberProfile
+    tags: [members]
+    x-internal: true
+    summary: Get your own member profile
+    description: "What others see of you in this organization. Needs a login in an organization only."
+    responses:
+      "200":
+        description: "Your profile."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/members.yaml#/MemberProfile" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  patch:
+    operationId: updateMyMemberProfile
+    tags: [members]
+    x-internal: true
+    summary: Change your own member profile
+    description: "Changes your bio and picture in this organization. The handle is changed by an admin, and the name with `updateMe`. Needs a login in an organization only."
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema: { $ref: "../schemas/members.yaml#/MyMemberProfileChanges" }
+    responses:
+      "200":
+        description: "Your profile as it is now."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/members.yaml#/MemberProfile" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "409":
+        description: "The file is still being checked (`FILE_NOT_READY`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "422":
+        description: "The file isn't yours, was rejected or has another purpose (`FILE_NOT_USABLE`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }

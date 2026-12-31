@@ -1,0 +1,22 @@
+organizationOverview:
+  x-internal: true
+
+  get:
+    operationId: getOrganizationOverview
+    tags: [organization-overview]
+    x-internal: true
+    summary: Get the numbers of the organization
+    description: "Members, conversations, messages and the storage of the plan. Needs `organizationOverview:read` (owners and admins)."
+    responses:
+      "200":
+        description: "The numbers."
+        content:
+          application/json:
+            schema:
+              {
+                $ref: "../schemas/organization-overview.yaml#/OrganizationOverview",
+              }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }

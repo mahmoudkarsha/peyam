@@ -8,7 +8,29 @@ const { bundle: bundled } = await bundle({
   ref: fileURLToPath(new URL("../../contracts/openapi.yaml", import.meta.url)),
   config: await createConfig({}),
 });
-const contract = bundled.parsed as Record<string, unknown>;
+const whole = bundled.parsed as Record<string, unknown> & {
+  paths: Record<string, Record<string, unknown>>;
+};
+// What only another server calls, such as the media server, is no part of the client.
+const contract = {
+  ...whole,
+  paths: Object.fromEntries(
+    Object.entries(whole.paths).map(([address, path]) => [
+      address,
+      Object.fromEntries(
+        Object.entries(path).filter(([, each]) => !isNotForClients(each)),
+      ),
+    ]),
+  ),
+};
+
+function isNotForClients(operation: unknown): boolean {
+  return (
+    typeof operation === "object" &&
+    operation !== null &&
+    "x-no-client" in operation
+  );
+}
 
 const output = {
   client: "react-query",

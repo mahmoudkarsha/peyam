@@ -3,6 +3,7 @@ import type { Permission } from "@peyam/authorization";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import type { Response } from "supertest";
 import { parse } from "yaml";
+import { NOT_BUILT_YET } from "./not-built-yet.js";
 import type { Requests } from "../../support/requests.js";
 
 const METHODS = ["get", "post", "put", "patch", "delete"] as const;
@@ -41,8 +42,12 @@ const read = (name: string) =>
     ),
   ) as Record<string, unknown>;
 
-/** Every operation of the contract. */
-export function operationsOfContract(): Operation[] {
+/** Every operation of the contract that is built. */
+export const operationsOfContract = (): Operation[] =>
+  writtenOperations().filter(({ id }) => !NOT_BUILT_YET.has(id));
+
+/** Every operation of the contract, built or not. */
+export function writtenOperations(): Operation[] {
   const { paths, security } = read("openapi.yaml") as unknown as {
     paths: Record<string, { $ref: string }>;
     security: Record<string, unknown>[];

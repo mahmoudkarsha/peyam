@@ -1,0 +1,151 @@
+recordings:
+  x-internal: true
+
+  get:
+    operationId: listRecordings
+    tags: [recordings]
+    x-internal: true
+    summary: List recordings
+    description: "The newest first. Needs `recording:read` (owners)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/Limit" }
+      - { $ref: "../openapi.yaml#/components/parameters/Cursor" }
+      - name: startedFrom
+        in: query
+        description: "Only calls that started at this time or later."
+        schema: { type: string, format: date-time }
+      - name: startedBefore
+        in: query
+        description: "Only calls that started before this time."
+        schema: { type: string, format: date-time }
+      - name: conversationId
+        in: query
+        description: "Only calls of this conversation."
+        schema: { type: string, format: uuid }
+      - name: userId
+        in: query
+        description: "Only calls that this person was in."
+        schema: { type: string, format: uuid }
+      - name: status
+        in: query
+        description: "Only recordings with this status."
+        schema: { $ref: "../schemas/recordings.yaml#/RecordingStatus" }
+    responses:
+      "200":
+        description: "One page of recordings."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/recordings.yaml#/RecordingList" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+recording:
+  x-internal: true
+  parameters:
+    - name: recordingId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  get:
+    operationId: getRecording
+    tags: [recordings]
+    x-internal: true
+    summary: Get a recording
+    description: "What is known of it, without a link. Needs `recording:read` (owners)."
+    responses:
+      "200":
+        description: "The recording."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/recordings.yaml#/Recording" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  delete:
+    operationId: deleteRecording
+    tags: [recordings]
+    x-internal: true
+    summary: Delete a recording
+    description: "The file is gone for good. The message of the call stays, and who deleted it is written down. Needs `recording:delete` (owners)."
+    responses:
+      "204":
+        description: "Deleted."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "The call still goes on (`RECORDING_NOT_READY`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+recordingLinks:
+  x-internal: true
+  parameters:
+    - name: recordingId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  post:
+    operationId: createRecordingLink
+    tags: [recordings]
+    x-internal: true
+    summary: Play or download a recording
+    description: "Makes a link that is valid for 5 minutes, and writes down who asked for it and why. Needs `recording:read` (owners)."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/recordings.yaml#/NewRecordingLink" }
+    responses:
+      "200":
+        description: "The link."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/recordings.yaml#/RecordingLink" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "It isn't ready, or failed (`RECORDING_NOT_READY`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+recordingAccesses:
+  x-internal: true
+
+  get:
+    operationId: listRecordingAccesses
+    tags: [recordings]
+    x-internal: true
+    summary: List who opened recordings
+    description: "Who played, downloaded or deleted a recording, the newest first. Needs `recording:read` (owners)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/Limit" }
+      - { $ref: "../openapi.yaml#/components/parameters/Cursor" }
+      - name: recordingId
+        in: query
+        description: "Only this recording, also after it was deleted."
+        schema: { type: string, format: uuid }
+    responses:
+      "200":
+        description: "One page of accesses."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/recordings.yaml#/RecordingAccessList" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }

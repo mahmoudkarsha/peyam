@@ -190,6 +190,15 @@ library, nestjs, none, none. Also applies:
 - [Stack: NestJS (TypeScript)](choices/stack/nestjs.md)
 - [Package registry](choices/package-registry/index.md)
 
+## packages/sdk-api-dart
+
+library, flutter, none, none. Also applies:
+
+- [Types](choices/app-type/index.md)
+- [Stack](choices/stack/index.md)
+- [Stack: Flutter (Dart)](choices/stack/flutter/index.md)
+- [Package registry](choices/package-registry/index.md)
+
 ## packages/ui
 
 library, react, none, none. Also applies:

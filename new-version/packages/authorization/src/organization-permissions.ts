@@ -14,17 +14,18 @@ import { finderOf, type NamesOf } from "./roles.js";
 const things = {
   auditLog: ["read"],
   call: ["read", "create"],
-  // `create` is a conversation with one other person, `createGroup` a group or a channel.
-  conversation: ["read", "create", "createGroup", "update", "delete"],
-  file: ["read", "create", "delete"],
+  // `create` is a group or a channel. Everybody may write to one other person, and an admin can let a member make groups too.
+  conversation: ["read", "create"],
+  file: ["read", "create"],
   member: ["read", "create", "update", "delete"],
-  memberProfile: ["read", "update"],
-  message: ["read", "create", "update", "delete"],
+  memberProfile: ["read"],
+  message: ["read", "create"],
   // Better Auth's own two, and a further organization for the same customer.
   organization: ["create", "update", "delete"],
+  organizationExport: ["read"],
+  organizationOverview: ["read"],
   organizationSettings: ["read", "update"],
   recording: ["read", "delete"],
-  recordingSettings: ["update"],
 } as const;
 
 const statements = { ...defaultStatements, ...things } as const;
@@ -36,9 +37,9 @@ export const memberAc: AccessControl = access;
 /** What somebody may do with one conversation, message or file is decided there: only its members get to it at all. */
 const member = {
   call: things.call,
-  conversation: ["read", "create", "update", "delete"],
+  conversation: ["read"],
   file: things.file,
-  member: ["read"],
+  memberProfile: things.memberProfile,
   message: things.message,
   organizationSettings: ["read"],
 } as const;
@@ -48,7 +49,7 @@ const admin = {
   auditLog: things.auditLog,
   conversation: things.conversation,
   member: things.member,
-  memberProfile: things.memberProfile,
+  organizationOverview: things.organizationOverview,
 } as const;
 
 /** The roles of a member. Each has everything that the one before it has. Recordings belong to the owners alone (ADR 0006). */

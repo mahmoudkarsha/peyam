@@ -1,0 +1,25 @@
+liveTickets:
+  x-internal: true
+
+  post:
+    operationId: createLiveTicket
+    tags: [live-tickets]
+    x-internal: true
+    summary: Get a ticket for the live connection
+    description: "For one connection within one minute; `asyncapi.yaml` says how it goes on. A client that connects again asks for a new one. Needs `message:read` (every member)."
+    responses:
+      "201":
+        description: "The ticket."
+        headers:
+          Location: { $ref: "../openapi.yaml#/components/headers/Location" }
+        content:
+          application/json:
+            schema: { $ref: "../schemas/live-tickets.yaml#/LiveTicket" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429":
+        description: "`RATE_LIMITED`, or you or your organization have too many live connections (`LIVE_CONNECTION_LIMIT_REACHED`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }

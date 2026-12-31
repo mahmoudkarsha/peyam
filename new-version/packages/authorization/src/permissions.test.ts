@@ -52,8 +52,8 @@ describe("permissionsOfPerson", () => {
 
 describe("permissionsOfMember", () => {
   it.each([
-    ["member", "message:create", "conversation:createGroup"],
-    ["admin", "conversation:createGroup", "organizationSettings:update"],
+    ["member", "message:create", "conversation:create"],
+    ["admin", "conversation:create", "organizationSettings:update"],
     ["owner", "organizationSettings:update", "customerOrganization:read"],
   ])("lets a %s do %s and not %s", (role, allowed, refused) => {
     const permissions: readonly string[] = permissionsOfMember(role);
@@ -62,7 +62,7 @@ describe("permissionsOfMember", () => {
   });
 
   // ADR 0006
-  it("gives recordings and their settings to owners only", () => {
+  it("gives recordings to owners only", () => {
     const ofRecordings = (role: string) =>
       permissionsOfMember(role).filter((name) => name.startsWith("recording"));
     expect(ofRecordings("member")).toEqual([]);
@@ -70,7 +70,6 @@ describe("permissionsOfMember", () => {
     expect(ofRecordings("owner")).toEqual([
       "recording:read",
       "recording:delete",
-      "recordingSettings:update",
     ]);
   });
 

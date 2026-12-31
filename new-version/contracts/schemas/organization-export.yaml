@@ -1,0 +1,30 @@
+ExportRecordKind:
+  type: string
+  enum: [ORGANIZATION, MEMBER, CONVERSATION, MESSAGE, END]
+OrganizationExportRecord:
+  type: object
+  description: "One line of the export. Only the field that belongs to `kind` is there."
+  required: [kind]
+  properties:
+    kind: { $ref: "#/ExportRecordKind" }
+    organization:
+      type: object
+      required: [id, name, exportedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        exportedAt: { type: string, format: date-time }
+    member: { $ref: "members.yaml#/Member" }
+    conversation: { $ref: "#/ExportedConversation" }
+    message: { $ref: "messages.yaml#/Message" }
+ExportedConversation:
+  type: object
+  required: [id, type, members, createdAt]
+  properties:
+    id: { type: string, format: uuid }
+    type: { $ref: "conversations.yaml#/ConversationType" }
+    name: { type: string }
+    createdByUserId: { type: string, format: uuid }
+    members:
+      { type: array, items: { $ref: "conversations.yaml#/ConversationMember" } }
+    createdAt: { type: string, format: date-time }

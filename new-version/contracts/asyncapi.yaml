@@ -1,0 +1,650 @@
+# The messages of the live connection (API-LIVE-02b, ADR 0004). `createLiveTicket` in openapi.yaml makes the ticket.
+asyncapi: 3.0.0
+info:
+  title: Live connection of chat and calls
+  version: 1.0.0
+  description: |
+    1. `POST /v1/live-tickets` answers with `url` and `ticket`.
+    2. Connect within a minute with a client of Socket.IO 4: `io(url, { path: "/v1/live", auth: { ticket }, reconnection: false })`.
+       A ticket works once, and never goes into the address.
+    3. Wait for `READY`, then ask `listChanges` for what happened before.
+
+    A connection that is refused gives `connect_error`, with a `Problem` in `error.data`: `LIVE_TICKET_INVALID`,
+    `LIVE_ORIGIN_NOT_ALLOWED` for a website that isn't ours, `ORGANIZATION_SUSPENDED`, or `OVERLOADED` while the server stops.
+
+    The name of the event is the type of the message, so it isn't in the body. A type that you don't know is ignored.
+    Conversations, messages, files, calls and people have the same form as over HTTP.
+
+    **Answers.** Every message to the server is answered (the acknowledgement of Socket.IO): `ok: true`, or `ok: false` with
+    a `Problem`. A body that isn't valid is `VALIDATION_FAILED`, too many messages of a kind are `RATE_LIMITED`, a fault of ours
+    is `INTERNAL_ERROR`. The connection stays open in all three cases.
+
+    **Limits.** They count for a person, over all devices and together with the same operation over HTTP. A message has at most
+    1 MiB: a larger one closes the connection without `ENDED`. Who sends more than 1,000 messages in 10 seconds gets `ENDED`
+    with `TOO_MANY_MESSAGES`. A person has at most 10 connections, counted when the ticket is made.
+
+    **The end.** The server says `ENDED` with a reason before it closes. It asks for a sign of life every 20 seconds, and checks
+    every minute whether the login, the membership and the organization still allow the connection.
+
+    **Connecting again.** After a connection was lost, or ended with `SERVER_STOPPING` or `ORGANIZATION_CHANGED`: wait 1, 2, 4 and
+    so on up to 30 seconds, plus a random part, and begin at step 1 with a new ticket. After every other reason, don't connect again
+    by yourself.
+
+    **What isn't here.** Editing and deleting messages, changing conversations, asking who is online, joining a call through the media
+    server, and muting, removing and ending for others go over HTTP only. What comes of it is told here to everybody.
+defaultContentType: application/json
+servers:
+  live:
+    host: api.example.com
+    protocol: wss
+    description: Take the whole address from `url`. A network that blocks WebSockets gets normal requests instead (long polling), with the same messages.
+
+channels:
+  liveConnection:
+    address: /v1/live
+    description: One connection of one person, in the organization of their login.
+    messages:
+      messageSend: { $ref: "#/components/messages/messageSend" }
+      receiptSend: { $ref: "#/components/messages/receiptSend" }
+      typingSend: { $ref: "#/components/messages/typingSend" }
+      pokeSend: { $ref: "#/components/messages/pokeSend" }
+      callStart: { $ref: "#/components/messages/callStart" }
+      callOffer: { $ref: "#/components/messages/callOffer" }
+      callAnswer: { $ref: "#/components/messages/callAnswer" }
+      iceCandidateSend: { $ref: "#/components/messages/iceCandidateSend" }
+      callReject: { $ref: "#/components/messages/callReject" }
+      callHangUp: { $ref: "#/components/messages/callHangUp" }
+      screenSharingSend: { $ref: "#/components/messages/screenSharingSend" }
+      ready: { $ref: "#/components/messages/ready" }
+      messageCreated: { $ref: "#/components/messages/messageCreated" }
+      messageChanged: { $ref: "#/components/messages/messageChanged" }
+      receiptChanged: { $ref: "#/components/messages/receiptChanged" }
+      conversationChanged: { $ref: "#/components/messages/conversationChanged" }
+      conversationRemoved: { $ref: "#/components/messages/conversationRemoved" }
+      typingChanged: { $ref: "#/components/messages/typingChanged" }
+      poked: { $ref: "#/components/messages/poked" }
+      presenceChanged: { $ref: "#/components/messages/presenceChanged" }
+      fileChecked: { $ref: "#/components/messages/fileChecked" }
+      callRinging: { $ref: "#/components/messages/callRinging" }
+      callStarted: { $ref: "#/components/messages/callStarted" }
+      callAnswered: { $ref: "#/components/messages/callAnswered" }
+      iceCandidateAdded: { $ref: "#/components/messages/iceCandidateAdded" }
+      callParticipantsChanged:
+        { $ref: "#/components/messages/callParticipantsChanged" }
+      screenSharingChanged:
+        { $ref: "#/components/messages/screenSharingChanged" }
+      callRecordingChanged:
+        { $ref: "#/components/messages/callRecordingChanged" }
+      callEnded: { $ref: "#/components/messages/callEnded" }
+      recordingFailed: { $ref: "#/components/messages/recordingFailed" }
+      recordingNoticeChanged:
+        { $ref: "#/components/messages/recordingNoticeChanged" }
+      organizationSettingsChanged:
+        { $ref: "#/components/messages/organizationSettingsChanged" }
+      ended: { $ref: "#/components/messages/ended" }
+      doneReply: { $ref: "#/components/messages/doneReply" }
+      messageReply: { $ref: "#/components/messages/messageReply" }
+      callReply: { $ref: "#/components/messages/callReply" }
+
+operations:
+  messageSend:
+    action: receive
+    x-internal: true
+    security: [{ $ref: "#/components/securitySchemes/ticket" }]
+    channel: { $ref: "#/channels/liveConnection" }
+    summary: "Sends a message. The same as `sendMessage`."
+    description: "At most 60 in 10 seconds. Send the messages of one conversation one after the other, and wait for each answer: that keeps their order. Without an answer in 10 seconds, send it again with the same `clientMessageId`. Refused with the codes of `sendMessage`."
+    messages:
+      - { $ref: "#/channels/liveConnection/messages/messageSend" }
+    reply:
+      channel: { $ref: "#/channels/liveConnection" }
+      messages:
+        - { $ref: "#/channels/liveConnection/messages/messageReply" }
+  receiptSend:
+    action: receive
+    x-internal: true
+    security: [{ $ref: "#/components/securitySchemes/ticket" }]
+    channel: { $ref: "#/channels/liveConnection" }
+    summary: "Says what was delivered and read. The same as `updateReceipt`."
+    description: "At most 300 in 10 seconds. Refused with `CONVERSATION_NOT_FOUND`."
+    messages:
+      - { $ref: "#/channels/liveConnection/messages/receiptSend" }
+    reply:
+      channel: { $ref: "#/channels/liveConnection" }
+      messages:
+        - { $ref: "#/channels/liveConnection/messages/doneReply" }
+  typingSend:
+    action: receive
+    x-internal: true
+    security: [{ $ref: "#/components/securitySchemes/ticket" }]
+    channel: { $ref: "#/channels/liveConnection" }
+    summary: "Says that the person writes, or stopped."
+    description: "At most 40 in 10 seconds. Send `true` again at most every 3 seconds while they write. The others hide it by themselves after 6 seconds. Refused with `CONVERSATION_NOT_FOUND`."
+    messages:
+      - { $ref: "#/channels/liveConnection/messages/typingSend" }
+    reply:
+      channel: { $ref: "#/channels/liveConnection" }
+      messages:
+        - { $ref: "#/channels/liveConnection/messages/doneReply" }
+  pokeSend:
+    action: receive
+    x-internal: true
+    security: [{ $ref: "#/components/securitySchemes/ticket" }]
+    channel: { $ref: "#/channels/liveConnection" }
+    summary: "Asks the other person of a direct conversation for attention."
+    description: "At most 5 in a minute. Nothing is stored, and somebody who is offline gets nothing. Refused with `CONVERSATION_NOT_FOUND`; in a group nothing happens."
+    messages:
+      - { $ref: "#/channels/liveConnection/messages/pokeSend" }
+    reply:
+      channel: { $ref: "#/channels/liveConnection" }
+      messages:
+        - { $ref: "#/channels/liveConnection/messages/doneReply" }
+  callStart:
+    action: receive
+    x-internal: true
+    security: [{ $ref: "#/components/securitySchemes/ticket" }]
+    channel: { $ref: "#/channels/liveConnection" }
+    summary: "Starts a call. The same as `startCall`."
+    description: "At most 20 in a minute. With the route `MEDIA_SERVER` it rings at once, and the answer has the access. With `DIRECT` send `CALL_OFFER` within 15 seconds: then it rings. Refused with the codes of `startCall`. `CALL_IN_PROGRESS` comes with `callId`. `RECORDING_SPACE_FULL` means that the call must be recorded and there is no room for it: show its title."
+    messages:
+      - { $ref: "#/channels/liveConnection/messages/callStart" }
+    reply:
+      channel: { $ref: "#/channels/liveConnection" }
+      messages:
+        - { $ref: "#/channels/liveConnection/messages/callReply" }
+  callOffer:
+    action: receive
+    x-internal: true
+    security: [{ $ref: "#/components/securitySchemes/ticket" }]
+    channel: { $ref: "#/channels/liveConnection" }
+    summary: "Makes a direct call ring."
+    description: "At most 10 in a minute. This connection is then the caller: when it is lost, the call ends. Refused with `CALL_NOT_FOUND`, `CALL_BUSY`, or `CALL_NEEDS_MEDIA_SERVER` when recording was switched on in between."
+    messages:
+      - { $ref: "#/channels/liveConnection/messages/callOffer" }
+    reply:
+      channel: { $ref: "#/channels/liveConnection" }
+      messages:
+        - { $ref: "#/channels/liveConnection/messages/doneReply" }
+  callAnswer:
+    action: receive
+    x-internal: true
+    security: [{ $ref: "#/components/securitySchemes/ticket" }]
+    channel: { $ref: "#/channels/liveConnection" }
+    summary: "Answers a direct call."
+    description: "At most 20 in a minute. The first device that answers has the call, and this connection carries it. The others get `CALL_ENDED` with `ANSWERED_ELSEWHERE`. A call through the media server is answered with `joinCall`. Refused with `CALL_NOT_FOUND`, `CALL_NOT_RINGING`, `CALL_ALREADY_JOINED`."
+    messages:
+      - { $ref: "#/channels/liveConnection/messages/callAnswer" }
+    reply:
+      channel: { $ref: "#/channels/liveConnection" }
+      messages:
+        - { $ref: "#/channels/liveConnection/messages/doneReply" }
+  iceCandidateSend:
+    action: receive
+    x-internal: true
+    security: [{ $ref: "#/components/securitySchemes/ticket" }]
+    channel: { $ref: "#/channels/liveConnection" }
+    summary: "Tells the other side of a direct call a way to reach this one."
+    description: "At most 200 in 10 seconds. Those of the caller are kept until the call is answered. Only from the two connections of the call, else `CALL_NOT_JOINED`."
+    messages:
+      - { $ref: "#/channels/liveConnection/messages/iceCandidateSend" }
+    reply:
+      channel: { $ref: "#/channels/liveConnection" }
+      messages:
+        - { $ref: "#/channels/liveConnection/messages/doneReply" }
+  callReject:
+    action: receive
+    x-internal: true
+    security: [{ $ref: "#/components/securitySchemes/ticket" }]
+    channel: { $ref: "#/channels/liveConnection" }
+    summary: "Rejects a call that rings. The same as `rejectCall`."
+    description: "At most 30 in a minute. Refused with `CALL_NOT_FOUND`, `CALL_NOT_RINGING`."
+    messages:
+      - { $ref: "#/channels/liveConnection/messages/callReject" }
+    reply:
+      channel: { $ref: "#/channels/liveConnection" }
+      messages:
+        - { $ref: "#/channels/liveConnection/messages/doneReply" }
+  callHangUp:
+    action: receive
+    x-internal: true
+    security: [{ $ref: "#/components/securitySchemes/ticket" }]
+    channel: { $ref: "#/channels/liveConnection" }
+    summary: "Leaves a call."
+    description: "At most 30 in a minute. A call between two ends for both, also while it still rings. A group goes on until the last one leaves. For everybody at once: `endCall`. Refused with `CALL_NOT_FOUND`, `CALL_NOT_JOINED`."
+    messages:
+      - { $ref: "#/channels/liveConnection/messages/callHangUp" }
+    reply:
+      channel: { $ref: "#/channels/liveConnection" }
+      messages:
+        - { $ref: "#/channels/liveConnection/messages/doneReply" }
+  screenSharingSend:
+    action: receive
+    x-internal: true
+    security: [{ $ref: "#/components/securitySchemes/ticket" }]
+    channel: { $ref: "#/channels/liveConnection" }
+    summary: "Says that the person shares their screen, or stopped."
+    description: "At most 30 in 10 seconds. One person shares at a time: a new one takes the place of the old one. Refused with `CALL_NOT_JOINED`, `CALL_SCREEN_SHARING_DISABLED`."
+    messages:
+      - { $ref: "#/channels/liveConnection/messages/screenSharingSend" }
+    reply:
+      channel: { $ref: "#/channels/liveConnection" }
+      messages:
+        - { $ref: "#/channels/liveConnection/messages/doneReply" }
+  sendToClient:
+    action: send
+    x-internal: true
+    security: [{ $ref: "#/components/securitySchemes/ticket" }]
+    channel: { $ref: "#/channels/liveConnection" }
+    summary: What the server sends
+    description: "`READY` is the first message, `ENDED` the last one. None of them is answered."
+    messages:
+      - { $ref: "#/channels/liveConnection/messages/ready" }
+      - { $ref: "#/channels/liveConnection/messages/messageCreated" }
+      - { $ref: "#/channels/liveConnection/messages/messageChanged" }
+      - { $ref: "#/channels/liveConnection/messages/receiptChanged" }
+      - { $ref: "#/channels/liveConnection/messages/conversationChanged" }
+      - { $ref: "#/channels/liveConnection/messages/conversationRemoved" }
+      - { $ref: "#/channels/liveConnection/messages/typingChanged" }
+      - { $ref: "#/channels/liveConnection/messages/poked" }
+      - { $ref: "#/channels/liveConnection/messages/presenceChanged" }
+      - { $ref: "#/channels/liveConnection/messages/fileChecked" }
+      - { $ref: "#/channels/liveConnection/messages/callRinging" }
+      - { $ref: "#/channels/liveConnection/messages/callStarted" }
+      - { $ref: "#/channels/liveConnection/messages/callAnswered" }
+      - { $ref: "#/channels/liveConnection/messages/iceCandidateAdded" }
+      - { $ref: "#/channels/liveConnection/messages/callParticipantsChanged" }
+      - { $ref: "#/channels/liveConnection/messages/screenSharingChanged" }
+      - { $ref: "#/channels/liveConnection/messages/callRecordingChanged" }
+      - { $ref: "#/channels/liveConnection/messages/callEnded" }
+      - { $ref: "#/channels/liveConnection/messages/recordingFailed" }
+      - { $ref: "#/channels/liveConnection/messages/recordingNoticeChanged" }
+      - {
+          $ref: "#/channels/liveConnection/messages/organizationSettingsChanged",
+        }
+      - { $ref: "#/channels/liveConnection/messages/ended" }
+
+components:
+  securitySchemes:
+    ticket:
+      type: httpApiKey
+      name: ticket
+      in: query
+      description: "The ticket of `createLiveTicket`. It is a field of Socket.IO's `auth`, which goes into the first packet of the connection. AsyncAPI has no word for that place; it is **not** in the address."
+  messages:
+    messageSend:
+      name: MESSAGE_SEND
+      summary: "Sends a message. The same as `sendMessage`."
+      payload:
+        type: object
+        additionalProperties: false
+        required: [conversationId, message]
+        properties:
+          conversationId: { type: string, format: uuid }
+          message: { $ref: "./schemas/messages.yaml#/NewMessage" }
+    receiptSend:
+      name: RECEIPT_SEND
+      summary: "Says what was delivered and read. The same as `updateReceipt`."
+      payload:
+        type: object
+        additionalProperties: false
+        required: [conversationId, receipt]
+        properties:
+          conversationId: { type: string, format: uuid }
+          receipt: { $ref: "./schemas/messages.yaml#/Receipt" }
+    typingSend:
+      name: TYPING_SEND
+      summary: "Says that the person writes, or stopped."
+      payload:
+        type: object
+        additionalProperties: false
+        required: [conversationId, typing]
+        properties:
+          conversationId: { type: string, format: uuid }
+          typing: { type: boolean }
+    pokeSend:
+      name: POKE_SEND
+      summary: "Asks the other person of a direct conversation for attention."
+      payload:
+        type: object
+        additionalProperties: false
+        required: [conversationId]
+        properties:
+          conversationId: { type: string, format: uuid }
+    callStart:
+      name: CALL_START
+      summary: "Starts a call. The same as `startCall`."
+      payload:
+        type: object
+        additionalProperties: false
+        required: [conversationId, video]
+        properties:
+          conversationId: { type: string, format: uuid }
+          video: { type: boolean }
+    callOffer:
+      name: CALL_OFFER
+      summary: "Makes a direct call ring."
+      payload:
+        type: object
+        additionalProperties: false
+        required: [callId, offer]
+        properties:
+          callId: { type: string, format: uuid }
+          offer: { $ref: "./schemas/calls.yaml#/SessionDescription" }
+    callAnswer:
+      name: CALL_ANSWER
+      summary: "Answers a direct call."
+      payload:
+        type: object
+        additionalProperties: false
+        required: [callId, answer]
+        properties:
+          callId: { type: string, format: uuid }
+          answer: { $ref: "./schemas/calls.yaml#/SessionDescription" }
+    iceCandidateSend:
+      name: ICE_CANDIDATE_SEND
+      summary: "Tells the other side of a direct call a way to reach this one."
+      payload:
+        type: object
+        additionalProperties: false
+        required: [callId, candidate]
+        properties:
+          callId: { type: string, format: uuid }
+          candidate: { $ref: "#/components/schemas/IceCandidate" }
+    callReject:
+      name: CALL_REJECT
+      summary: "Rejects a call that rings. The same as `rejectCall`."
+      payload:
+        type: object
+        additionalProperties: false
+        required: [callId]
+        properties:
+          callId: { type: string, format: uuid }
+    callHangUp:
+      name: CALL_HANG_UP
+      summary: "Leaves a call."
+      payload:
+        type: object
+        additionalProperties: false
+        required: [callId]
+        properties:
+          callId: { type: string, format: uuid }
+    screenSharingSend:
+      name: SCREEN_SHARING_SEND
+      summary: "Says that the person shares their screen, or stopped."
+      payload:
+        type: object
+        additionalProperties: false
+        required: [callId, active]
+        properties:
+          callId: { type: string, format: uuid }
+          active: { type: boolean }
+    ready:
+      name: READY
+      summary: "The first message. From here on nothing is missed: ask `listChanges` now for what happened before."
+      payload:
+        type: object
+        required: [userId, organizationId]
+        properties:
+          userId: { type: string, format: uuid }
+          organizationId: { type: string, format: uuid }
+    messageCreated:
+      name: MESSAGE_CREATED
+      summary: "A new message in one of your conversations, also your own from another device."
+      payload:
+        type: object
+        required: [message]
+        properties:
+          message: { $ref: "./schemas/messages.yaml#/Message" }
+    messageChanged:
+      name: MESSAGE_CHANGED
+      summary: "A message was edited or deleted, or the call that it tells of was recorded."
+      payload:
+        type: object
+        required: [message]
+        properties:
+          message: { $ref: "./schemas/messages.yaml#/Message" }
+    receiptChanged:
+      name: RECEIPT_CHANGED
+      summary: "Somebody got or read messages. With more than 256 members only your own devices hear of yours."
+      payload:
+        type: object
+        required: [receipt]
+        properties:
+          receipt: { $ref: "./schemas/messages.yaml#/ConversationReceipt" }
+    conversationChanged:
+      name: CONVERSATION_CHANGED
+      summary: "A conversation is new for you, or has another name, picture, member or role."
+      payload:
+        type: object
+        required: [conversation]
+        properties:
+          conversation: { $ref: "./schemas/conversations.yaml#/Conversation" }
+    conversationRemoved:
+      name: CONVERSATION_REMOVED
+      summary: "A conversation was deleted, or you are no longer in it."
+      payload:
+        type: object
+        required: [conversationId]
+        properties:
+          conversationId: { type: string, format: uuid }
+    typingChanged:
+      name: TYPING_CHANGED
+      summary: "Somebody else writes, or stopped."
+      payload:
+        type: object
+        required: [conversationId, person, typing]
+        properties:
+          conversationId: { type: string, format: uuid }
+          person: { $ref: "./schemas/members.yaml#/Person" }
+          typing: { type: boolean }
+    poked:
+      name: POKED
+      summary: "Somebody asks for your attention."
+      payload:
+        type: object
+        required: [conversationId, person]
+        properties:
+          conversationId: { type: string, format: uuid }
+          person: { $ref: "./schemas/members.yaml#/Person" }
+    presenceChanged:
+      name: PRESENCE_CHANGED
+      summary: "Somebody of the organization came online, or left."
+      payload:
+        type: object
+        required: [presence]
+        properties:
+          presence: { $ref: "./schemas/presence.yaml#/Presence" }
+    fileChecked:
+      name: FILE_CHECKED
+      summary: "Your own file is now `READY` or `REJECTED`."
+      payload:
+        type: object
+        required: [file]
+        properties:
+          file: { $ref: "./schemas/files.yaml#/File" }
+    callRinging:
+      name: CALL_RINGING
+      summary: "Somebody calls you. It rings for 45 seconds. With `DIRECT` the call has the offer."
+      payload:
+        type: object
+        required: [call]
+        properties:
+          call: { $ref: "./schemas/calls.yaml#/Call" }
+    callStarted:
+      name: CALL_STARTED
+      summary: "A call began in one of your groups: show it with a button to join."
+      payload:
+        type: object
+        required: [call]
+        properties:
+          call: { $ref: "./schemas/calls.yaml#/Call" }
+    callAnswered:
+      name: CALL_ANSWERED
+      summary: "The other person took your direct call."
+      payload:
+        type: object
+        required: [callId, answer]
+        properties:
+          callId: { type: string, format: uuid }
+          answer: { $ref: "./schemas/calls.yaml#/SessionDescription" }
+    iceCandidateAdded:
+      name: ICE_CANDIDATE_ADDED
+      summary: "A way to reach the other side of a direct call."
+      payload:
+        type: object
+        required: [callId, candidate]
+        properties:
+          callId: { type: string, format: uuid }
+          candidate: { $ref: "#/components/schemas/IceCandidate" }
+    callParticipantsChanged:
+      name: CALL_PARTICIPANTS_CHANGED
+      summary: "Who is in a call now. At most once a second for each call."
+      payload:
+        type: object
+        required: [callId, conversationId, participants]
+        properties:
+          callId: { type: string, format: uuid }
+          conversationId: { type: string, format: uuid }
+          participants:
+            { type: array, items: { $ref: "./schemas/members.yaml#/Person" } }
+    screenSharingChanged:
+      name: SCREEN_SHARING_CHANGED
+      summary: "Somebody shares their screen, or stopped."
+      payload:
+        type: object
+        required: [callId, userId, active]
+        properties:
+          callId: { type: string, format: uuid }
+          userId: { type: string, format: uuid }
+          active: { type: boolean }
+    callRecordingChanged:
+      name: CALL_RECORDING_CHANGED
+      summary: "The recording of a call began or stopped."
+      payload:
+        type: object
+        required: [callId, active]
+        properties:
+          callId: { type: string, format: uuid }
+          active: { type: boolean }
+    callEnded:
+      name: CALL_ENDED
+      summary: "A call is over for you."
+      payload:
+        type: object
+        required: [callId, conversationId, reason]
+        properties:
+          callId: { type: string, format: uuid }
+          conversationId: { type: string, format: uuid }
+          reason: { $ref: "#/components/schemas/CallEndReason" }
+    recordingFailed:
+      name: RECORDING_FAILED
+      summary: "A call that must be recorded was not. Only for owners of the organization."
+      payload:
+        type: object
+        required: [callId, conversationId]
+        properties:
+          callId: { type: string, format: uuid }
+          conversationId: { type: string, format: uuid }
+    recordingNoticeChanged:
+      name: RECORDING_NOTICE_CHANGED
+      summary: "Recording was switched on or off: show the notice until the person confirms it with `confirmRecordingNotice`."
+      payload:
+        type: object
+        required: [notice]
+        properties:
+          notice:
+            { $ref: "./schemas/organization-settings.yaml#/RecordingNotice" }
+    organizationSettingsChanged:
+      name: ORGANIZATION_SETTINGS_CHANGED
+      summary: "The settings of the organization, as they are now."
+      payload:
+        type: object
+        required: [settings]
+        properties:
+          settings:
+            {
+              $ref: "./schemas/organization-settings.yaml#/OrganizationSettings",
+            }
+    ended:
+      name: ENDED
+      summary: "The last message. The server then closes the connection."
+      payload:
+        type: object
+        required: [reason]
+        properties:
+          reason: { $ref: "#/components/schemas/EndReason" }
+    doneReply:
+      name: DONE_REPLY
+      summary: "Done, or why not. The acknowledgement, not an event of its own."
+      payload: { $ref: "#/components/schemas/DoneReply" }
+    messageReply:
+      name: MESSAGE_REPLY
+      summary: "The stored message, or why there is none. The acknowledgement, not an event of its own."
+      payload: { $ref: "#/components/schemas/MessageReply" }
+    callReply:
+      name: CALL_REPLY
+      summary: "How to get into the call, or why there is none. The acknowledgement, not an event of its own."
+      payload: { $ref: "#/components/schemas/CallReply" }
+  schemas:
+    DoneReply:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+        problem: { $ref: "./openapi.yaml#/components/schemas/Problem" }
+    MessageReply:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+        message: { $ref: "./schemas/messages.yaml#/Message" }
+        problem: { $ref: "./openapi.yaml#/components/schemas/Problem" }
+    CallReply:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+        connection: { $ref: "./schemas/calls.yaml#/CallConnection" }
+        problem: { $ref: "./schemas/calls.yaml#/CallProblem" }
+    IceCandidate:
+      type: object
+      additionalProperties: false
+      description: "What `RTCIceCandidate.toJSON()` gives, without `usernameFragment`."
+      required: [candidate]
+      properties:
+        candidate: { type: string, maxLength: 2000 }
+        sdpMid: { type: string, maxLength: 64 }
+        sdpMLineIndex: { type: integer, minimum: 0, maximum: 1000 }
+    CallEndReason:
+      type: string
+      enum:
+        [
+          ENDED,
+          REJECTED,
+          NO_ANSWER,
+          ANSWERED_ELSEWHERE,
+          FAILED,
+          ENDED_BY_MODERATOR,
+          REMOVED,
+        ]
+      description: |
+        `ENDED`: somebody hung up. `REJECTED`: the other person, or you on another device, said no. `NO_ANSWER`: it rang for
+        45 seconds. `ANSWERED_ELSEWHERE`: you took it on another device. `FAILED`: a connection was lost, or the media server
+        failed. `ENDED_BY_MODERATOR`: somebody ended it for everybody. `REMOVED`: somebody removed you, and the call goes on.
+    EndReason:
+      type: string
+      enum:
+        - SIGNED_OUT
+        - SIGNED_IN_ELSEWHERE
+        - SIGNED_OUT_BY_ADMIN
+        - ACCOUNT_BLOCKED
+        - MEMBERSHIP_ENDED
+        - ORGANIZATION_CHANGED
+        - ORGANIZATION_SUSPENDED
+        - TOO_MANY_MESSAGES
+        - SERVER_STOPPING
+      description: |
+        `SIGNED_OUT`: this login ended, or ran out. `SIGNED_IN_ELSEWHERE`: the organization allows one device. `SIGNED_OUT_BY_ADMIN`:
+        an admin of the organization, or the platform, ended the login. `ACCOUNT_BLOCKED`: the platform blocked the person.
+        `MEMBERSHIP_ENDED`: they are no longer in this organization. `ORGANIZATION_CHANGED`: this login chose another organization.
+        `ORGANIZATION_SUSPENDED`: the platform suspended it. `TOO_MANY_MESSAGES`: see the limits. `SERVER_STOPPING`: an update.

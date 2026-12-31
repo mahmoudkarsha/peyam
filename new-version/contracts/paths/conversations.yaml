@@ -1,0 +1,301 @@
+conversations:
+  x-internal: true
+
+  get:
+    operationId: listConversations
+    tags: [conversations]
+    x-internal: true
+    summary: List conversations
+    description: "Your conversations, the last active first, each with all that a list of chats draws. Needs `conversation:read` (every member)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/Limit" }
+      - { $ref: "../openapi.yaml#/components/parameters/Cursor" }
+    responses:
+      "200":
+        description: "One page of conversations."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/conversations.yaml#/ConversationList" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  post:
+    operationId: createConversation
+    tags: [conversations]
+    x-internal: true
+    summary: Make a group or a channel
+    description: "You become its admin. A direct conversation is opened with `openDirectConversation`. Needs `conversation:create`: owners, admins, and members with `createsGroups`."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/IdempotencyKey" }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/conversations.yaml#/NewConversation" }
+    responses:
+      "201":
+        description: "The new conversation."
+        headers:
+          Location: { $ref: "../openapi.yaml#/components/headers/Location" }
+        content:
+          application/json:
+            schema: { $ref: "../schemas/conversations.yaml#/Conversation" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "409":
+        description: "The picture is still being checked (`FILE_NOT_READY`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "422":
+        description: "The picture can't be used (`FILE_NOT_USABLE`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+directConversation:
+  x-internal: true
+  parameters:
+    - name: userId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  put:
+    operationId: openDirectConversation
+    tags: [conversations]
+    x-internal: true
+    summary: Open the direct conversation with a member
+    description: "Answers with the one conversation of the two of you, and makes it when there is none. Needs `conversation:read` (every member)."
+    responses:
+      "200":
+        description: "The conversation."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/conversations.yaml#/Conversation" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404":
+        description: "There is no such member (`MEMBER_NOT_FOUND`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "422":
+        description: "It is yourself (`CONVERSATION_WITH_SELF`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+conversation:
+  x-internal: true
+  parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  get:
+    operationId: getConversation
+    tags: [conversations]
+    x-internal: true
+    summary: Get a conversation
+    description: "One of your conversations. Needs `conversation:read` (every member)."
+    responses:
+      "200":
+        description: "The conversation."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/conversations.yaml#/Conversation" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  patch:
+    operationId: updateConversation
+    tags: [conversations]
+    x-internal: true
+    summary: Change a group or a channel
+    description: "Changes its name or picture. Only for admins of the conversation. Needs `conversation:read` (every member)."
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema: { $ref: "../schemas/conversations.yaml#/ConversationChanges" }
+    responses:
+      "200":
+        description: "The conversation as it is now."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/conversations.yaml#/Conversation" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "It is a direct conversation (`CONVERSATION_IS_DIRECT`), or the picture is still being checked (`FILE_NOT_READY`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "422":
+        description: "The picture can't be used (`FILE_NOT_USABLE`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  delete:
+    operationId: deleteConversation
+    tags: [conversations]
+    x-internal: true
+    summary: Delete a group or a channel
+    description: "For everybody, with all its messages and files. Recordings of its calls stay. Only for admins of the conversation. Needs `conversation:read` (every member)."
+    responses:
+      "204":
+        description: "Deleted."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "It is a direct conversation (`CONVERSATION_IS_DIRECT`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+conversationMembers:
+  x-internal: true
+  parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  get:
+    operationId: listConversationMembers
+    tags: [conversations]
+    x-internal: true
+    summary: List the members of a conversation
+    description: "Admins first, then by name. Needs `conversation:read` (every member)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/Limit" }
+      - { $ref: "../openapi.yaml#/components/parameters/Cursor" }
+    responses:
+      "200":
+        description: "One page of members."
+        content:
+          application/json:
+            schema:
+              { $ref: "../schemas/conversations.yaml#/ConversationMemberList" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  post:
+    operationId: addConversationMembers
+    tags: [conversations]
+    x-internal: true
+    summary: Add members to a group or a channel
+    description: "They see what is written from now on. Who is in it already, or isn't in the organization, is left out. Only for admins of the conversation. Needs `conversation:read` (every member)."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            { $ref: "../schemas/conversations.yaml#/NewConversationMembers" }
+    responses:
+      "200":
+        description: "The conversation as it is now."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/conversations.yaml#/Conversation" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "It is a direct conversation (`CONVERSATION_IS_DIRECT`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+conversationMember:
+  x-internal: true
+  parameters:
+    - name: conversationId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    - name: userId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  patch:
+    operationId: updateConversationMember
+    tags: [conversations]
+    x-internal: true
+    summary: Change the role of a member of a conversation
+    description: "Only for admins of the conversation. Needs `conversation:read` (every member)."
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            { $ref: "../schemas/conversations.yaml#/ConversationMemberChanges" }
+    responses:
+      "200":
+        description: "The member as they are now."
+        content:
+          application/json:
+            schema:
+              { $ref: "../schemas/conversations.yaml#/ConversationMember" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404":
+        description: "`CONVERSATION_NOT_FOUND`, or this person isn't in it (`CONVERSATION_MEMBER_NOT_FOUND`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "409":
+        description: "It is a direct conversation (`CONVERSATION_IS_DIRECT`), or it is the last admin (`CONVERSATION_LAST_ADMIN`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  delete:
+    operationId: removeConversationMember
+    tags: [conversations]
+    x-internal: true
+    summary: Remove a member of a conversation, or leave it
+    description: "With your own ID you leave. When the last admin leaves, the oldest member becomes admin; when the last member leaves, the conversation is deleted. Only its admins remove others. Needs `conversation:read` (every member)."
+    responses:
+      "204":
+        description: "Removed."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404":
+        description: "`CONVERSATION_NOT_FOUND`, or this person isn't in it (`CONVERSATION_MEMBER_NOT_FOUND`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "409":
+        description: "It is a direct conversation (`CONVERSATION_IS_DIRECT`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }

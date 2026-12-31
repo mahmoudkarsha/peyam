@@ -47,7 +47,7 @@ export class NoteController {
   }
 
   /** Writes a note. */
-  @Needs("conversation:createGroup")
+  @Needs("conversation:create")
   @Post()
   async write(
     @CurrentMember() caller: MemberCaller,
@@ -61,7 +61,7 @@ export class NoteController {
   }
 
   /** Shows a note to everybody. */
-  @Needs("conversation:createGroup")
+  @Needs("conversation:create")
   @Post(":noteId/share")
   @HttpCode(HttpStatus.OK)
   async share(

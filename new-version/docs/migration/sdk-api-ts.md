@@ -4,9 +4,9 @@ New: the client for the API, generated from `contracts/openapi.yaml`.
 
 ## Modules
 
-| Module | Old code | New code | Needs | Tests pass on the old version | Moved, the same tests pass |
-| --- | --- | --- | --- | --- | --- |
-| sdk-api-ts | `packages/shared` and `apps/web/src/lib/api.ts` | `packages/sdk-api-ts` | – | [ ] | [ ] |
+| Module     | Old code                                        | New code              | Needs | Tests pass on the old version | Moved, the same tests pass |
+| ---------- | ----------------------------------------------- | --------------------- | ----- | ----------------------------- | -------------------------- |
+| sdk-api-ts | `packages/shared` and `apps/web/src/lib/api.ts` | `packages/sdk-api-ts` | –     | [ ]                           | [ ]                        |
 
 ## Good to know
 

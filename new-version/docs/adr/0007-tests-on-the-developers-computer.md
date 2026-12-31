@@ -8,7 +8,7 @@ date: 2026-12-31
 ## Context and Problem Statement
 
 The guide lets the CI run every check, and the E2E tests before the images are pushed. The owner's Jenkins runs on a server with live apps, and the tests start databases, a media server and browsers. For Armanc the owner asked for "only build and push like hevkar", and wants his projects to be alike. **For Peyam he
-was told of it and hasn't answered it separately.**
+was told of it and didn't object.**
 
 ## Considered Options
 
