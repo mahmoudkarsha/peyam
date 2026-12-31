@@ -1,44 +1,100 @@
-# <Project name> architecture
+# Peyam architecture
 
-<!-- docs/architecture.md. In a single-app repo keep every section. In a monorepo delete "Components" and "Data model" / "Navigation": each app documents those in apps/<app>/docs/architecture.md (templates/app-architecture.md). -->
+The parts of the system, and how they talk to each other. What is inside an app is in its own `docs/architecture.md`.
+
+So far there is the API with the login, organizations, customers and what super admins do. Chat, calls, the web app, the operations console and the phone app come next ([the plan](migration/plan.md)).
 
 ## Context
 
-<!-- C4 level 1: the system as one box, the people who use it, the external systems it talks to. -->
-
 ```mermaid
+C4Context
+  title Peyam and who uses it
+  Person(member, "Member", "Belongs to an organization")
+  Person(admin, "Super admin", "Runs the platform")
+  System(peyam, "Peyam", "Chat, voice and video calls for organizations")
+  System_Ext(mail, "Mail server", "SMTP")
+  Rel(member, peyam, "Uses", "HTTPS")
+  Rel(admin, peyam, "Uses", "HTTPS")
+  Rel(peyam, mail, "Sends emails", "SMTP")
 ```
 
 ## Containers
 
-<!-- C4 level 2: every app, database, queue and cache, with technology and protocol on each arrow. -->
-
 ```mermaid
+C4Container
+  title Peyam: what runs
+  Person(user, "Member or super admin")
+  Container_Boundary(peyam, "Peyam") {
+    Container(caddy, "caddy", "Caddy", "The only way in")
+    Container(api, "api", "NestJS", "Answers requests")
+    Container(worker, "api-worker", "The image of api", "Does the jobs")
+    ContainerDb(postgres, "postgres", "PostgreSQL", "All data")
+    ContainerDb(store, "redis-store", "Redis", "Jobs and counters")
+    ContainerDb(cache, "redis-cache", "Redis", "What may be lost")
+    ContainerDb(files, "seaweedfs", "S3", "Files")
+  }
+  Rel(user, caddy, "Uses", "HTTPS")
+  Rel(caddy, api, "Passes requests to", "HTTP")
+  Rel(api, postgres, "Reads and writes", "SQL")
+  Rel(api, store, "Starts jobs, counts", "RESP")
+  Rel(api, cache, "Remembers", "RESP")
+  Rel(worker, store, "Takes jobs from", "RESP")
+  Rel(worker, postgres, "Reads and writes", "SQL")
+  Rel(api, files, "Has a client for, which no feature uses yet", "HTTP")
 ```
 
-## Components
-
-<!-- Single-app repo only. C4 level 3: the features, shared/, and what each one talks to. -->
-
-```mermaid
-```
-
-## Data model
-
-<!-- Backend only. ER diagram of the tables, with primary and foreign keys. Frontend: replace this section with "## Navigation". -->
-
-```mermaid
-```
+The image of `api` can run in a third role too, `api-realtime`: it answers live connections, so that a release of the rest doesn't end them. It is the same process with `RUNS_RECEIVERS=false`, and has nothing of its own to do until the live connection exists ([ADR 0004](adr/0004-live-connection-with-socket-io.md)).
 
 ## Key flows
 
-<!-- One "### <Flow name>" sub-heading and one sequence diagram per flow that crosses containers (login, checkout, …). -->
+### A change that starts other work
 
-### <Flow name>
+What has to happen after a change is saved together with it, so it can't get lost (ASYNC-MSG-03).
 
 ```mermaid
+sequenceDiagram
+  actor member as Member
+  participant api
+  participant postgres
+  participant store as redis-store
+  participant worker as api-worker
+  member->>api: change something
+  api->>postgres: the change and a message, in one transaction
+  api-->>member: done
+  api->>postgres: which messages wait?
+  api->>store: the message, as a job
+  api->>postgres: it was sent
+  worker->>store: next job?
+  worker->>postgres: the work, and the note that this message is done
+```
+
+### Logging in
+
+```mermaid
+sequenceDiagram
+  actor person as Person
+  participant app as web or phone
+  participant api
+  participant postgres
+  person->>app: address and password
+  app->>api: POST /api/auth/sign-in/email
+  api->>postgres: is the login on? Who is it?
+  alt a second factor is on
+    api-->>app: a code is needed
+    app->>api: POST /api/auth/two-factor/verify-totp
+  end
+  api->>postgres: a new session, for 30 days
+  api-->>app: a cookie that scripts can't read, and set-auth-token for phones
+  app->>api: POST /api/auth/organization/set-active
+  api->>postgres: the organization of this session
 ```
 
 ## Decisions
 
-<!-- Optional: links to the ADRs that shaped this architecture. Delete if empty. -->
+- [The new version has a new contract and a new database](adr/0001-new-contract-and-database.md)
+- [The API is hexagonal, with DDD](adr/0002-hexagonal-ddd-api.md)
+- [Redis for jobs, limits, presence and live connections](adr/0003-redis.md)
+- [The live connection stays Socket.IO](adr/0004-live-connection-with-socket-io.md)
+- [Calls go through LiveKit and coturn, and each can be switched off](adr/0005-calls-with-livekit-and-coturn.md)
+- [Recordings belong to the organization, and the platform can't reach them](adr/0006-recordings-belong-to-the-organization.md)
+- [The tests run on the developer's computer, and Jenkins only builds the images](adr/0007-tests-on-the-developers-computer.md)

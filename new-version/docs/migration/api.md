@@ -26,19 +26,19 @@ The box "Tests pass on the old version" is about the tests in `e2e/same-as-befor
 
 ### What must still hold
 
-| Subject | Rule |
-| --- | --- |
-| A message | Sent twice with the same ID, it is there once. Each has a number, without gaps, in its conversation. Only admins write in a channel. At most 10,000 characters |
-| Changing it | Only the sender edits text. The sender and the admins of the group delete |
-| Receipts | They only go up. In a conversation with more than 256 people, only the own devices hear of them |
-| A new member of a group | Sees only what comes after they joined |
-| The last admin leaves | The oldest member becomes admin. When the last member leaves, the group is deleted |
-| Presence | Ends 60 seconds after the last sign of life, also when a copy of the API dies |
-| A call | One for each person and each conversation. Rings for 45 seconds, and in a group of more than 16 it doesn't ring. One shared screen at a time. Who was removed waits 5 minutes |
-| The way of a call | Recorded, or a group: through the media server. Otherwise from one to the other |
-| Recording | Everybody in the organization is told before, and sees a notice until they confirmed it. When it fails, the owners hear of it |
-| Files | Their first bytes say what they are, not their name. Only the uploader and the members of the conversation get them. A recording is never a file of a conversation |
-| Leaving an organization | Ends the live connections and the call, and removes the person from every group |
+| Subject                 | Rule                                                                                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A message               | Sent twice with the same ID, it is there once. Each has a number, without gaps, in its conversation. Only admins write in a channel. At most 10,000 characters                |
+| Changing it             | Only the sender edits text. The sender and the admins of the group delete                                                                                                     |
+| Receipts                | They only go up. In a conversation with more than 256 people, only the own devices hear of them                                                                               |
+| A new member of a group | Sees only what comes after they joined                                                                                                                                        |
+| The last admin leaves   | The oldest member becomes admin. When the last member leaves, the group is deleted                                                                                            |
+| Presence                | Ends 60 seconds after the last sign of life, also when a copy of the API dies                                                                                                 |
+| A call                  | One for each person and each conversation. Rings for 45 seconds, and in a group of more than 16 it doesn't ring. One shared screen at a time. Who was removed waits 5 minutes |
+| The way of a call       | Recorded, or a group: through the media server. Otherwise from one to the other                                                                                               |
+| Recording               | Everybody in the organization is told before, and sees a notice until they confirmed it. When it fails, the owners hear of it                                                 |
+| Files                   | Their first bytes say what they are, not their name. Only the uploader and the members of the conversation get them. A recording is never a file of a conversation            |
+| Leaving an organization | Ends the live connections and the call, and removes the person from every group                                                                                               |
 
 ### Old tests
 

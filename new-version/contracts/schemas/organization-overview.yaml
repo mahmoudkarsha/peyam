@@ -6,12 +6,24 @@ OrganizationStorage:
   type: object
   required: [usedBytes, level]
   properties:
-    usedBytes: { type: integer, description: "Files, pictures and recordings together." }
-    limitBytes: { type: integer, description: "What the plan allows. Missing when there is no limit." }
+    usedBytes:
+      { type: integer, description: "Files, pictures and recordings together." }
+    limitBytes:
+      {
+        type: integer,
+        description: "What the plan allows. Missing when there is no limit.",
+      }
     level: { $ref: "#/StorageLevel" }
 OrganizationOverview:
   type: object
-  required: [memberCount, onlineMemberCount, conversationCount, messageCountLastDay, storage]
+  required:
+    [
+      memberCount,
+      onlineMemberCount,
+      conversationCount,
+      messageCountLastDay,
+      storage,
+    ]
   properties:
     memberCount: { type: integer }
     onlineMemberCount: { type: integer }

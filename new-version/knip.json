@@ -22,6 +22,7 @@
         "src/{main,instrumentation}.{ts,tsx}",
         "src/{db,scripts}/*.ts",
         "migrations/*.ts",
+        "test/support/**/migrations/*.ts",
         "**/generated/**"
       ]
     },

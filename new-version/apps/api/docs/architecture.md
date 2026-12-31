@@ -1,0 +1,196 @@
+# api architecture
+
+**Architecture:** `hexagonal` · **Domain:** `ddd`. Same values as `project.yml`.
+
+## Components
+
+```mermaid
+C4Component
+  title api: components
+  Container(apps, "Web and phone apps", "React, Flutter")
+  Container_Boundary(api, "api") {
+    Component(areas, "contexts", "Areas", "The product. Each has features, and each feature is a hexagon")
+    Component(login, "shared/authentication, authorization", "Guards", "Who is it, and may they?")
+    Component(uow, "shared/database", "Unit of work", "One transaction, for one organization")
+    Component(jobs, "shared/messaging, jobs, events", "Outbox, inbox", "Events and jobs that don't get lost")
+    Component(audit, "shared/audit", "Audit log", "Who changed what, saved with the change")
+    Component(mail, "shared/email", "Emails", "In the language of who gets them")
+  }
+  ContainerDb(postgres, "postgres", "PostgreSQL")
+  ContainerDb(store, "redis-store", "Redis")
+  System_Ext(server, "Mail server", "SMTP")
+  Rel(apps, login, "Calls, with a cookie or a token", "HTTPS")
+  Rel(login, areas, "Lets in", "call")
+  Rel(areas, uow, "Reads and writes in", "call")
+  Rel(areas, jobs, "Announces, starts jobs", "call")
+  Rel(areas, audit, "Records changes in", "call")
+  Rel(areas, mail, "Writes emails with", "call")
+  Rel(uow, postgres, "Uses", "SQL")
+  Rel(jobs, postgres, "Keeps waiting messages", "SQL")
+  Rel(jobs, store, "Sends and takes jobs", "RESP")
+  Rel(mail, server, "Sends", "SMTP")
+```
+
+One image has three roles, which differ only in their settings: `api` answers requests, `api-realtime` is the same for the live connections that come with the chat, and `api-worker` does jobs and schedules (`RUNS_RECEIVERS`). Each of them sends what waits in the outbox, at once or at the time that a message names.
+
+A request passes four guards: too many requests from one address, who is it, may they, and may their organization. The second one also refuses when a super admin switched the login off ([OPS-SWITCH](../../../docs/guide/choices/operations-console/index.md)). The last one refuses a suspended or deleted organization.
+
+The addresses of the login library (`/api/auth/…`) pass no guard of Nest. `shared/authentication` asks the same questions there. Only the addresses in `open-paths.ts` answer, and all others are `404`: also those that a new version of the library adds. A browser gets a cookie, and a phone sends the token of the header `set-auth-token` as `Authorization: Bearer …`. A session ends 30 days after its last use. A new password by email ends all of them.
+
+A super admin has no permission on conversations, messages, files or recordings, and no way to log in as somebody else ([ADR 0006](../../../docs/adr/0006-recordings-belong-to-the-organization.md)).
+
+## Data model
+
+These tables are in the schema `public`, because the login and every area need them. The tables of an area are in the schema with its name. Every table with `organization_id` shows only the rows of the organization that is working (row-level security), except those that are read before the organization is known: `members`, `invitations`, `outbox` and `organizations.deletions`.
+
+```mermaid
+erDiagram
+  customers ||--o{ organizations : has
+  users |o--o{ customers : owns
+  organizations ||--o{ members : has
+  organizations ||--o{ invitations : sends
+  organizations |o--o{ sessions : "is active in"
+  users ||--o{ members : "is in"
+  users ||--o{ sessions : "is logged in with"
+  users ||--o{ accounts : "has a password in"
+  users ||--o| two_factors : "confirms with"
+  users ||--o{ invitations : invites
+  users ||--o| vouched_accounts : "is vouched for in"
+  organizations |o--o{ vouched_accounts : "vouches for"
+  users |o--o{ account_invitations : sends
+  customers {
+    uuid id PK
+    uuid owner_user_id FK
+    integer max_organizations
+    boolean login_enabled
+    boolean registration_enabled
+  }
+  organizations {
+    uuid id PK
+    uuid customer_id FK
+    text slug UK
+    timestamptz deleted_at
+  }
+  users {
+    uuid id PK
+    text email UK
+    text role
+    text locale
+  }
+  sessions {
+    uuid id PK
+    uuid user_id FK
+    uuid active_organization_id FK
+  }
+  members {
+    uuid id PK
+    uuid organization_id FK
+    uuid user_id FK
+    text role
+  }
+  invitations {
+    uuid id PK
+    uuid organization_id FK
+    uuid inviter_id FK
+  }
+  accounts {
+    uuid id PK
+    uuid user_id FK
+  }
+  two_factors {
+    uuid id PK
+    uuid user_id FK
+  }
+  vouched_accounts {
+    uuid id PK
+    uuid user_id FK
+    uuid vouched_by_id FK
+  }
+  account_invitations {
+    uuid id PK
+    uuid invited_by FK
+    text token_hash UK
+    text locale
+  }
+  platform_settings {
+    boolean id PK
+    boolean login_enabled
+    boolean registration_enabled
+  }
+  platform_limits {
+    uuid id PK
+    text name UK
+    jsonb value
+  }
+  mail_settings {
+    uuid id PK
+  }
+  audit_log {
+    uuid id PK
+    uuid organization_id
+    text actor_id
+  }
+  outbox {
+    uuid id PK
+    uuid organization_id
+  }
+  inbox {
+    text receiver PK
+    uuid message_id PK
+  }
+```
+
+- `organizations.organization_standings` (at most one row for an organization) says whether it is suspended, and why.
+- `organizations.deletions` holds which organizations were removed, and whether their data is gone: only IDs, times and the last error. It stays, as does the audit log.
+- `authentication.vouched_accounts` (accounts whose address only somebody else says is right), `authentication.account_invitations` and `authentication.erasures` (which accounts were deleted on request: only the ID and the date) belong to no organization.
+- A trigger on `members` refuses the change that would leave an organization without an owner, unless it is deleted.
+- `invitations` is a table of the login library. No feature writes it yet.
+- `platform_settings` (one row, with the switches; sign-up is off at first), `platform_limits` and `mail_settings` (at most one row) hold what super admins changed. Every process reads the last two every two seconds.
+
+### Who deletes what
+
+A deleted organization is switched off at once (`organizations.deleted_at`), and removed with its data 30 days later ([data-deletion](../src/contexts/organizations/features/data-deletion/README.md)). `organizations` can't ask the areas after it, so each area adds itself to `DataOwners` when the app starts. Every minute, a job asks all owners to remove some of what is left, until nobody finds anything.
+
+| Owner           | After a deletion |
+| --------------- | ---------------- |
+| `organizations` | The standing     |
+
+A new table with `organization_id` needs an owner, or a reason to stay: `everything.int.test.ts` fails without one.
+
+## Context map
+
+Five areas, in this order: `organizations`, `authentication`, `chat`, `calls`, `operations`. `chat` and `calls` aren't there yet.
+
+An arrow means "asks". An area asks only the areas before it, through what their `index.ts` exports. The other way round it goes by an event: the earlier area announces, and whoever has data of it listens. The linter checks it ([oxlint.config.ts](../oxlint.config.ts)). `operations` may ask all of them, and none of them knows it.
+
+```mermaid
+flowchart BT
+  authentication --> organizations
+  chat["chat (to come)"] -.-> authentication
+  calls["calls (to come)"] -.-> chat
+  operations -->|"may ask all"| authentication
+  operations --> organizations
+```
+
+What an area exports is its published language: a class for questions, and the types of its events in `shared/integration-events.ts`.
+
+Inside an area, a feature asks another one through its entry points: classes that its `index.ts` exports. When an earlier feature needs something from a later one, it says what it asks in a class of its own, and the later one answers when the app starts.
+
+## Flows
+
+### An event from one area to another
+
+```mermaid
+sequenceDiagram
+  participant a as An area
+  participant db as postgres
+  participant q as redis-store
+  participant w as worker
+  participant b as Areas after it
+  a->>db: the change and its event, in one transaction
+  a->>db: which events wait?
+  a->>q: the event, as a job
+  q->>w: next job
+  w->>b: the event, to every listener
+  b->>db: what all of them change, and "done", in one transaction
+```

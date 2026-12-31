@@ -11,19 +11,44 @@ ConversationRole:
 Conversation:
   type: object
   description: "One conversation as the person who gets it sees it. It is the same over HTTP and over the live connection, and has all that a list of chats draws."
-  required: [id, type, myRole, memberCount, lastNumber, unreadCount, myDeliveredNumber, myReadNumber, lastActivityAt, createdAt]
+  required:
+    [
+      id,
+      type,
+      myRole,
+      memberCount,
+      lastNumber,
+      unreadCount,
+      myDeliveredNumber,
+      myReadNumber,
+      lastActivityAt,
+      createdAt,
+    ]
   properties:
     id: { type: string, format: uuid }
     type: { $ref: "#/ConversationType" }
-    name: { type: string, description: "Missing with `DIRECT`: take the name of `otherMember`." }
-    pictureFileId: { type: string, format: uuid, description: "Of the group or channel. Load it from `getFileContent`." }
+    name:
+      {
+        type: string,
+        description: "Missing with `DIRECT`: take the name of `otherMember`.",
+      }
+    pictureFileId:
+      {
+        type: string,
+        format: uuid,
+        description: "Of the group or channel. Load it from `getFileContent`.",
+      }
     otherMember:
       description: "Only with `DIRECT`. They stay here when they leave the organization."
       $ref: "members.yaml#/Person"
     createdByUserId: { type: string, format: uuid }
     myRole: { $ref: "#/ConversationRole" }
     memberCount: { type: integer }
-    lastNumber: { type: integer, description: "The number of the newest message. `0` when there is none." }
+    lastNumber:
+      {
+        type: integer,
+        description: "The number of the newest message. `0` when there is none.",
+      }
     lastMessage:
       description: "Missing when there is none that this person may see."
       $ref: "messages.yaml#/Message"

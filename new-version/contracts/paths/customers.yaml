@@ -1,0 +1,214 @@
+operationsCustomers:
+  x-internal: true
+  get:
+    operationId: listCustomers
+    tags:
+      - customers
+    x-internal: true
+    summary: List the customers
+    description: The newest first, with their organizations, number of members and what is switched off. Needs `customer:read`.
+    parameters:
+      - name: search
+        in: query
+        description: A part of the customer's name or the owner's email.
+        schema:
+          type: string
+          maxLength: 100
+      - $ref: ../openapi.yaml#/components/parameters/Limit
+      - $ref: ../openapi.yaml#/components/parameters/Cursor
+    responses:
+      "200":
+        description: One page of customers.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customers.yaml#/CustomerList
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+  post:
+    operationId: createCustomer
+    tags:
+      - customers
+    x-internal: true
+    summary: Create a customer
+    description: "Needs `customer:create`. Makes the customer, its first organization, the owner's account and the membership. With `INVITATION` the owner gets a one-time link by email, valid for 7 days, in the language of `ownerLocale`. With `PASSWORD` the console makes up `temporaryPassword` and shows it once: it is never returned, mailed or logged, and the owner has to change it at the first login. A taken address is `409` `ACCOUNT_EXISTS`, a taken slug `409` `ORGANIZATION_SLUG_TAKEN`."
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/customers.yaml#/NewCustomer
+    responses:
+      "201":
+        description: The new customer.
+        headers:
+          Location:
+            $ref: ../openapi.yaml#/components/headers/Location
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customers.yaml#/Customer
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsCustomer:
+  x-internal: true
+  parameters:
+    - name: customerId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  get:
+    operationId: getCustomer
+    tags:
+      - customers
+    x-internal: true
+    summary: Get a customer
+    description: Needs `customer:read`.
+    responses:
+      "200":
+        description: The customer.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customers.yaml#/Customer
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+  patch:
+    operationId: updateCustomer
+    tags:
+      - customers
+    x-internal: true
+    summary: Change the number of organizations and the switches
+    description: "Needs `customer:update`. A switch counts from the next request and is written to the audit log. Login off: its organizations are closed. Registration off: nobody new gets into them. `maxOrganizations` can't go below what the customer has (`409` `CUSTOMER_LIMIT_BELOW_ORGANIZATIONS`)."
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../schemas/customers.yaml#/CustomerChanges
+    responses:
+      "200":
+        description: The changed customer.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customers.yaml#/Customer
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsCustomerSendInvitation:
+  x-internal: true
+  parameters:
+    - name: customerId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  post:
+    operationId: sendCustomerInvitation
+    tags:
+      - customers
+    x-internal: true
+    summary: Send the owner a new link
+    description: Needs `customer:update`. Emails a new one-time link and ends the earlier ones. Once the owner has logged in and has their own password, it is `409` `CUSTOMER_OWNER_ACTIVE`.
+    responses:
+      "204":
+        description: The email is on its way.
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsPlatformSettings:
+  x-internal: true
+  get:
+    operationId: getPlatformSettings
+    tags:
+      - customers
+    x-internal: true
+    summary: Get the switches for everybody
+    description: Login and sign-up. Needs `platformSettings:read`.
+    responses:
+      "200":
+        description: The switches.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customers.yaml#/PlatformSettings
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+  patch:
+    operationId: updatePlatformSettings
+    tags:
+      - customers
+    x-internal: true
+    summary: Switch login or sign-up for everybody
+    description: Needs `platformSettings:update`. It counts from the next request and is written to the audit log. Super admins can always log in.
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../schemas/customers.yaml#/PlatformSettingsChanges
+    responses:
+      "200":
+        description: The switches after the change.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customers.yaml#/PlatformSettings
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests

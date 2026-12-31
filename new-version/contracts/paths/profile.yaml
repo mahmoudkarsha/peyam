@@ -1,0 +1,121 @@
+me:
+  x-internal: true
+  get:
+    operationId: getMe
+    tags:
+      - profile
+    x-internal: true
+    summary: Get the logged-in user
+    description: Needs a login only, and no organization. The user and the organizations they can switch between.
+    responses:
+      "200":
+        description: The user.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/profile.yaml#/Me
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+  patch:
+    operationId: updateMe
+    tags:
+      - profile
+    x-internal: true
+    summary: Change the own name or language
+    description: Needs a login only. Works while the organization is suspended. `locale` is also the language of the emails.
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../schemas/profile.yaml#/MeChanges
+    responses:
+      "200":
+        description: The user, as `getMe` answers.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/profile.yaml#/Me
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "413":
+        $ref: ../openapi.yaml#/components/responses/TooLarge
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+meSessions:
+  x-internal: true
+  get:
+    operationId: listSessions
+    tags:
+      - profile
+    x-internal: true
+    summary: List where the user is logged in
+    description: Needs a login only. The session that asks comes first, then the one that was used last. All of them are on one page.
+    responses:
+      "200":
+        description: The sessions.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/profile.yaml#/SessionList
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+meSessionsRevokeOthers:
+  x-internal: true
+  post:
+    operationId: revokeOtherSessions
+    tags:
+      - profile
+    x-internal: true
+    summary: Log out everywhere else
+    description: Ends every session but the one that asks. Needs a login only.
+    responses:
+      "204":
+        description: Done.
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+meSession:
+  x-internal: true
+  parameters:
+    - name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  delete:
+    operationId: revokeSession
+    tags:
+      - profile
+    x-internal: true
+    summary: Log out one device
+    description: One of the own sessions, also the one that asks. Needs a login only. Refused with `SESSION_NOT_FOUND`.
+    responses:
+      "204":
+        description: Done.
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests

@@ -1,0 +1,22 @@
+# organizations
+
+The customers and their organizations, and the record of who changed what.
+
+Level 1: it asks no other area. Everybody else hears from it by an event ([the levels](../../../docs/architecture.md)).
+
+## Glossary
+
+| Word         | What it means here                                                 |
+| ------------ | ------------------------------------------------------------------ |
+| Customer     | Who pays. Has one organization, or more when a super admin says so |
+| Organization | A group of members with data of its own                            |
+| Member       | A person in an organization: owner, admin or member                |
+| Standing     | Whether an organization may be used: not suspended, not deleted    |
+
+## Features
+
+- [organization-standing](features/organization-standing/README.md): suspends an organization, and says whether it may be used.
+- [customers](features/customers/README.md): the customers and organizations of the whole platform, for the operations console.
+- [organization-creation](features/organization-creation/README.md): a further organization, or the first one after a sign-up.
+- [data-deletion](features/data-deletion/README.md): deletes an organization, and 30 days later its data.
+- [audit-log](features/audit-log/README.md): who changed what.

@@ -4,9 +4,9 @@ New: the client for the API, generated from `contracts/openapi.yaml`.
 
 ## Modules
 
-| Module | Old code | New code | Needs | Tests pass on the old version | Moved, the same tests pass |
-| --- | --- | --- | --- | --- | --- |
-| sdk-api-dart | `apps/mobile/lib/core/api.dart`, `core/models.dart` | `packages/sdk-api-dart` | – | [ ] | [ ] |
+| Module       | Old code                                            | New code                | Needs | Tests pass on the old version | Moved, the same tests pass |
+| ------------ | --------------------------------------------------- | ----------------------- | ----- | ----------------------------- | -------------------------- |
+| sdk-api-dart | `apps/mobile/lib/core/api.dart`, `core/models.dart` | `packages/sdk-api-dart` | –     | [ ]                           | [ ]                        |
 
 ## Good to know
 

@@ -5,7 +5,6 @@ files:
     operationId: createFile
     tags: [files]
     x-internal: true
-    security: [{ session: [] }]
     summary: Upload a file
     description: "For files of up to 20 MB, and every picture of a person or a group. A photo is saved again without its hidden data and is `READY` in the answer. Everything else is `PENDING` until it was checked for viruses: wait for `FILE_CHECKED`, or read it with `getFile`. Needs `file:create` (every member)."
     parameters:
@@ -44,7 +43,6 @@ fileUploads:
     operationId: createFileUpload
     tags: [files]
     x-internal: true
-    security: [{ session: [] }]
     summary: Start the upload of a large file
     description: "For files over 20 MB, always with the purpose `MESSAGE`. Answers with a link that is valid for 5 minutes: send the file there with `PUT` and the same `Content-Type`, then call `completeFileUpload`. Needs `file:create` (every member)."
     parameters:
@@ -88,7 +86,6 @@ fileCompletion:
     operationId: completeFileUpload
     tags: [files]
     x-internal: true
-    security: [{ session: [] }]
     summary: Finish the upload of a large file
     description: "Says that the content was sent to the upload link. The file is then checked: wait for `FILE_CHECKED`, or read it with `getFile`. Calling it again changes nothing. Needs `file:create` (every member)."
     responses:
@@ -112,7 +109,6 @@ file:
     operationId: getFile
     tags: [files]
     x-internal: true
-    security: [{ session: [] }]
     summary: Get a file
     description: "One file. A `READY` one comes with links that are valid for 5 minutes: ask when the user opens it, not before. Allowed for who uploaded it, for the members of a conversation where it was sent, and for every member when it is a picture of a person. Needs `file:read` (every member)."
     responses:
@@ -131,7 +127,6 @@ file:
     operationId: deleteFile
     tags: [files]
     x-internal: true
-    security: [{ session: [] }]
     summary: Delete a file that wasn't sent
     description: "Your own file that no message, person or group uses. A file that was sent goes with its message. Needs `file:create` (every member)."
     responses:
@@ -160,7 +155,6 @@ fileContent:
     operationId: getFileContent
     tags: [files]
     x-internal: true
-    security: [{ session: [] }]
     summary: Show a picture, or play a file
     description: "For pictures, PDF, and every video and sound, also a voice message. Leads to a new link of the storage, which also answers to ranges. Its own address never changes, so it fits into `src`. The same people as with `getFile`. Needs `file:read` (every member)."
     parameters:

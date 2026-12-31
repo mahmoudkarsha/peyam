@@ -4,23 +4,48 @@ RecordingStatus:
   description: "`RECORDING` while the call goes on. Only a `READY` one can be opened."
 Recording:
   type: object
-  required: [id, callId, conversationId, conversationType, video, startedBy, participants, status, startedAt]
+  required:
+    [
+      id,
+      callId,
+      conversationId,
+      conversationType,
+      video,
+      startedBy,
+      participants,
+      status,
+      startedAt,
+    ]
   properties:
     id: { type: string, format: uuid }
     callId: { type: string, format: uuid }
     conversationId: { type: string, format: uuid }
     conversationType: { $ref: "conversations.yaml#/ConversationType" }
-    conversationName: { type: string, description: "Missing with a direct conversation: take the names of the participants." }
+    conversationName:
+      {
+        type: string,
+        description: "Missing with a direct conversation: take the names of the participants.",
+      }
     video: { type: boolean }
     startedBy: { $ref: "members.yaml#/Person" }
-    participants: { type: array, items: { $ref: "members.yaml#/Person" }, description: "Everybody who was in the call at any time." }
+    participants:
+      {
+        type: array,
+        items: { $ref: "members.yaml#/Person" },
+        description: "Everybody who was in the call at any time.",
+      }
     status: { $ref: "#/RecordingStatus" }
     startedAt: { type: string, format: date-time }
     endedAt: { type: string, format: date-time }
     durationSeconds: { type: integer }
     contentType: { type: string }
     sizeBytes: { type: integer }
-    expiresAt: { type: string, format: date-time, description: "When it is deleted by itself. Missing when recordings are kept for ever." }
+    expiresAt:
+      {
+        type: string,
+        format: date-time,
+        description: "When it is deleted by itself. Missing when recordings are kept for ever.",
+      }
 RecordingList:
   type: object
   required: [items]
@@ -40,8 +65,17 @@ RecordingLink:
   type: object
   required: [url, expiresAt]
   properties:
-    url: { type: string, description: "Plays with ranges, or saves the file. Never stored or logged." }
-    expiresAt: { type: string, format: date-time, description: "After 5 minutes. A player that needs longer asks for a new link." }
+    url:
+      {
+        type: string,
+        description: "Plays with ranges, or saves the file. Never stored or logged.",
+      }
+    expiresAt:
+      {
+        type: string,
+        format: date-time,
+        description: "After 5 minutes. A player that needs longer asks for a new link.",
+      }
 RecordingAccessAction:
   type: string
   enum: [PLAY, DOWNLOAD, DELETE]

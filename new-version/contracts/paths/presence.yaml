@@ -5,7 +5,6 @@ presences:
     operationId: listPresences
     tags: [presence]
     x-internal: true
-    security: [{ session: [] }]
     summary: List who is online
     description: "The presence of these members. After that, `PRESENCE_CHANGED` tells what changes. Who isn't a member isn't in the answer. Needs `memberProfile:read` (every member)."
     parameters:

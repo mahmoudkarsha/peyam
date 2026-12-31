@@ -26,7 +26,8 @@ pre-commit:
           - name: oxlint apps/api
             root: apps/api/
             glob: "*.{ts,tsx}"
-            run: pnpm exec oxlint --deny-warnings {staged_files}
+            # The option: oxlint skips generated files, and otherwise fails when a commit has no others.
+            run: pnpm exec oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}
           - name: oxlint apps/web
             root: apps/web/
             glob: "*.{ts,tsx}"

@@ -1,0 +1,70 @@
+organizations:
+  x-internal: true
+  post:
+    operationId: createOrganization
+    tags:
+      - organizations
+    x-internal: true
+    summary: Create an organization
+    description: Needs a login only. The user owns it, and works in it once the app chose it with `/api/auth/organization/set-active`. It belongs to the customer whose owner the user is, so somebody who is only a member anywhere is refused (`FORBIDDEN`). Refused with `ORGANIZATION_LIMIT_REACHED` when the customer has as many as it may have, and with `ORGANIZATION_SLUG_TAKEN`. The same `Idempotency-Key` gives the first organization again.
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organizations.yaml#/NewOrganization
+    responses:
+      "201":
+        description: The new organization.
+        headers:
+          Location:
+            $ref: ../openapi.yaml#/components/headers/Location
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/organizations.yaml#/Organization
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "413":
+        $ref: ../openapi.yaml#/components/responses/TooLarge
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+organization:
+  x-internal: true
+  parameters:
+    - name: organizationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  delete:
+    operationId: deleteOrganization
+    tags:
+      - organizations
+    x-internal: true
+    summary: Delete an organization
+    description: Needs `organization:delete` (the owner). Only the active organization, else `404`, and not while it is suspended (`403` `ORGANIZATION_SUSPENDED`). Nobody gets in from then on, and its work stops. 30 days later everything in it is removed. Until then the operator can bring it back.
+    responses:
+      "204":
+        description: Nobody can use it any more.
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests

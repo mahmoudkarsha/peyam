@@ -1,34 +1,31 @@
 // The project's CI on a Jenkins server (DEP-JENKINS-01). The work is in scripts/: this file has only the order and the
 // logins.
 //
-//   every branch     check
-//   main             check, and then what is only done with merged code, such as building and pushing the images
+//   main             build, scan and push the images
 //   a tag v1.5.0     release what was already built on main (DEP-CI-03a)
+//
+// It runs no tests, to save the server's memory (docs/adr/0007-tests-on-the-developers-computer.md). So before every push
+// to main, run scripts/verify.sh on your own computer. It publishes no packages either.
 
 pipeline {
   agent any
   options {
     disableConcurrentBuilds()                       // one after the other, so "latest" is always the newest
-    timeout(time: 60, unit: 'MINUTES')
+    timeout(time: 90, unit: 'MINUTES')              // the first build is the slowest: nothing is cached yet
     buildDiscarder(logRotator(numToKeepStr: '30'))
   }
   environment {
-    UV_LOCKED = '1'                                 // uv stops when uv.lock is not up to date
+    TOOLS = "${env.JENKINS_HOME}/tools/peyam"       // stays between builds
+    PATH = "${env.JENKINS_HOME}/tools/peyam:${env.PATH}"
+    TRIVY_TIMEOUT = '30m'                           // 5 minutes are too short for its first database and our largest image
   }
   stages {
-    // Nothing from the build before may help this one. The installed packages stay, because that is much faster.
-    stage('Clean') {
-      steps { sh 'git clean -ffdx --quiet --exclude=node_modules --exclude=.venv' }
+    stage('Clean') {                                // nothing from the build before may help this one
+      steps { sh 'git clean -ffdx --quiet' }
     }
-    stage('Install') {
-      when { not { buildingTag() } }
-      steps { sh 'pnpm install --frozen-lockfile' }
-    }
-    // Secrets, dependencies, format, lint, contracts and tests (DEP-CI-02). The guide tool isn't published, so this server
-    // can't install it. It runs on your own computer.
-    stage('Check') {
-      when { not { buildingTag() } }
-      steps { sh 'bash scripts/verify.sh --skip-guide' }
+    stage('Tools') {
+      when { branch 'main' }
+      steps { sh 'bash scripts/jenkins/install-trivy.sh "$TOOLS"' }
     }
     stage('Build images') {
       when { branch 'main' }
@@ -37,10 +34,6 @@ pipeline {
     stage('Scan images') {                          // before anybody can use them (SEC-DEP-02)
       when { branch 'main' }
       steps { sh 'bash scripts/scan.sh images' }
-    }
-    stage('E2E tests') {                            // with exactly these images (TEST-RUN-02)
-      when { branch 'main' }
-      steps { sh 'bash scripts/e2e.sh' }
     }
     stage('Push images') {
       when { branch 'main' }
@@ -55,18 +48,6 @@ pipeline {
       steps {
         withCredentials([usernamePassword(credentialsId: 'registry', usernameVariable: 'REGISTRY_USER', passwordVariable: 'REGISTRY_TOKEN')]) {
           sh 'bash scripts/tag-images.sh "$TAG_NAME"'
-        }
-      }
-    }
-    stage('Upload source maps') {                   // so GlitchTip names the real file and line (OBS-FE-05)
-      when { branch 'main' }
-      steps {
-        script {
-          // Without SENTRY_URL there is no credential to ask for. The script then says that it uploaded nothing.
-          def logins = env.SENTRY_URL ? [string(credentialsId: 'glitchtip', variable: 'SENTRY_AUTH_TOKEN')] : []
-          withCredentials(logins) {
-            sh 'bash scripts/upload-source-maps.sh'
-          }
         }
       }
     }

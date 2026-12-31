@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "generate": {
+      "inputs": [
+        "$TURBO_ROOT$/contracts/**",
+        "src/api-fetch.ts",
+        "orval.config.ts"
+      ]
+    }
+  }
+}

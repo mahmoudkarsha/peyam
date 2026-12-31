@@ -5,7 +5,6 @@ organizationSettings:
     operationId: getOrganizationSettings
     tags: [organization-settings]
     x-internal: true
-    security: [{ session: [] }]
     summary: Get the settings of the organization
     description: "What the apps need to know of the organization. Needs `organizationSettings:read` (every member)."
     responses:
@@ -13,7 +12,10 @@ organizationSettings:
         description: "The settings."
         content:
           application/json:
-            schema: { $ref: "../schemas/organization-settings.yaml#/OrganizationSettings" }
+            schema:
+              {
+                $ref: "../schemas/organization-settings.yaml#/OrganizationSettings",
+              }
       "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
       "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
       "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
@@ -23,20 +25,25 @@ organizationSettings:
     operationId: updateOrganizationSettings
     tags: [organization-settings]
     x-internal: true
-    security: [{ session: [] }]
     summary: Change the settings of the organization
     description: "Counts at once. When recording is switched on or off, every member is told. A running call isn't changed. Needs `organizationSettings:update` (owners)."
     requestBody:
       required: true
       content:
         application/merge-patch+json:
-          schema: { $ref: "../schemas/organization-settings.yaml#/OrganizationSettingsChanges" }
+          schema:
+            {
+              $ref: "../schemas/organization-settings.yaml#/OrganizationSettingsChanges",
+            }
     responses:
       "200":
         description: "The settings as they are now."
         content:
           application/json:
-            schema: { $ref: "../schemas/organization-settings.yaml#/OrganizationSettings" }
+            schema:
+              {
+                $ref: "../schemas/organization-settings.yaml#/OrganizationSettings",
+              }
       "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
       "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
       "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
@@ -59,7 +66,6 @@ recordingNotice:
     operationId: getRecordingNotice
     tags: [organization-settings]
     x-internal: true
-    security: [{ session: [] }]
     summary: Get the notice about recording
     description: "Whether you must be told that calls are recorded, or no longer are. Needs a login in an organization only."
     responses:
@@ -67,7 +73,8 @@ recordingNotice:
         description: "The notice."
         content:
           application/json:
-            schema: { $ref: "../schemas/organization-settings.yaml#/RecordingNotice" }
+            schema:
+              { $ref: "../schemas/organization-settings.yaml#/RecordingNotice" }
       "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
       "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
       "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
@@ -80,20 +87,23 @@ recordingNoticeConfirmation:
     operationId: confirmRecordingNotice
     tags: [organization-settings]
     x-internal: true
-    security: [{ session: [] }]
     summary: Confirm the notice about recording
     description: "Says that you read it. Calling it again changes nothing. Needs a login in an organization only."
     requestBody:
       required: true
       content:
         application/json:
-          schema: { $ref: "../schemas/organization-settings.yaml#/RecordingNoticeConfirmation" }
+          schema:
+            {
+              $ref: "../schemas/organization-settings.yaml#/RecordingNoticeConfirmation",
+            }
     responses:
       "200":
         description: "The notice as it is now."
         content:
           application/json:
-            schema: { $ref: "../schemas/organization-settings.yaml#/RecordingNotice" }
+            schema:
+              { $ref: "../schemas/organization-settings.yaml#/RecordingNotice" }
       "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
       "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
       "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }

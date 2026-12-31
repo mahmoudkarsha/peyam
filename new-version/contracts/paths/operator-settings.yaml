@@ -1,0 +1,170 @@
+operationsLimits:
+  x-internal: true
+  get:
+    operationId: getPlatformLimits
+    tags:
+      - operator-settings
+    x-internal: true
+    summary: Get the limits of the platform
+    description: Each with its default, and the lowest and highest value. Needs `platformSettings:read`.
+    responses:
+      "200":
+        description: The limits.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/operator-settings.yaml#/PlatformLimits
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+  patch:
+    operationId: updatePlatformLimits
+    tags:
+      - operator-settings
+    x-internal: true
+    summary: Change limits of the platform
+    description: Needs `platformSettings:update`. `null` goes back to the default. It counts within seconds, without a restart, and is written to the audit log. A value outside of its limits is `400`.
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../schemas/operator-settings.yaml#/PlatformLimitChanges
+    responses:
+      "200":
+        description: The limits after the change.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/operator-settings.yaml#/PlatformLimits
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsMailSettings:
+  x-internal: true
+  get:
+    operationId: getMailSettings
+    tags:
+      - operator-settings
+    x-internal: true
+    summary: Get the mail server
+    description: Which one is used. Needs `platformSettings:read`.
+    responses:
+      "200":
+        description: The mail server.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/operator-settings.yaml#/MailSettings
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+  put:
+    operationId: replaceMailSettings
+    tags:
+      - operator-settings
+    x-internal: true
+    summary: Set the mail server
+    description: "Needs `platformSettings:update`, and the password and a code of the second factor again: a wrong one is `403` `CONFIRMATION_FAILED`, no second factor `403` `SECOND_FACTOR_NEEDED`, and too many wrong ones `429`. The host has to be public (`MAIL_HOST_NOT_ALLOWED`). A stored password never goes to another host, port or username (`MAIL_PASSWORD_REQUIRED`). It counts within seconds. All super admins get an email, sent by the server that was used before."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/operator-settings.yaml#/NewMailSettings
+    responses:
+      "200":
+        description: The mail server after the change.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/operator-settings.yaml#/MailSettings
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "422":
+        $ref: ../openapi.yaml#/components/responses/Unprocessable
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsMailSettingsReset:
+  x-internal: true
+  post:
+    operationId: resetMailSettings
+    tags:
+      - operator-settings
+    x-internal: true
+    summary: Remove the mail server
+    description: "Needs `platformSettings:update`, and the password and a code of the second factor again: a wrong one is `403` `CONFIRMATION_FAILED`, no second factor `403` `SECOND_FACTOR_NEEDED`, and too many wrong ones `429`. Removes what this console stored, with the password. All super admins get an email, sent by the server that was used before."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/operator-settings.yaml#/Confirmed
+    responses:
+      "200":
+        description: The mail server after the change.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/operator-settings.yaml#/MailSettings
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsMailSettingsSendTest:
+  x-internal: true
+  post:
+    operationId: sendTestEmail
+    tags:
+      - operator-settings
+    x-internal: true
+    summary: Send a test email
+    description: "Needs `platformSettings:update`, and the password and a code of the second factor again: a wrong one is `403` `CONFIRMATION_FAILED`, no second factor `403` `SECOND_FACTOR_NEEDED`, and too many wrong ones `429`. Sends one email to your own address, in your language, with these settings, and stores nothing. The same rules as for saving."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/operator-settings.yaml#/NewMailSettings
+    responses:
+      "204":
+        description: The mail server took the email.
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "422":
+        description: "It wasn't sent: `MAIL_TEST_FAILED` with the `reason`, `MAIL_HOST_NOT_ALLOWED` or `MAIL_PASSWORD_REQUIRED`."
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../schemas/operator-settings.yaml#/MailTestProblem
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests

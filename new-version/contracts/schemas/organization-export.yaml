@@ -25,5 +25,6 @@ ExportedConversation:
     type: { $ref: "conversations.yaml#/ConversationType" }
     name: { type: string }
     createdByUserId: { type: string, format: uuid }
-    members: { type: array, items: { $ref: "conversations.yaml#/ConversationMember" } }
+    members:
+      { type: array, items: { $ref: "conversations.yaml#/ConversationMember" } }
     createdAt: { type: string, format: date-time }

@@ -2,6 +2,19 @@ LiveTicket:
   type: object
   required: [url, ticket, expiresAt]
   properties:
-    url: { type: string, description: "The address for Socket.IO, without the ticket." }
-    ticket: { type: string, description: "Goes into `auth.ticket`, never into an address. Works once." }
-    expiresAt: { type: string, format: date-time, description: One minute after it was made. }
+    url:
+      {
+        type: string,
+        description: "The address for Socket.IO, without the ticket.",
+      }
+    ticket:
+      {
+        type: string,
+        description: "Goes into `auth.ticket`, never into an address. Works once.",
+      }
+    expiresAt:
+      {
+        type: string,
+        format: date-time,
+        description: One minute after it was made.,
+      }

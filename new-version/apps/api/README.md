@@ -1,0 +1,93 @@
+# api
+
+The backend: the login, the organizations, and what super admins do with them.
+
+## Install
+
+From the root of this folder:
+
+```bash
+pnpm install
+```
+
+## Usage
+
+With the local services running (`scripts/dev-up.sh`):
+
+```bash
+pnpm build                                                    # also the packages that it uses
+scripts/with-env.sh --owner api pnpm --dir apps/api migrate   # brings the database up to date, as its owner
+scripts/seed.sh api                                           # adds the example data. Running it again changes nothing
+scripts/with-env.sh api pnpm --dir apps/api dev               # http://localhost:3000, and again after each change
+pnpm --filter api test:unit                                   # without Docker
+pnpm --filter api test                                        # everything, with coverage. Docker must run
+pnpm --filter api lint                                        # types, linter and import rules
+```
+
+### Local development
+
+The example data ([seed-data.ts](src/db/seed-data.ts)) is one organization, Example Bakery, with a person for each role. It only runs where `ENVIRONMENT` is `local` and every database is on this computer. All logins have the password `local-only-password`:
+
+| Email                      | In Example Bakery             |
+| -------------------------- | ----------------------------- |
+| `owner@example.test`       | Owner                         |
+| `admin@example.test`       | Admin                         |
+| `member@example.test`      | Member                        |
+| `super-admin@example.test` | Not a member: the super admin |
+
+### Commands for an operator
+
+In the container of the API:
+
+```bash
+# the first super admin: prints a link that works for one hour
+node dist/scripts/create-super-admin.js --email somebody@example.test
+# deletes the account of a person who asks for it, not of the only owner of an organization
+node dist/scripts/delete-account.js <userId>
+# undoes the deletion of an organization, for 30 days after it
+node dist/scripts/restore-organization.js <organizationId>
+# writes stored secrets again with the current key, after PII_KEY_CURRENT was changed
+node dist/scripts/reencrypt.js
+```
+
+## Configuration
+
+The values for a developer's computer are in [`.env.example`](../../.env.example). The limit for one address and the mail server aren't variables: a super admin changes them for the whole installation ([operator-settings](src/contexts/operations/features/operator-settings/README.md)).
+
+| Variable                                                                 | Required | Default      | Description                                                                                                                          |
+| ------------------------------------------------------------------------ | -------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                                                           | yes      |              | PostgreSQL, with the login of the app. `migrate` gets the one of the owner here                                                      |
+| `DATABASE_POOL_SIZE`, `LOGIN_POOL_SIZE`                                  | no       | `10`, `5`    | The most connections of this process to the database, and of each of the login's two pools                                           |
+| `MEMORY_CACHE_URL`                                                       | yes      |              | Redis for what may be lost                                                                                                           |
+| `MEMORY_STORE_URL`                                                       | yes      |              | Redis for jobs and counters                                                                                                          |
+| `BETTER_AUTH_SECRET`                                                     | yes      |              | Signs the session cookies, and locks the second factors. At least 32 characters                                                      |
+| `BETTER_AUTH_SECRETS`                                                    | no       |              | Only after `BETTER_AUTH_SECRET` was changed, the newest first: `1:<new>`, later `2:<newest>,1:<new>`                                 |
+| `SECURITY_EVENTS_KEY`                                                    | yes      |              | Makes accounts in the log unreadable. At least 32 characters                                                                         |
+| `PII_KEYS`                                                               | yes      |              | What stored secrets are encrypted with: `1:<key>`, and `1:<key>,2:<key>` while a key is changed. `openssl rand -base64 32` makes one |
+| `PII_KEY_CURRENT`                                                        | yes      |              | The number of the key that new values are written with                                                                               |
+| `PLATFORM_NAME`                                                          | yes      |              | What the platform is called, in emails and in authenticator apps                                                                     |
+| `PUBLIC_URL`                                                             | yes      |              | The public address of this backend                                                                                                   |
+| `WEB_ORIGIN`                                                             | yes      |              | The web app. Links in emails lead there                                                                                              |
+| `OPERATIONS_CONSOLE_ORIGIN`                                              | yes      |              | The operations console                                                                                                               |
+| `CORS_ORIGINS`                                                           | no       | none         | The web apps that may read the answers, with a comma between them                                                                    |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`             | yes      |              | The file storage. No feature stores a file yet                                                                                       |
+| `S3_PUBLIC_ENDPOINT`                                                     | no       | the other    | Where browsers reach the storage, when that is another address                                                                       |
+| `S3_REGION`                                                              | no       | `us-east-1`  | The region of the storage                                                                                                            |
+| `MAIL_CATCHER`                                                           | no       |              | `<host>:<port>` that gets every email while no mail server is stored. The app starts with it only when `ENVIRONMENT` is `local`      |
+| `RUNS_RECEIVERS`                                                         | no       | `true`       | Whether this process does the jobs too. `false` for `api` and `api-realtime`, `true` for `api-worker`                                |
+| `PORT`                                                                   | no       | `3000`       | The port it listens on                                                                                                               |
+| `LOG_LEVEL`                                                              | no       | `info`       | The least important lines that are logged                                                                                            |
+| `ENVIRONMENT`                                                            | no       | `production` | `local`, `staging` or `production`. Only `local` accepts the values of `.env.example`; an unknown one counts as `production`         |
+| `ALLOW_PRIVATE_NETWORK`                                                  | no       | `false`      | The mail server may be in a private network. The app starts with it only when `ENVIRONMENT` is `local`                               |
+| `OTEL_SERVICE_NAME`                                                      | no       | `api`        | The name of this process in logs and traces. The other `OTEL_*` variables are OpenTelemetry's own                                    |
+| `OVERLOAD_MEMORY_PERCENT`, `OVERLOAD_DELAY_MS`, `OVERLOAD_OPEN_REQUESTS` | no       | 85, 500, 200 | Above these it refuses requests                                                                                                      |
+| `STOP_TIMEOUT_SECONDS`                                                   | no       | 20           | How long open requests may take when it stops                                                                                        |
+| `HEAVY_JOB_SECONDS`, `HEAVY_RESULT_ROWS`                                 | no       | 60, 5000     | Above these a job or a query is logged                                                                                               |
+
+## Contributing
+
+See [Contributing](../../README.md#contributing) in the root README. How a feature is built: [new-feature.md](docs/new-feature.md).
+
+## License
+
+UNLICENSED, as the whole repo

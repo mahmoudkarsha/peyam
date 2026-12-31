@@ -1,0 +1,108 @@
+OrganizationRole:
+  type: string
+  enum:
+    - OWNER
+    - ADMIN
+    - MEMBER
+Me:
+  type: object
+  required:
+    - user
+    - organizations
+    - superAdmin
+    - twoFactorEnabled
+  properties:
+    user:
+      type: object
+      required:
+        - id
+        - email
+        - name
+        - locale
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        locale:
+          $ref: ../openapi.yaml#/components/schemas/Locale
+    organizations:
+      type: array
+      description: Every organization the user is a member of, by name.
+      items:
+        type: object
+        required:
+          - id
+          - name
+          - slug
+          - role
+        properties:
+          id:
+            type: string
+            format: uuid
+          name:
+            type: string
+          slug:
+            type: string
+          role:
+            $ref: "#/OrganizationRole"
+    activeOrganizationId:
+      type: string
+      format: uuid
+      description: The organization every other request works in. Missing while none is chosen.
+    superAdmin:
+      type: boolean
+      description: Whether the user may use the operations console.
+    twoFactorEnabled:
+      type: boolean
+      description: Whether logging in asks for a second factor.
+MeChanges:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+    locale:
+      $ref: ../openapi.yaml#/components/schemas/Locale
+SessionList:
+  type: object
+  required:
+    - items
+  properties:
+    items:
+      type: array
+      items:
+        $ref: "#/Session"
+    nextCursor:
+      type: string
+Session:
+  description: One login of the user.
+  type: object
+  properties:
+    id:
+      type: string
+      format: uuid
+    current:
+      type: boolean
+    userAgent:
+      type: string
+    ipAddress:
+      type: string
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+  required:
+    - id
+    - current
+    - createdAt
+    - updatedAt

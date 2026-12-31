@@ -5,7 +5,6 @@ recordings:
     operationId: listRecordings
     tags: [recordings]
     x-internal: true
-    security: [{ session: [] }]
     summary: List recordings
     description: "The newest first. Needs `recording:read` (owners)."
     parameters:
@@ -54,7 +53,6 @@ recording:
     operationId: getRecording
     tags: [recordings]
     x-internal: true
-    security: [{ session: [] }]
     summary: Get a recording
     description: "What is known of it, without a link. Needs `recording:read` (owners)."
     responses:
@@ -73,7 +71,6 @@ recording:
     operationId: deleteRecording
     tags: [recordings]
     x-internal: true
-    security: [{ session: [] }]
     summary: Delete a recording
     description: "The file is gone for good. The message of the call stays, and who deleted it is written down. Needs `recording:delete` (owners)."
     responses:
@@ -102,7 +99,6 @@ recordingLinks:
     operationId: createRecordingLink
     tags: [recordings]
     x-internal: true
-    security: [{ session: [] }]
     summary: Play or download a recording
     description: "Makes a link that is valid for 5 minutes, and writes down who asked for it and why. Needs `recording:read` (owners)."
     requestBody:
@@ -134,7 +130,6 @@ recordingAccesses:
     operationId: listRecordingAccesses
     tags: [recordings]
     x-internal: true
-    security: [{ session: [] }]
     summary: List who opened recordings
     description: "Who played, downloaded or deleted a recording, the newest first. Needs `recording:read` (owners)."
     parameters:

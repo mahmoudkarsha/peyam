@@ -17,18 +17,43 @@ SessionDescription:
   description: An SDP of WebRTC.
 Call:
   type: object
-  required: [id, conversationId, route, status, myState, video, recorded, startedBy, participants, startedAt]
+  required:
+    [
+      id,
+      conversationId,
+      route,
+      status,
+      myState,
+      video,
+      recorded,
+      startedBy,
+      participants,
+      startedAt,
+    ]
   properties:
     id: { type: string, format: uuid }
     conversationId: { type: string, format: uuid }
-    conversationName: { type: string, description: "Missing with a direct conversation: take the name of `startedBy`." }
+    conversationName:
+      {
+        type: string,
+        description: "Missing with a direct conversation: take the name of `startedBy`.",
+      }
     route: { $ref: "#/CallRoute" }
     status: { $ref: "#/CallStatus" }
     myState: { $ref: "#/MyCallState" }
     video: { type: boolean }
-    recorded: { type: boolean, description: "Show it before the person answers or joins, and during the call." }
+    recorded:
+      {
+        type: boolean,
+        description: "Show it before the person answers or joins, and during the call.",
+      }
     startedBy: { $ref: "members.yaml#/Person" }
-    participants: { type: array, items: { $ref: "members.yaml#/Person" }, description: Who is in it now. }
+    participants:
+      {
+        type: array,
+        items: { $ref: "members.yaml#/Person" },
+        description: Who is in it now.,
+      }
     screenSharedByUserId: { type: string, format: uuid }
     offer: { $ref: "#/CallOffer" }
     startedAt: { type: string, format: date-time }
@@ -53,7 +78,11 @@ MediaServerAccess:
   required: [url, token, expiresAt]
   properties:
     url: { type: string }
-    token: { type: string, description: "For one person and this call. Never stored or logged." }
+    token:
+      {
+        type: string,
+        description: "For one person and this call. Never stored or logged.",
+      }
     expiresAt: { type: string, format: date-time }
 CallConnection:
   type: object
@@ -88,7 +117,12 @@ RelayCredentials:
   description: "`iceServers` fits into `RTCPeerConnection` as it is."
   required: [iceServers, expiresAt]
   properties:
-    iceServers: { type: array, items: { $ref: "#/RelayServer" }, description: "Empty when the server has no relay." }
+    iceServers:
+      {
+        type: array,
+        items: { $ref: "#/RelayServer" },
+        description: "Empty when the server has no relay.",
+      }
     expiresAt: { type: string, format: date-time }
 CallProblem:
   description: "A `Problem`, with the call that is in the way."
