@@ -1,0 +1,230 @@
+# The error catalog (DES-ERR-02). The ErrorCode list in openapi.yaml has the same codes.
+errors:
+  VALIDATION_FAILED:
+    status: 400
+    title: "The request is not valid"
+    when: "The request is not valid."
+    action: "Correct the fields named in errors[]."
+    feature: shared
+  UNAUTHENTICATED:
+    status: 401
+    title: "Not logged in"
+    when: "No valid session."
+    action: "Log in."
+    feature: shared
+  FORBIDDEN:
+    status: 403
+    title: "Not allowed"
+    when: "The permission is missing."
+    action: "Ask an admin of the organization."
+    feature: shared
+  NO_ORGANIZATION:
+    status: 403
+    title: "No organization is chosen"
+    when: "No organization is chosen, or the person is no longer a member of it."
+    action: "Choose an organization."
+    feature: shared
+  PASSWORD_CHANGE_REQUIRED:
+    status: 403
+    title: "The password must be changed first"
+    when: "The password is a temporary one."
+    action: "Choose a password of your own."
+    feature: shared
+  PASSWORD_NEEDED:
+    status: 403
+    title: "Log in with your password"
+    when: "A super admin tries another way to log in than email and password."
+    action: "Log in with email and password."
+    feature: shared
+  SAME_PASSWORD:
+    status: 403
+    title: "Choose a new password"
+    when: "Changing the password to the one that it is now."
+    action: "Choose another password."
+    feature: shared
+  SECOND_FACTOR_NEEDED:
+    status: 403
+    title: "This needs a second factor"
+    when: "A super admin without a second factor changes the mail server, or one with it changes the second factor without a code."
+    action: "Switch the second factor on, or send a code of it."
+    feature: operator-settings
+  CONFIRMATION_FAILED:
+    status: 403
+    title: "The password or the code is wrong"
+    when: "The password or the code of the second factor is wrong. The answer doesn't say which."
+    action: "Try again with a new code."
+    feature: operator-settings
+  MAIL_SERVER_MISSING:
+    status: 503
+    title: "There is no mail server"
+    when: "An email has to be sent, and no mail server is set up."
+    action: "A super admin sets one up in the operations console, and tries the failed job again."
+    feature: operator-settings
+  LOGIN_DISABLED:
+    status: 403
+    title: "Logging in is switched off"
+    when: "Logging in is switched off, for everybody or for this organization."
+    action: "Try again later, or ask support."
+    feature: shared
+  NOT_FOUND:
+    status: 404
+    title: "This address doesn't exist"
+    when: "This address doesn't exist."
+    action: "Check the address."
+    feature: shared
+  CONCURRENT_CHANGE:
+    status: 409
+    title: "Somebody else changed this at the same moment"
+    when: "Somebody else changed this at the same moment."
+    action: "Load it again."
+    feature: shared
+  REQUEST_TOO_LARGE:
+    status: 413
+    title: "The request is too large"
+    when: "The body of the request has more than 1 MB."
+    action: "Send less at once."
+    feature: shared
+  OVERLOADED:
+    status: 503
+    title: "Too busy at the moment"
+    when: "Too busy at the moment."
+    action: "Try again after the time in Retry-After."
+    feature: shared
+  RATE_LIMITED:
+    status: 429
+    title: "Too many requests"
+    when: "Too many requests."
+    action: "Wait for the time in Retry-After."
+    feature: shared
+  INTERNAL_ERROR:
+    status: 500
+    title: "Something went wrong"
+    when: "Something went wrong."
+    action: "Try again later, and send us the traceId."
+    feature: shared
+  FILE_STORAGE_UNAVAILABLE:
+    status: 503
+    title: "Files can't be stored or read at the moment"
+    when: "The file storage doesn't answer, or refuses."
+    action: "Try again later."
+    feature: shared
+  ACCOUNT_EXISTS:
+    status: 409
+    title: "An account with this address exists"
+    when: "Making an account for an address that has one: an invitation to an account, a new customer, or signing up with the link of an invitation."
+    action: "They log in with the account that they have."
+    feature: registration
+  ACCOUNT_INVITATION_NOT_FOUND:
+    status: 404
+    title: "Invitation not found"
+    when: "Invitation not found."
+    action: "Check the ID."
+    feature: registration
+  ACCOUNT_INVITATION_NOT_PENDING:
+    status: 409
+    title: "The invitation was already accepted or revoked"
+    when: "Revoking an invitation that was accepted or revoked."
+    action: "Load the list again."
+    feature: registration
+  REGISTRATION_DISABLED:
+    status: 403
+    title: "Registration is closed"
+    when: "Signing up, or creating the first organization, while registration is off."
+    action: "Ask for an invitation."
+    feature: registration
+  IDEMPOTENCY_KEY_REUSED:
+    status: 409
+    title: "This Idempotency-Key belongs to another request"
+    when: "The key was used in the last 24 hours with another body."
+    action: "Use a new key for a new request."
+    feature: registration
+  SESSION_NOT_FOUND:
+    status: 404
+    title: "Session not found"
+    when: "There is no such session, or it ended."
+    action: "Load the list again."
+    feature: profile
+  ORGANIZATION_NOT_FOUND:
+    status: 404
+    title: "Organization not found"
+    when: "There is no organization with this ID."
+    action: "Check the ID."
+    feature: data-deletion
+  ORGANIZATION_SUSPENDED:
+    status: 403
+    title: "This organization is suspended"
+    when: "We suspended it."
+    action: "Contact support."
+    feature: organization-standing
+  ORGANIZATION_LIMIT_REACHED:
+    status: 409
+    title: "No further organization"
+    when: "The customer has as many as it may have. One that was deleted counts until its data is removed, 30 days later or a little more."
+    action: "Ask us for more, or wait for the date in `detail`."
+    feature: customers
+  ORGANIZATION_SLUG_TAKEN:
+    status: 409
+    title: "Another organization has this short name"
+    when: "The slug is taken."
+    action: "Choose another slug."
+    feature: customers
+  CUSTOMER_NOT_FOUND:
+    status: 404
+    title: "Customer not found"
+    when: "There is no customer with this ID."
+    action: "Check the ID."
+    feature: customers
+  CUSTOMER_OWNER_ACTIVE:
+    status: 409
+    title: "The owner has logged in already"
+    when: "A new link for an owner who has their own password."
+    action: "They can reset their password."
+    feature: customers
+  CUSTOMER_LIMIT_BELOW_ORGANIZATIONS:
+    status: 409
+    title: "The customer has more organizations than that"
+    when: "Lowering the number below what exists."
+    action: "Choose a higher number."
+    feature: customers
+  PLATFORM_USER_NOT_FOUND:
+    status: 404
+    title: "User not found"
+    when: "There is no account with this ID."
+    action: "Check the ID."
+    feature: customer-organizations
+  PLATFORM_USER_SELF_BAN:
+    status: 409
+    title: "You cannot ban yourself"
+    when: "A super admin asked to ban their own account."
+    action: "Ask another super admin."
+    feature: customer-organizations
+  MAIL_HOST_NOT_ALLOWED:
+    status: 422
+    title: "This mail server can't be used"
+    when: "The host doesn't exist, or isn't public."
+    action: "Use a mail server with a public address."
+    feature: operator-settings
+  MAIL_PASSWORD_REQUIRED:
+    status: 422
+    title: "The mail server needs its password"
+    when: "There is a username and no stored password, or the host, port or username changes, and the stored password would go along."
+    action: "Send the password to use there."
+    feature: operator-settings
+  MAIL_TEST_FAILED:
+    status: 422
+    title: "The test email wasn't sent"
+    when: "The mail server can't be reached, or refuses. `reason` says why."
+    action: "Correct what `reason` names."
+    feature: operator-settings
+  JOB_NOT_FOUND:
+    status: 404
+    title: "Job not found"
+    when: "The queue has no job with this ID."
+    action: "Load the list again."
+    feature: jobs-and-reports
+  JOB_NOT_FAILED:
+    status: 409
+    title: "The job has not failed"
+    when: "It is waiting, running or done."
+    action: "Load the list again."
+    feature: jobs-and-reports

@@ -1,0 +1,136 @@
+Registration:
+  type: object
+  required:
+    - registrationEnabled
+  properties:
+    registrationEnabled:
+      type: boolean
+      description: Anyone may create an account.
+    invitedEmail:
+      type: string
+      format: email
+      description: The address of a valid invitation, which may sign up even while registration is closed. Missing without `inviteToken`, or when the token is unknown, used or expired.
+AccountInvitationList:
+  type: object
+  required:
+    - items
+  properties:
+    items:
+      type: array
+      items:
+        $ref: "#/AccountInvitation"
+    nextCursor:
+      type: string
+      description: Missing on the last page.
+AccountInvitation:
+  type: object
+  required:
+    - id
+    - email
+    - locale
+    - status
+    - expiresAt
+    - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    email:
+      type: string
+      format: email
+    locale:
+      $ref: ../openapi.yaml#/components/schemas/Locale
+    status:
+      $ref: "#/AccountInvitationStatus"
+    invitedBy:
+      type: object
+      description: The super admin who invited. Missing when that account is gone.
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    expiresAt:
+      type: string
+      format: date-time
+    acceptedAt:
+      type: string
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+AccountInvitationStatus:
+  type: string
+  enum:
+    - PENDING
+    - ACCEPTED
+    - EXPIRED
+    - REVOKED
+NewAccountInvitation:
+  type: object
+  additionalProperties: false
+  required:
+    - email
+  properties:
+    email:
+      type: string
+      format: email
+      maxLength: 320
+    locale:
+      $ref: ../openapi.yaml#/components/schemas/Locale
+      description: The language of the email. Missing means the one that the request names in `Accept-Language`, else `en`.
+    expiresInDays:
+      type: integer
+      minimum: 1
+      maximum: 90
+      default: 7
+      description: Days until the link stops working.
+CreatedAccountInvitation:
+  type: object
+  required:
+    - id
+    - email
+    - locale
+    - status
+    - expiresAt
+    - createdAt
+    - link
+  properties:
+    id:
+      type: string
+      format: uuid
+    email:
+      type: string
+      format: email
+    locale:
+      $ref: ../openapi.yaml#/components/schemas/Locale
+    status:
+      $ref: "#/AccountInvitationStatus"
+    invitedBy:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    expiresAt:
+      type: string
+      format: date-time
+    acceptedAt:
+      type: string
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+    link:
+      type: string
+      format: uri
+      description: The sign-up link that was emailed. It can't be shown again.

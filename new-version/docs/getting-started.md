@@ -1,50 +1,70 @@
 # Getting started
 
-<!-- From a clean machine to running apps with passing tests. Every command is copy-pasteable and runs in bash (on Windows: Git Bash or WSL). -->
+Every command runs in bash (on Windows: Git Bash or WSL), in the root of this folder.
 
 ## Prerequisites
 
-<!-- Every tool with the exact version the repo pins, the file that pins it, and where to install it. -->
-
-| Tool | Version | Pinned in | Install |
-|---|---|---|---|
-|  |  |  |  |
+| Tool                | Version | Pinned in                          | Install                                                            |
+| ------------------- | ------- | ---------------------------------- | ------------------------------------------------------------------ |
+| Node.js             | 24.24.0 | `.nvmrc`                           | [nodejs.org](https://nodejs.org/), or `nvm install`                |
+| pnpm                | 10.28.0 | `packageManager` in `package.json` | `corepack enable`                                                  |
+| Docker with Compose | 29      | Not pinned                         | [docs.docker.com](https://docs.docker.com/get-started/get-docker/) |
 
 ## Setup
 
-<!-- Numbered steps from clone to ready: clone, install dependencies, create .env from .env.example, start local services (./scripts/dev-up.sh), create and seed the database. Each step has a code block and says what you should see. -->
-
-1.
+1. Install the packages. This also sets up the git hooks:
 
    ```bash
+   corepack enable
+   pnpm install
    ```
+
+2. Start the local services. The first time, it makes `.env` from `.env.example`. At the end it shows their addresses.
+
+   ```bash
+   scripts/dev-up.sh
+   ```
+
+3. Build once, so that the shared packages exist, then make the tables and the example data.
+
+   ```bash
+   pnpm build
+   scripts/with-env.sh --owner api pnpm --dir apps/api migrate
+   scripts/seed.sh api
+   ```
+
+The example data has the users `super-admin@example.test`, `owner@example.test`, `admin@example.test` and `member@example.test`. Their password is in [seed-data.ts](../apps/api/src/db/seed-data.ts).
 
 ## Run
 
-<!-- The root command that starts everything, then where each app runs. Monorepo: link every app's README (apps/<app>/README.md) for its own commands. -->
-
 ```bash
+scripts/with-env.sh api pnpm --dir apps/api dev
 ```
 
-| App | URL | Own commands |
-|---|---|---|
-|  |  |  |
+| App | URL                                                  | Own commands                                |
+| --- | ---------------------------------------------------- | ------------------------------------------- |
+| api | [localhost:3000](http://localhost:3000/health/ready) | [apps/api/README.md](../apps/api/README.md) |
+
+### The first super admin
+
+The example data has one. In a database without it, and on a server, this prints a link that works for one hour. Open it, and choose a password ([OPS-SETUP-01](guide/choices/operations-console/setup.md)):
+
+```bash
+scripts/with-env.sh api node apps/api/dist/scripts/create-super-admin.js --email somebody@example.test
+```
+
+Nobody can sign up in a new installation. A super admin invites people, makes customers, or switches the sign-up on.
 
 ## Test
 
-<!-- Root commands for lint, unit, integration and end-to-end tests, and which of them CI runs. Monorepo: per-app test commands are in each app's README. -->
-
 ```bash
+pnpm lint            # type check, linter and import rules
+pnpm test            # unit and integration tests. Docker must run
+scripts/verify.sh    # every check. Run it before a push to main: Jenkins runs no tests
 ```
-
-## IDE setup
-
-<!-- Optional: recommended editor extensions and settings (e.g. .vscode/extensions.json). Delete if not used. -->
 
 ## Troubleshooting
 
-<!-- Known problems, one row each. Add a row whenever someone hits a problem that isn't listed. Write "None yet." for a new project. -->
-
-| Symptom | Fix |
-|---|---|
-|  |  |
+| Symptom                                     | Fix                                                |
+| ------------------------------------------- | -------------------------------------------------- |
+| `Cannot find module '@peyam/authorization'` | `pnpm build`: the shared packages aren't built yet |

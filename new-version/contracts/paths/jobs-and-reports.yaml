@@ -1,0 +1,135 @@
+operationsAuditLogEntries:
+  x-internal: true
+  get:
+    operationId: listPlatformAuditLogEntries
+    tags:
+      - jobs-and-reports
+    x-internal: true
+    summary: List the audit log of all organizations
+    description: "The newest first, also the entries of no organization. `metadata` is only there for what was done in the operations console: the rest may hold customers' data. Needs `platformAuditLog:read`."
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/Limit
+      - $ref: ../openapi.yaml#/components/parameters/Cursor
+      - name: organizationId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: action
+        in: query
+        description: One action, or its beginning.
+        schema:
+          type: string
+          maxLength: 100
+      - name: actorId
+        in: query
+        schema:
+          type: string
+          maxLength: 100
+    responses:
+      "200":
+        description: One page of entries.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/jobs-and-reports.yaml#/PlatformAuditLogEntryList
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsJobQueues:
+  x-internal: true
+  get:
+    operationId: listJobQueues
+    tags:
+      - jobs-and-reports
+    x-internal: true
+    summary: List the queues that have failed jobs
+    description: Sorted by name, at most 100. Needs `platformJob:read`.
+    responses:
+      "200":
+        description: The queues. Empty when nothing failed.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/jobs-and-reports.yaml#/JobQueueList
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsFailedJobs:
+  x-internal: true
+  get:
+    operationId: listFailedJobs
+    tags:
+      - jobs-and-reports
+    x-internal: true
+    summary: List the failed jobs of a queue
+    description: "The newest first, without what the job was given: that is customers' data. Needs `platformJob:read`. Reading is written to the audit log."
+    parameters:
+      - name: queue
+        in: query
+        required: true
+        schema:
+          $ref: ../schemas/jobs-and-reports.yaml#/QueueName
+      - $ref: ../openapi.yaml#/components/parameters/Limit
+      - $ref: ../openapi.yaml#/components/parameters/Cursor
+    responses:
+      "200":
+        description: One page of jobs.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/jobs-and-reports.yaml#/FailedJobList
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsFailedJobRetry:
+  x-internal: true
+  parameters:
+    - name: jobId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+  post:
+    operationId: retryFailedJob
+    tags:
+      - jobs-and-reports
+    x-internal: true
+    summary: Run a failed job again
+    description: Needs `platformJob:retry`. A job that isn't failed is `409` `JOB_NOT_FAILED`.
+    parameters:
+      - name: queue
+        in: query
+        required: true
+        schema:
+          $ref: ../schemas/jobs-and-reports.yaml#/QueueName
+    responses:
+      "204":
+        description: It waits again.
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests

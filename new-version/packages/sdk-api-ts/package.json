@@ -1,0 +1,50 @@
+{
+  "name": "@peyam/sdk-api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The TypeScript client of the API for our own web apps, generated from the contract.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./schemas": "./src/schemas.ts",
+    "./mocks": "./src/mocks.ts"
+  },
+  "scripts": {
+    "generate": "orval --config orval.config.ts",
+    "build": "pnpm generate",
+    "lint": "tsc --noEmit && oxlint --deny-warnings",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.108.0",
+    "react": "^19.0.0",
+    "@faker-js/faker": "^10.6.0",
+    "msw": "^3.0.13"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@redocly/openapi-core": "^2.99.0",
+    "@tanstack/react-query": "^5.108.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
+    "msw": "^3.0.13",
+    "orval": "^8.55.0",
+    "react": "^19.3.1",
+    "vitest": "^5.1.2"
+  },
+  "peerDependenciesMeta": {
+    "@faker-js/faker": {
+      "optional": true
+    },
+    "msw": {
+      "optional": true
+    }
+  }
+}
