@@ -87,6 +87,15 @@
         }
       },
       {
+        "path": "packages/sdk-api-dart",
+        "values": {
+          "type": "library",
+          "stack": "flutter",
+          "architecture": "none",
+          "package-registry": "none"
+        }
+      },
+      {
         "path": "packages/ui",
         "values": {
           "type": "library",
@@ -98,7 +107,7 @@
     ]
   },
   "files": {
-    "docs/guide/README.md": "5846a165571cb7632362f3ea8b253fb3131be7c4dde2a2aa95e4e4d4a2408e34",
+    "docs/guide/README.md": "8260328e00c1f66bb1ad89d54015175b13364d43359fd65343e0e5fdb011896c",
     "docs/guide/principles.md": "a41253b460da9e83b766dd4099d63df093de73cee63b8dd6e853a82b28e168f5",
     "docs/guide/project-file.md": "a784d1bde65040475faa0aad22465ad8275d7eac0c644514e165ba3dadfd5fd5",
     "docs/guide/references.md": "71b9a39d2c45105f76ad5dc2cfb686c716ee66357125c9b22737f0edaa135966",

@@ -7,7 +7,7 @@ date: 2026-12-31
 
 ## Context and Problem Statement
 
-The API needs an in-memory database next to PostgreSQL (DATA-MEM-01): jobs with BullMQ, counters for rate limits, who is online, who rings whom, and the messages between several copies of the API that hold live connections. The media server needs one too.
+The API needs an in-memory database next to PostgreSQL, `redis` (DATA-MEM-01): jobs with BullMQ, counters for rate limits, who is online, who rings whom, and the messages between several copies of the API that hold live connections. The media server needs one too.
 
 ## Considered Options
 
