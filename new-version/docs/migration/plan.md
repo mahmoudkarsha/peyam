@@ -115,6 +115,13 @@ Found while reading the old version. The first four are about security: the new 
 - The title of a push message is always "Peyam", whatever the platform is called.
 - A new user's language is always Kurmanji.
 - The list of organizations asks the database once for each of them, and so does telling the members about a changed group.
+- When the last admin of a group is removed from the organization, the group has no admin.
+- A group's picture can be any file, also one that is no picture.
+- A file of exactly the largest size is refused.
+- An error 500 instead of a refusal: an admin makes or removes an owner, the only owner leaves, a taken short name.
+- Nobody is told of changes in a group with more than 256 members.
+- A browser still gets push messages after its user logged out.
+- Group calls work although they are switched off, when recording is on.
 
 ## Before the replacement
 

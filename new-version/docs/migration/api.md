@@ -8,19 +8,19 @@ The box "Tests pass on the old version" is about the tests in `e2e/same-as-befor
 
 | Module | Old code in `apps/server/src/` | Lines | New code in `apps/api/src/contexts/` | Needs | Tests pass on the old version | Moved, the same tests pass |
 | --- | --- | --- | --- | --- | --- | --- |
-| health, settings, logging, errors | `common`, `config`, `infra` | 900 | `shared` | – | [ ] | [ ] |
-| login, invitations, own account | `auth`, `orgs/invitations.controller.ts`, `orgs/me.controller.ts` | 1,100 | `authentication` | health | [ ] | [ ] |
-| organization, members, settings | `orgs` | 900 | `organizations/organization-settings`, `organizations/member-profiles` | login | [ ] | [ ] |
-| customers and platform | `platform` | 400 | `operations` | organization | [ ] | [ ] |
-| live connection, presence | `realtime`, `presence` | 800 | `shared/live`, `chat/presence` | organization | [ ] | [ ] |
-| conversations | `conversations/conversations.service.ts`, `conversations.controller.ts` | 900 | `chat/conversations` | live connection | [ ] | [ ] |
-| files | `files` | 500 | `chat/files` | conversations | [ ] | [ ] |
-| messages, receipts, typing | `conversations/messages.service.ts` | 700 | `chat/messages` | files | [ ] | [ ] |
-| push and email notifications | `push`, `infra` (mail) | 500 | `chat/notifications` | messages | [ ] | [ ] |
-| calls between two people | `calls/calls.service.ts`, `calls/p2p-calls.service.ts` | 900 | `calls/direct-calls` | messages | [ ] | [ ] |
-| group calls | `calls/sfu-calls.service.ts`, `calls/livekit` | 900 | `calls/group-calls` | calls between two people | [ ] | [ ] |
-| recordings | `calls/recordings*`, `calls/recording-settings*` | 600 | `calls/recordings` | group calls | [ ] | [ ] |
-| export, statistics, erasing | `orgs`, `worker` | 300 | `organizations/data-deletion` and each area | recordings | [ ] | [ ] |
+| health, settings, logging, errors | `common`, `config`, `infra` | 900 | `shared` | – | [x] | [ ] |
+| login, invitations, own account | `auth`, `orgs/invitations.controller.ts`, `orgs/me.controller.ts` | 1,100 | `authentication` | health | [x] | [ ] |
+| organization, members, settings | `orgs` | 900 | `organizations/organization-settings`, `organizations/member-profiles` | login | [x] | [ ] |
+| customers and platform | `platform` | 400 | `operations` | organization | [x] | [ ] |
+| live connection, presence | `realtime`, `presence` | 800 | `shared/live`, `chat/presence` | organization | [x] | [ ] |
+| conversations | `conversations/conversations.service.ts`, `conversations.controller.ts` | 900 | `chat/conversations` | live connection | [x] | [ ] |
+| files | `files` | 500 | `chat/files` | conversations | [x] | [ ] |
+| messages, receipts, typing | `conversations/messages.service.ts` | 700 | `chat/messages` | files | [x] | [ ] |
+| push and email notifications | `push`, `infra` (mail) | 500 | `chat/notifications` | messages | [x] | [ ] |
+| calls between two people | `calls/calls.service.ts`, `calls/p2p-calls.service.ts` | 900 | `calls/direct-calls` | messages | [x] | [ ] |
+| group calls | `calls/sfu-calls.service.ts`, `calls/livekit` | 900 | `calls/group-calls` | calls between two people | [x] | [ ] |
+| recordings | `calls/recordings*`, `calls/recording-settings*` | 600 | `calls/recordings` | group calls | [x] | [ ] |
+| export, statistics, erasing | `orgs`, `worker` | 300 | `organizations/data-deletion` and each area | recordings | [x] | [ ] |
 
 ## Good to know
 
