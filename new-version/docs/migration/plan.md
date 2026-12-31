@@ -57,6 +57,8 @@ npm run dev:web        # http://localhost:5173
 | 17 | The name of the platform? | A setting, read when the app starts | **Yes** (owner) |
 | 18 | What happens to a call that should be recorded when the storage of the plan is full? | It is recorded all the same. The owners and the super admins are warned at 80 % and at 100 %; above 100 % new files in chats are refused until something is deleted or the plan is larger. **When the disk of the server itself is nearly full, a call that must be recorded can't start**, with a clear message, so that one customer can't stop Peyam for everybody. The threshold is the guide's `DISK_URGENT_PERCENT`, 90 % when nothing is set (PROD-DISK-02d). Super admins see only numbers | **Yes** (owner, 2026-12-31) |
 
+Two things people can do today are no longer possible, because the guide or the new database asks for it. The owner hears of them with the next report: old Office files (`.doc`, `.xls`, `.ppt`) are refused (SEC-IO-05b), and a person who is in two organizations sets their picture in each of them.
+
 These follow from the guide and from the answers above, so the lead decided them:
 
 | # | Subject | Decision |
@@ -69,6 +71,7 @@ These follow from the guide and from the answers above, so the lead decided them
 | 24 | Phone app | `distribution: store`, because the guide has no other way to an iPhone (DEP-DIST). An APK can still be sent by hand. **Confirmed** (owner, 2026-12-31): prepared for both stores |
 | 25 | Jenkins | Builds, scans and pushes the images. Checks and tests run on the owner's computer, as in Hevkar and Armanc ([ADR 0007](../adr/0007-tests-on-the-developers-computer.md)). The owner was told and didn't object |
 | 26 | Security faults of the old version | Closed in the new one, never moved |
+| 27 | Questions of [contract-rules.md](contract-rules.md), part 4 | As suggested there. The switch for the second step is `secondStepRequired` in the organization's settings. A read-only organization gets the guide's `SUBSCRIPTION_ENDED` (PAY-03a) |
 
 ## Expected problems
 
