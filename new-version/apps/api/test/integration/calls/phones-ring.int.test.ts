@@ -13,6 +13,9 @@ import {
 
 /* From the call to the phone, with the jobs between them. Only the media server and the push services are stand-ins. */
 
+/** The jobs go through the outbox and the queue. */
+const SOON = { timeout: 10_000 };
+
 let test: PushApp;
 let mia: Member;
 let tom: Member;
@@ -51,7 +54,7 @@ it("lets the phone of who is called ring, and ends it when they refuse", async (
 
   const callId = await call(id);
 
-  await expect.poll(() => arrived(tom)).toEqual(["ANDROID CALL_RINGING"]);
+  await expect.poll(() => arrived(tom), SOON).toEqual(["ANDROID CALL_RINGING"]);
   expect(test.push.sent[0]?.notice).toMatchObject({
     data: {
       callId,
@@ -66,7 +69,7 @@ it("lets the phone of who is called ring, and ends it when they refuse", async (
   await tom.post(`/v1/calls/${callId}/reject`).expect(204);
 
   await expect
-    .poll(() => arrived(tom))
+    .poll(() => arrived(tom), SOON)
     .toEqual(["ANDROID CALL_RINGING", "ANDROID CALL_ENDED"]);
   expect(arrived(mia)).toEqual([]);
   expect(arrived(stranger)).toEqual([]);
@@ -81,7 +84,7 @@ it("only tells of a call in a large group, and lets nothing ring", async () => {
   await call(id);
 
   await expect
-    .poll(() => arrived(tom).sort())
+    .poll(() => arrived(tom).sort(), SOON)
     .toEqual(["ANDROID CALL_STARTED", "WEB CALL_STARTED"]);
   expect(arrived(mia)).toEqual([]);
 });

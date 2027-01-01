@@ -40,7 +40,8 @@ it("counts what the organization has, and nothing of another one", async () => {
     onlineMemberCount: 1,
     conversationCount: 2,
     messageCountLastDay: 2,
-    storage: { usedBytes: 0, level: "NORMAL" },
+    // The plan of the tests has one terabyte.
+    storage: { usedBytes: 0, limitBytes: 1024 ** 4, level: "NORMAL" },
   });
   expect(await overviewOf(other)).toMatchObject({
     memberCount: 1,
