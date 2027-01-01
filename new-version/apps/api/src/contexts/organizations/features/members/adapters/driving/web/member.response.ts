@@ -9,6 +9,7 @@ export interface MemberResponse {
   userId: string;
   name: string;
   handle?: string;
+  pictureFileId?: string;
   role: MemberRole;
   bio?: string;
   /** Always `false` until the feature `presence` exists. */
@@ -21,10 +22,12 @@ export interface MemberResponse {
 /** Owners and admins always make groups, whatever was said about them before. */
 export function toMemberResponse(member: Member): MemberResponse {
   const { userId, name, handle, role, bio, email, createsGroups } = member;
+  const { pictureFileId } = member;
   return {
     userId,
     name,
     ...(handle === undefined ? {} : { handle }),
+    ...(pictureFileId === undefined ? {} : { pictureFileId }),
     role,
     ...(bio === undefined ? {} : { bio }),
     online: false,

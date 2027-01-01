@@ -6,6 +6,7 @@ export interface MemberProfileResponse {
   userId: string;
   name: string;
   handle?: string;
+  pictureFileId?: string;
   role: MemberRole;
   bio?: string;
   /** Always `false` until the feature `presence` exists: README.md, "Not here yet". */
@@ -17,6 +18,7 @@ export function toProfileResponse({
   userId,
   name,
   handle,
+  pictureFileId,
   role,
   bio,
 }: MemberProfile): MemberProfileResponse {
@@ -24,6 +26,7 @@ export function toProfileResponse({
     userId,
     name,
     ...(handle === undefined ? {} : { handle }),
+    ...(pictureFileId === undefined ? {} : { pictureFileId }),
     role,
     ...(bio === undefined ? {} : { bio }),
     online: false,
