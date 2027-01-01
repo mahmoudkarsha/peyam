@@ -1,23 +1,37 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { openApp } from "../../support/open-app";
+import { platformAnswers } from "../../support/platform";
 import { server } from "../../support/server";
 import { asSuperAdmin, asVisitor } from "../../support/world";
 
 describe("the shell", () => {
+  beforeEach(() => {
+    server.use(...platformAnswers());
+  });
+
   it("says whose console it is, and shows the pages that exist", async () => {
     asSuperAdmin();
     openApp("/");
     const menu = await screen.findByRole("navigation", { name: "Main menu" });
     const links = within(menu).getAllByRole("link");
-    expect(links.map((link) => link.textContent)).toEqual(["Overview"]);
+    expect(links.map((link) => link.textContent)).toEqual([
+      "Overview",
+      "Customers",
+      "Organizations",
+      "Users",
+      "Account invitations",
+      "Settings",
+      "Email",
+      "Jobs",
+      "Activity",
+    ]);
     expect(links[0]).toHaveAttribute("aria-current", "page");
     expect(screen.getByText("Platform admin")).toBeInTheDocument();
     expect(screen.getAllByText("Acme Chat operations").length).toBeGreaterThan(
       0,
     );
-    expect(await screen.findByText("Nothing here yet")).toBeInTheDocument();
     expect(screen.queryByText(/no second step/)).not.toBeInTheDocument();
   });
 

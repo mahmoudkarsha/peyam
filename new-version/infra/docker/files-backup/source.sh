@@ -34,6 +34,9 @@ bytes_in() {
   echo "${bytes:-0}"
 }
 
+# The first line of an error goes into the log, and rclone names the file in it. A recording isn't named anywhere (ADR 0006).
+without_recordings() { sed 's#recordings/[^ :"?]*#recordings/...#g'; }
+
 # Files are mirrored, not copied whole every day: current/ is the mirror, and what a run deletes or
 # replaces moves to changed/<time>/ first. Keys are never reused (DATA-SCH-05), so size is enough
 # to compare.
@@ -45,7 +48,8 @@ store() { # store <root>
       return 1
     fi
   fi
-  rclone sync "$files" "$1/current" --backup-dir "$1/changed/$stamp" --size-only || return 1
+  rclone sync "$files" "$1/current" --backup-dir "$1/changed/$stamp" --size-only 2> "$tmp/sync.err" ||
+    { without_recordings < "$tmp/sync.err" >&2; return 1; }
   size=$(bytes_in "$1/current")
   cutoff=$(date -u -d "@$(($(date +%s) - KEEP_CHANGED_DAYS * 86400))" +%Y-%m-%d)
   list_folder "$1/changed" --dirs-only | awk -v cutoff="$cutoff" '$0 < cutoff' > "$tmp/old"

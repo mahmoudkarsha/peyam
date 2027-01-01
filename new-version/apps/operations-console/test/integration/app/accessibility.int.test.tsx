@@ -4,6 +4,11 @@ import { describe, expect, it } from "vitest";
 import { login } from "../../support/answers";
 import { expectAccessible } from "../../support/expect-accessible";
 import { openApp } from "../../support/open-app";
+import {
+  CUSTOMER_ID,
+  ORGANIZATION_ID,
+  platformAnswers,
+} from "../../support/platform";
 import { server } from "../../support/server";
 import { asSuperAdmin, asVisitor } from "../../support/world";
 
@@ -14,7 +19,22 @@ const VISITOR_PAGES = [
   "/set-password",
   "/set-password?token=abc",
 ];
-const PAGES = ["/", "/account", "/nowhere"];
+const PAGES = [
+  "/",
+  "/account",
+  "/nowhere",
+  "/customers",
+  "/customers/new",
+  `/customers/${CUSTOMER_ID}`,
+  "/organizations",
+  `/organizations/${ORGANIZATION_ID}`,
+  "/users",
+  "/account-invitations",
+  "/settings",
+  "/mail",
+  "/jobs",
+  "/audit-log",
+];
 
 /** Light, dark, and from right to left. What only a real browser can see, such as contrast, is tested in `e2e/`. */
 const LOOKS = [
@@ -52,6 +72,7 @@ describe.each(LOOKS)("in %s, %s", (language, theme) => {
 
   it.each(PAGES)("%s has no mistake that axe finds", async (address) => {
     asSuperAdmin({ twoFactorEnabled: false });
+    server.use(...platformAnswers());
     await look(address);
   });
 

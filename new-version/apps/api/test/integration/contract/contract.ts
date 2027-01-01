@@ -95,6 +95,7 @@ function needIn(description: string): Need | undefined {
 /** What a list needs to answer at all. */
 const QUERIES: Readonly<Partial<Record<string, string>>> = {
   listMemberProfiles: "?handle=nobody",
+  listPresences: `?userId=${NOTHING}`,
 };
 
 /** Calls an operation with these IDs in its address. What isn't given gets an ID that nothing has. */

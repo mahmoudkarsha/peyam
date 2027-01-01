@@ -26,7 +26,7 @@ import {
   type FileWithLinksResponse,
   toFileResponse,
   toFileWithLinks,
-} from "./file.response.js";
+} from "../../../application/file-message.js";
 import { OneFileInterceptor, uploadedFile } from "./one-file.interceptor.js";
 
 /** A browser keeps the address of a content for this long. Its link is valid for a minute more. */

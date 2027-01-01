@@ -16,6 +16,7 @@ export {
 } from "./shared/data-owners.js";
 export {
   MemberLeft,
+  MemberRoleChanged,
   OrganizationDeleted,
   OrganizationSettingsChanged,
   OrganizationSuspended,

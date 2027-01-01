@@ -10,10 +10,6 @@ What an organization keeps of each member, and what colleagues see of each other
 
 Not responsible for: the name and the language (`authentication`, they are the same everywhere), roles ([members](../members/README.md)).
 
-**Still missing:**
-
-- Who is online. `online` is always `false` and `lastSeenAt` is missing, until the feature for presence answers it.
-
 ## Public API
 
 | Name                                                      | Kind    | Purpose                                       |

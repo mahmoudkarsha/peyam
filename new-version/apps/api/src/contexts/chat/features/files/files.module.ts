@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 import { OrganizationsAreaModule } from "@/contexts/organizations/index.js";
-import { NoFileNotices } from "./adapters/driven/live/no-file-notices.js";
+import { LiveFileNotices } from "./adapters/driven/live/live-file-notices.js";
 import { FilesDataOwner } from "./adapters/driven/organizations/files-data-owner.js";
 import { MemberPictureFiles } from "./adapters/driven/organizations/member-picture-files.js";
 import { OrganizationUploadRules } from "./adapters/driven/organizations/organization-upload-rules.js";
@@ -49,7 +49,7 @@ const ADAPTERS = [
   { provide: UploadRules, useClass: OrganizationUploadRules },
   { provide: PhotoMaker, useClass: SharpPhotoMaker },
   { provide: StorageLimits, useClass: UnlimitedStorage },
-  { provide: FileNotices, useClass: NoFileNotices },
+  { provide: FileNotices, useClass: LiveFileNotices },
 ];
 
 /** Binds every port to its adapter (DES-HEX-02c). */

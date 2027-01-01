@@ -25,16 +25,12 @@ export const NOT_BUILT_YET: ReadonlySet<string> = new Set([
   "deleteMessage",
   "updateReceipt",
   "listChanges",
-  // presence
-  "listPresences",
   // notifications
   "getPushSettings",
   "createPushSubscription",
   "deletePushSubscription",
   "createPushDevice",
   "deletePushDevice",
-  // live-tickets
-  "createLiveTicket",
   // calls
   "listCalls",
   "startCall",

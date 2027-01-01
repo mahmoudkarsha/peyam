@@ -66,6 +66,9 @@ export function me({
 export function asUser(situation: Situation = {}): void {
   server.use(
     http.get("*/v1/me", () => HttpResponse.json(me(situation))),
+    http.get("*/v1/recording-notice", () =>
+      HttpResponse.json({ status: "NONE", recordingEnabled: false }),
+    ),
     getListSessionsMockHandler({
       items: [
         {

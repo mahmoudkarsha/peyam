@@ -24,6 +24,15 @@ export class MemberLeft {
   ) {}
 }
 
+/** Somebody has another role in an organization. What they may do changes at once, also in open connections. */
+export class MemberRoleChanged {
+  constructor(
+    readonly organizationId: string,
+    readonly userId: string,
+    readonly changedAt: string,
+  ) {}
+}
+
 /** An owner changed the settings of the organization. Whoever shows them reads them again. */
 export class OrganizationSettingsChanged {
   constructor(

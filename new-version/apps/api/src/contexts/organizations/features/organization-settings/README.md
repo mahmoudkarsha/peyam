@@ -23,7 +23,7 @@ Not responsible for: holding the settings. Each feature asks `OrganizationPolici
 2. A new organization has the defaults of `DEFAULT_SETTINGS`: calls are on, recording is off, and recordings are kept until somebody deletes them.
 3. Recording is switched on only when the server has a recorder (`RECORDING_UNAVAILABLE`). It can always be switched off.
 4. An upload can't be larger than the server takes (`ORGANIZATION_UPLOAD_LIMIT_TOO_HIGH`). When the server takes less later, less is shown and allowed.
-5. `groupCallsAvailable` and `recordingAvailable` say what the server can do: `LIVEKIT_URL`, and `EGRESS_ENABLED` with it.
+5. `groupCallsAvailable` and `recordingAvailable` say what the server can do: `LIVEKIT_PUBLIC_URL`, and `RECORDING_ENABLED` with it.
 6. After each switch of recording, every member gets a notice that is `PENDING` until they confirm it. Whoever joins later gets it only while calls are recorded.
 7. A confirmation names the switch that it is for (`changedAt`). When somebody switches it again in the meantime, the new notice stays.
 8. With `singleDevice`, a new login ends the others (`authentication`). Switching it on ends nobody.

@@ -2,8 +2,10 @@ import { Body, Controller, Get, Patch, Query } from "@nestjs/common";
 import type { MemberCaller } from "@/shared/authentication/caller.js";
 import { CurrentMember } from "@/shared/authentication/current-caller.js";
 import { AnyUser, Needs } from "@/shared/authorization/authorization.guard.js";
-import { mapPage, type Page } from "@/shared/http/page.js";
+import type { Page } from "@/shared/http/page.js";
 import { MemberLookupService } from "../../../application/member-lookup.service.js";
+import type { MemberProfile } from "../../../application/ports/profile.repository.js";
+import { Presences } from "../../../application/ports/presences.js";
 import {
   type MemberProfileResponse,
   toProfileResponse,
@@ -16,7 +18,10 @@ import {
 /** What members see of each other. */
 @Controller("v1")
 export class MemberProfileController {
-  constructor(private readonly members: MemberLookupService) {}
+  constructor(
+    private readonly members: MemberLookupService,
+    private readonly presences: Presences,
+  ) {}
 
   @Needs("memberProfile:read")
   @Get("member-profiles")
@@ -24,15 +29,13 @@ export class MemberProfileController {
     @CurrentMember() caller: MemberCaller,
     @Query() { handle, userId, limit, cursor }: MemberProfileQuery,
   ): Promise<Page<MemberProfileResponse>> {
-    return mapPage(
-      await this.members.find(caller, {
-        handle,
-        userIds: userId,
-        limit,
-        cursor,
-      }),
-      toProfileResponse,
-    );
+    const { items, ...rest } = await this.members.find(caller, {
+      handle,
+      userIds: userId,
+      limit,
+      cursor,
+    });
+    return { ...rest, items: await this.withPresence(caller, items) };
   }
 
   @AnyUser()
@@ -40,7 +43,7 @@ export class MemberProfileController {
   async own(
     @CurrentMember() caller: MemberCaller,
   ): Promise<MemberProfileResponse> {
-    return toProfileResponse(await this.members.own(caller));
+    return this.ownWithPresence(caller, await this.members.own(caller));
   }
 
   @AnyUser()
@@ -49,6 +52,28 @@ export class MemberProfileController {
     @CurrentMember() caller: MemberCaller,
     @Body() changes: MyMemberProfileRequest,
   ): Promise<MemberProfileResponse> {
-    return toProfileResponse(await this.members.changeOwn(caller, changes));
+    const changed = await this.members.changeOwn(caller, changes);
+    return this.ownWithPresence(caller, changed);
+  }
+
+  private async withPresence(
+    { organizationId }: MemberCaller,
+    profiles: readonly MemberProfile[],
+  ): Promise<MemberProfileResponse[]> {
+    const presences = await this.presences.of(
+      organizationId,
+      profiles.map(({ userId }) => userId),
+    );
+    return profiles.map((profile, at) =>
+      toProfileResponse(profile, presences[at]),
+    );
+  }
+
+  private async ownWithPresence(
+    { id, organizationId }: MemberCaller,
+    profile: MemberProfile,
+  ): Promise<MemberProfileResponse> {
+    const [presence] = await this.presences.of(organizationId, [id]);
+    return toProfileResponse(profile, presence);
   }
 }

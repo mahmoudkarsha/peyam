@@ -14,7 +14,10 @@ import { IdempotencyKey, IdParam } from "@/shared/http/request-values.js";
 import { DirectUploadService } from "../../../application/direct-upload.service.js";
 import { personOf } from "./file.controller.js";
 import { NewFileUploadRequest } from "./file.requests.js";
-import { type FileResponse, toFileResponse } from "./file.response.js";
+import {
+  type FileResponse,
+  toFileResponse,
+} from "../../../application/file-message.js";
 
 /** Where the content of a large file goes. */
 export interface FileUploadResponse {

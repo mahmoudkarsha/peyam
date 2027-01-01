@@ -13,7 +13,6 @@ Not responsible for: recordings (`calls`), which only count here as a number of 
 
 **Still missing:**
 
-- `FILE_CHECKED`. `NoFileNotices` does nothing. In its place comes an adapter that calls `LiveSender.toPeople(organizationId, [uploadedBy], { type: "FILE_CHECKED", body: { file } })`, with `file` as `toFileResponse` makes it. `FileNotices.checked` is called after the transaction, as `LiveSender` wants it.
 - Conversations and messages: see "How the chat and files fit together".
 - Plans. `UnlimitedStorage` says that there is no limit. The feature for plans replaces it.
 
