@@ -2,7 +2,7 @@ import type { EndReason } from "./live-message.js";
 
 /**
  * The events of the areas after which live connections are checked at once. This folder can't ask an area, so it hears them by their name,
- * and says here what it reads of each. Only `AccountBlocked`, `OrganizationSuspended` and `OrganizationDeleted` are announced already.
+ * and says here what it reads of each.
  */
 export const LIVE_EVENTS = {
   accountBlocked: "AccountBlocked",

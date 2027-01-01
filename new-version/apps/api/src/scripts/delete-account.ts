@@ -31,6 +31,7 @@ async function main(): Promise<void> {
   try {
     await client.query("begin");
     await leaveOrganizations(client, userId);
+    await removeProfiles(client, userId);
     await remove(client, userId);
     await client.query("commit");
     process.stdout.write(
@@ -70,6 +71,30 @@ async function leaveOrganizations(
     await (membership.others === 0
       ? switchOff(client, membership)
       : leave(client, userId, membership));
+  }
+  await client.query("select set_config('app.organization_id', '', true)");
+}
+
+/** Also in organizations that were deleted and wait for their removal. A membership goes with the account, and a profile refers to none. */
+async function removeProfiles(
+  client: PoolClient,
+  userId: string,
+): Promise<void> {
+  const { rows } = await client.query<{ id: string }>(
+    "select organization_id as id from members where user_id = $1 order by organization_id",
+    [userId],
+  );
+  for (const { id } of rows) {
+    // One after the other: they share one connection, which works for one organization at a time.
+    // oxlint-disable-next-line no-await-in-loop
+    await client.query("select set_config('app.organization_id', $1, true)", [
+      id,
+    ]);
+    // oxlint-disable-next-line no-await-in-loop
+    await client.query(
+      "delete from organizations.member_profiles where organization_id = $1 and user_id = $2",
+      [id, userId],
+    );
   }
   await client.query("select set_config('app.organization_id', '', true)");
 }

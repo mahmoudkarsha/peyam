@@ -15,7 +15,7 @@ No other feature uses it. `POST /v1/organizations` is `createOrganization` of th
 
 ## Business rules
 
-1. Only an owner makes a further one. A member of an organization who isn't its owner is refused, also when they have chosen none: nobody belongs to two customers.
+1. Only an owner makes a further one. A member of an organization who isn't its owner is refused, also when they have chosen none: nobody belongs to two customers ([customers](../customers/README.md) holds it, also against an invitation that is accepted at the same moment).
 2. A customer has as many organizations as a super admin says, one at first. A deleted one counts until its data is removed (`ORGANIZATION_LIMIT_REACHED` says until when).
 3. Whoever owns a suspended organization makes no other one.
 4. A super admin is limited by none of this, and raises the customer's number with it.
@@ -31,4 +31,6 @@ Personal data: the name of whoever signed up becomes the name of their customer.
 
 ## Dependencies
 
+- [customers](../customers/README.md): one customer for each person.
+- [member-profiles](../member-profiles/README.md): the profile of the owner.
 - [organization-standing](../organization-standing/README.md): whether one that they own is suspended.

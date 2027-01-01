@@ -1,46 +1,31 @@
 # Everything that runs on a server, from the images that were pushed (DEP-SRV-02). The settings and secrets are
 # environment variables there: whatever stands below as ${NAME:?}, and IMAGE_PREFIX and IMAGE_TAG.
-
-x-service: &service
-  restart: unless-stopped
-  logging: { driver: local }     # at most 100 MB per container (DEP-SRV-08)
-
-x-backup: &backup
-  <<: *service
-  cap_drop: [ALL]
-  cap_add: [DAC_OVERRIDE]        # read and write the mounted folders, whoever owns them
-  healthcheck:
-    test: ["CMD-SHELL", "pgrep supercronic > /dev/null"]
-    interval: 30s
-    timeout: 3s
-    start_period: 10m            # the first start takes a backup before the schedule begins
-  command: ["--schedule", "0 3 * * *", "--to", "local", "--to", "s3"]
-
-x-backup-env: &backup-env
-  BACKUP_ENCRYPTION_PASSWORD: ${BACKUP_ENCRYPTION_PASSWORD:?}
-  REMOTE_BACKUP_OFF: ${REMOTE_BACKUP_OFF:?}
-  BACKUP_S3_PATH: ${BACKUP_S3_PATH:-}
-  RCLONE_CONFIG_S3_TYPE: s3
-  RCLONE_CONFIG_S3_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
-  RCLONE_CONFIG_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
-  RCLONE_CONFIG_S3_REGION: ${BACKUP_S3_REGION:-}
-  RCLONE_CONFIG_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:-}
-  RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
-  DISK_WARN_PERCENT: ${DISK_WARN_PERCENT:-80}
-  DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
-  MONITORING_OFF: ${MONITORING_OFF:?}
-  OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
-  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
-  OTEL_SDK_DISABLED: ${MONITORING_OFF:?}
-  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
-  OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+#
+# The media server, the relay and recording are switches, and off (ADR 0005). COMPOSE_PROFILES starts them, each by its name:
+# calls,relay,recording. The settings that belong to each are in infra/README.md.
+#
+# Plain YAML on purpose, without anchors (&name, <<: *name): Coolify refuses them. What several services share is written out
+# in each of them. So a change to one of them often belongs into the others too: all services with "restart: unless-stopped",
+# the three of the API (api, api-realtime, api-worker), and the three backups.
 
 services:
   caddy:
-    <<: *service
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
     image: ${IMAGE_PREFIX}caddy:${IMAGE_TAG}
+    networks:
+      - default
+      - calls
+    mem_limit: 160m
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      test:
+        - CMD
+        - wget
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:2019/config/"
       interval: 10s
       timeout: 3s
       retries: 3
@@ -51,6 +36,9 @@ services:
       API_ORIGIN: ${API_ORIGIN:?}
       WEB_HOST: ${WEB_HOST:?}
       OPERATIONS_CONSOLE_HOST: ${OPERATIONS_CONSOLE_HOST:?}
+      # Without calls, an address that nobody can have.
+      CALLS_HOST: ${CALLS_HOST:-http://calls.invalid}
+      CALLS_ORIGIN: ${CALLS_ORIGIN:-}
       FILES_HOST: ${FILES_HOST:?}
       FILES_ORIGIN: ${FILES_ORIGIN:?}
       S3_BUCKET: ${S3_BUCKET:?}
@@ -58,29 +46,50 @@ services:
       TRUSTED_PROXIES: private_ranges
 
   web:
-    <<: *service
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
     image: ${IMAGE_PREFIX}web:${IMAGE_TAG}
+    mem_limit: 96m # a web server with static files
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      test:
+        - CMD
+        - wget
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/"
       interval: 10s
       timeout: 3s
       retries: 3
     environment:
       API_URL: ${API_ORIGIN:?}
+      PLATFORM_NAME: ${PLATFORM_NAME:?}
       ENVIRONMENT: ${ENVIRONMENT:?}
       MONITORING_OFF: ${MONITORING_OFF:?}
       GLITCHTIP_DSN: ${WEB_GLITCHTIP_DSN:-}
 
   operations-console:
-    <<: *service
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
     image: ${IMAGE_PREFIX}operations-console:${IMAGE_TAG}
+    mem_limit: 96m # a web server with static files
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      test:
+        - CMD
+        - wget
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/"
       interval: 10s
       timeout: 3s
       retries: 3
     environment:
-      API_URL: ${API_ORIGIN:?}
+      # Its own address: the gateway serves /v1/operations only there (OPS-01c).
+      API_URL: ${OPERATIONS_CONSOLE_ORIGIN:?}
+      PLATFORM_NAME: ${PLATFORM_NAME:?}
       ENVIRONMENT: ${ENVIRONMENT:?}
       MONITORING_OFF: ${MONITORING_OFF:?}
       GLITCHTIP_DSN: ${OPERATIONS_CONSOLE_GLITCHTIP_DSN:-}
@@ -88,34 +97,53 @@ services:
   # Brings the database up to date, and stops. The apps wait for it (DEP-MIG-01).
   migrate:
     image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
+    mem_limit: 512m
     restart: "no"
-    command: ["node", "dist/db/migrate.js"]
+    command:
+      - node
+      - "dist/db/migrate.js"
     environment:
       DATABASE_URL: postgresql://${DB_NAME:?}_owner:${DB_OWNER_PASSWORD:?}@postgres:5432/${DB_NAME:?}
     depends_on:
-      postgres: { condition: service_healthy }
+      postgres:
+        condition: service_healthy
 
   api:
-    <<: *service
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
     image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
+    networks:
+      - default
+      - calls
     mem_limit: 512m
-    stop_grace_period: 30s      # the app finishes open requests for up to 20 (PROD-STOP-02)
-    init: true        # without it, Node doesn't stop until Docker kills it, when the app forgets protectApp()
+    stop_grace_period: 30s # the app finishes open requests for up to 20 (PROD-STOP-02)
+    init: true # without it, Node doesn't stop until Docker kills it, when the app forgets protectApp()
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health/ready"]
+      test:
+        - CMD
+        - wget
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:3000/health/ready"
       interval: 10s
       timeout: 3s
       start_period: 30s
       retries: 3
     environment:
-      ENVIRONMENT: ${ENVIRONMENT:?}
       OTEL_SERVICE_NAME: api
+      ENVIRONMENT: ${ENVIRONMENT:?}
+      RUNS_RECEIVERS: "false"
       OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       OTEL_SDK_DISABLED: ${MONITORING_OFF:?}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
       DATABASE_URL: postgresql://${DB_NAME:?}_app:${DB_APP_PASSWORD:?}@postgres:5432/${DB_NAME:?}
+      # Per container. Three containers fit into Postgres' 100 connections.
+      DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-10}
+      LOGIN_POOL_SIZE: ${LOGIN_POOL_SIZE:-5}
       MEMORY_CACHE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-cache:6379
       MEMORY_STORE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-store:6379
       STORAGE: seaweedfs
@@ -130,45 +158,73 @@ services:
       FILE_SCAN: clamav
       CLAMAV_HOST: clamav
       CLAMAV_PORT: "3310"
+      MAX_UPLOAD_MIB: ${MAX_UPLOAD_MIB:-100}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      BETTER_AUTH_SECRETS: ${BETTER_AUTH_SECRETS:-}
       SECURITY_EVENTS_KEY: ${SECURITY_EVENTS_KEY:?}
+      PII_KEYS: ${PII_KEYS:?}
+      PII_KEY_CURRENT: ${PII_KEY_CURRENT:?}
+      PLATFORM_NAME: ${PLATFORM_NAME:?}
       PUBLIC_URL: ${API_ORIGIN:?}
       WEB_ORIGIN: ${WEB_ORIGIN:?}
       OPERATIONS_CONSOLE_ORIGIN: ${OPERATIONS_CONSOLE_ORIGIN:?}
       CORS_ORIGINS: ${WEB_ORIGIN:?},${OPERATIONS_CONSOLE_ORIGIN:?}
-      SMTP_HOST: ${SMTP_HOST:?}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER:?}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:?}
-      MAIL_FROM: ${MAIL_FROM:?}
-      RUNS_RECEIVERS: "false"
+      # Calls (ADR 0005). Empty is off: without CALLS_ORIGIN there is no media server, and without TURN_URLS no relay.
+      LIVEKIT_URL: ${LIVEKIT_URL:-http://livekit:7880}
+      LIVEKIT_PUBLIC_URL: ${CALLS_ORIGIN:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      TURN_URLS: ${TURN_URLS:-}
+      TURN_SECRET: ${TURN_SECRET:-}
+      # The mail server is only in the operations console (ADR 0008). MAIL_CATCHER and ALLOW_PRIVATE_NETWORK are for a developer's
+      # computer: the app doesn't start with them on a server.
     depends_on:
-      migrate: { condition: service_completed_successfully }
-      redis-cache: { condition: service_healthy }
-      redis-store: { condition: service_healthy }
-      storage-init: { condition: service_completed_successfully }
+      migrate:
+        condition: service_completed_successfully
+      redis-cache:
+        condition: service_healthy
+      redis-store:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
 
-  api-worker:
-    <<: *service
+  # The same image: Caddy sends it the live connections. A release of the API doesn't cut them off sooner than needed.
+  api-realtime:
+    restart: unless-stopped
+    logging:
+      driver: local
     image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
+    networks:
+      - default
+      - calls
     mem_limit: 512m
-    stop_grace_period: 30s      # the app finishes open requests for up to 20 (PROD-STOP-02)
-    init: true        # without it, Node doesn't stop until Docker kills it, when the app forgets protectApp()
+    stop_grace_period: 30s
+    init: true
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health/ready"]
+      test:
+        - CMD
+        - wget
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:3000/health/ready"
       interval: 10s
       timeout: 3s
       start_period: 30s
       retries: 3
     environment:
+      OTEL_SERVICE_NAME: api-realtime
       ENVIRONMENT: ${ENVIRONMENT:?}
-      OTEL_SERVICE_NAME: api-worker
+      RUNS_RECEIVERS: "false"
       OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       OTEL_SDK_DISABLED: ${MONITORING_OFF:?}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
       DATABASE_URL: postgresql://${DB_NAME:?}_app:${DB_APP_PASSWORD:?}@postgres:5432/${DB_NAME:?}
+      DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-10}
+      LOGIN_POOL_SIZE: ${LOGIN_POOL_SIZE:-5}
       MEMORY_CACHE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-cache:6379
       MEMORY_STORE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-store:6379
       STORAGE: seaweedfs
@@ -183,27 +239,119 @@ services:
       FILE_SCAN: clamav
       CLAMAV_HOST: clamav
       CLAMAV_PORT: "3310"
+      MAX_UPLOAD_MIB: ${MAX_UPLOAD_MIB:-100}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      BETTER_AUTH_SECRETS: ${BETTER_AUTH_SECRETS:-}
       SECURITY_EVENTS_KEY: ${SECURITY_EVENTS_KEY:?}
+      PII_KEYS: ${PII_KEYS:?}
+      PII_KEY_CURRENT: ${PII_KEY_CURRENT:?}
+      PLATFORM_NAME: ${PLATFORM_NAME:?}
       PUBLIC_URL: ${API_ORIGIN:?}
       WEB_ORIGIN: ${WEB_ORIGIN:?}
       OPERATIONS_CONSOLE_ORIGIN: ${OPERATIONS_CONSOLE_ORIGIN:?}
       CORS_ORIGINS: ${WEB_ORIGIN:?},${OPERATIONS_CONSOLE_ORIGIN:?}
-      SMTP_HOST: ${SMTP_HOST:?}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER:?}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:?}
-      MAIL_FROM: ${MAIL_FROM:?}
-      RUNS_RECEIVERS: "true"
+      LIVEKIT_URL: ${LIVEKIT_URL:-http://livekit:7880}
+      LIVEKIT_PUBLIC_URL: ${CALLS_ORIGIN:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      TURN_URLS: ${TURN_URLS:-}
+      TURN_SECRET: ${TURN_SECRET:-}
     depends_on:
-      migrate: { condition: service_completed_successfully }
-      redis-cache: { condition: service_healthy }
-      redis-store: { condition: service_healthy }
-      storage-init: { condition: service_completed_successfully }
+      migrate:
+        condition: service_completed_successfully
+      redis-cache:
+        condition: service_healthy
+      redis-store:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+
+  # It does the jobs, so that a long one never makes a request slow (ASYNC-RUN-01b).
+  api-worker:
+    restart: unless-stopped
+    logging:
+      driver: local
+    image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
+    networks:
+      - default
+      - calls
+    mem_limit: 512m
+    stop_grace_period: 30s
+    init: true
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:3000/health/ready"
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 3
+    environment:
+      OTEL_SERVICE_NAME: api-worker
+      RUNS_RECEIVERS: "true"
+      ENVIRONMENT: ${ENVIRONMENT:?}
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_SDK_DISABLED: ${MONITORING_OFF:?}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      DATABASE_URL: postgresql://${DB_NAME:?}_app:${DB_APP_PASSWORD:?}@postgres:5432/${DB_NAME:?}
+      DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-10}
+      LOGIN_POOL_SIZE: ${LOGIN_POOL_SIZE:-5}
+      MEMORY_CACHE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-cache:6379
+      MEMORY_STORE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-store:6379
+      STORAGE: seaweedfs
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_PUBLIC_ENDPOINT: ${FILES_ORIGIN:?}
+      S3_REGION: us-east-1
+      S3_BUCKET: ${S3_BUCKET:?}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+      S3_PUBLIC_BUCKET: ${S3_BUCKET:?}-public
+      PUBLIC_FILES_URL: ${FILES_ORIGIN:?}/${S3_BUCKET:?}-public
+      FILE_SCAN: clamav
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
+      MAX_UPLOAD_MIB: ${MAX_UPLOAD_MIB:-100}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      BETTER_AUTH_SECRETS: ${BETTER_AUTH_SECRETS:-}
+      SECURITY_EVENTS_KEY: ${SECURITY_EVENTS_KEY:?}
+      PII_KEYS: ${PII_KEYS:?}
+      PII_KEY_CURRENT: ${PII_KEY_CURRENT:?}
+      PLATFORM_NAME: ${PLATFORM_NAME:?}
+      PUBLIC_URL: ${API_ORIGIN:?}
+      WEB_ORIGIN: ${WEB_ORIGIN:?}
+      OPERATIONS_CONSOLE_ORIGIN: ${OPERATIONS_CONSOLE_ORIGIN:?}
+      CORS_ORIGINS: ${WEB_ORIGIN:?},${OPERATIONS_CONSOLE_ORIGIN:?}
+      LIVEKIT_URL: ${LIVEKIT_URL:-http://livekit:7880}
+      LIVEKIT_PUBLIC_URL: ${CALLS_ORIGIN:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      TURN_URLS: ${TURN_URLS:-}
+      TURN_SECRET: ${TURN_SECRET:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis-cache:
+        condition: service_healthy
+      redis-store:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
 
   postgres:
-    <<: *service
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
     image: ${IMAGE_PREFIX}postgres:${IMAGE_TAG}
+    # Room for the usual 100 connections and shared_buffers of 128 MB, which are Postgres' own settings.
+    mem_limit: 1g
     # Finds slow queries, and keeps the values in them out of the log (PROD-HEAVY-03).
     command:
       - --log_min_duration_statement=${POSTGRES_SLOW_QUERY_MS:--1}
@@ -214,7 +362,9 @@ services:
       - --shared_preload_libraries=pg_stat_statements
     healthcheck:
       # Over TCP: during the first start, Postgres runs init.sh while listening on its socket only.
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d $${POSTGRES_DB}"]
+      test:
+        - CMD-SHELL
+        - "pg_isready -h 127.0.0.1 -U postgres -d $${POSTGRES_DB}"
       interval: 5s
       timeout: 3s
       start_period: 30s
@@ -230,11 +380,15 @@ services:
 
   # For what may be lost (DATA-MEM-02). Delete this service when the project has only a queue, sessions or counters.
   redis-cache:
-    <<: *service
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
     image: ${IMAGE_PREFIX}redis:${IMAGE_TAG}
-    mem_limit: 512m                        # about twice MEMORY_SIZE (DATA-MEM-02b)
+    mem_limit: 512m # about twice MEMORY_SIZE (DATA-MEM-02b)
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli --user health --pass any --no-auth-warning ping | grep -q PONG"]
+      test:
+        - CMD-SHELL
+        - "redis-cli --user health --pass any --no-auth-warning ping | grep -q PONG"
       interval: 5s
       timeout: 3s
       start_period: 30s
@@ -248,11 +402,15 @@ services:
 
   # For a queue, sessions or counters (DATA-MEM-02). Delete it, and its backup, when the project has only a cache.
   redis-store:
-    <<: *service
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
     image: ${IMAGE_PREFIX}redis:${IMAGE_TAG}
     mem_limit: 512m
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli --user health --pass any --no-auth-warning ping | grep -q PONG"]
+      test:
+        - CMD-SHELL
+        - "redis-cli --user health --pass any --no-auth-warning ping | grep -q PONG"
       interval: 5s
       timeout: 3s
       start_period: 30s
@@ -268,10 +426,18 @@ services:
       MEMORY_BACKUP_PASSWORD: ${MEMORY_BACKUP_PASSWORD:?}
 
   seaweedfs:
-    <<: *service
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
     image: ${IMAGE_PREFIX}seaweedfs:${IMAGE_TAG}
+    networks:
+      - default
+      - recording
+    mem_limit: 512m
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
+      test:
+        - CMD-SHELL
+        - "wget -q -O /dev/null http://127.0.0.1:8333/healthz"
       interval: 5s
       timeout: 3s
       start_period: 30s
@@ -282,46 +448,237 @@ services:
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
       S3_SECRET_KEY: ${S3_SECRET_KEY:?}
       S3_PUBLIC_BUCKET: ${S3_BUCKET:?}-public
+      # Egress gets a login of its own that can only write, and only recordings (ADR 0006). Empty: there is none.
+      RECORDING_S3_ACCESS_KEY: ${RECORDING_S3_ACCESS_KEY:-}
+      RECORDING_S3_SECRET_KEY: ${RECORDING_S3_SECRET_KEY:-}
+      RECORDING_S3_PATH: ${S3_BUCKET:?}/recordings
 
   # Creates the bucket, and stops (DEP-FILE-04).
   storage-init:
     image: ${IMAGE_PREFIX}seaweedfs:${IMAGE_TAG}
+    mem_limit: 256m
     restart: "no"
     network_mode: service:seaweedfs # what it needs listens only inside that container (DEP-FILE-04f)
-    entrypoint: ["/bin/sh", "/project/create-bucket.sh"]
+    entrypoint:
+      - "/bin/sh"
+      - "/project/create-bucket.sh"
     environment:
       S3_BUCKET: ${S3_BUCKET:?}
       S3_PUBLIC_BUCKET: ${S3_BUCKET:?}-public
     depends_on:
-      seaweedfs: { condition: service_healthy }
+      seaweedfs:
+        condition: service_healthy
 
   # Checks uploaded files for viruses (DEP-CLAMAV-01). The apps don't wait for it: files stay pending while it is down.
   clamav:
-    <<: *service
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
     image: clamav/clamav:1.5.5
-    mem_limit: 3g                          # what ClamAV's makers advise as the least (DEP-CLAMAV-02)
+    mem_limit: 3g # what ClamAV's makers advise as the least (DEP-CLAMAV-02)
     healthcheck:
-      test: ["CMD", "clamdcheck.sh"]
+      test:
+        - CMD
+        - clamdcheck.sh
       interval: 30s
       timeout: 5s
-      start_period: 10m                    # it downloads the newest signatures first
+      start_period: 10m # it downloads the newest signatures first
       retries: 3
     volumes:
       - "clamav-data:/var/lib/clamav"
     environment:
-      CLAMD_CONF_StreamMaxLength: 100M
-      CLAMD_CONF_MaxFileSize: 100M
-      CLAMD_CONF_MaxScanSize: 400M
+      CLAMD_CONF_StreamMaxLength: ${MAX_UPLOAD_MIB:-100}M
+      CLAMD_CONF_MaxFileSize: ${MAX_UPLOAD_MIB:-100}M
+      CLAMD_CONF_MaxScanSize: 400M   # never less than MAX_UPLOAD_MIB
       CLAMD_CONF_AlertExceedsMax: "yes"
       CLAMD_CONF_ConcurrentDatabaseReload: "no"
 
+  # The media server for group calls and recorded calls (ADR 0005). Its two ports are open to the internet, because the media
+  # of a call can't pass Caddy (ADR 0009). Port 7880 isn't: Caddy passes on only the way to join a call.
+  livekit:
+    profiles:
+      - calls
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
+    image: ${IMAGE_PREFIX}livekit:${IMAGE_TAG}
+    networks:
+      - calls
+      - recording
+    mem_limit: 1g
+    cpus: 2
+    # It takes packets from strangers, so it can do as little as possible (ACCESS-05).
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    pids_limit: 256
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:7880/"
+      interval: 10s
+      timeout: 3s
+      start_period: 15s
+      retries: 3
+    ports:
+      - "7881:7881"
+      - "7882:7882/udp"
+    environment:
+      SERVER_PUBLIC_IP: ${SERVER_PUBLIC_IP:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      LIVEKIT_WEBHOOK_URL: http://api:3000/v1/media-server-events
+      RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      LIVEKIT_REDIS_PASSWORD: ${LIVEKIT_REDIS_PASSWORD:-}
+
+  # The relay for calls between two people whose networks block the direct way (ADR 0005). Its ports are open to the internet
+  # (ADR 0009). It refuses to pass anything on to a private address.
+  coturn:
+    profiles:
+      - relay
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
+    image: ${IMAGE_PREFIX}coturn:${IMAGE_TAG}
+    networks:
+      - relay
+    mem_limit: 256m
+    cpus: 1
+    # It takes packets from strangers, so it can do as little as possible (ACCESS-05).
+    read_only: true
+    tmpfs:
+      - "/tmp"
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    pids_limit: 128
+    healthcheck:
+      # Asks it for its address, as a browser does.
+      test:
+        - CMD-SHELL
+        - "turnutils_stunclient $$(sed -n 's/^listening-ip=//p' /tmp/turnserver.conf) | grep -q 'reflexive addr'"
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    ports:
+      - "3478:3478"
+      - "3478:3478/udp"
+      - "49160-49200:49160-49200/udp"
+    environment:
+      SERVER_PUBLIC_IP: ${SERVER_PUBLIC_IP:-}
+      TURN_SECRET: ${TURN_SECRET:-}
+
+  # Records calls (ADR 0005, 0006). It joins the call as a browser that nobody sees, and stores the file.
+  egress:
+    profiles:
+      - recording
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
+    image: livekit/egress:v1.16.0
+    networks:
+      - recording
+    # One recording at a time: it counts three processors for one, and takes up to 80 % of what it has. On a server with fewer than
+    # four, Docker doesn't start it.
+    mem_limit: 4g
+    cpus: 4
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    pids_limit: 1024
+    stop_grace_period: 2m # it finishes and stores the recording that runs
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/"
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 3
+    environment:
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      LIVEKIT_WS_URL: ws://livekit:7880
+      AWS_ACCESS_KEY_ID: ${RECORDING_S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${RECORDING_S3_SECRET_KEY:-}
+      # Plain JSON, which is YAML too. At "info", names of rooms, people and recordings would be in the log (ADR 0006).
+      EGRESS_CONFIG_BODY: '{"insecure": true, "health_port": 8080, "logging": {"level": "error", "json": true}, "redis": {"address": "livekit-redis:6379", "password": "${LIVEKIT_REDIS_PASSWORD:-}"}, "storage": {"s3": {"endpoint": "http://seaweedfs:8333", "region": "us-east-1", "bucket": "${S3_BUCKET:?}", "force_path_style": true}}, "session_limits": {"file_output_max_duration": "12h"}}'
+    depends_on:
+      livekit-redis:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+
+  # What LiveKit and Egress talk through. It keeps nothing.
+  livekit-redis:
+    profiles:
+      - recording
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
+    image: ${IMAGE_PREFIX}livekit-redis:${IMAGE_TAG}
+    networks:
+      - recording
+    mem_limit: 128m
+    read_only: true
+    tmpfs:
+      - "/tmp"
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "redis-cli --user health --pass any --no-auth-warning ping | grep -q PONG"
+      interval: 5s
+      timeout: 3s
+      start_period: 10s
+      retries: 5
+    environment:
+      LIVEKIT_REDIS_PASSWORD: ${LIVEKIT_REDIS_PASSWORD:-}
+
   postgres-backup:
-    <<: *backup
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
+    mem_limit: 512m # a restore of the store runs a second Redis in here, which holds all its data (MEMORY_SIZE)
+    cap_drop:
+      - ALL
+    cap_add: # read and write the mounted folders, whoever owns them
+      - DAC_OVERRIDE
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "pgrep supercronic > /dev/null"
+      interval: 30s
+      timeout: 3s
+      start_period: 10m # the first start takes a backup before the schedule begins
+    command:
+      - "--schedule"
+      - "0 3 * * *"
+      - "--to"
+      - local
+      - "--to"
+      - "s3"
     image: ${IMAGE_PREFIX}postgres-backup:${IMAGE_TAG}
     volumes:
-      - "${BACKUP_DIR:?}:/backups"
+      # Coolify refuses ${BACKUP_DIR:?} here. With ${BACKUP_DIR} alone, it would make a Docker volume and never use the folder.
+      - "${BACKUP_DIR:-/srv/backups/peyam/default}:/backups"
     environment:
-      <<: *backup-env
       BACKUP_NAME: postgres
       OTEL_SERVICE_NAME: postgres-backup
       PGHOST: postgres
@@ -329,31 +686,107 @@ services:
       PGUSER: ${DB_NAME:?}_backup
       PGPASSWORD: ${DB_BACKUP_PASSWORD:?}
       DISK_WATCH: "yes"
+      BACKUP_ENCRYPTION_PASSWORD: ${BACKUP_ENCRYPTION_PASSWORD:?}
+      # Each is true or false, and a server must say which (DEP-BAK-11, OBS-CHOICE-02).
+      REMOTE_BACKUP_OFF: ${REMOTE_BACKUP_OFF:?}
+      MONITORING_OFF: ${MONITORING_OFF:?}
+      BACKUP_S3_PATH: ${BACKUP_S3_PATH:-}
+      RCLONE_CONFIG_S3_TYPE: s3
+      RCLONE_CONFIG_S3_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
+      RCLONE_CONFIG_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      RCLONE_CONFIG_S3_REGION: ${BACKUP_S3_REGION:-}
+      RCLONE_CONFIG_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:-}
+      RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
+      DISK_WARN_PERCENT: ${DISK_WARN_PERCENT:-80}
+      DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
     depends_on:
-      postgres: { condition: service_healthy }
+      postgres:
+        condition: service_healthy
 
   redis-store-backup:
-    <<: *backup
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
+    mem_limit: 512m # a restore of the store runs a second Redis in here, which holds all its data (MEMORY_SIZE)
+    cap_drop:
+      - ALL
+    cap_add: # read and write the mounted folders, whoever owns them
+      - DAC_OVERRIDE
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "pgrep supercronic > /dev/null"
+      interval: 30s
+      timeout: 3s
+      start_period: 10m # the first start takes a backup before the schedule begins
+    command:
+      - "--schedule"
+      - "0 3 * * *"
+      - "--to"
+      - local
+      - "--to"
+      - "s3"
     image: ${IMAGE_PREFIX}redis-backup:${IMAGE_TAG}
     volumes:
-      - "${BACKUP_DIR:?}:/backups"
+      - "${BACKUP_DIR:-/srv/backups/peyam/default}:/backups"
     environment:
-      <<: *backup-env
       BACKUP_NAME: redis-store
       OTEL_SERVICE_NAME: redis-store-backup
       MEMORY_HOST: redis-store
       MEMORY_BACKUP_PASSWORD: ${MEMORY_BACKUP_PASSWORD:?}
+      BACKUP_ENCRYPTION_PASSWORD: ${BACKUP_ENCRYPTION_PASSWORD:?}
+      # Each is true or false, and a server must say which (DEP-BAK-11, OBS-CHOICE-02).
+      REMOTE_BACKUP_OFF: ${REMOTE_BACKUP_OFF:?}
+      MONITORING_OFF: ${MONITORING_OFF:?}
+      BACKUP_S3_PATH: ${BACKUP_S3_PATH:-}
+      RCLONE_CONFIG_S3_TYPE: s3
+      RCLONE_CONFIG_S3_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
+      RCLONE_CONFIG_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      RCLONE_CONFIG_S3_REGION: ${BACKUP_S3_REGION:-}
+      RCLONE_CONFIG_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:-}
+      RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
+      DISK_WARN_PERCENT: ${DISK_WARN_PERCENT:-80}
+      DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
     depends_on:
-      redis-store: { condition: service_healthy }
+      redis-store:
+        condition: service_healthy
 
   files-backup:
-    <<: *backup
-    cap_add: [DAC_OVERRIDE, CHOWN]   # restored files belong to the app again
+    restart: unless-stopped
+    logging: # at most 100 MB per container (DEP-SRV-08)
+      driver: local
+    mem_limit: 512m # a restore of the store runs a second Redis in here, which holds all its data (MEMORY_SIZE)
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "pgrep supercronic > /dev/null"
+      interval: 30s
+      timeout: 3s
+      start_period: 10m # the first start takes a backup before the schedule begins
+    command:
+      - "--schedule"
+      - "0 3 * * *"
+      - "--to"
+      - local
+      - "--to"
+      - "s3"
+    cap_add: # restored files belong to the app again
+      - DAC_OVERRIDE
+      - CHOWN
     image: ${IMAGE_PREFIX}files-backup:${IMAGE_TAG}
     volumes:
-      - "${BACKUP_DIR:?}:/backups"
+      - "${BACKUP_DIR:-/srv/backups/peyam/default}:/backups"
     environment:
-      <<: *backup-env
       OTEL_SERVICE_NAME: files-backup
       BACKUP_SOURCE: files
       BACKUP_SOURCE_PATH: ${S3_BUCKET:?}
@@ -362,8 +795,33 @@ services:
       RCLONE_CONFIG_FILES_ENDPOINT: http://seaweedfs:8333
       RCLONE_CONFIG_FILES_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?}
       RCLONE_CONFIG_FILES_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?}
+      BACKUP_ENCRYPTION_PASSWORD: ${BACKUP_ENCRYPTION_PASSWORD:?}
+      # Each is true or false, and a server must say which (DEP-BAK-11, OBS-CHOICE-02).
+      REMOTE_BACKUP_OFF: ${REMOTE_BACKUP_OFF:?}
+      MONITORING_OFF: ${MONITORING_OFF:?}
+      BACKUP_S3_PATH: ${BACKUP_S3_PATH:-}
+      RCLONE_CONFIG_S3_TYPE: s3
+      RCLONE_CONFIG_S3_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
+      RCLONE_CONFIG_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      RCLONE_CONFIG_S3_REGION: ${BACKUP_S3_REGION:-}
+      RCLONE_CONFIG_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:-}
+      RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
+      DISK_WARN_PERCENT: ${DISK_WARN_PERCENT:-80}
+      DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
     depends_on:
-      storage-init: { condition: service_completed_successfully }
+      storage-init:
+        condition: service_completed_successfully
+
+networks:
+  default:
+  # So that the media server, the relay and Egress reach only what they need. Coolify adds one more network that all services share.
+  calls:
+  relay:
+  recording:
 
 volumes:
   caddy-data:

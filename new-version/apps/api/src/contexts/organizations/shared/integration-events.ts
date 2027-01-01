@@ -14,3 +14,39 @@ export class OrganizationSuspended {
     readonly suspendedAt: string,
   ) {}
 }
+
+/** Somebody was removed from an organization, or left it. What only counts for members ends: groups, a call, open connections. */
+export class MemberLeft {
+  constructor(
+    readonly organizationId: string,
+    readonly userId: string,
+    readonly leftAt: string,
+  ) {}
+}
+
+/** Somebody has another role in an organization. What they may do changes at once, also in open connections. */
+export class MemberRoleChanged {
+  constructor(
+    readonly organizationId: string,
+    readonly userId: string,
+    readonly changedAt: string,
+  ) {}
+}
+
+/** An owner changed the settings of the organization. Whoever shows them reads them again. */
+export class OrganizationSettingsChanged {
+  constructor(
+    readonly organizationId: string,
+    readonly changedAt: string,
+  ) {}
+}
+
+/** An owner switched the recording of calls on or off. Every member has to be told. */
+export class RecordingSwitched {
+  constructor(
+    readonly organizationId: string,
+    readonly recordingEnabled: boolean,
+    /** Says which change it was. Whoever is told later looks whether it is still the newest one. */
+    readonly changedAt: string,
+  ) {}
+}

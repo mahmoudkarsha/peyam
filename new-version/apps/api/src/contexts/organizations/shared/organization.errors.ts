@@ -17,3 +17,13 @@ export class OrganizationSlugTakenError extends DomainError {
     );
   }
 }
+
+/** One email address belongs to one customer only. */
+export class AccountInOtherCustomerError extends DomainError {
+  constructor() {
+    super(
+      ErrorCode.ACCOUNT_IN_OTHER_CUSTOMER,
+      "This person is in an organization of another customer.",
+    );
+  }
+}

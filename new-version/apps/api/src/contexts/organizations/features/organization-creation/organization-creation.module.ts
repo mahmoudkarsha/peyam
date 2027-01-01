@@ -1,4 +1,6 @@
 import { Module } from "@nestjs/common";
+import { CustomersModule } from "../customers/index.js";
+import { MemberProfilesModule } from "../member-profiles/index.js";
 import { OrganizationStandingModule } from "../organization-standing/index.js";
 import { DbCustomerPlaces } from "./adapters/driven/persistence/db-customer-places.js";
 import { DbOrganizationRepository } from "./adapters/driven/persistence/db-organization.repository.js";
@@ -9,7 +11,7 @@ import { OrganizationRepository } from "./application/ports/organization.reposit
 
 /** Binds every port to its adapter (DES-HEX-02c). */
 @Module({
-  imports: [OrganizationStandingModule],
+  imports: [CustomersModule, MemberProfilesModule, OrganizationStandingModule],
   controllers: [OrganizationCreationController],
   providers: [
     OrganizationCreation,

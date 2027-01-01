@@ -11,7 +11,7 @@ import { RefusedCallerError, refusePerson } from "./refusal.js";
 /** Who asks. */
 export type PathCaller = Pick<
   LoginPathRequest,
-  "userId" | "hasTemporaryPassword"
+  "userId" | "sessionId" | "hasTemporaryPassword"
 >;
 
 /** What our guard is for our own endpoints, for those that Better Auth answers: it knows no switches and no deleted organizations. */
@@ -31,7 +31,7 @@ export class PathGuard {
     if (check === "nobody") return {};
     const login = await this.findLogin(request.headers);
     if (login === null) return {};
-    const { user } = login;
+    const { user, session } = login;
     const hasTemporaryPassword = user.mustChangePassword ?? false;
     if (request.path === "/organization/set-active")
       await this.refuseDeleted(request);
@@ -43,7 +43,7 @@ export class PathGuard {
       },
       undefined,
     );
-    return { userId: user.id, hasTemporaryPassword };
+    return { userId: user.id, sessionId: session.id, hasTemporaryPassword };
   }
 
   /** Without those that were deleted: the library knows only whose rows are there. */

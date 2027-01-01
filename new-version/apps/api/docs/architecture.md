@@ -96,6 +96,7 @@ erDiagram
     uuid id PK
     uuid organization_id FK
     uuid inviter_id FK
+    text token_hash UK
   }
   accounts {
     uuid id PK
@@ -148,17 +149,19 @@ erDiagram
 - `organizations.deletions` holds which organizations were removed, and whether their data is gone: only IDs, times and the last error. It stays, as does the audit log.
 - `authentication.vouched_accounts` (accounts whose address only somebody else says is right), `authentication.account_invitations` and `authentication.erasures` (which accounts were deleted on request: only the ID and the date) belong to no organization.
 - A trigger on `members` refuses the change that would leave an organization without an owner, unless it is deleted.
-- `invitations` is a table of the login library. No feature writes it yet.
+- `invitations` is a table of the login library, but only [organization-invitations](../src/contexts/authentication/features/organization-invitations/README.md) writes it. The library's own addresses for it stay closed.
+- `organizations.member_profiles` (one row for each membership: the handle, the text, the right to make groups) and `organizations.organization_settings` (at most one row for an organization) refer to nothing: they are removed with the membership, and with the organization.
+- A person is in the organizations of one customer only. That stands in no constraint, because `members` doesn't know the customer: every feature that makes a membership takes a lock on the person first ([customers](../src/contexts/organizations/features/customers/README.md)).
 - `platform_settings` (one row, with the switches; sign-up is off at first), `platform_limits` and `mail_settings` (at most one row) hold what super admins changed. Every process reads the last two every two seconds.
 
 ### Who deletes what
 
 A deleted organization is switched off at once (`organizations.deleted_at`), and removed with its data 30 days later ([data-deletion](../src/contexts/organizations/features/data-deletion/README.md)). `organizations` can't ask the areas after it, so each area adds itself to `DataOwners` when the app starts. Every minute, a job asks all owners to remove some of what is left, until nobody finds anything.
 
-| Owner           | After a deletion                         |
-| --------------- | ---------------------------------------- |
-| `organizations` | The standing                             |
-| `chat`          | When its people were seen last, in Redis |
+| Owner           | After a deletion                                        |
+| --------------- | ------------------------------------------------------- |
+| `organizations` | The profiles of the members, the settings, the standing |
+| `chat`          | When its people were seen last, in Redis                |
 
 A new table with `organization_id` needs an owner, or a reason to stay: `everything.int.test.ts` fails without one.
 

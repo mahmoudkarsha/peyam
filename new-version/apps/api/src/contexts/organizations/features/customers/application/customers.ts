@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import type { Page } from "@/shared/http/page.js";
 import { OrganizationSlugTakenError } from "../../../shared/organization.errors.js";
+import { MemberProfiles } from "../../member-profiles/index.js";
 import {
   type CustomerOrder,
   type CustomerRecord,
@@ -19,6 +20,7 @@ import {
 export class Customers {
   constructor(
     private readonly customers: CustomerRepository,
+    private readonly profiles: MemberProfiles,
     private readonly uow: UnitOfWork,
   ) {}
 
@@ -67,6 +69,7 @@ export class Customers {
         throw new OrganizationSlugTakenError();
       const ownerId = await makeOwner(organizationId);
       await this.customers.giveOwner(id, organizationId, ownerId);
+      await this.profiles.giveLater(organizationId, ownerId);
       return { id, organizationId, ownerId };
     });
   }

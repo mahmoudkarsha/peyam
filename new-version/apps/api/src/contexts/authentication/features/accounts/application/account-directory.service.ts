@@ -19,6 +19,10 @@ export interface NewPerson {
   readonly organizationId: string;
 }
 
+/** Without a password for somebody who gets a link, and without an organization for somebody whose address is proven. */
+type Person = Omit<NewPerson, "passwordHash" | "organizationId"> &
+  Partial<Pick<NewPerson, "passwordHash" | "organizationId">>;
+
 /** Makes the accounts of people whom somebody else adds to an organization, for other areas. */
 @Injectable()
 export class AccountDirectory {
@@ -41,7 +45,19 @@ export class AccountDirectory {
    * @throws AccountExistsError when the address has an account: nobody joins an organization without their own yes.
    */
   async makeAdded(person: NewPerson): Promise<string> {
-    return this.make(person, true);
+    return this.make(person, { mustChangePassword: true });
+  }
+
+  /**
+   * Makes an account for somebody who came with the link of an invitation, and chose the password themselves. The link was only in their
+   * mailbox, so the address is proven. Inside the caller's transaction.
+   *
+   * @throws AccountExistsError when the address has an account: they log in and accept.
+   */
+  async makeInvited(
+    person: Omit<NewPerson, "organizationId">,
+  ): Promise<string> {
+    return this.make(person, { mustChangePassword: false });
   }
 
   /**
@@ -53,7 +69,7 @@ export class AccountDirectory {
   async makeWithoutPassword(
     person: Omit<NewPerson, "passwordHash">,
   ): Promise<string> {
-    return this.make(person, false);
+    return this.make(person, { mustChangePassword: false });
   }
 
   /** After the transaction, for whoever wants to hear of every new account. */
@@ -63,21 +79,15 @@ export class AccountDirectory {
 
   /** An account that nobody confirmed is replaced: a stranger may have chosen its password. */
   private async make(
-    {
-      name,
-      email,
-      locale,
-      passwordHash,
-      organizationId,
-    }: Omit<NewPerson, "passwordHash"> & { readonly passwordHash?: string },
-    mustChangePassword: boolean,
+    { name, email, locale, passwordHash, organizationId }: Person,
+    { mustChangePassword }: { readonly mustChangePassword: boolean },
   ): Promise<string> {
     return this.uow.run(async () => {
       const found = await this.accounts.findByEmail(email);
       if (found?.isUsable === true) throw new AccountExistsError();
       if (found !== undefined) await this.accounts.removeUnconfirmed(found.id);
       const id = randomUUIDv7();
-      const isMade = await this.accounts.addVouched({
+      const isMade = await this.accounts.add({
         id,
         name,
         email,

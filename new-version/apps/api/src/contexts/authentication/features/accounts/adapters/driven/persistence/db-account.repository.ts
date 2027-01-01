@@ -3,8 +3,8 @@ import { Injectable } from "@nestjs/common";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import {
   AccountRepository,
+  type GivenAccount,
   type KnownAccount,
-  type VouchedAccount,
 } from "../../../application/ports/account.repository.js";
 
 /** Reads and changes the tables of the login library. */
@@ -24,7 +24,7 @@ export class DbAccountRepository extends AccountRepository {
       : { id: row.id, isUsable: row.email_verified };
   }
 
-  async addVouched(account: VouchedAccount): Promise<boolean> {
+  async add(account: GivenAccount): Promise<boolean> {
     const { id, name, email, locale, passwordHash, vouchedById } = account;
     const made = await this.uow.query(
       `insert into users (id, name, email, email_verified, locale, role, banned, two_factor_enabled, must_change_password)
@@ -39,10 +39,11 @@ export class DbAccountRepository extends AccountRepository {
        values ($1, $2, $3, 'credential', $4, now())`,
         [randomUUIDv7(), id, id, passwordHash],
       );
-    await this.uow.query(
-      "insert into authentication.vouched_accounts (id, user_id, vouched_by_id) values ($1, $2, $3)",
-      [randomUUIDv7(), id, vouchedById],
-    );
+    if (vouchedById !== undefined)
+      await this.uow.query(
+        "insert into authentication.vouched_accounts (id, user_id, vouched_by_id) values ($1, $2, $3)",
+        [randomUUIDv7(), id, vouchedById],
+      );
     return true;
   }
 

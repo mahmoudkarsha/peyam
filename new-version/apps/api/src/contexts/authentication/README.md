@@ -17,5 +17,8 @@ Level 2: it asks only `organizations`. Everybody else hears from it by an event 
 
 - [registration](features/registration/README.md): who may create an account, and account invitations.
 - [profile](features/profile/README.md): the own account, its sessions, and proving an address.
+- [organization-invitations](features/organization-invitations/README.md): inviting people into an organization, and joining it.
+- [added-members](features/added-members/README.md): adding people who get no email, with a temporary password.
+- [member-sessions](features/member-sessions/README.md): signing members out, and one device for each person.
 - [accounts](features/accounts/README.md): accounts that somebody else makes.
 - [platform-accounts](features/platform-accounts/README.md): the accounts of everybody, for the operations console.

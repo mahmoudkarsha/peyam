@@ -58,6 +58,42 @@ describe("the settings of the app", () => {
     expect(env.MAIL_CATCHER).toBeUndefined();
   });
 
+  it("has no media server unless it is set, also when Compose passes empty ones", () => {
+    const empty = { LIVEKIT_PUBLIC_URL: "", RECORDING_ENABLED: "" };
+
+    for (const settings of [RIGHT, { ...RIGHT, ...empty }]) {
+      const env = validateEnv(settings);
+      expect(env.LIVEKIT_PUBLIC_URL).toBeUndefined();
+      expect(env).toMatchObject({
+        RECORDING_ENABLED: false,
+        MAX_UPLOAD_MIB: 100,
+      });
+    }
+  });
+
+  it("takes a media server with its recorder, and another upload limit", () => {
+    const settings = {
+      LIVEKIT_PUBLIC_URL: "https://media.example.com",
+      RECORDING_ENABLED: "true",
+      MAX_UPLOAD_MIB: "250",
+    };
+
+    expect(validateEnv({ ...RIGHT, ...settings })).toMatchObject({
+      LIVEKIT_PUBLIC_URL: "https://media.example.com",
+      RECORDING_ENABLED: true,
+      MAX_UPLOAD_MIB: 250,
+    });
+  });
+
+  it.each([
+    { LIVEKIT_PUBLIC_URL: "wss://media.example.com" },
+    { MAX_UPLOAD_MIB: "0" },
+  ])("are refused with %j", (wrong) => {
+    expect(() => validateEnv({ ...RIGHT, ...wrong })).toThrow(
+      `Missing or wrong environment variables: ${Object.keys(wrong).join()}`,
+    );
+  });
+
   it("has the keys of the encryption ready", () => {
     expect(validateEnv(RIGHT).ENCRYPTION_KEYS.currentVersion).toBe(1);
   });

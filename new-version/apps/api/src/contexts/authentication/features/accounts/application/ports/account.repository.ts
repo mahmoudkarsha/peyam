@@ -7,8 +7,8 @@ export interface KnownAccount {
   readonly isUsable: boolean;
 }
 
-/** An account for an address that only an admin says is theirs. */
-export interface VouchedAccount {
+/** An account that somebody gets from an organization. */
+export interface GivenAccount {
   readonly id: string;
   readonly name: string;
   /** In small letters. */
@@ -16,8 +16,8 @@ export interface VouchedAccount {
   readonly locale: Locale;
   /** Missing for somebody who gets a link to choose one. */
   readonly passwordHash?: string | undefined;
-  /** The organization whose admin makes it. */
-  readonly vouchedById: string;
+  /** The organization whose admin says that the address is theirs. Missing for somebody who came with a link from their mailbox. */
+  readonly vouchedById?: string | undefined;
   /** Whether the admin chose the password, so that they have to choose another one. */
   readonly mustChangePassword: boolean;
 }
@@ -26,7 +26,7 @@ export interface VouchedAccount {
 export abstract class AccountRepository {
   abstract findByEmail(email: string): Promise<KnownAccount | undefined>;
   /** False when the address got one at the same moment. */
-  abstract addVouched(account: VouchedAccount): Promise<boolean>;
+  abstract add(account: GivenAccount): Promise<boolean>;
   /** Removes an account that nobody confirmed. */
   abstract removeUnconfirmed(id: string): Promise<void>;
 }
