@@ -78,6 +78,7 @@ class CallBanner extends ConsumerWidget {
               child: Text(
                 [
                   l10n.callRunning,
+                  l10n.callPeopleCount(call.participants.length),
                   // Said before the way in.
                   if (call.recorded) l10n.callRecordedTitle,
                 ].join(' · '),

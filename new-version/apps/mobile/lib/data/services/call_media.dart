@@ -385,24 +385,24 @@ class _WebRtcPeer implements DirectPeer {
   }
 }
 
+/// What it means that the media server disconnected; null when this phone left
+/// by itself.
+RoomState? disconnectedAs(lk.DisconnectReason? reason) => switch (reason) {
+  lk.DisconnectReason.clientInitiated => null,
+  lk.DisconnectReason.participantRemoved => RoomState.removed,
+  lk.DisconnectReason.roomDeleted => RoomState.deleted,
+  lk.DisconnectReason.duplicateIdentity => RoomState.elsewhere,
+  _ => RoomState.lost,
+};
+
 class _LiveKitRoom implements MediaRoom {
   _LiveKitRoom() {
     _listener = _room.createListener()
       ..on<lk.RoomReconnectingEvent>((_) => _states.add(RoomState.reconnecting))
       ..on<lk.RoomReconnectedEvent>((_) => _states.add(RoomState.reconnected))
       ..on<lk.RoomDisconnectedEvent>((event) {
-        switch (event.reason) {
-          case lk.DisconnectReason.clientInitiated:
-            break;
-          case lk.DisconnectReason.participantRemoved:
-            _states.add(RoomState.removed);
-          case lk.DisconnectReason.roomDeleted:
-            _states.add(RoomState.deleted);
-          case lk.DisconnectReason.duplicateIdentity:
-            _states.add(RoomState.elsewhere);
-          default:
-            _states.add(RoomState.lost);
-        }
+        final state = disconnectedAs(event.reason);
+        if (state != null) _states.add(state);
       });
     _room.addListener(_changed);
   }

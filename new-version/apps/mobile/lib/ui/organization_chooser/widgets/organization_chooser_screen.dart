@@ -9,6 +9,7 @@ import 'package:mobile/ui/core/ui/app_screen.dart';
 import 'package:mobile/ui/core/ui/error_box.dart';
 import 'package:mobile/ui/core/ui/error_texts.dart';
 import 'package:mobile/ui/core/ui/message_view.dart';
+import 'package:mobile/ui/core/ui/session_texts.dart';
 import 'package:mobile/ui/organization_chooser/view_models/organization_chooser_view_model.dart';
 
 /// Only people in two or more organizations ever see the list; somebody in none
@@ -49,6 +50,9 @@ class _OrganizationChooserScreenState
     final me = ref.watch(organizationChooserViewModelProvider);
     final actions = ref.read(organizationChooserViewModelProvider.notifier);
     final organizations = me?.organizations ?? const <Organization>[];
+    final ended = ref.watch(membershipEndedProvider)
+        ? signedOutText(l10n, 'MEMBERSHIP_ENDED')
+        : null;
     return AppScreen(
       title: l10n.noOrganizationTitle,
       body: organizations.isEmpty
@@ -56,7 +60,9 @@ class _OrganizationChooserScreenState
               child: SingleChildScrollView(
                 child: MessageView(
                   icon: Icons.apartment,
-                  text: l10n.noOrganization,
+                  text: ended == null
+                      ? l10n.noOrganization
+                      : '$ended ${l10n.noOrganization}',
                   action: Column(
                     children: [
                       FilledButton(
@@ -75,6 +81,7 @@ class _OrganizationChooserScreenState
           : ListView(
               padding: const EdgeInsets.all(Space.m),
               children: [
+                if (ended != null) ErrorBox(ended),
                 Padding(
                   padding: const EdgeInsets.only(bottom: Space.m),
                   child: Text(l10n.chooseOrganization),

@@ -4,6 +4,7 @@ import 'package:mobile/domain/models/chat.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/ui/conversations/view_models/new_group_view_model.dart';
 import 'package:mobile/ui/core/themes/app_sizes.dart';
+import 'package:mobile/ui/core/themes/app_theme.dart';
 import 'package:mobile/ui/core/ui/avatar.dart';
 import 'package:mobile/ui/core/ui/error_texts.dart';
 
@@ -76,6 +77,17 @@ class _PeoplePickerState extends ConsumerState<PeoplePicker> {
             ),
           ),
         ),
+        if (widget.state.chosen.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.m),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.peopleSelected(widget.state.chosen.length),
+                style: context.texts.bodySmall,
+              ),
+            ),
+          ),
         for (final person in people)
           CheckboxListTile(
             value: widget.state.chosen.contains(person.userId),

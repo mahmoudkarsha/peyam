@@ -379,6 +379,7 @@
   "callRecordedTitle": "Bu arama kaydediliyor",
   "callContinue": "Aramaya katıl",
   "callRunning": "Devam eden arama",
+  "callPeopleCount": "{count, plural, other{{count} katılımcı}}",
   "callJoin": "Katıl",
   "callOverEnded": "Arama sona erdi",
   "callOverRejected": "Arama reddedildi",
@@ -445,5 +446,16 @@
   "readOnlyNotice": "Plan sona erdi. Her şey okunabilir ama hiçbir şey değiştirilemez veya gönderilemez.",
   "readOnlyHint": "Mümkün değil: plan sona erdi, her şey salt okunur.",
   "planReminder": "Ödenen süre {date} tarihinde bitti. {until} tarihinden itibaren her şey salt okunur olur.",
-  "chatExport": "Sohbeti dışa aktar"
+  "chatExport": "Sohbeti dışa aktar",
+  "fileNoApp": "Bu telefonda bu dosyayı açabilecek bir uygulama yok.",
+  "fileNotOpened": "Dosya açılamadı.",
+  "messageNotSent": "Gönderilemedi",
+  "uploadPercent": "%{percent}",
+  "removeContactConfirm": "{name} kişilerden kaldırılsın mı?",
+  "peopleSelected": "{count} seçildi",
+  "signedOutPlain": "Oturumunuz kapatıldı.",
+  "signedOutElsewhere": "Başka bir cihazda oturum açtınız.",
+  "signedOutByAdmin": "Bir yönetici oturumunuzu kapattı.",
+  "signedOutBlocked": "Hesabınız engellendi.",
+  "signedOutMembership": "Artık bu kuruluşun üyesi değilsiniz."
 }

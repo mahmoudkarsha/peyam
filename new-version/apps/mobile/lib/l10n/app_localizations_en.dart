@@ -1300,6 +1300,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get callRunning => 'Call in progress';
 
   @override
+  String callPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count participants',
+      one: '1 participant',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get callJoin => 'Join';
 
   @override
@@ -1519,4 +1530,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatExport => 'Export chat';
+
+  @override
+  String get fileNoApp => 'No app on this phone can open this file.';
+
+  @override
+  String get fileNotOpened => 'The file couldn\'t be opened.';
+
+  @override
+  String get messageNotSent => 'Not sent';
+
+  @override
+  String uploadPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String removeContactConfirm(String name) {
+    return 'Remove $name from contacts?';
+  }
+
+  @override
+  String peopleSelected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get signedOutPlain => 'You were signed out.';
+
+  @override
+  String get signedOutElsewhere => 'You signed in on another device.';
+
+  @override
+  String get signedOutByAdmin => 'An administrator signed you out.';
+
+  @override
+  String get signedOutBlocked => 'Your account was blocked.';
+
+  @override
+  String get signedOutMembership =>
+      'You are no longer a member of this organization.';
 }

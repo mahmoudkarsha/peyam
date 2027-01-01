@@ -4,6 +4,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mobile/shared/files/file_opening.dart';
+import 'package:open_filex/open_filex.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:mobile/shared/files/attachment_source.dart';
@@ -49,6 +51,20 @@ class DeviceFiles {
       }
       rethrow;
     }
+  }
+
+  /// Shows the file in an app of the phone that reads its kind.
+  Future<FileOpening> open(String path, String contentType) async {
+    final result = await OpenFilex.open(
+      path,
+      // Without a kind the end of the name says it.
+      type: contentType == 'application/octet-stream' ? null : contentType,
+    );
+    return switch (result.type) {
+      ResultType.done => FileOpening.opened,
+      ResultType.noAppToOpen => FileOpening.noApp,
+      _ => FileOpening.failed,
+    };
   }
 
   /// Opens the share sheet.

@@ -13,6 +13,16 @@ String callOverText(AppLocalizations l10n, CallEndReason reason) =>
       CallEndReason.removed => l10n.callOverRemoved,
     };
 
+/// What a call that isn't talking yet is doing; null once it is, when the time
+/// counts instead.
+String? callStatusText(AppLocalizations l10n, CallPhase phase) =>
+    switch (phase) {
+      CallPhase.ringingOut => l10n.callRinging,
+      CallPhase.reconnecting => l10n.callReconnecting,
+      CallPhase.active => null,
+      _ => l10n.connecting,
+    };
+
 /// What kind of call rings here.
 String incomingText(AppLocalizations l10n, CallSession call) {
   if (call.isGroup) {

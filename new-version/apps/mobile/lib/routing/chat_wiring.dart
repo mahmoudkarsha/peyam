@@ -17,10 +17,12 @@ class ChatWiring {
   ChatWiring(this._ref) {
     _subscriptions
       ..add(
-        _ref.read(liveConnectionProvider).ended.listen((_) {
+        _ref.read(liveConnectionProvider).ended.listen((reason) {
+          final repository = _ref.read(sessionRepositoryProvider)
+            ..endedBecause(reason);
           // The API says why when it is asked: signed out, removed or
           // suspended.
-          unawaited(_ref.read(sessionRepositoryProvider).restore());
+          unawaited(repository.restore());
         }),
       )
       ..add(

@@ -62,6 +62,12 @@ class ConversationRepositoryFake implements ConversationRepository {
     return people;
   }
 
+  /// What [profile] answers.
+  final profiles = <String, MemberProfile>{};
+
+  @override
+  Future<MemberProfile?> profile(String userId) async => profiles[userId];
+
   @override
   Future<void> addMembers(String conversationId, List<String> userIds) =>
       _call('add ${userIds.join(',')}');
