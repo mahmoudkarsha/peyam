@@ -60,6 +60,9 @@ Leave out what this server has switched off ([infra/README.md](../infra/README.m
 - [ ] **A recording can be played** by the owner of the organization, and the whole server stayed quick while it was recorded.
 - [ ] **No trace of a recording on our side.** After that recording, nothing in the operations console, in Grafana and in the logs of `caddy`, `api`, `livekit`
       and `egress` names the call or the file ([ADR 0006](adr/0006-recordings-belong-to-the-organization.md)).
+- [ ] **The media server has no known faults.** Five faults in LiveKit's image are let through until 2027-01-31 (`.trivyignore.yaml`), because its newest
+      version has them too. With two of them, a stranger could overload it and end the calls that are running. Look for a newer LiveKit, take it, and
+      delete the five entries. If there is none, decide here whether calls go live with them.
 - [ ] **A redeploy was tried during a call**, so that you know what people notice, and when you do it from now on.
 
 ## The addresses work
