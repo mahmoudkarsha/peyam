@@ -34,9 +34,15 @@ export interface Draft {
 /** A device that is connected, and hears what happens. */
 export interface Device {
   /** The next thing of this kind that fits, also one that arrived already. */
-  hears: <T extends A.Heard["type"]>(type: T, fits?: (heard: A.HeardOf<T>) => boolean) => Promise<A.HeardOf<T>>;
+  hears: <T extends A.Heard["type"]>(
+    type: T,
+    fits?: (heard: A.HeardOf<T>) => boolean,
+  ) => Promise<A.HeardOf<T>>;
   /** Fails when something of this kind that fits arrives within the time, or arrived and wasn't taken. */
-  hearsNothing: <T extends A.Heard["type"]>(type: T, fits?: (heard: A.HeardOf<T>) => boolean) => Promise<void>;
+  hearsNothing: <T extends A.Heard["type"]>(
+    type: T,
+    fits?: (heard: A.HeardOf<T>) => boolean,
+  ) => Promise<void>;
   /** Forgets everything that arrived until now. */
   forget: () => void;
   /** Waits until the version closes the connection. */
@@ -50,19 +56,28 @@ export interface Device {
   markRead: (conversation: string, number: number) => Promise<void>;
   typing: (conversation: string, typing: boolean) => Promise<void>;
   nudge: (conversation: string) => Promise<void>;
-  whoIsOnline: (people: string[]) => Promise<{ person: string; online: boolean; lastSeen: A.Time | null }[]>;
+  whoIsOnline: (
+    people: string[],
+  ) => Promise<{ person: string; online: boolean; lastSeen: A.Time | null }[]>;
 
   /** Presses "call": the version says which way the call takes. */
   call: (conversation: string, video: boolean) => Promise<A.Joined>;
   /** Rings the other person of a direct conversation, from one device to the other. */
-  ring: (conversation: string, call: { video: boolean; offer: string }) => Promise<string>;
+  ring: (
+    conversation: string,
+    call: { video: boolean; offer: string },
+  ) => Promise<string>;
   answer: (call: string, answer: string) => Promise<void>;
   sendRoute: (call: string, route: string) => Promise<void>;
   reject: (call: string) => Promise<void>;
   hangUp: (call: string) => Promise<void>;
   join: (call: string) => Promise<A.Joined>;
   shareScreen: (call: string, sharing: boolean) => Promise<void>;
-  mute: (call: string, person: string, what: "microphone" | "camera" | "screen") => Promise<void>;
+  mute: (
+    call: string,
+    person: string,
+    what: "microphone" | "camera" | "screen",
+  ) => Promise<void>;
   removeFromCall: (call: string, person: string) => Promise<void>;
   endForAll: (call: string) => Promise<void>;
 }
@@ -107,28 +122,59 @@ export interface Person {
   signOutMember: (person: string) => Promise<number>;
   signOutEverybody: () => Promise<number>;
   settings: () => Promise<A.Settings>;
-  changeSettings: (change: Partial<Omit<A.Settings, "recordCallsChangedAt">>) => Promise<A.Settings>;
-  statistics: () => Promise<{ members: number; online: number; conversations: number; messagesToday: number }>;
+  changeSettings: (
+    change: Partial<Omit<A.Settings, "recordCallsChangedAt">>,
+  ) => Promise<A.Settings>;
+  statistics: () => Promise<{
+    members: number;
+    online: number;
+    conversations: number;
+    messagesToday: number;
+  }>;
   exportData: () => Promise<A.Export>;
 
   conversations: () => Promise<A.Conversation[]>;
   conversation: (id: string) => Promise<A.Conversation>;
   writeTo: (person: string) => Promise<A.Conversation>;
-  createGroup: (name: string, people: string[], kind?: "group" | "channel") => Promise<A.Conversation>;
-  changeConversation: (id: string, change: { name?: string; picture?: string | null }) => Promise<A.Conversation>;
+  createGroup: (
+    name: string,
+    people: string[],
+    kind?: "group" | "channel",
+  ) => Promise<A.Conversation>;
+  changeConversation: (
+    id: string,
+    change: { name?: string; picture?: string | null },
+  ) => Promise<A.Conversation>;
   deleteConversation: (id: string) => Promise<void>;
-  addPeople: (conversation: string, people: string[]) => Promise<A.Conversation>;
-  removeFromConversation: (conversation: string, person: string) => Promise<void>;
-  setConversationRole: (conversation: string, person: string, role: "admin" | "member") => Promise<A.Conversation>;
+  addPeople: (
+    conversation: string,
+    people: string[],
+  ) => Promise<A.Conversation>;
+  removeFromConversation: (
+    conversation: string,
+    person: string,
+  ) => Promise<void>;
+  setConversationRole: (
+    conversation: string,
+    person: string,
+    role: "admin" | "member",
+  ) => Promise<A.Conversation>;
   messages: (
     conversation: string,
     page?: { before?: number; changedSince?: A.Time; limit?: number },
   ) => Promise<A.Message[]>;
 
-  upload: (name: string, content: Buffer, as?: "message" | "picture" | "group-picture") => Promise<A.FileInfo>;
+  upload: (
+    name: string,
+    content: Buffer,
+    as?: "message" | "picture" | "group-picture",
+  ) => Promise<A.FileInfo>;
   download: (file: string, range?: [number, number]) => Promise<A.Download>;
 
-  pushSettings: () => Promise<{ browser: { enabled: boolean; key: string | null }; phone: { enabled: boolean } }>;
+  pushSettings: () => Promise<{
+    browser: { enabled: boolean; key: string | null };
+    phone: { enabled: boolean };
+  }>;
   /** Lets this browser receive push messages at the receiver. */
   subscribeBrowser: (receiver: PushReceiver) => Promise<void>;
   unsubscribeBrowser: (receiver: PushReceiver) => Promise<void>;
@@ -140,7 +186,11 @@ export interface Person {
   runningCalls: () => Promise<A.RunningCall[]>;
   /** Joins a call without a live connection, as a phone that a push message woke. */
   joinCall: (call: string) => Promise<A.Joined>;
-  muteInCall: (call: string, person: string, what: "microphone" | "camera" | "screen") => Promise<void>;
+  muteInCall: (
+    call: string,
+    person: string,
+    what: "microphone" | "camera" | "screen",
+  ) => Promise<void>;
   removeFromCall: (call: string, person: string) => Promise<void>;
   endCallForAll: (call: string) => Promise<void>;
 
@@ -150,7 +200,10 @@ export interface Person {
     before?: A.Time;
     limit?: number;
   }) => Promise<{ items: A.Recording[]; more: A.Time | null }>;
-  play: (call: string, how?: { range?: [number, number]; save?: boolean }) => Promise<A.Download>;
+  play: (
+    call: string,
+    how?: { range?: [number, number]; save?: boolean },
+  ) => Promise<A.Download>;
   deleteRecording: (call: string) => Promise<void>;
   recordingLog: (call?: string) => Promise<A.RecordingAccess[]>;
 }
@@ -171,7 +224,12 @@ export interface Operator {
     change: { name?: string; suspended?: boolean; maxUploadMB?: number },
   ) => Promise<A.Customer>;
   deleteCustomer: (organization: string) => Promise<void>;
-  statistics: () => Promise<{ organizations: number; people: number; online: number; messagesToday: number }>;
+  statistics: () => Promise<{
+    organizations: number;
+    people: number;
+    online: number;
+    messagesToday: number;
+  }>;
   accounts: (email: string) => Promise<A.Account[]>;
   block: (person: string) => Promise<void>;
   unblock: (person: string) => Promise<void>;
@@ -197,10 +255,17 @@ export interface MediaServer {
       | { stoppedScreen: string }
       | { startedMicrophone: string }
       | { closed: true },
-    how?: { badSignature?: boolean; twice?: boolean; otherOrganization?: string },
+    how?: {
+      badSignature?: boolean;
+      twice?: boolean;
+      otherOrganization?: string;
+    },
   ) => Promise<"taken" | "already-known">;
   /** The recorder puts a video where it was told to, and reports that it is done. */
-  recorded: (call: A.Media, video: { content: Buffer; seconds: number }) => Promise<void>;
+  recorded: (
+    call: A.Media,
+    video: { content: Buffer; seconds: number },
+  ) => Promise<void>;
 }
 
 /** Everything that a test starts from. */
@@ -211,13 +276,18 @@ export interface World {
   /** Somebody who isn't signed in. */
   stranger: () => Stranger;
   /** A new organization with its owner, who chose a password and signed in. */
-  organization: (name?: string) => Promise<{ id: string; name: string; slug: string; owner: Person }>;
+  organization: (
+    name?: string,
+  ) => Promise<{ id: string; name: string; slug: string; owner: Person }>;
   /** A new member: invited, registered and signed in. */
   member: (owner: Person, role?: "admin" | "member") => Promise<Person>;
   /** The same person on a second device. A phone proves who it is in another way than a browser. */
   signIn: (person: Person, device?: "browser" | "phone") => Promise<Person>;
   /** The newest email with a link of this kind, after the moment `since`. */
-  email: (to: string, about: { link?: "invitation" | "password"; word?: string; since?: number }) => Promise<A.Email>;
+  email: (
+    to: string,
+    about: { link?: "invitation" | "password"; word?: string; since?: number },
+  ) => Promise<A.Email>;
   mediaServer: MediaServer;
   pushReceiver: () => Promise<PushReceiver>;
   /** Days pass for one recording, and the job that deletes old recordings runs. */

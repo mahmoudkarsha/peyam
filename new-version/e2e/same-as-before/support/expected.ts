@@ -3,9 +3,13 @@ import { expect } from "@playwright/test";
 import type { Message, Person, Settings } from "./world.ts";
 
 /** Any time, written as ISO 8601. */
-export const anyTime = expect.stringMatching(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/) as unknown as string;
+export const anyTime = expect.stringMatching(
+  /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/,
+) as unknown as string;
 /** Any identifier. */
-export const anyId = expect.stringMatching(/^[\w-]{8,64}$/) as unknown as string;
+export const anyId = expect.stringMatching(
+  /^[\w-]{8,64}$/,
+) as unknown as string;
 
 /** The settings of a new organization. */
 export const NEW_SETTINGS: Settings = {
@@ -22,7 +26,12 @@ export const NEW_SETTINGS: Settings = {
 };
 
 /** A text message as it is right after it was sent. */
-export function textMessage(from: Person, conversation: string, number: number, text: string): Message {
+export function textMessage(
+  from: Person,
+  conversation: string,
+  number: number,
+  text: string,
+): Message {
   return {
     id: anyId,
     key: anyId,

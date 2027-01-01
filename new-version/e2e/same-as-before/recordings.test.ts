@@ -18,7 +18,11 @@ async function recording(world: World) {
 }
 
 /** A call of the group that the recorder delivered. */
-async function recorded(world: World, group: string, host: Person): Promise<string> {
+async function recorded(
+  world: World,
+  group: string,
+  host: Person,
+): Promise<string> {
   const device = await host.connect();
   const { call, media } = await device.call(group, true);
   if (media === null) throw new Error("the call has no media server");
@@ -27,16 +31,23 @@ async function recorded(world: World, group: string, host: Person): Promise<stri
   await device.hears("recording");
   await device.endForAll(call);
   await world.mediaServer.recorded(media, { content: VIDEO, seconds: 5 });
-  await expect.poll(async () => statusOf(host, call), { timeout: 90_000 }).toBe("ready");
+  await expect
+    .poll(async () => statusOf(host, call), { timeout: 90_000 })
+    .toBe("ready");
   return call;
 }
 
-async function statusOf(owner: Person, call: string): Promise<string | undefined> {
+async function statusOf(
+  owner: Person,
+  call: string,
+): Promise<string | undefined> {
   const { items } = await owner.recordings();
   return items.find((r) => r.call === call)?.status;
 }
 
-test("turning recording on tells everybody, also by email", async ({ world }) => {
+test("turning recording on tells everybody, also by email", async ({
+  world,
+}) => {
   const { name, owner } = await world.organization("Callers");
   const member = await world.member(owner);
   const device = await member.connect();
@@ -45,16 +56,30 @@ test("turning recording on tells everybody, also by email", async ({ world }) =>
   const settings = await owner.changeSettings({ recordCalls: true });
 
   const changedAt = settings.recordCallsChangedAt ?? "";
-  expect(settings).toMatchObject({ recordCalls: true, recordCallsChangedAt: anyTime });
-  expect(await device.hears("recording-notice")).toEqual({ type: "recording-notice", recording: true, changedAt });
-  expect((await world.email(member.email, { word: name, since })).subject).toContain(name);
+  expect(settings).toMatchObject({
+    recordCalls: true,
+    recordCallsChangedAt: anyTime,
+  });
+  expect(await device.hears("recording-notice")).toEqual({
+    type: "recording-notice",
+    recording: true,
+    changedAt,
+  });
+  expect(
+    (await world.email(member.email, { word: name, since })).subject,
+  ).toContain(name);
 });
 
 test("a member sees the notice until they confirmed it", async ({ world }) => {
   const { owner, member } = await recording(world);
   const changedAt = (await owner.settings()).recordCallsChangedAt ?? "";
-  expect((await member.me()).current?.recordingNotice).toEqual({ recording: true, changedAt });
-  await expect(member.readRecordingNotice("not a time")).rejects.toMatchObject({ why: "invalid" });
+  expect((await member.me()).current?.recordingNotice).toEqual({
+    recording: true,
+    changedAt,
+  });
+  await expect(member.readRecordingNotice("not a time")).rejects.toMatchObject({
+    why: "invalid",
+  });
 
   expect(await member.readRecordingNotice(changedAt)).toBeNull();
 
@@ -62,34 +87,48 @@ test("a member sees the notice until they confirmed it", async ({ world }) => {
   expect((await owner.me()).current?.recordingNotice).not.toBeNull();
 });
 
-test("somebody who joins while calls are recorded sees the notice too", async ({ world }) => {
+test("somebody who joins while calls are recorded sees the notice too", async ({
+  world,
+}) => {
   const { owner } = await recording(world);
 
   const late = await world.member(owner);
 
-  expect((await late.me()).current?.recordingNotice).toMatchObject({ recording: true });
+  expect((await late.me()).current?.recordingNotice).toMatchObject({
+    recording: true,
+  });
 });
 
-test("somebody who joins after recording was turned off has nothing to read", async ({ world }) => {
+test("somebody who joins after recording was turned off has nothing to read", async ({
+  world,
+}) => {
   const { owner, member } = await recording(world);
   await owner.changeSettings({ recordCalls: false });
 
   const late = await world.member(owner);
 
   expect((await late.me()).current?.recordingNotice).toBeNull();
-  expect((await member.me()).current?.recordingNotice).toMatchObject({ recording: false });
+  expect((await member.me()).current?.recordingNotice).toMatchObject({
+    recording: false,
+  });
 });
 
 test("only the owner decides about recording", async ({ world }) => {
   const { member, admin } = await recording(world);
 
   for (const person of [member, admin]) {
-    await expect(person.changeSettings({ recordCalls: false })).rejects.toMatchObject({ why: "not-allowed" });
-    await expect(person.changeSettings({ recordingDays: 7 })).rejects.toMatchObject({ why: "not-allowed" });
+    await expect(
+      person.changeSettings({ recordCalls: false }),
+    ).rejects.toMatchObject({ why: "not-allowed" });
+    await expect(
+      person.changeSettings({ recordingDays: 7 }),
+    ).rejects.toMatchObject({ why: "not-allowed" });
   }
 });
 
-test("in an organization that records, every call goes through the media server", async ({ world }) => {
+test("in an organization that records, every call goes through the media server", async ({
+  world,
+}) => {
   const { owner, member } = await recording(world);
   const conversation = (await owner.writeTo(member.id)).id;
   const caller = await owner.connect();
@@ -100,23 +139,35 @@ test("in an organization that records, every call goes through the media server"
   const started = await caller.call(conversation, false);
 
   expect(started).toMatchObject({ way: "server", recorded: true });
-  expect(await callee.hears("ringing")).toMatchObject({ way: "server", recorded: true });
+  expect(await callee.hears("ringing")).toMatchObject({
+    way: "server",
+    recorded: true,
+  });
 });
 
-test("a call of two that is recorded ends when either one leaves", async ({ world }) => {
+test("a call of two that is recorded ends when either one leaves", async ({
+  world,
+}) => {
   const { owner, member } = await recording(world);
   const conversation = (await owner.writeTo(member.id)).id;
   const callee = await member.connect();
-  const { call, media } = await (await owner.connect()).call(conversation, false);
+  const { call, media } = await (
+    await owner.connect()
+  ).call(conversation, false);
   if (media === null) throw new Error("the call has no media server");
   await world.mediaServer.says(media, { joined: owner.id });
 
   await world.mediaServer.says(media, { left: owner.id });
 
-  expect(await callee.hears("call-ended")).toMatchObject({ call, reason: "ended" });
+  expect(await callee.hears("call-ended")).toMatchObject({
+    call,
+    reason: "ended",
+  });
 });
 
-test("when recording fails, the call goes on and the owners hear of it", async ({ world }) => {
+test("when recording fails, the call goes on and the owners hear of it", async ({
+  world,
+}) => {
   const { owner, member, group } = await recording(world);
   const host = await owner.connect();
   const guest = await member.connect();
@@ -126,8 +177,16 @@ test("when recording fails, the call goes on and the owners hear of it", async (
 
   await world.mediaServer.says(media, { joined: owner.id });
 
-  expect(await guest.hears("recording")).toEqual({ type: "recording", call, active: false });
-  expect(await host.hears("recording-failed")).toEqual({ type: "recording-failed", call, conversation: group });
+  expect(await guest.hears("recording")).toEqual({
+    type: "recording",
+    call,
+    active: false,
+  });
+  expect(await host.hears("recording-failed")).toEqual({
+    type: "recording-failed",
+    call,
+    conversation: group,
+  });
   await guest.hearsNothing("recording-failed");
   await world.email(owner.email, { since });
   expect((await member.runningCalls()).map((c) => c.call)).toEqual([call]);
@@ -138,46 +197,92 @@ test("the owner finds a finished recording in the list", async ({ world }) => {
 
   const call = await recorded(world, group, owner);
 
-  const about = { call, conversation: group, conversationKind: "group", conversationName: "Huddle", way: "server" };
+  const about = {
+    call,
+    conversation: group,
+    conversationKind: "group",
+    conversationName: "Huddle",
+    way: "server",
+  };
   const times = { startedAt: anyTime, endedAt: anyTime, seconds: 5 };
   const file = { status: "ready", size: VIDEO.length, type: "video/mp4" };
   const who = { video: true, startedBy: owner.id, people: [owner.id] };
-  expect(await owner.recordings()).toEqual({ items: [{ ...about, ...times, ...file, ...who }], more: null });
+  expect(await owner.recordings()).toEqual({
+    items: [{ ...about, ...times, ...file, ...who }],
+    more: null,
+  });
   const log = (await member.messages(group)).find((m) => m.call?.call === call);
   expect(log).toMatchObject({ file: null, call: { recorded: true } });
 });
 
-test("the owner plays and downloads a recording, and both are written down", async ({ world }) => {
+test("the owner plays and downloads a recording, and both are written down", async ({
+  world,
+}) => {
   const { owner, group } = await recording(world);
   const call = await recorded(world, group, owner);
 
   const part = await owner.play(call, { range: [0, 99] });
   const whole = await owner.play(call, { save: true });
 
-  expect(part).toEqual({ status: "part", type: "video/mp4", bytes: VIDEO.subarray(0, 100), as: "shown" });
-  expect(whole).toEqual({ status: "whole", type: "video/mp4", bytes: VIDEO, as: "saved" });
-  const entry = { call, by: owner.id, byName: owner.name, as: "owner", at: anyTime };
-  expect(await owner.recordingLog(call)).toEqual([{ ...entry, did: "download" }, { ...entry, did: "play" }]);
+  expect(part).toEqual({
+    status: "part",
+    type: "video/mp4",
+    bytes: VIDEO.subarray(0, 100),
+    as: "shown",
+  });
+  expect(whole).toEqual({
+    status: "whole",
+    type: "video/mp4",
+    bytes: VIDEO,
+    as: "saved",
+  });
+  const entry = {
+    call,
+    by: owner.id,
+    byName: owner.name,
+    as: "owner",
+    at: anyTime,
+  };
+  expect(await owner.recordingLog(call)).toEqual([
+    { ...entry, did: "download" },
+    { ...entry, did: "play" },
+  ]);
 });
 
-test("nobody but an owner of the organization reaches a recording", async ({ world }) => {
+test("nobody but an owner of the organization reaches a recording", async ({
+  world,
+}) => {
   const { owner, member, admin, group } = await recording(world);
   const other = await world.organization("Other");
   const call = await recorded(world, group, owner);
 
   for (const person of [member, admin]) {
-    await expect(person.recordings()).rejects.toMatchObject({ why: "owner-only" });
-    await expect(person.play(call)).rejects.toMatchObject({ why: "owner-only" });
-    await expect(person.deleteRecording(call)).rejects.toMatchObject({ why: "owner-only" });
-    await expect(person.recordingLog()).rejects.toMatchObject({ why: "owner-only" });
+    await expect(person.recordings()).rejects.toMatchObject({
+      why: "owner-only",
+    });
+    await expect(person.play(call)).rejects.toMatchObject({
+      why: "owner-only",
+    });
+    await expect(person.deleteRecording(call)).rejects.toMatchObject({
+      why: "owner-only",
+    });
+    await expect(person.recordingLog()).rejects.toMatchObject({
+      why: "owner-only",
+    });
   }
   expect(await other.owner.recordings()).toEqual({ items: [], more: null });
   expect(await other.owner.recordingLog(call)).toEqual([]);
-  await expect(other.owner.play(call)).rejects.toMatchObject({ why: "not-found" });
-  await expect(other.owner.deleteRecording(call)).rejects.toMatchObject({ why: "not-found" });
+  await expect(other.owner.play(call)).rejects.toMatchObject({
+    why: "not-found",
+  });
+  await expect(other.owner.deleteRecording(call)).rejects.toMatchObject({
+    why: "not-found",
+  });
 });
 
-test("a deleted recording is gone, and that is written down", async ({ world }) => {
+test("a deleted recording is gone, and that is written down", async ({
+  world,
+}) => {
   const { owner, group } = await recording(world);
   const call = await recorded(world, group, owner);
 
@@ -185,11 +290,15 @@ test("a deleted recording is gone, and that is written down", async ({ world }) 
 
   expect(await owner.recordings()).toEqual({ items: [], more: null });
   await expect(owner.play(call)).rejects.toMatchObject({ why: "not-found" });
-  await expect(owner.deleteRecording(call)).rejects.toMatchObject({ why: "not-found" });
+  await expect(owner.deleteRecording(call)).rejects.toMatchObject({
+    why: "not-found",
+  });
   expect((await owner.recordingLog()).map((l) => l.did)).toEqual(["delete"]);
 });
 
-test("recordings are kept for ever, unless the owner sets a time", async ({ world }) => {
+test("recordings are kept for ever, unless the owner sets a time", async ({
+  world,
+}) => {
   const { owner, group } = await recording(world);
   const call = await recorded(world, group, owner);
 
@@ -200,10 +309,14 @@ test("recordings are kept for ever, unless the owner sets a time", async ({ worl
 
   await owner.changeSettings({ recordingDays: 30 });
   await world.daysPassFor(call, 0);
-  await expect.poll(async () => statusOf(owner, call), { timeout: 15_000 }).toBeUndefined();
+  await expect
+    .poll(async () => statusOf(owner, call), { timeout: 15_000 })
+    .toBeUndefined();
 });
 
-test("the list is filtered by conversation and person, and read in pages", async ({ world }) => {
+test("the list is filtered by conversation and person, and read in pages", async ({
+  world,
+}) => {
   const { owner, member, group } = await recording(world);
   const first = await recorded(world, group, owner);
   const second = await recorded(world, group, owner);

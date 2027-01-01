@@ -2,7 +2,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { request } from "node:http";
 import { refusal } from "./refusals.ts";
-import { ORIGIN } from "./settings.ts";
+import { ORIGIN } from "./settings.config.ts";
 
 /** An answer as it arrived. */
 export interface Raw {
@@ -44,14 +44,22 @@ export class Session {
       return headers;
     }
     headers["origin"] = ORIGIN;
-    const cookie = [...this.cookies].map(([name, value]) => `${name}=${value}`).join("; ");
+    const cookie = [...this.cookies]
+      .map(([name, value]) => `${name}=${value}`)
+      .join("; ");
     if (cookie !== "") headers["cookie"] = cookie;
     return headers;
   }
 
   raw(method: string, path: string, extra: Extra = {}): Promise<Raw> {
-    const body = extra.json === undefined ? extra.body : Buffer.from(JSON.stringify(extra.json));
-    const headers: Record<string, string> = { ...this.credentials(), ...extra.headers };
+    const body =
+      extra.json === undefined
+        ? extra.body
+        : Buffer.from(JSON.stringify(extra.json));
+    const headers: Record<string, string> = {
+      ...this.credentials(),
+      ...extra.headers,
+    };
     if (extra.json !== undefined) headers["content-type"] = "application/json";
     if (body !== undefined) headers["content-length"] = String(body.length);
     return new Promise((resolve, reject) => {
@@ -60,7 +68,11 @@ export class Session {
         answer.on("data", (part: Buffer) => parts.push(part));
         answer.on("end", () => {
           this.#keep(answer.headers);
-          resolve({ status: answer.statusCode ?? 0, headers: answer.headers, body: Buffer.concat(parts) });
+          resolve({
+            status: answer.statusCode ?? 0,
+            headers: answer.headers,
+            body: Buffer.concat(parts),
+          });
         });
       });
       sent.on("error", reject);
@@ -70,7 +82,11 @@ export class Session {
 
   /** The answer of a request that must work. */
   async call<T>(method: string, path: string, json?: unknown): Promise<T> {
-    const answer = await this.raw(method, path, json === undefined ? {} : { json });
+    const answer = await this.raw(
+      method,
+      path,
+      json === undefined ? {} : { json },
+    );
     const text = answer.body.toString("utf8");
     if (answer.status >= 300) throw refusal(answer.status, parse(text));
     return parse(text) as T;
@@ -81,8 +97,14 @@ export class Session {
     const head =
       `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${name}"\r\n` +
       `Content-Type: application/octet-stream\r\n\r\n`;
-    const body = Buffer.concat([Buffer.from(head), content, Buffer.from(`\r\n--${boundary}--\r\n`)]);
-    const headers = { "content-type": `multipart/form-data; boundary=${boundary}` };
+    const body = Buffer.concat([
+      Buffer.from(head),
+      content,
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]);
+    const headers = {
+      "content-type": `multipart/form-data; boundary=${boundary}`,
+    };
     const answer = await this.raw("POST", path, { headers, body });
     const text = answer.body.toString("utf8");
     if (answer.status >= 300) throw refusal(answer.status, parse(text));
@@ -97,7 +119,8 @@ export class Session {
       const [pair = ""] = cookie.split(";");
       const at = pair.indexOf("=");
       const value = pair.slice(at + 1);
-      if (value === "" || /max-age=0/i.test(cookie)) this.cookies.delete(pair.slice(0, at));
+      if (value === "" || /max-age=0/i.test(cookie))
+        this.cookies.delete(pair.slice(0, at));
       else this.cookies.set(pair.slice(0, at), value);
     }
   }

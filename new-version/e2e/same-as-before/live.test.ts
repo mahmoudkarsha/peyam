@@ -8,14 +8,18 @@ test("colleagues hear when somebody comes and goes", async ({ world }) => {
 
   const device = await member.connect();
 
-  expect(await watching.hears("presence", (p) => p.person === member.id)).toEqual({
+  expect(
+    await watching.hears("presence", (p) => p.person === member.id),
+  ).toEqual({
     type: "presence",
     person: member.id,
     online: true,
     lastSeen: null,
   });
   await device.disconnect();
-  expect(await watching.hears("presence", (p) => p.person === member.id)).toEqual({
+  expect(
+    await watching.hears("presence", (p) => p.person === member.id),
+  ).toEqual({
     type: "presence",
     person: member.id,
     online: false,
@@ -23,7 +27,9 @@ test("colleagues hear when somebody comes and goes", async ({ world }) => {
   });
 });
 
-test("somebody is online as long as one of their devices is", async ({ world }) => {
+test("somebody is online as long as one of their devices is", async ({
+  world,
+}) => {
   const { owner } = await world.organization();
   const member = await world.member(owner);
   const watching = await owner.connect();
@@ -34,13 +40,21 @@ test("somebody is online as long as one of their devices is", async ({ world }) 
   await first.disconnect();
 
   await watching.hearsNothing("presence", (p) => p.person === member.id);
-  expect(await watching.whoIsOnline([member.id])).toEqual([{ person: member.id, online: true, lastSeen: null }]);
+  expect(await watching.whoIsOnline([member.id])).toEqual([
+    { person: member.id, online: true, lastSeen: null },
+  ]);
   await second.disconnect();
-  expect(await watching.hears("presence", (p) => p.person === member.id)).toMatchObject({ online: false });
-  expect(await watching.whoIsOnline([member.id])).toEqual([{ person: member.id, online: false, lastSeen: anyTime }]);
+  expect(
+    await watching.hears("presence", (p) => p.person === member.id),
+  ).toMatchObject({ online: false });
+  expect(await watching.whoIsOnline([member.id])).toEqual([
+    { person: member.id, online: false, lastSeen: anyTime },
+  ]);
 });
 
-test("nothing is known about people of another organization", async ({ world }) => {
+test("nothing is known about people of another organization", async ({
+  world,
+}) => {
   const { owner } = await world.organization();
   const other = await world.organization("Other");
   const stranger = await other.owner.connect();
@@ -49,7 +63,9 @@ test("nothing is known about people of another organization", async ({ world }) 
 
   await stranger.hearsNothing("presence", (p) => p.person === owner.id);
   expect(await stranger.whoIsOnline([owner.id])).toEqual([]);
-  expect(await device.whoIsOnline([owner.id, other.owner.id])).toEqual([{ person: owner.id, online: true, lastSeen: null }]);
+  expect(await device.whoIsOnline([owner.id, other.owner.id])).toEqual([
+    { person: owner.id, online: true, lastSeen: null },
+  ]);
 });
 
 test("a phone connects with its token and writes", async ({ world }) => {
@@ -70,7 +86,9 @@ test("a connection is refused without a session", async ({ world }) => {
   await expect(owner.connect()).rejects.toMatchObject({ why: "not-signed-in" });
 });
 
-test("signing out closes the live connection of that device", async ({ world }) => {
+test("signing out closes the live connection of that device", async ({
+  world,
+}) => {
   const { owner } = await world.organization();
   const second = await world.signIn(owner);
   const staying = await owner.connect();
@@ -78,12 +96,17 @@ test("signing out closes the live connection of that device", async ({ world }) 
 
   await second.signOut();
 
-  expect(await leaving.hears("signed-out")).toEqual({ type: "signed-out", why: "revoked" });
+  expect(await leaving.hears("signed-out")).toEqual({
+    type: "signed-out",
+    why: "revoked",
+  });
   await leaving.isCutOff();
   await expect(staying.whoIsOnline([owner.id])).resolves.toHaveLength(1);
 });
 
-test("after connecting again, a device asks for what changed meanwhile", async ({ world }) => {
+test("after connecting again, a device asks for what changed meanwhile", async ({
+  world,
+}) => {
   const { owner } = await world.organization();
   const member = await world.member(owner);
   const conversation = await owner.writeTo(member.id);
@@ -94,6 +117,8 @@ test("after connecting again, a device asks for what changed meanwhile", async (
   const device = await member.connect();
 
   await device.hearsNothing("message");
-  const changed = await member.messages(conversation.id, { changedSince: before.changedAt });
+  const changed = await member.messages(conversation.id, {
+    changedSince: before.changedAt,
+  });
   expect(changed).toEqual([missed]);
 });

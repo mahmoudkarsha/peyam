@@ -2,7 +2,13 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { io, type Socket } from "socket.io-client";
-import { type Device, type Draft, type Heard, type HeardOf, Refused } from "../world.ts";
+import {
+  type Device,
+  type Draft,
+  type Heard,
+  type HeardOf,
+  Refused,
+} from "../world.ts";
 import { EVENTS } from "./events.ts";
 import type { Session } from "./http.ts";
 import { liveRefusal, refusal } from "./refusals.ts";
@@ -14,7 +20,9 @@ const QUIET = 600;
 /** The media server takes its time to say that it has no recorder. */
 const SLOW = 120_000;
 
-type Ack<T> = { ok: true; data?: T; message?: shape.OldMessage } | { ok: false; error: string; code?: string; callId?: string };
+type Ack<T> =
+  | { ok: true; data?: T; message?: shape.OldMessage }
+  | { ok: false; error: string; code?: string; callId?: string };
 
 interface OldJoined {
   callId: string;
@@ -61,10 +69,13 @@ export class OldDevice implements Device {
   async open(person: string): Promise<this> {
     await new Promise<void>((resolve, reject) => {
       this.#socket.once("connect", resolve);
-      this.#socket.once("connect_error", (error: Error & { data?: { code?: string } }) => {
-        const status = error.data?.code === "UNAUTHORIZED" ? 401 : 403;
-        reject(refusal(status, { code: error.data?.code }));
-      });
+      this.#socket.once(
+        "connect_error",
+        (error: Error & { data?: { code?: string } }) => {
+          const status = error.data?.code === "UNAUTHORIZED" ? 401 : 403;
+          reject(refusal(status, { code: error.data?.code }));
+        },
+      );
     });
     for (let tries = 0; tries < 40; tries++) {
       const [own] = await this.whoIsOnline([person]);
@@ -75,19 +86,32 @@ export class OldDevice implements Device {
     return this;
   }
 
-  async hears<T extends Heard["type"]>(type: T, fits: (heard: HeardOf<T>) => boolean = () => true): Promise<HeardOf<T>> {
-    const deadline = Date.now() + (type.startsWith("recording") ? SLOW : PATIENCE);
+  async hears<T extends Heard["type"]>(
+    type: T,
+    fits: (heard: HeardOf<T>) => boolean = () => true,
+  ): Promise<HeardOf<T>> {
+    const deadline =
+      Date.now() + (type.startsWith("recording") ? SLOW : PATIENCE);
     while (Date.now() < deadline) {
-      const at = this.#heard.findIndex((h) => h.type === type && fits(h as HeardOf<T>));
+      const at = this.#heard.findIndex(
+        (h) => h.type === type && fits(h as HeardOf<T>),
+      );
       if (at >= 0) return this.#heard.splice(at, 1)[0] as HeardOf<T>;
       await this.#news(deadline - Date.now());
     }
-    throw new Error(`heard no ${type}; heard: ${this.#heard.map((h) => h.type).join(", ")}`);
+    throw new Error(
+      `heard no ${type}; heard: ${this.#heard.map((h) => h.type).join(", ")}`,
+    );
   }
 
-  async hearsNothing<T extends Heard["type"]>(type: T, fits: (heard: HeardOf<T>) => boolean = () => true): Promise<void> {
+  async hearsNothing<T extends Heard["type"]>(
+    type: T,
+    fits: (heard: HeardOf<T>) => boolean = () => true,
+  ): Promise<void> {
     await sleep(QUIET);
-    const found = this.#heard.find((h) => h.type === type && fits(h as HeardOf<T>));
+    const found = this.#heard.find(
+      (h) => h.type === type && fits(h as HeardOf<T>),
+    );
     if (found !== undefined) throw new Error(`heard ${JSON.stringify(found)}`);
   }
 
@@ -144,14 +168,23 @@ export class OldDevice implements Device {
   }
 
   async whoIsOnline(people: string[]) {
-    const answer = await this.#ask<{ userId: string; online: boolean; lastSeen: string | null }[]>("presence:query", {
+    const answer = await this.#ask<
+      { userId: string; online: boolean; lastSeen: string | null }[]
+    >("presence:query", {
       userIds: people,
     });
-    return (answer.data ?? []).map((p) => ({ person: p.userId, online: p.online, lastSeen: p.lastSeen }));
+    return (answer.data ?? []).map((p) => ({
+      person: p.userId,
+      online: p.online,
+      lastSeen: p.lastSeen,
+    }));
   }
 
   async call(conversationId: string, video: boolean) {
-    const answer = await this.#ask<OldJoined>("call:start", { conversationId, video });
+    const answer = await this.#ask<OldJoined>("call:start", {
+      conversationId,
+      video,
+    });
     return this.#joined(answer.data as OldJoined);
   }
 
@@ -166,7 +199,10 @@ export class OldDevice implements Device {
   }
 
   async sendRoute(callId: string, route: string) {
-    await this.#tell("call:ice", { callId, candidate: { candidate: route, sdpMid: "0", sdpMLineIndex: 0 } });
+    await this.#tell("call:ice", {
+      callId,
+      candidate: { candidate: route, sdpMid: "0", sdpMLineIndex: 0 },
+    });
   }
 
   async reject(callId: string) {
@@ -186,8 +222,14 @@ export class OldDevice implements Device {
     await this.#ask("call:screen", { callId, active });
   }
 
-  async mute(callId: string, userId: string, what: "microphone" | "camera" | "screen") {
-    const kind = { microphone: "audio", camera: "video", screen: "screen" }[what];
+  async mute(
+    callId: string,
+    userId: string,
+    what: "microphone" | "camera" | "screen",
+  ) {
+    const kind = { microphone: "audio", camera: "video", screen: "screen" }[
+      what
+    ];
     await this.#ask("call:mute", { callId, userId, kind });
   }
 
@@ -199,9 +241,15 @@ export class OldDevice implements Device {
     await this.#ask("call:end-all", { callId });
   }
 
-  async #ask<T>(event: string, payload: object): Promise<Extract<Ack<T>, { ok: true }>> {
-    if (this.#cut) throw new Refused("not-signed-in", "the connection is closed");
-    const answer = (await this.#socket.timeout(PATIENCE).emitWithAck(event, payload)) as Ack<T>;
+  async #ask<T>(
+    event: string,
+    payload: object,
+  ): Promise<Extract<Ack<T>, { ok: true }>> {
+    if (this.#cut)
+      throw new Refused("not-signed-in", "the connection is closed");
+    const answer = (await this.#socket
+      .timeout(PATIENCE)
+      .emitWithAck(event, payload)) as Ack<T>;
     if (!answer.ok) throw liveRefusal(answer);
     return answer;
   }

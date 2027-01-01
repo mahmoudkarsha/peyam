@@ -19,17 +19,30 @@ export interface Wanted {
 }
 
 /** The newest email to this address that fits, with the link in it. */
-export async function newestEmail(mailpit: string, to: string, wanted: Wanted): Promise<Email> {
+export async function newestEmail(
+  mailpit: string,
+  to: string,
+  wanted: Wanted,
+): Promise<Email> {
   const deadline = Date.now() + 15_000;
   const query = encodeURIComponent(`to:"${to}"`);
   while (Date.now() < deadline) {
-    const found = (await (await fetch(`${mailpit}/api/v1/search?query=${query}`)).json()) as Found;
+    const found = (await (
+      await fetch(`${mailpit}/api/v1/search?query=${query}`)
+    ).json()) as Found;
     for (const { ID, Created } of found.messages ?? []) {
-      if (wanted.taken?.has(ID) === true || Date.parse(Created) < (wanted.since ?? 0) - 2000) continue;
+      if (
+        wanted.taken?.has(ID) === true ||
+        Date.parse(Created) < (wanted.since ?? 0) - 2000
+      )
+        continue;
       const answer = await fetch(`${mailpit}/api/v1/message/${ID}`);
       const mail = (await answer.json()) as { Subject: string; Text: string };
-      if (wanted.word !== undefined && !mail.Subject.includes(wanted.word)) continue;
-      const link = (mail.Text.match(/https?:\/\/\S+/g) ?? []).find((url) => url.includes(wanted.path ?? ""));
+      if (wanted.word !== undefined && !mail.Subject.includes(wanted.word))
+        continue;
+      const link = (mail.Text.match(/https?:\/\/\S+/g) ?? []).find((url) =>
+        url.includes(wanted.path ?? ""),
+      );
       if (link === undefined) continue;
       wanted.taken?.add(ID);
       return { subject: mail.Subject, text: mail.Text, link };

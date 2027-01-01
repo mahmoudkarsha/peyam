@@ -1,0 +1,7 @@
+.dart_tool/
+build/
+pubspec.lock
+
+# Dart is the exception: its generated client is committed (API-GEN-03a).
+!lib/src/generated/
+!lib/src/generated/**

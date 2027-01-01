@@ -19,10 +19,18 @@ test("the owner exports the data of the organization", async ({ world }) => {
   const data = await owner.exportData();
 
   const message = { conversation, from: owner.id, kind: "text" };
-  expect({ ...data, people: data.people.toSorted((a, b) => a.role.localeCompare(b.role)) }).toEqual({
+  expect({
+    ...data,
+    people: data.people.toSorted((a, b) => a.role.localeCompare(b.role)),
+  }).toEqual({
     organization: { id, name },
     people: [
-      { person: member.id, name: member.name, email: member.email, role: "member" },
+      {
+        person: member.id,
+        name: member.name,
+        email: member.email,
+        role: "member",
+      },
       { person: owner.id, name: owner.name, email: owner.email, role: "owner" },
     ],
     conversations: [{ id: conversation, kind: "direct", name: null }],
@@ -33,13 +41,19 @@ test("the owner exports the data of the organization", async ({ world }) => {
   });
 });
 
-test("only the owner exports, and only their own organization", async ({ world }) => {
+test("only the owner exports, and only their own organization", async ({
+  world,
+}) => {
   const { owner, member } = await used(world);
   const admin = await world.member(owner, "admin");
   const other = await world.organization("Other");
 
-  await expect(member.exportData()).rejects.toMatchObject({ why: "not-allowed" });
-  await expect(admin.exportData()).rejects.toMatchObject({ why: "not-allowed" });
+  await expect(member.exportData()).rejects.toMatchObject({
+    why: "not-allowed",
+  });
+  await expect(admin.exportData()).rejects.toMatchObject({
+    why: "not-allowed",
+  });
   const theirs = await other.owner.exportData();
   expect(theirs.people.map((p) => p.person)).toEqual([other.owner.id]);
   expect(theirs.messages).toEqual([]);
@@ -50,24 +64,41 @@ test("admins see how much the organization is used", async ({ world }) => {
 
   const statistics = await owner.statistics();
 
-  expect(statistics).toEqual({ members: 2, online: 1, conversations: 1, messagesToday: 2 });
-  await expect(member.statistics()).rejects.toMatchObject({ why: "not-allowed" });
+  expect(statistics).toEqual({
+    members: 2,
+    online: 1,
+    conversations: 1,
+    messagesToday: 2,
+  });
+  await expect(member.statistics()).rejects.toMatchObject({
+    why: "not-allowed",
+  });
 });
 
-test("a deleted organization is closed at once and its people are cut off", async ({ world }) => {
+test("a deleted organization is closed at once and its people are cut off", async ({
+  world,
+}) => {
   const { id, owner, member, device } = await used(world);
   const operator = await world.operator();
 
   await operator.deleteCustomer(id);
 
   await device.isCutOff();
-  await expect(operator.customer(id)).rejects.toMatchObject({ why: "not-found" });
-  await expect(operator.deleteCustomer(id)).rejects.toMatchObject({ why: "not-found" });
-  await expect(member.conversations()).rejects.toMatchObject({ why: "not-a-member" });
+  await expect(operator.customer(id)).rejects.toMatchObject({
+    why: "not-found",
+  });
+  await expect(operator.deleteCustomer(id)).rejects.toMatchObject({
+    why: "not-found",
+  });
+  await expect(member.conversations()).rejects.toMatchObject({
+    why: "not-a-member",
+  });
   expect((await owner.me()).organizations).toEqual([]);
 });
 
-test("deleting an organization leaves the others as they are", async ({ world }) => {
+test("deleting an organization leaves the others as they are", async ({
+  world,
+}) => {
   const { id, owner } = await used(world);
   const other = await world.organization("Other");
   const file = await other.owner.upload("dot.png", PNG);
@@ -76,5 +107,7 @@ test("deleting an organization leaves the others as they are", async ({ world })
 
   expect((await other.owner.download(file.id)).bytes).toEqual(PNG);
   expect((await other.owner.me()).organizations).toHaveLength(1);
-  await expect(owner.download(file.id)).rejects.toMatchObject({ why: "not-a-member" });
+  await expect(owner.download(file.id)).rejects.toMatchObject({
+    why: "not-a-member",
+  });
 });

@@ -36,8 +36,20 @@ export interface OldMessage {
   type: W.MessageKind;
   text: string | null;
   file: { fileId: string; name: string; mime: string; size: number } | null;
-  call?: { callId: string; mode: string; video: boolean; status: "missed" | "ended"; durationSec: number; recorded: boolean } | null;
-  replyTo: { id: string; senderId: string; type: W.MessageKind; text: string | null } | null;
+  call?: {
+    callId: string;
+    mode: string;
+    video: boolean;
+    status: "missed" | "ended";
+    durationSec: number;
+    recorded: boolean;
+  } | null;
+  replyTo: {
+    id: string;
+    senderId: string;
+    type: W.MessageKind;
+    text: string | null;
+  } | null;
   createdAt: string;
   updatedAt: string;
   editedAt: string | null;
@@ -56,13 +68,19 @@ export interface OldConversation {
   lastMessageAt: string | null;
   myRole: "admin" | "member";
   unreadCount: number;
-  members: { userId: string; role: "admin" | "member"; deliveredSeq: number; readSeq: number }[];
+  members: {
+    userId: string;
+    role: "admin" | "member";
+    deliveredSeq: number;
+    readSeq: number;
+  }[];
   memberCount: number;
   createdAt: string;
 }
 
 /** A path through the media server, or from one device to the other. */
-export const way = (mode: string | undefined): "direct" | "server" => (mode === "sfu" ? "server" : "direct");
+export const way = (mode: string | undefined): "direct" | "server" =>
+  mode === "sfu" ? "server" : "direct";
 
 /** Renames settings. */
 export function settings(old: OldSettings): W.Settings {
@@ -94,14 +112,27 @@ const SETTING_NAMES: Record<string, string> = {
 
 /** Settings to change, in the old names. */
 export function oldSettings(change: object): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(change).map(([name, value]) => [SETTING_NAMES[name] ?? name, value]));
+  return Object.fromEntries(
+    Object.entries(change).map(([name, value]) => [
+      SETTING_NAMES[name] ?? name,
+      value,
+    ]),
+  );
 }
 
 /** Renames a profile. */
 export function profile(old: OldProfile): W.Profile {
   const { userId, name, email, image, handle, bio, role } = old;
   const mail = email === undefined ? {} : { email };
-  return { person: userId, name, ...mail, picture: image, handle, bio, role: role as W.Role };
+  return {
+    person: userId,
+    name,
+    ...mail,
+    picture: image,
+    handle,
+    bio,
+    role: role as W.Role,
+  };
 }
 
 /** Renames a message. */
@@ -115,9 +146,25 @@ export function message(old: OldMessage): W.Message {
     from: old.senderId,
     kind: old.type,
     text: old.text,
-    file: file === null ? null : { id: file.fileId, name: file.name, type: file.mime, size: file.size },
+    file:
+      file === null
+        ? null
+        : {
+            id: file.fileId,
+            name: file.name,
+            type: file.mime,
+            size: file.size,
+          },
     ...(call ? { call: callLog(call) } : {}),
-    replyTo: replyTo === null ? null : { id: replyTo.id, from: replyTo.senderId, kind: replyTo.type, text: replyTo.text },
+    replyTo:
+      replyTo === null
+        ? null
+        : {
+            id: replyTo.id,
+            from: replyTo.senderId,
+            kind: replyTo.type,
+            text: replyTo.text,
+          },
     sentAt: old.createdAt,
     changedAt: old.updatedAt,
     editedAt: old.editedAt,
@@ -127,7 +174,14 @@ export function message(old: OldMessage): W.Message {
 
 function callLog(old: NonNullable<OldMessage["call"]>): W.CallLog {
   const { callId, mode, video, status, durationSec, recorded } = old;
-  return { call: callId, way: way(mode), video, status, seconds: durationSec, recorded };
+  return {
+    call: callId,
+    way: way(mode),
+    video,
+    status,
+    seconds: durationSec,
+    recorded,
+  };
 }
 
 /** Renames a conversation. */
@@ -143,7 +197,12 @@ export function conversation(old: OldConversation): W.Conversation {
     lastMessageAt: old.lastMessageAt,
     myRole: old.myRole,
     unread: old.unreadCount,
-    people: old.members.map((m) => ({ person: m.userId, role: m.role, delivered: m.deliveredSeq, read: m.readSeq })),
+    people: old.members.map((m) => ({
+      person: m.userId,
+      role: m.role,
+      delivered: m.deliveredSeq,
+      read: m.readSeq,
+    })),
     peopleCount: old.memberCount,
     createdAt: old.createdAt,
   };

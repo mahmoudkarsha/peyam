@@ -125,6 +125,8 @@ Found while reading the old version. The first four are about security: the new 
 
 ## Before the replacement
 
+- [ ] A platform admin can't work without the second step. The console's sign-in page says so already, but the API only offers it until that feature is built
+- [ ] The driver of the old version is gone from `e2e/same-as-before/`, with its packages that `knip.json` lets pass: they come from the old version
 - [ ] The old local services are gone: they have the same Compose project name, `peyam-dev`, as those of the new version. The owner says when their data may go
 - [ ] Every module, and every fix in the old version, is in the new one
 - [ ] `new-version/.gitignore` hides what the old one hid

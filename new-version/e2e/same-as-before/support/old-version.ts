@@ -10,7 +10,7 @@ import { OldDevice } from "./old/device.ts";
 import { Session } from "./old/http.ts";
 import { mediaServer } from "./old/media-server.ts";
 import { operatorOf } from "./old/operator.ts";
-import { APIS, MAILPIT, OPERATOR, ORIGIN } from "./old/settings.ts";
+import { APIS, MAILPIT, OPERATOR, ORIGIN } from "./old/settings.config.ts";
 import type * as W from "./world.ts";
 
 const PASSWORD = "Passw0rd!same-as-before";
@@ -44,15 +44,20 @@ class OldWorld implements W.World {
 
   async #signedIn(
     session: Session,
-    who: { name: string; email: string; password: string; organization: string },
-  ): Promise<W.Person> {
+    who: {
+      name: string;
+      email: string;
+      password: string;
+      organization: string;
+    },
+  ): Promise<W.Person & { session: Session }> {
     const account = accountOf(session);
     const { person } = await account.me();
     return {
       id: person,
       ...who,
       // Not part of the language: `operatorAs` needs it.
-      ...{ session },
+      session,
       connect: async () => {
         const device = new OldDevice(session, joined);
         this.#open.push({ close: () => device.disconnect() });
@@ -82,7 +87,10 @@ class OldWorld implements W.World {
     const stranger = this.stranger();
     await stranger.choosePassword(link, PASSWORD);
     const session = this.#session();
-    await session.call("POST", "/api/auth/sign-in/email", { email: ownerEmail, password: PASSWORD });
+    await session.call("POST", "/api/auth/sign-in/email", {
+      email: ownerEmail,
+      password: PASSWORD,
+    });
     const owner = await this.#signedIn(session, {
       name: `Owner of ${slug}`,
       email: ownerEmail,
@@ -92,17 +100,33 @@ class OldWorld implements W.World {
     return { id: created.id, name: created.name, slug, owner };
   }
 
-  async member(owner: W.Person, role: "admin" | "member" = "member"): Promise<W.Person> {
+  async member(
+    owner: W.Person,
+    role: "admin" | "member" = "member",
+  ): Promise<W.Person> {
     const tag = unique();
-    const who = { name: `Member ${tag}`, email: `member-${tag}@example.test`, password: PASSWORD };
+    const who = {
+      name: `Member ${tag}`,
+      email: `member-${tag}@example.test`,
+      password: PASSWORD,
+    };
     await owner.invite(who.email, role);
     const { link } = await this.email(who.email, { link: "invitation" });
     const session = this.#session();
-    await session.call("POST", `/api/invitations/${link}/register`, { name: who.name, password: PASSWORD });
-    return this.#signedIn(session, { ...who, organization: owner.organization });
+    await session.call("POST", `/api/invitations/${link}/register`, {
+      name: who.name,
+      password: PASSWORD,
+    });
+    return this.#signedIn(session, {
+      ...who,
+      organization: owner.organization,
+    });
   }
 
-  async signIn(person: W.Person, device: "browser" | "phone" = "browser"): Promise<W.Person> {
+  async signIn(
+    person: W.Person,
+    device: "browser" | "phone" = "browser",
+  ): Promise<W.Person> {
     const session = this.#session(device);
     const { name, email, password, organization } = person;
     await session.call("POST", "/api/auth/sign-in/email", { email, password });
@@ -116,22 +140,37 @@ class OldWorld implements W.World {
     };
     return {
       me: () => accountOf(session).me(),
-      signIn: (email, password) => post("/api/auth/sign-in/email", { email, password }),
-      signUp: (email, password) => post("/api/auth/sign-up/email", { email, password, name: "Somebody" }),
+      signIn: (email, password) =>
+        post("/api/auth/sign-in/email", { email, password }),
+      signUp: (email, password) =>
+        post("/api/auth/sign-up/email", { email, password, name: "Somebody" }),
       askForNewPassword: (email) =>
-        post("/api/auth/request-password-reset", { email, redirectTo: `${ORIGIN}/reset-password` }),
-      choosePassword: (token, newPassword) => post("/api/auth/reset-password", { newPassword, token }),
+        post("/api/auth/request-password-reset", {
+          email,
+          redirectTo: `${ORIGIN}/reset-password`,
+        }),
+      choosePassword: (token, newPassword) =>
+        post("/api/auth/reset-password", { newPassword, token }),
       lookAtInvitation: async (link) => {
-        type Old = Omit<W.Invitation, "organizationName" | "state" | "hasAccount"> & {
+        type Old = Omit<
+          W.Invitation,
+          "organizationName" | "state" | "hasAccount"
+        > & {
           orgName: string;
           status: W.Invitation["state"];
           userExists: boolean;
         };
         const old = await session.call<Old>("GET", `/api/invitations/${link}`);
         const { orgName, status, userExists, ...rest } = old;
-        return { ...rest, organizationName: orgName, state: status, hasAccount: userExists };
+        return {
+          ...rest,
+          organizationName: orgName,
+          state: status,
+          hasAccount: userExists,
+        };
       },
-      register: (link, name, password) => post(`/api/invitations/${link}/register`, { name, password }),
+      register: (link, name, password) =>
+        post(`/api/invitations/${link}/register`, { name, password }),
       connect: async () => {
         await new OldDevice(session, joined).open("");
       },
@@ -143,7 +182,10 @@ class OldWorld implements W.World {
     };
   }
 
-  async email(to: string, about: Parameters<W.World["email"]>[1]): Promise<W.Email> {
+  async email(
+    to: string,
+    about: Parameters<W.World["email"]>[1],
+  ): Promise<W.Email> {
     const paths = { invitation: "/invite/", password: "reset-password" };
     const path = about.link === undefined ? undefined : paths[about.link];
     const found = await newestEmail(MAILPIT, to, {
@@ -163,9 +205,17 @@ class OldWorld implements W.World {
     const wrapper = {
       receiver,
       next: async () => {
-        type Old = { title: string; body: string; data: { conversationId: string } };
+        type Old = {
+          title: string;
+          body: string;
+          data: { conversationId: string };
+        };
         const old = (await receiver.next()) as Old;
-        return { title: old.title, body: old.body, conversation: old.data.conversationId };
+        return {
+          title: old.title,
+          body: old.body,
+          conversation: old.data.conversationId,
+        };
       },
       nothing: async () => {
         await new Promise((resolve) => setTimeout(resolve, 1500));

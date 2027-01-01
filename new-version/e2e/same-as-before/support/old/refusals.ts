@@ -77,15 +77,35 @@ interface OldError {
 /** The refusal behind an answer of the old API. */
 export function refusal(status: number, body: unknown): Error {
   // A crash is no refusal: no test may take it for one.
-  if (status === 500) return new Error(`the old version failed: 500 ${JSON.stringify(body)}`);
-  const { code, message } = (typeof body === "object" && body !== null ? body : {}) as OldError;
-  const why = (typeof code === "string" ? BY_CODE[code] : undefined) ?? BY_STATUS[status] ?? "invalid";
-  return new Refused(why, `${String(status)} ${String(code ?? "")} ${String(message ?? "")}`);
+  if (status === 500)
+    return new Error(`the old version failed: 500 ${JSON.stringify(body)}`);
+  const { code, message } = (
+    typeof body === "object" && body !== null ? body : {}
+  ) as OldError;
+  const why =
+    (typeof code === "string" ? BY_CODE[code] : undefined) ??
+    BY_STATUS[status] ??
+    "invalid";
+  return new Refused(
+    why,
+    `${String(status)} ${JSON.stringify(code)} ${JSON.stringify(message)}`,
+  );
 }
 
 /** The refusal behind an answer of the old live connection. */
-export function liveRefusal(answer: { error?: string; code?: string; callId?: string }): Error {
+export function liveRefusal(answer: {
+  error?: string;
+  code?: string;
+  callId?: string;
+}): Error {
   const why = BY_CODE[answer.code ?? ""] ?? BY_SENTENCE[answer.error ?? ""];
-  if (why === undefined) return new Error(`an answer without a known reason: ${JSON.stringify(answer)}`);
-  return new Refused(why, `${answer.code ?? ""} ${answer.error ?? ""}`, answer.callId);
+  if (why === undefined)
+    return new Error(
+      `an answer without a known reason: ${JSON.stringify(answer)}`,
+    );
+  return new Refused(
+    why,
+    `${answer.code ?? ""} ${answer.error ?? ""}`,
+    answer.callId,
+  );
 }

@@ -1,0 +1,103 @@
+{
+  "page": {
+    "loading": "Yükleniyor…",
+    "loadFailed": "Bu yüklenemedi.",
+    "tryAgain": "Tekrar dene",
+    "broken": "Bu sayfa çalışmıyor",
+    "notFound": "Burada bir şey yok",
+    "home": "Başlangıç sayfasına git"
+  },
+  "form": {
+    "saving": "Kaydediliyor…",
+    "leaveTitle": "Kaydetmeden çıkılsın mı?",
+    "leaveText": "Yazdıklarınız kaybolacak.",
+    "stay": "Kal",
+    "leave": "Çık"
+  },
+  "list": {
+    "rows_one": "{{count}} satır",
+    "rows_other": "{{count}} satır",
+    "nothingFound": "Hiçbir şey bulunamadı.",
+    "clearFilters": "Filtreleri temizle",
+    "pages": "Sayfalar",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "first": "İlk sayfa"
+  },
+  "fieldErrors": {
+    "REQUIRED": "Bu alanı doldurun",
+    "WRONG_FORMAT": "Bu doğru görünmüyor",
+    "TOO_SHORT": "Bu çok kısa",
+    "TOO_LONG": "Bu çok uzun",
+    "TOO_SMALL": "Bu çok küçük",
+    "TOO_LARGE": "Bu çok büyük",
+    "NOT_ALLOWED": "Değerlerden birini seçin",
+    "UNKNOWN_FIELD": "Bu kaydedilemez"
+  },
+  "errors": {
+    "INTERNAL_ERROR": "Bir sorun oluştu. Lütfen tekrar deneyin.",
+    "OVERLOADED": "Şu anda çok yoğunuz. Lütfen birazdan tekrar deneyin."
+  },
+  "confirm": {
+    "confirm": "Onayla",
+    "cancel": "İptal",
+    "working": "İşleniyor…",
+    "type": "Onaylamak için <code>{{text}}</code> yazın"
+  },
+  "copy": {
+    "copy": "Kopyala",
+    "copied": "Kopyalandı"
+  },
+  "theme": {
+    "change": "Temayı değiştir",
+    "light": "Açık",
+    "dark": "Koyu",
+    "system": "Sistem"
+  },
+  "language": {
+    "change": "Dil"
+  },
+  "overlay": {
+    "close": "Kapat"
+  },
+  "sidebar": {
+    "title": "Menü",
+    "description": "Uygulamanın menüsü",
+    "toggle": "Kenar çubuğunu aç/kapat"
+  },
+  "toaster": {
+    "label": "Bildirimler"
+  },
+  "breadcrumb": {
+    "label": "Sayfa yolu",
+    "more": "Daha fazla"
+  },
+  "avatar": {
+    "online": "Çevrimiçi"
+  },
+  "code": {
+    "digit": "{{length}} haneden {{position}}."
+  },
+  "recoveryCodes": {
+    "list": "Kurtarma kodları",
+    "copy": "Tümünü kopyala"
+  },
+  "setupKey": {
+    "key": "Kurulum anahtarı",
+    "copy": "Kurulum anahtarını kopyala",
+    "openApp": "Kimlik doğrulama uygulamanızda açın",
+    "qrCode": "Kimlik doğrulama uygulamanız için QR kodu"
+  },
+  "password": {
+    "show": "Şifreyi göster",
+    "hide": "Şifreyi gizle",
+    "strength": {
+      "empty": "En az 12 karakter",
+      "tooShort": "Çok kısa: en az 12 karakter",
+      "isEmail": "E-posta adresinizi kullanmayın",
+      "fair": "Orta. Bir rakam onu güçlendirir",
+      "strong": "Güçlü",
+      "veryStrong": "Çok güçlü"
+    }
+  }
+}

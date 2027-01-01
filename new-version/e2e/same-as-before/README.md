@@ -11,7 +11,7 @@ From the root of the repo, in Git Bash. Needs Node 22+, pnpm, Docker and openssl
 ```bash
 export MSYS_NO_PATHCONV=1
 bash new-version/e2e/same-as-before/old-stack/start.sh
-(cd new-version/e2e && CI=true pnpm install --ignore-scripts --ignore-workspace)
+(cd new-version && CI=true pnpm install --ignore-scripts)
 (cd new-version/e2e && PLAYWRIGHT_SKIP_BROWSER_GC=1 pnpm exec playwright test -c same-as-before/playwright.config.ts)
 bash new-version/e2e/same-as-before/old-stack/stop.sh
 ```
@@ -30,25 +30,25 @@ NODE_EXTRA_CA_CERTS=<repo>/new-version/e2e/same-as-before/.certs/cert.pem PORT=3
 NODE_EXTRA_CA_CERTS=<repo>/new-version/e2e/same-as-before/.certs/cert.pem node dist/worker.js
 ```
 
-| What | Port on this computer |
-|---|---|
-| The two copies of the API | 3310, 3311 |
-| MongoDB, Redis, S3 | 27317, 6479, 8433 |
-| Mailpit: mail, web | 1325, 8325 |
-| LiveKit | 7980, 7981, 7982/udp |
+| What                      | Port on this computer |
+| ------------------------- | --------------------- |
+| The two copies of the API | 3310, 3311            |
+| MongoDB, Redis, S3        | 27317, 6479, 8433     |
+| Mailpit: mail, web        | 1325, 8325            |
+| LiveKit                   | 7980, 7981, 7982/udp  |
 
 No recorder (LiveKit Egress) and no coturn run. The API is told that there is a recorder (`EGRESS_ENABLED=true`), so
 that recording can be switched on; starting it then fails, which is what one test is about.
 
 ## The language
 
-| File | What it is |
-|---|---|
-| `support/world.ts` | What people, the operator, the media server and push services can do. No name of any API |
-| `support/answers.ts` | The shapes of the answers. Tests compare them whole |
-| `support/fixtures.ts` | Gives every test a `world`, with the driver named by `E2E_VERSION` (`old` if unset) |
-| `support/old-version.ts`, `support/old/` | The driver of the old version. Deleted with it |
-| `support/mailpit.ts`, `livekit.ts`, `push-receiver.ts` | Stand-ins for the outside. Both versions use them |
+| File                                                   | What it is                                                                               |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `support/world.ts`                                     | What people, the operator, the media server and push services can do. No name of any API |
+| `support/answers.ts`                                   | The shapes of the answers. Tests compare them whole                                      |
+| `support/fixtures.ts`                                  | Gives every test a `world`, with the driver named by `E2E_VERSION` (`old` if unset)      |
+| `support/old-version.ts`, `support/old/`               | The driver of the old version. Deleted with it                                           |
+| `support/mailpit.ts`, `livekit.ts`, `push-receiver.ts` | Stand-ins for the outside. Both versions use them                                        |
 
 A test reads like this: `const device = await member.connect()`, `await owner.createGroup("Team", [member.id])`,
 `await device.hears("conversation")`. Each test makes its own organization, so tests don't disturb each other.

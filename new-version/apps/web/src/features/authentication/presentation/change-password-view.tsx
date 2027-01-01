@@ -1,0 +1,30 @@
+import { AuthCard } from "@peyam/ui/components/auth/auth-card";
+import { LanguageMenu } from "@peyam/ui/components/language-menu";
+import { Button } from "@peyam/ui/primitives/button";
+import { KeyRoundIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useLogOut } from "../data/user-queries";
+import { ChangePasswordForm } from "./change-password-form";
+
+/** In place of every page while the password is one that somebody else made. */
+export function ChangePasswordView() {
+  const { t } = useTranslation();
+  const logOut = useLogOut();
+  return (
+    <main className="grid min-h-svh content-center justify-items-center gap-4 p-4">
+      <LanguageMenu />
+      <AuthCard
+        icon={KeyRoundIcon}
+        title={t("authentication.mustChangeTitle")}
+        description={t("authentication.mustChangeText")}
+      >
+        <ChangePasswordForm
+          currentLabel={t("authentication.temporaryPassword")}
+        />
+      </AuthCard>
+      <Button variant="ghost" onClick={() => void logOut.mutateAsync()}>
+        {t("authentication.signOut")}
+      </Button>
+    </main>
+  );
+}

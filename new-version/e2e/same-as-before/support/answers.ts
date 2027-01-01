@@ -156,7 +156,16 @@ export interface Download {
 }
 
 /** The kinds of messages that people write. */
-export type MessageKind = "text" | "file" | "image" | "audio" | "voice" | "video" | "like" | "system" | "call";
+export type MessageKind =
+  | "text"
+  | "file"
+  | "image"
+  | "audio"
+  | "voice"
+  | "video"
+  | "like"
+  | "system"
+  | "call";
 
 /** The log of a call in a conversation. */
 export interface CallLog {
@@ -181,7 +190,12 @@ export interface Message {
   file: FileInfo | null;
   /** Only on messages of the kind `call`. */
   call?: CallLog;
-  replyTo: { id: string; from: string; kind: MessageKind; text: string | null } | null;
+  replyTo: {
+    id: string;
+    from: string;
+    kind: MessageKind;
+    text: string | null;
+  } | null;
   sentAt: Time;
   changedAt: Time;
   editedAt: Time | null;
@@ -237,7 +251,13 @@ export interface Export {
   organization: { id: string; name: string };
   people: { person: string; name: string; email: string; role: Role }[];
   conversations: { id: string; kind: string; name: string | null }[];
-  messages: { conversation: string; number: number; from: string; kind: MessageKind; text: string | null }[];
+  messages: {
+    conversation: string;
+    number: number;
+    from: string;
+    kind: MessageKind;
+    text: string | null;
+  }[];
 }
 
 /** The servers that a device uses to reach another one. */
@@ -336,7 +356,13 @@ export interface Email {
 export type Heard =
   | { type: "message"; message: Message }
   | { type: "message-changed"; message: Message }
-  | { type: "receipt"; conversation: string; person: string; delivered: number; read: number }
+  | {
+      type: "receipt";
+      conversation: string;
+      person: string;
+      delivered: number;
+      read: number;
+    }
   | { type: "conversation"; conversation: Conversation }
   | { type: "conversation-gone"; conversation: string }
   | { type: "typing"; conversation: string; person: string; typing: boolean }
@@ -354,14 +380,34 @@ export type Heard =
     }
   | { type: "answered"; call: string; answer: string }
   | { type: "route"; call: string; route: string }
-  | { type: "call-ended"; call: string; reason: EndReason; conversation?: string }
-  | { type: "call-started"; call: string; conversation: string; startedBy: string; video: boolean; recorded: boolean }
-  | { type: "call-people"; call: string; conversation: string; people: string[] }
+  | {
+      type: "call-ended";
+      call: string;
+      reason: EndReason;
+      conversation?: string;
+    }
+  | {
+      type: "call-started";
+      call: string;
+      conversation: string;
+      startedBy: string;
+      video: boolean;
+      recorded: boolean;
+    }
+  | {
+      type: "call-people";
+      call: string;
+      conversation: string;
+      people: string[];
+    }
   | { type: "recording"; call: string; active: boolean }
   | { type: "screen"; call: string; person: string; sharing: boolean }
   | { type: "recording-failed"; call: string; conversation: string }
   | { type: "recording-notice"; recording: boolean; changedAt: Time }
-  | { type: "signed-out"; why: "one-device" | "revoked" | "blocked" | "suspended" | "by-admin" }
+  | {
+      type: "signed-out";
+      why: "one-device" | "revoked" | "blocked" | "suspended" | "by-admin";
+    }
   | { type: "settings-changed"; organization: string };
 
 /** Why a call ended. */

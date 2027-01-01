@@ -6,7 +6,7 @@ import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { Queue } from "bullmq";
 import { Redis } from "ioredis";
 import { MongoClient } from "mongodb";
-import { setting } from "./settings.ts";
+import { setting } from "./settings.config.ts";
 
 interface OldCall {
   _id: string;
@@ -14,7 +14,9 @@ interface OldCall {
   recording?: { key: string; status: string } | null;
 }
 
-async function database<T>(use: (calls: import("mongodb").Collection<OldCall>) => Promise<T>): Promise<T> {
+async function database<T>(
+  use: (calls: import("mongodb").Collection<OldCall>) => Promise<T>,
+): Promise<T> {
   const client = await new MongoClient(setting("MONGO_URI")).connect();
   try {
     return await use(client.db().collection<OldCall>("calls"));
@@ -31,7 +33,9 @@ export function recordingPlace(callId: string): Promise<string> {
       if (recording?.status === "failed") return recording.key;
       await sleep(200);
     }
-    throw new Error(`the recording of call ${callId} never failed to start: is a recorder running?`);
+    throw new Error(
+      `the recording of call ${callId} never failed to start: is a recorder running?`,
+    );
   });
 }
 
@@ -41,9 +45,17 @@ export async function store(key: string, content: Buffer): Promise<void> {
     endpoint: setting("S3_ENDPOINT"),
     region: setting("S3_REGION"),
     forcePathStyle: true,
-    credentials: { accessKeyId: setting("S3_ACCESS_KEY"), secretAccessKey: setting("S3_SECRET_KEY") },
+    credentials: {
+      accessKeyId: setting("S3_ACCESS_KEY"),
+      secretAccessKey: setting("S3_SECRET_KEY"),
+    },
   });
-  const command = { Bucket: setting("S3_BUCKET"), Key: key, Body: content, ContentType: "video/mp4" };
+  const command = {
+    Bucket: setting("S3_BUCKET"),
+    Key: key,
+    Body: content,
+    ContentType: "video/mp4",
+  };
   await storage.send(new PutObjectCommand(command));
   storage.destroy();
 }
@@ -53,10 +65,14 @@ export async function daysPass(callId: string, days: number): Promise<void> {
   await database(async (calls) => {
     const call = await calls.findOne({ _id: callId });
     if (call === null) throw new Error(`no call ${callId}`);
-    const startedAt = new Date(call.startedAt.getTime() - days * 24 * 3600 * 1000);
+    const startedAt = new Date(
+      call.startedAt.getTime() - days * 24 * 3600 * 1000,
+    );
     await calls.updateOne({ _id: callId }, { $set: { startedAt } });
   });
-  const connection = new Redis(setting("REDIS_URL"), { maxRetriesPerRequest: null });
+  const connection = new Redis(setting("REDIS_URL"), {
+    maxRetriesPerRequest: null,
+  });
   const queue = new Queue("maintenance", { connection, prefix: "peyam" });
   await queue.add("recording-retention", {}, { removeOnComplete: true });
   await queue.close();

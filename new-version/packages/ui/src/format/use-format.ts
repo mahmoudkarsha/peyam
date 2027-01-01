@@ -1,0 +1,33 @@
+import { useLanguage } from "../i18n/use-language.ts";
+import {
+  type DayStyle,
+  formatDate,
+  formatDateTime,
+  formatDay,
+  formatRelative,
+  formatTime,
+} from "./date.ts";
+import { formatBytes, formatMoney, formatNumber } from "./number.ts";
+
+/** The functions for dates, times, numbers and money, in the language that is shown now. */
+export function useFormat() {
+  const [language] = useLanguage();
+  return {
+    /** The day of a moment. */
+    date: (moment: string | Date, style: DayStyle = "medium") =>
+      formatDate(moment, style, { language }),
+    /** A day without a time, such as the end of a plan. */
+    day: (day: string, style: DayStyle = "medium") =>
+      formatDay(day, style, language),
+    time: (moment: string | Date) => formatTime(moment, { language }),
+    dateTime: (moment: string | Date) => formatDateTime(moment, { language }),
+    /** "5 minutes ago". */
+    relative: (moment: string | Date, now?: Date) =>
+      formatRelative(moment, language, now),
+    number: (value: number, options?: Intl.NumberFormatOptions) =>
+      formatNumber(value, language, options),
+    money: (amount: string, currency: string) =>
+      formatMoney(amount, currency, language),
+    bytes: (bytes: number) => formatBytes(bytes, language),
+  };
+}
