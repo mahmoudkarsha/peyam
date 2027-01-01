@@ -66,10 +66,6 @@
     "addWithPassword": "Bi şîfre zêde bike",
     "addTitle": "Endamek bi şîfreya demkî zêde bike",
     "addText": "Ji bo kesê ku e-name nagire. Şîfre carekê ji te re tê nîşandan; ew di têketina pêşîn de ya xwe hildibijêre.",
-    "passwordShownTitle": "Şîfreya demkî niha binivîse",
-    "passwordShownText": "Wê bi rû bi rû an bi telefonê bide {{email}}. Tenê vê carê tê nîşandan.",
-    "copyPassword": "Şîfreyê kopî bike",
-    "passwordNoted": "Min nivîsand",
     "signOutAll": "Her kesî derxe",
     "signOutAllTitle": "Her kes bê derxistin?",
     "signOutAllText": "Ji bilî te, her endam li ser hemû amûran tê derxistin û divê dîsa têkeve.",
@@ -437,6 +433,7 @@
     "FILE_NOT_USABLE": "Ev pel nayê bikaranîn.",
     "FILE_PENDING_LIMIT_REACHED": "Gelek pel hîn tên barkirin an kontrolkirin. Kêliyekê bisekine.",
     "SUBSCRIPTION_ENDED": "Abonetiya rêxistina te qediya.",
+    "CONTACTS_FULL": "Lîsteya te tije ye (1,000). Pêşî yekî jê bibe.",
     "SECOND_STEP_REQUIRED": "Li vir gaveke duyem pêwîst e.",
     "SECOND_FACTOR_NEEDED": "Pêşî gava duyem a xwe veke.",
     "FEATURE_NOT_IN_PLAN": "Plana te vê nagire nav xwe.",
@@ -490,7 +487,9 @@
     "calls": "Bang",
     "recordings": "Tomar",
     "administration": "Rêveberî",
-    "organization": "Rêxistin"
+    "organization": "Rêxistin",
+    "unread_one": "{{count}} axaftin bi peyamên nexwendî",
+    "unread_other": "{{count}} axaftin bi peyamên nexwendî"
   },
   "organization": {
     "switch": "Rêxistinê biguherîne",
@@ -601,7 +600,7 @@
   },
   "contacts": {
     "title": "Têkilî",
-    "hint": "Têkilî li ser vê amûrê têne tomarkirin. Navên bikarhêneran di nav rêxistina te de têne piştrastkirin.",
+    "hint": "Tenê tu kesên xwe yên tomarkirî dibînî. Li hemû cîhazên te yek in.",
     "empty": "Hîn têkilî tune.",
     "added": "{{name}} li têkiliyan hat zêdekirin",
     "remove": "Rake",
@@ -713,6 +712,23 @@
     "speed": "Leza lêdanê {{speed}}×",
     "unavailable": "Peyama dengî ne berdest e",
     "denied": "Destûra mîkrofonê nîne. Di geroka xwe de destûr bide."
+  },
+  "notifications": {
+    "title": "Agahdarî",
+    "switch": "Li ser vê cîhazê min agahdar bike",
+    "hint": "Dema sepan girtî be jî. Tenê di vê gerokê de.",
+    "unsupported": "Ev gerok nikare agahdariyan nîşan bide.",
+    "off": "Agahdarî li ser vê serverê girtî ne.",
+    "denied": "Agahdarî di mîhengên geroka te de astengkirî ne.",
+    "push": {
+      "newMessage": "Peyameke nû",
+      "incomingVoice": "Bangeke dengî tê",
+      "incomingVideo": "Bangeke vîdyoyî tê",
+      "callStarted": "Bangek dest pê kir",
+      "recordingOn": "Bang êdî tên tomarkirin",
+      "recordingOff": "Bang êdî nayên tomarkirin",
+      "other": "Tiştekî nû heye"
+    }
   },
   "plan": {
     "title": "Plan",

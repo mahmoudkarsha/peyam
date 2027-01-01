@@ -7,7 +7,8 @@ import {
   useSaveSettings,
 } from "../data/organization-data-queries";
 import { SettingsSummary } from "./settings-summary";
-import { useAttempt } from "./use-attempt";
+import { errorText } from "@/shared/errors/error-text";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
 
 /** What an owner sees while the organization is read-only: the settings, and the one change that still works. */
 export function ReadOnlySettings({
@@ -16,7 +17,7 @@ export function ReadOnlySettings({
   settings: OrganizationSettings;
 }) {
   const { t } = useTranslation();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const save = useSaveSettings();
   return (
     <>

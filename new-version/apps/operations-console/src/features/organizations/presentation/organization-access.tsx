@@ -9,8 +9,9 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { formResolver } from "@/shared/forms/form-resolver";
 import { submitForm } from "@/shared/forms/submit-form";
-import { FormDialog } from "@/shared/ui/form-dialog";
-import { useAttempt } from "@/shared/ui/use-attempt";
+import { FormDialog } from "@peyam/ui/components/form-dialog";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { errorText } from "@/shared/errors/error-text";
 import { useSuspend, useUnsuspend } from "../data/organization-queries";
 import { reasonSchema } from "../data/organization-schemas";
 
@@ -61,7 +62,7 @@ function AllowAgain({
   name: string;
 }) {
   const { t } = useTranslation();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const unsuspend = useUnsuspend();
   return (
     <ConfirmDialog

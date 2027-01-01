@@ -14,7 +14,9 @@ C4Component
     Component(authentication, "features/authentication", "Feature", "Every way into the app, and who is logged in")
     Component(account, "features/account", "Feature", "The user's own account")
     Component(shell, "features/shell", "Feature", "The menu and the organization")
-    Component(places, "conversations, calls, administration, recordings", "Features", "Empty pages until they are written")
+    Component(chat, "conversations, messages, voice-notes, notifications", "Features", "The chat, and what it says while no page is open")
+    Component(calls, "features/calls", "Feature", "Ringing, direct and group calls")
+    Component(administration, "administration, plan, recordings", "Features", "What owners and admins decide and see")
     Component(shared, "shared/", "TypeScript", "API door, settings, forms, errors")
     Component(ui, "packages/ui", "shadcn on Base UI", "Components, theme, languages and dates")
   }
@@ -23,11 +25,16 @@ C4Component
   Rel(app, authentication, "Loads pages")
   Rel(app, account, "Loads pages")
   Rel(app, shell, "Shows the menu")
-  Rel(app, places, "Loads pages")
+  Rel(app, chat, "Loads pages")
+  Rel(app, calls, "Shows a call over every page")
+  Rel(app, administration, "Loads pages")
   Rel(account, authentication, "Changes the login through")
   Rel(shell, authentication, "Asks who is logged in")
   Rel(authentication, shared, "Calls the API through")
   Rel(account, shared, "Calls the API through")
+  Rel(chat, shared, "Calls the API and the live connection through")
+  Rel(calls, shared, "Calls the API and the live connection through")
+  Rel(administration, shared, "Calls the API through")
   Rel(shared, api, "Calls, with a cookie", "HTTPS")
 ```
 

@@ -1,13 +1,5 @@
-import { PasswordField } from "@peyam/ui/components/auth/password-field";
-import { FormFooter } from "@peyam/ui/components/form-footer";
+import { PasswordDialog } from "@peyam/ui/components/password-dialog";
 import { TextField } from "@peyam/ui/components/text-field";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@peyam/ui/primitives/dialog";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { formResolver } from "@/shared/forms/form-resolver";
@@ -29,39 +21,10 @@ export interface ProofDialogProps {
 
 /** Asks who it is before something about the login changes. */
 export function ProofDialog({
-  title,
-  description,
-  onClose,
-  ...form
-}: ProofDialogProps) {
-  return (
-    <Dialog
-      open
-      onOpenChange={(isOpen) => {
-        if (!isOpen) onClose();
-      }}
-    >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        <ProofForm {...form} />
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-interface Proof {
-  password: string;
-  code?: string;
-}
-
-function ProofForm({
-  submitLabel,
   needsCode,
   onSubmit,
-}: Pick<ProofDialogProps, "submitLabel" | "needsCode" | "onSubmit">) {
+  ...dialog
+}: ProofDialogProps) {
   const { t } = useTranslation();
   const form = useForm({
     resolver: formResolver<Proof, Proof>(
@@ -69,19 +32,17 @@ function ProofForm({
     ),
     defaultValues: { password: "", code: "" },
   });
-  const save = submitForm(
-    form,
-    ({ password, code = "" }) => onSubmit({ password, code }),
-    { INVALID_PASSWORD: "password" },
-  );
   return (
-    <form noValidate onSubmit={save} className="grid gap-4">
-      <PasswordField
-        form={form}
-        name="password"
-        kind="current"
-        label={t("authentication.password")}
-      />
+    <PasswordDialog
+      {...dialog}
+      passwordLabel={t("authentication.password")}
+      form={form}
+      onSubmit={submitForm(
+        form,
+        ({ password, code = "" }) => onSubmit({ password, code }),
+        { INVALID_PASSWORD: "password" },
+      )}
+    >
       {needsCode && (
         <TextField
           form={form}
@@ -91,12 +52,11 @@ function ProofForm({
           autoComplete="one-time-code"
         />
       )}
-      <FormFooter
-        control={form.control}
-        submitLabel={submitLabel}
-        staysOpen
-        leavesFreely
-      />
-    </form>
+    </PasswordDialog>
   );
+}
+
+interface Proof {
+  password: string;
+  code?: string;
 }

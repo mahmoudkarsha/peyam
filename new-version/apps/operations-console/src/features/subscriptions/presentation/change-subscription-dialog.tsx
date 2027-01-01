@@ -11,8 +11,8 @@ import type * as z from "zod";
 import { usePlans } from "@/features/plans";
 import { formResolver } from "@/shared/forms/form-resolver";
 import { submitForm } from "@/shared/forms/submit-form";
-import { ChoiceField } from "@/shared/ui/choice-field";
-import { FormDialog } from "@/shared/ui/form-dialog";
+import { ChoiceField } from "@peyam/ui/components/choice-field";
+import { FormDialog } from "@peyam/ui/components/form-dialog";
 import { SwitchField } from "@/shared/ui/switch-field";
 import {
   type CustomerSubscription,

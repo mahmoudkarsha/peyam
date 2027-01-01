@@ -6,7 +6,8 @@ import { useFormat } from "@peyam/ui/format/use-format";
 import { Button } from "@peyam/ui/primitives/button";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { useAttempt } from "@/shared/ui/use-attempt";
+import { errorText } from "@/shared/errors/error-text";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
 import { type Payment, useTakeBack } from "../data/payment-queries";
 
 /** "1,250.00 €", from the smallest unit. */
@@ -131,7 +132,7 @@ function CancelButton({ payment }: { payment: Payment }) {
   const { t } = useTranslation();
   const format = useFormat();
   const amount = useAmount();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const takeBack = useTakeBack();
   const what = {
     amount: amount(payment),

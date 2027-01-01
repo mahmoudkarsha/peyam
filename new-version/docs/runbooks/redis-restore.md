@@ -24,7 +24,7 @@ So first ask whether it is needed. Are a few rows wrong, and is the rest fine? T
 
 ## Diagnosis
 
-The commands that start with `docker` run on the server, and `guide` on your computer, in the project's folder. Paste this first on the server, with the *Coolify ID* that
+The commands that start with `docker` run on the server, and `guide` on your computer, in the project's folder. Paste this first on the server, with the _Coolify ID_ that
 `guide coolify peyam/production/peyam` shows:
 
 ```bash
@@ -47,11 +47,13 @@ apps() { for part in api api-realtime api-worker; do in_app $part; done; }
    ```bash
    docker stop $(apps)
    ```
+
 2. Keep what is there now, damaged or not. It is the way back when the restore was a mistake. It fails when the database is broken: then go on.
 
    ```bash
    docker exec -it $(in_app redis-store-backup) backup --once --to local
    ```
+
 3. Restore. `latest` is the newest daily backup. For an older one, write its name from the list instead, such as `daily/…`. It ends with `restore finished`.
    Does it say `restore refused`, because there is a newer backup by hand? Then write the name of the one you want ([DEP-BAK-10g](../guide/rules/backups/index.md)).
 
@@ -61,6 +63,7 @@ apps() { for part in api api-realtime api-worker; do in_app $part; done; }
 
    Jobs that were waiting at the time of the backup run again now. Is that bad, because emails would go out twice? Then don't restore
    ([DATA-MEM-07](../guide/choices/database/in-memory/index.md)).
+
 4. Start everything. Newer migrations run first, by themselves:
 
    ```bash

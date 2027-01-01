@@ -32,7 +32,9 @@ Not responsible for: who may be in a call (`calls`), and what becomes of a recor
 
 ## Data
 
-None.
+None of its own.
+
+Personal data: None. LiveKit gets the ID of an account, and only while the call goes on.
 
 ## Dependencies
 

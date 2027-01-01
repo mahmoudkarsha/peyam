@@ -23,29 +23,29 @@ opens data ([PROD-DOWN-02](../guide/rules/production/production-down.md)): chang
 
 1. Which secret is it? Find it here. More than one? Do them one at a time, and check each before the next.
 
-| Secret | What it is for | Who reads it | Where to change it | Expires |
-| --- | --- | --- | --- | --- |
-| [`POSTGRES_PASSWORD`](#database-passwords) | The administrator of Postgres, for restores | A person | Postgres, then the server's variables | No |
-| [`DB_OWNER_PASSWORD`](#database-passwords) | Changes the tables | `migrate` | Postgres, then the server's variables | No |
-| [`DB_APP_PASSWORD`](#database-passwords) | Reads and writes the data | `api`, `api-realtime`, `api-worker` | Postgres, then the server's variables | No |
-| [`DB_BACKUP_PASSWORD`](#database-passwords) | Reads everything, for the backup | `postgres-backup` | Postgres, then the server's variables | No |
-| [`MEMORY_API_PASSWORD`](#redis-passwords) | The apps' login to both Redis | The three API containers | The server's variables | No |
-| [`MEMORY_ADMIN_PASSWORD`](#redis-passwords) | A person's login to both Redis, for restores | A person | The server's variables | No |
-| [`MEMORY_BACKUP_PASSWORD`](#redis-passwords) | Copies the store, for the backup | `redis-store-backup` | The server's variables | No |
-| [`S3_ACCESS_KEY`, `S3_SECRET_KEY`](#s3_access_key-and-s3_secret_key) | The files | The apps, `seaweedfs`, `files-backup` | The server's variables | No |
-| [`LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`](#livekit_api_key-and-livekit_api_secret) | Lets people into a call, makes and ends rooms, starts recordings, and signs what LiveKit tells the API | The apps, `livekit`, `egress` | The server's variables | No |
-| [`TURN_SECRET`](#turn_secret) | Makes the logins to the relay | The apps, `coturn` | The server's variables | No |
-| [`RECORDING_S3_ACCESS_KEY`, `RECORDING_S3_SECRET_KEY`](#recording_s3_access_key-and-recording_s3_secret_key) | Stores recordings. It can't read them | `egress`, `seaweedfs` | The server's variables | No |
-| [`LIVEKIT_REDIS_PASSWORD`](#livekit_redis_password) | LiveKit and Egress talk through it | `livekit`, `egress`, `livekit-redis` | The server's variables | No |
-| [`BETTER_AUTH_SECRET`, `BETTER_AUTH_SECRETS`](#better_auth_secret) | Signs logins, and locks the second factors | The apps | The server's variables | No |
-| [`SECURITY_EVENTS_KEY`](#security_events_key) | Makes accounts in the log unreadable | The apps | The server's variables | No |
-| [`PII_KEYS`, `PII_KEY_CURRENT`](#pii_keys-and-pii_key_current) | Encrypts secrets that are stored in the database | The apps | The server's variables | No |
-| [`BACKUP_ENCRYPTION_PASSWORD`](#backup_encryption_password) | Opens the backups in the bucket | The three backups | The server's variables | No |
-| [`BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY`](#backup_s3_access_key-and-backup_s3_secret_key) | Writes into the backup bucket | The three backups | The bucket's provider | Fill in |
-| [The password of the mail server](#the-password-of-the-mail-server) | Sends emails | The apps | The provider, then the operations console | Fill in |
-| [`OTEL_EXPORTER_OTLP_HEADERS`](#otel_exporter_otlp_headers) | Sends logs and metrics | Every app and backup | The observability stack | Fill in |
-| [`REGISTRY_TOKEN`](#registry_token) | Pushes and pulls images | Jenkins, the server, your computer | The registry | Fill in |
-| [`COOLIFY_TOKEN`](#coolify_token) | `guide coolify` | Your computer (`.env.coolify`) | Coolify | Fill in |
+| Secret                                                                                                       | What it is for                                                                                         | Who reads it                          | Where to change it                        | Expires |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------- | ----------------------------------------- | ------- |
+| [`POSTGRES_PASSWORD`](#database-passwords)                                                                   | The administrator of Postgres, for restores                                                            | A person                              | Postgres, then the server's variables     | No      |
+| [`DB_OWNER_PASSWORD`](#database-passwords)                                                                   | Changes the tables                                                                                     | `migrate`                             | Postgres, then the server's variables     | No      |
+| [`DB_APP_PASSWORD`](#database-passwords)                                                                     | Reads and writes the data                                                                              | `api`, `api-realtime`, `api-worker`   | Postgres, then the server's variables     | No      |
+| [`DB_BACKUP_PASSWORD`](#database-passwords)                                                                  | Reads everything, for the backup                                                                       | `postgres-backup`                     | Postgres, then the server's variables     | No      |
+| [`MEMORY_API_PASSWORD`](#redis-passwords)                                                                    | The apps' login to both Redis                                                                          | The three API containers              | The server's variables                    | No      |
+| [`MEMORY_ADMIN_PASSWORD`](#redis-passwords)                                                                  | A person's login to both Redis, for restores                                                           | A person                              | The server's variables                    | No      |
+| [`MEMORY_BACKUP_PASSWORD`](#redis-passwords)                                                                 | Copies the store, for the backup                                                                       | `redis-store-backup`                  | The server's variables                    | No      |
+| [`S3_ACCESS_KEY`, `S3_SECRET_KEY`](#s3_access_key-and-s3_secret_key)                                         | The files                                                                                              | The apps, `seaweedfs`, `files-backup` | The server's variables                    | No      |
+| [`LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`](#livekit_api_key-and-livekit_api_secret)                           | Lets people into a call, makes and ends rooms, starts recordings, and signs what LiveKit tells the API | The apps, `livekit`, `egress`         | The server's variables                    | No      |
+| [`TURN_SECRET`](#turn_secret)                                                                                | Makes the logins to the relay                                                                          | The apps, `coturn`                    | The server's variables                    | No      |
+| [`RECORDING_S3_ACCESS_KEY`, `RECORDING_S3_SECRET_KEY`](#recording_s3_access_key-and-recording_s3_secret_key) | Stores recordings. It can't read them                                                                  | `egress`, `seaweedfs`                 | The server's variables                    | No      |
+| [`LIVEKIT_REDIS_PASSWORD`](#livekit_redis_password)                                                          | LiveKit and Egress talk through it                                                                     | `livekit`, `egress`, `livekit-redis`  | The server's variables                    | No      |
+| [`BETTER_AUTH_SECRET`, `BETTER_AUTH_SECRETS`](#better_auth_secret)                                           | Signs logins, and locks the second factors                                                             | The apps                              | The server's variables                    | No      |
+| [`SECURITY_EVENTS_KEY`](#security_events_key)                                                                | Makes accounts in the log unreadable                                                                   | The apps                              | The server's variables                    | No      |
+| [`PII_KEYS`, `PII_KEY_CURRENT`](#pii_keys-and-pii_key_current)                                               | Encrypts secrets that are stored in the database                                                       | The apps                              | The server's variables                    | No      |
+| [`BACKUP_ENCRYPTION_PASSWORD`](#backup_encryption_password)                                                  | Opens the backups in the bucket                                                                        | The three backups                     | The server's variables                    | No      |
+| [`BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY`](#backup_s3_access_key-and-backup_s3_secret_key)             | Writes into the backup bucket                                                                          | The three backups                     | The bucket's provider                     | Fill in |
+| [The password of the mail server](#the-password-of-the-mail-server)                                          | Sends emails                                                                                           | The apps                              | The provider, then the operations console | Fill in |
+| [`OTEL_EXPORTER_OTLP_HEADERS`](#otel_exporter_otlp_headers)                                                  | Sends logs and metrics                                                                                 | Every app and backup                  | The observability stack                   | Fill in |
+| [`REGISTRY_TOKEN`](#registry_token)                                                                          | Pushes and pulls images                                                                                | Jenkins, the server, your computer    | The registry                              | Fill in |
+| [`COOLIFY_TOKEN`](#coolify_token)                                                                            | `guide coolify`                                                                                        | Your computer (`.env.coolify`)        | Coolify                                   | Fill in |
 
 `DATABASE_URL` and the `MEMORY_…_URL`s are put together from the passwords above by the Compose file.
 
@@ -161,10 +161,10 @@ Do it while nothing is recorded. It worked when `livekit`, `egress` and `livekit
 The first value stays where it is. New ones go into a list beside it, `BETTER_AUTH_SECRETS`, the newest first. The first of the list signs, and
 all of them still open what they locked. So a second factor keeps working.
 
-| What stops working                                                                                        | For whom                |
-| --- | --- |
-| Logins in a browser                                                                                       | Everybody logs in again |
-| Links in emails that confirm an address | They ask for a new one |
+| What stops working                      | For whom                |
+| --------------------------------------- | ----------------------- |
+| Logins in a browser                     | Everybody logs in again |
+| Links in emails that confirm an address | They ask for a new one  |
 
 1. Make a value with at least 32 characters and without a comma: `openssl rand -hex 32`.
 2. Set `BETTER_AUTH_SECRETS` to `1:<new>`. Is there a list already? Put the new one first, with the next number: `2:<newest>,1:<new>`. Leave

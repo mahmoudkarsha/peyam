@@ -5,7 +5,8 @@ import { Button } from "@peyam/ui/primitives/button";
 import { TriangleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SectionCard } from "@/shared/ui/section-card";
-import { useAttempt } from "@/shared/ui/use-attempt";
+import { errorText } from "@/shared/errors/error-text";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
 import {
   type Customer,
   useBringCustomerBack,
@@ -37,7 +38,7 @@ export function DeletionCard({ customer }: { customer: Customer }) {
 function Delete({ customer: { id, name } }: { customer: Customer }) {
   const { t } = useTranslation();
   const format = useFormat();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const remove = useRemoveCustomer();
   return (
     <ConfirmDialog
@@ -69,7 +70,7 @@ function Deleted({
 }) {
   const { t } = useTranslation();
   const format = useFormat();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const bringBack = useBringCustomerBack();
   return (
     <Notice

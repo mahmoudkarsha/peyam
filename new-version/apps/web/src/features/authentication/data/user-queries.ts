@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { ApiError, getMe } from "@/shared/http";
+import { turnPushOff } from "@/shared/push/subscription";
 import type { User } from "../domain/user";
 import { authClient } from "./auth-client";
 import { toUser } from "./user";
@@ -37,7 +38,11 @@ export function useUser() {
 export function useLogOut() {
   const queries = useQueryClient();
   return useMutation({
-    mutationFn: () => authClient.signOut(),
+    mutationFn: async () => {
+      // While the server still knows who asks: this browser gets no notifications after the logout.
+      await turnPushOff();
+      return authClient.signOut();
+    },
     onSuccess: () => {
       // The user's query is changed, not removed: the pages that show it would not hear of a new one.
       queries.setQueryData(USER_KEY, null);

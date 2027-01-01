@@ -174,12 +174,6 @@
     "ADMIN": "مشرف",
     "MEMBER": "عضو"
   },
-  "temporaryPassword": {
-    "title": "دوّن كلمة المرور المؤقتة الآن",
-    "text": "أعطها لـ {{email}} شخصياً أو بالهاتف. تظهر هذه المرة فقط.",
-    "copy": "نسخ كلمة المرور",
-    "noted": "دوّنتها"
-  },
   "customers": {
     "description": "من يملك المؤسسات على هذه المنصة.",
     "new": "عميل جديد",
@@ -335,7 +329,7 @@
     "password": "كلمة مرور خادم البريد",
     "passwordHint": "الفراغ يُبقي المحفوظة ما دام المضيف والمنفذ والاسم دون تغيير.",
     "sender": "المرسل",
-    "senderHint": "مثل hello@example.com أو \u2066Example <hello@example.com>\u2069.",
+    "senderHint": "مثل hello@example.com أو ⁦Example <hello@example.com>⁩.",
     "confirm": "أكّد أنك أنت",
     "yourPassword": "كلمة مرورك",
     "code": "الرمز من تطبيق المصادقة",

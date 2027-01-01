@@ -1,11 +1,11 @@
-import { FormField } from "@peyam/ui/components/form-field";
+import { FormField } from "./form-field";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@peyam/ui/primitives/select";
+} from "../primitives/select";
 import {
   Controller,
   type Control,

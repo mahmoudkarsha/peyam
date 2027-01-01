@@ -174,12 +174,6 @@
     "ADMIN": "Yönetici",
     "MEMBER": "Üye"
   },
-  "temporaryPassword": {
-    "title": "Geçici parolayı şimdi not edin",
-    "text": "{{email}} kişisine yüz yüze veya telefonla verin. Yalnızca bu kez gösterilir.",
-    "copy": "Parolayı kopyala",
-    "noted": "Not ettim"
-  },
   "customers": {
     "description": "Bu platformda kuruluş sahipleri.",
     "new": "Yeni müşteri",

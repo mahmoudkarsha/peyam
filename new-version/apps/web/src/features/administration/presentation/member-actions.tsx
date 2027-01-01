@@ -18,7 +18,8 @@ import {
 } from "../data/member-queries";
 import { actionsFor, type MemberActions } from "../domain/member-rules";
 import { EditMemberDialog } from "./edit-member-dialog";
-import { useAttempt } from "./use-attempt";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { errorText } from "@/shared/errors/error-text";
 
 type Open = "edit" | "signOut" | "remove" | undefined;
 
@@ -142,7 +143,7 @@ function Confirmations({
   onChange: (open: Open) => void;
 }) {
   const { t } = useTranslation();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const signOut = useSignMemberOut();
   const remove = useRemoveFromOrganization();
   const close = (isOpen: boolean) => {

@@ -174,12 +174,6 @@
     "ADMIN": "Rêveber",
     "MEMBER": "Endam"
   },
-  "temporaryPassword": {
-    "title": "Şîfreya demkî niha binivîse",
-    "text": "Wê bi rû bi rû an bi telefonê bide {{email}}. Tenê vê carê tê nîşandan.",
-    "copy": "Şîfreyê kopî bike",
-    "noted": "Min nivîsand"
-  },
   "customers": {
     "description": "Kê li ser vê platformê xwediyê rêxistinan e.",
     "new": "Xerîdarekî nû",

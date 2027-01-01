@@ -174,12 +174,6 @@
     "ADMIN": "Admin",
     "MEMBER": "Member"
   },
-  "temporaryPassword": {
-    "title": "Note the temporary password now",
-    "text": "Give it to {{email}} in person or by phone. It is shown only this once.",
-    "copy": "Copy the password",
-    "noted": "I noted it"
-  },
   "customers": {
     "description": "Who owns organizations on this platform.",
     "new": "New customer",

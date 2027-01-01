@@ -48,6 +48,7 @@ pnpm --dir apps/operations-console dev
 | api                | [localhost:3000](http://localhost:3000/health/ready) | [apps/api/README.md](../apps/api/README.md)                               |
 | web                | [localhost:5173](http://localhost:5173)              | [apps/web/README.md](../apps/web/README.md)                               |
 | operations-console | [localhost:5174](http://localhost:5174)              | [apps/operations-console/README.md](../apps/operations-console/README.md) |
+| mobile             | on a phone or an emulator                            | [apps/mobile/README.md](../apps/mobile/README.md)                         |
 
 ### Calls
 

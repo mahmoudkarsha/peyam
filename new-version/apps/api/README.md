@@ -2,6 +2,16 @@
 
 The backend: the login, the organizations, and what super admins do with them.
 
+## Table of Contents
+
+- [Install](#install)
+- [Usage](#usage)
+  - [Local development](#local-development)
+  - [Commands for an operator](#commands-for-an-operator)
+- [Configuration](#configuration)
+- [Contributing](#contributing)
+- [License](#license)
+
 ## Install
 
 From the root of this folder:

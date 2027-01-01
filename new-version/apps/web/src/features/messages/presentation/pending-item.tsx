@@ -1,6 +1,7 @@
 import { Button } from "@peyam/ui/primitives/button";
 import { CircleAlertIcon, PaperclipIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { NamedLine } from "@/features/conversations";
 import {
   discardMessage,
   retryMessage,
@@ -24,8 +25,7 @@ export function PendingItem({ item }: { item: OutboxItem }) {
         <Bubble isOwn>
           {item.replyTo && (
             <p className="truncate rounded-lg border-s-4 border-current px-2 text-xs">
-              <bdi>{item.replyTo.name}</bdi>:{" "}
-              <span dir="auto">{item.replyTo.text}</span>
+              <NamedLine name={item.replyTo.name} text={item.replyTo.text} />
             </p>
           )}
           {item.type === "LIKE" && (

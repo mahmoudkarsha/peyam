@@ -31,6 +31,8 @@ Not responsible for: the rules, which are in [subscriptions](../../../organizati
 
 None of its own.
 
+Personal data: None.
+
 ## Dependencies
 
 - `Plans`, `Subscriptions` and `Payments` of `organizations`.

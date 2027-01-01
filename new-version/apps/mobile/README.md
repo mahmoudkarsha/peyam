@@ -36,13 +36,13 @@ API contract yet is in one class, `lib/data/services/account_api.dart`.
 
 Settings are built into the app from `config/<environment>.json` (DEP-APK-03). Nothing in them is secret.
 
-| Setting | Required | Default | Description |
-|---|---|---|---|
-| `API_URL` | yes | `http://10.0.2.2:3000` | The address of the API |
-| `WEB_URL` | yes | `http://localhost:5173` | The address of the web app; the links in emails lead there |
-| `PLATFORM_NAME` | yes | `App` | What the platform and the launcher icon are called |
-| `ENVIRONMENT` | no | empty | For the error reports |
-| `GLITCHTIP_DSN` | no | empty | Where errors are reported; empty reports nothing |
+| Setting         | Required | Default                 | Description                                                |
+| --------------- | -------- | ----------------------- | ---------------------------------------------------------- |
+| `API_URL`       | yes      | `http://10.0.2.2:3000`  | The address of the API                                     |
+| `WEB_URL`       | yes      | `http://localhost:5173` | The address of the web app; the links in emails lead there |
+| `PLATFORM_NAME` | yes      | `App`                   | What the platform and the launcher icon are called         |
+| `ENVIRONMENT`   | no       | empty                   | For the error reports                                      |
+| `GLITCHTIP_DSN` | no       | empty                   | Where errors are reported; empty reports nothing           |
 
 ## Contributing
 

@@ -10,7 +10,8 @@ import { LiveRefusal } from "./refusal";
 export type LiveState =
   | { status: "connecting" | "online" | "offline" }
   | { status: "ended"; reason: EndReason }
-  | { status: "refused"; code: string };
+  /** `isSaid`: whoever asked says it already, so nothing else has to. */
+  | { status: "refused"; code: string; isSaid?: boolean };
 
 /** What the connection tells. */
 export interface LiveListener {

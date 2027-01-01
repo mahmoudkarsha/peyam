@@ -66,10 +66,6 @@
     "addWithPassword": "Parolayla ekle",
     "addTitle": "Geçici parolayla üye ekle",
     "addText": "E-posta alamayan biri için. Parola size bir kez gösterilir; ilk girişte kendi parolasını seçer.",
-    "passwordShownTitle": "Geçici parolayı şimdi not edin",
-    "passwordShownText": "{{email}} kişisine yüz yüze veya telefonla verin. Yalnızca bu kez gösterilir.",
-    "copyPassword": "Parolayı kopyala",
-    "passwordNoted": "Not ettim",
     "signOutAll": "Herkesin çıkışını yap",
     "signOutAllTitle": "Herkes çıkarılsın mı?",
     "signOutAllText": "Siz dışında her üye tüm cihazlardan çıkarılır ve yeniden giriş yapması gerekir.",
@@ -437,6 +433,7 @@
     "FILE_NOT_USABLE": "Bu dosya kullanılamıyor.",
     "FILE_PENDING_LIMIT_REACHED": "Hâlâ yüklenen veya taranan çok fazla dosya var. Biraz bekleyin.",
     "SUBSCRIPTION_ENDED": "Kuruluşunuzun aboneliği sona erdi.",
+    "CONTACTS_FULL": "Kişi listeniz dolu (1.000). Önce birini silin.",
     "SECOND_STEP_REQUIRED": "Burada ikinci adım gerekli.",
     "SECOND_FACTOR_NEEDED": "Önce ikinci adımınızı açın.",
     "FEATURE_NOT_IN_PLAN": "Planınız bunu içermiyor.",
@@ -490,7 +487,9 @@
     "calls": "Aramalar",
     "recordings": "Kayıtlar",
     "administration": "Yönetim",
-    "organization": "Kuruluş"
+    "organization": "Kuruluş",
+    "unread_one": "Okunmamış mesaj içeren {{count}} sohbet",
+    "unread_other": "Okunmamış mesaj içeren {{count}} sohbet"
   },
   "organization": {
     "switch": "Kuruluş değiştir",
@@ -601,7 +600,7 @@
   },
   "contacts": {
     "title": "Kişiler",
-    "hint": "Kişiler bu cihazda kaydedilir. Kullanıcı adları kuruluşunuz içinde doğrulanır.",
+    "hint": "Kişilerinizi yalnızca siz görürsünüz. Tüm cihazlarınızda aynıdır.",
     "empty": "Henüz kişi yok.",
     "added": "{{name}} kişilere eklendi",
     "remove": "Kaldır",
@@ -713,6 +712,23 @@
     "speed": "Oynatma hızı {{speed}}×",
     "unavailable": "Sesli mesaj kullanılamıyor",
     "denied": "Mikrofon izni yok. Tarayıcınızdan izin verin."
+  },
+  "notifications": {
+    "title": "Bildirimler",
+    "switch": "Bu cihazda bana bildir",
+    "hint": "Uygulama kapalıyken de. Yalnızca bu tarayıcıda.",
+    "unsupported": "Bu tarayıcı bildirim gösteremiyor.",
+    "off": "Bu sunucuda bildirimler kapalı.",
+    "denied": "Bildirimler tarayıcı ayarlarında engellenmiş.",
+    "push": {
+      "newMessage": "Yeni mesaj",
+      "incomingVoice": "Gelen sesli arama",
+      "incomingVideo": "Gelen görüntülü arama",
+      "callStarted": "Bir arama başladı",
+      "recordingOn": "Aramalar artık kaydediliyor",
+      "recordingOff": "Aramalar artık kaydedilmiyor",
+      "other": "Yeni bir şey var"
+    }
   },
   "plan": {
     "title": "Plan",

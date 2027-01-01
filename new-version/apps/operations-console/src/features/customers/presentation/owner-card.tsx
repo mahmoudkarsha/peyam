@@ -2,7 +2,8 @@ import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
 import { Button } from "@peyam/ui/primitives/button";
 import { useTranslation } from "react-i18next";
 import { SectionCard } from "@/shared/ui/section-card";
-import { useAttempt } from "@/shared/ui/use-attempt";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { errorText } from "@/shared/errors/error-text";
 import { type Customer, useSendLink } from "../data/customer-queries";
 import { OwnerStatus } from "./owner-status";
 
@@ -39,7 +40,7 @@ function SendLink({
   email: string;
 }) {
   const { t } = useTranslation();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const send = useSendLink();
   return (
     <ConfirmDialog

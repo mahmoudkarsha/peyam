@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import type * as z from "zod";
 import { formResolver } from "@/shared/forms/form-resolver";
 import { submitForm } from "@/shared/forms/submit-form";
-import { FormDialog } from "@/shared/ui/form-dialog";
+import { FormDialog } from "@peyam/ui/components/form-dialog";
 import { SwitchField } from "@/shared/ui/switch-field";
 import { type Plan, useChangePlan, useNewPlan } from "../data/plan-queries";
 import { planSchema, type PlanValues } from "../data/plan-schema";

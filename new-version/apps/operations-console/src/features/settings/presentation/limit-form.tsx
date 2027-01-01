@@ -8,7 +8,8 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { formResolver } from "@/shared/forms/form-resolver";
 import { submitForm } from "@/shared/forms/submit-form";
-import { useAttempt } from "@/shared/ui/use-attempt";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { errorText } from "@/shared/errors/error-text";
 import {
   limitSchema,
   type PlatformLimit,
@@ -57,7 +58,7 @@ export function LimitForm({ limit }: { limit: PlatformLimit }) {
 
 function UseDefault() {
   const { t } = useTranslation();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const save = useSaveLimits();
   return (
     <ConfirmDialog

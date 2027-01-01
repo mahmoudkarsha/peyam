@@ -6,10 +6,10 @@ last-reviewed: YYYY-MM-DD
 
 Something is wrong with peyam in production. Do these six steps, in this order. First make it work again. Ask why later.
 
-| How bad? | What it means | When |
-|---|---|---|
-| **SEV1** | Nobody can work, or data is lost or leaked | Now, also at night |
-| **SEV2** | An important part doesn't work | The same day |
+| How bad? | What it means                                | When                     |
+| -------- | -------------------------------------------- | ------------------------ |
+| **SEV1** | Nobody can work, or data is lost or leaked   | Now, also at night       |
+| **SEV2** | An important part doesn't work               | The same day             |
 | **SEV3** | Something small, or there is a way around it | Planned, like other work |
 
 **Are you an AI agent?** Look at everything, and say what you would do. Ask before a restart, and before going back a version. Never restore and never
@@ -20,7 +20,7 @@ delete anything yourself ([PROD-DOWN-04](../guide/rules/production/production-do
 **The commands** below that start with `guide` run on your computer, in the project's folder. `peyam/production/peyam` is the place in
 Coolify: project, environment, app. `guide coolify` alone shows all of them, if yours has another name.
 
-For the ones that start with `docker`, log in to the server. Paste this first, with the *Coolify ID* that
+For the ones that start with `docker`, log in to the server. Paste this first, with the _Coolify ID_ that
 `guide coolify peyam/production/peyam` shows:
 
 ```bash
@@ -35,18 +35,19 @@ apps() { for part in api api-realtime api-worker; do in_app $part; done; }
    the screen. Go on only when others have it too.
 2. See which part is broken. Open each address ([infra/README.md](../../infra/README.md) has the real ones):
 
-   | App | Open | When it is well |
-   |---|---|---|
-   | `api` | its address and then `/health/ready` | `{"status":"UP"}` |
-   | `web` | its address | You see the page |
-   | `operations-console` | its address | You see the page |
+   | App                  | Open                                 | When it is well   |
+   | -------------------- | ------------------------------------ | ----------------- |
+   | `api`                | its address and then `/health/ready` | `{"status":"UP"}` |
+   | `web`                | its address                          | You see the page  |
+   | `operations-console` | its address                          | You see the page  |
 
 3. See what runs:
 
    ```bash
    guide coolify peyam/production
    ```
-4. Open Grafana, dashboard *Services*. It shows since when, and which app.
+
+4. Open Grafana, dashboard _Services_. It shows since when, and which app.
 5. You can't even log in to the server? Look at the status page of its provider, then go to [the server is gone](#the-server-is-gone).
 6. Decide how bad it is, with the table at the top. **SEV1 or SEV2: [tell the clients](#5-tell-the-clients) now**, in one minute, and then go on.
 
@@ -68,19 +69,19 @@ Most trouble comes from the last change. Look at these, and compare them with th
 
 Take the first line that fits:
 
-| What you see | Do this |
-|---|---|
-| It began right after a deploy or a changed setting | [Go back to the version before](#it-began-after-a-deploy) |
-| You can't log in to the server, and its provider can't start it | [The server is gone](#the-server-is-gone) |
-| `No space left on device` in a log, or nothing can be saved | [The disk is full](#the-disk-is-full) |
-| A database is stopped or `unhealthy`, or data is wrong or missing | [The database is broken](#the-database-is-broken) |
-| An app is stopped or `unhealthy`, starts again and again, or doesn't answer | [An app is down](#an-app-is-down) |
-| All apps run, but everything is slow, or people get "We are very busy" | [Too much load](#too-much-load) |
-| The app is there, but many things end in an error | [Requests fail](#requests-fail) |
-| Strange requests, very many failed logins, or somebody sees what isn't theirs | [Somebody attacks](#somebody-attacks) |
-| Everything works except calls, or nobody hears anything in them | [Calls don't work](#calls-dont-work) |
-| Messages come only after the page is loaded again | [An app is down](#an-app-is-down), with `api-realtime` |
-| Only one thing fails: paying, emails, logging in with another company | [Something outside doesn't answer](#something-outside-doesnt-answer) |
+| What you see                                                                  | Do this                                                              |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| It began right after a deploy or a changed setting                            | [Go back to the version before](#it-began-after-a-deploy)            |
+| You can't log in to the server, and its provider can't start it               | [The server is gone](#the-server-is-gone)                            |
+| `No space left on device` in a log, or nothing can be saved                   | [The disk is full](#the-disk-is-full)                                |
+| A database is stopped or `unhealthy`, or data is wrong or missing             | [The database is broken](#the-database-is-broken)                    |
+| An app is stopped or `unhealthy`, starts again and again, or doesn't answer   | [An app is down](#an-app-is-down)                                    |
+| All apps run, but everything is slow, or people get "We are very busy"        | [Too much load](#too-much-load)                                      |
+| The app is there, but many things end in an error                             | [Requests fail](#requests-fail)                                      |
+| Strange requests, very many failed logins, or somebody sees what isn't theirs | [Somebody attacks](#somebody-attacks)                                |
+| Everything works except calls, or nobody hears anything in them               | [Calls don't work](#calls-dont-work)                                 |
+| Messages come only after the page is loaded again                             | [An app is down](#an-app-is-down), with `api-realtime`               |
+| Only one thing fails: paying, emails, logging in with another company         | [Something outside doesn't answer](#something-outside-doesnt-answer) |
 
 ### It began after a deploy
 
@@ -125,12 +126,12 @@ A second container of the same image, such as a `worker`, has a name and logs of
 3. Wait a minute, and look whether it is healthy (step 1). **It works?** Go to [step 4](#4-check-that-it-works).
 4. **It stops again?** Read the last lines of the saved log:
 
-   | The log says | Then |
-   |---|---|
-   | `readiness check failed` | It can't reach [its database](#the-database-is-broken) |
-   | A variable is missing or wrong | Put the setting right, and start it again |
-   | Nothing, it just ends (`Exited (137)`) | Its memory was full: [too much load](#too-much-load) |
-   | Something you don't know | [Go back to the version before](#it-began-after-a-deploy) |
+   | The log says                           | Then                                                      |
+   | -------------------------------------- | --------------------------------------------------------- |
+   | `readiness check failed`               | It can't reach [its database](#the-database-is-broken)    |
+   | A variable is missing or wrong         | Put the setting right, and start it again                 |
+   | Nothing, it just ends (`Exited (137)`) | Its memory was full: [too much load](#too-much-load)      |
+   | Something you don't know               | [Go back to the version before](#it-began-after-a-deploy) |
 
 ### Requests fail
 
@@ -203,6 +204,7 @@ anything in a hurry**. Delete only what belongs to peyam: other projects may be 
    ```
 
    Docker refuses to delete one that is in use. Never add `--force`.
+
 4. Still above 80%? [PROD-DISK-05](../guide/rules/production/full-disk.md) says what comes next, in which order.
 5. Has the database stopped? Start it first ([how](#the-database-is-broken)).
 6. Start again what else had stopped ([how](#an-app-is-down)).
@@ -224,7 +226,7 @@ anything in a hurry**. Delete only what belongs to peyam: other projects may be 
 
 3. **The owner decides about a restore**, nobody else. It takes everything back to the time of the backup, and what came after it is lost.
 4. Follow the runbook: [postgres-restore.md](postgres-restore.md), [redis-restore.md](redis-restore.md).
-   Is the file missing? Then nobody wrote it yet. The commands are in [server-lost.md](server-lost.md#the-steps) too, under *The databases*.
+   Is the file missing? Then nobody wrote it yet. The commands are in [server-lost.md](server-lost.md#the-steps) too, under _The databases_.
 5. Start the apps again, and go to [step 4](#4-check-that-it-works):
 
    ```bash
@@ -247,18 +249,18 @@ many failed logins, or when one user asks for many things that aren't theirs.
    done > ~/attack-$(date +%F).log
    ```
 
-2. Open the dashboard *Security* in Grafana. It shows when it began, and what they tried.
+2. Open the dashboard _Security_ in Grafana. It shows when it began, and what they tried.
 3. See the single lines:
 
    ```bash
    grep -E 'attack\.suspected|"security\.' ~/attack-$(date +%F).log | tail -n 50
    ```
 
-   | `status` | What it means |
-   |---|---|
-   | `400`, `401`, `403`, `404` | The app refused it |
-   | `5xx`, or none at all | Something got further than it should. Read the app's error of the same minute |
-   | `200` | A wrong guess, or it worked. Look at what this address does with the input |
+   | `status`                   | What it means                                                                 |
+   | -------------------------- | ----------------------------------------------------------------------------- |
+   | `400`, `401`, `403`, `404` | The app refused it                                                            |
+   | `5xx`, or none at all      | Something got further than it should. Read the app's error of the same minute |
+   | `200`                      | A wrong guess, or it worked. Look at what this address does with the input    |
 
 4. See who it was: search for the same `clientAddress`, `userId` or `account` in the other lines. After many failed logins: did one work in the end?
 5. **An account was taken over, or is misused?** Block it, and end its sessions. Tell its owner, and set a new password.
@@ -286,12 +288,12 @@ Messages still work, so it is a **SEV2**. First find out which calls: with two p
 
 2. Then take the line that fits:
 
-   | What people say | Then |
-   |---|---|
-   | Calls with two people never connect, but only in some networks | The relay. `docker logs --tail 50 $(in_app coturn)`. Is port 3478 open, for UDP too? |
-   | A call with more people can't be joined at all | The media server or its address. `https://<the calls' address>/rtc/validate` answers `401` when the way to it works, and `502` when it is down |
-   | They join, but nobody hears or sees anybody | The ports of the media. 7882 (UDP) and 7881 (TCP) must be open in the firewall of the provider too, and `SERVER_PUBLIC_IP` must be the address of **this** server |
-   | Only recording doesn't start | `egress`. It does one at a time and refuses a second one. It isn't there on a server with fewer than four processors |
+   | What people say                                                | Then                                                                                                                                                              |
+   | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Calls with two people never connect, but only in some networks | The relay. `docker logs --tail 50 $(in_app coturn)`. Is port 3478 open, for UDP too?                                                                              |
+   | A call with more people can't be joined at all                 | The media server or its address. `https://<the calls' address>/rtc/validate` answers `401` when the way to it works, and `502` when it is down                    |
+   | They join, but nobody hears or sees anybody                    | The ports of the media. 7882 (UDP) and 7881 (TCP) must be open in the firewall of the provider too, and `SERVER_PUBLIC_IP` must be the address of **this** server |
+   | Only recording doesn't start                                   | `egress`. It does one at a time and refuses a second one. It isn't there on a server with fewer than four processors                                              |
 
 3. Start the one that is broken again: `docker restart $(in_app livekit)`. **That ends every call that goes through it.** A restart of `egress` ends the
    recording that runs.
@@ -327,14 +329,14 @@ The backups are `postgres-backup`, `redis-store-backup`, `files-backup`.
    guide coolify logs peyam/production/peyam --part postgres-backup --lines 200 | grep -E 'ERROR|WARN'
    ```
 
-   | The log says | Then |
-   |---|---|
-   | Nothing at all | Take one now, as in the next step. It says at once what is wrong. Does the command fail? Then start the container again |
-   | `no local copy is written`, or `not enough space on the disk` | [The disk is full](#the-disk-is-full) |
-   | `"step":"store"` with `"destination":"s3"` | It can't write into the bucket: a key that expired or was changed, or a full bucket. The line after it often says more |
-   | `no copy outside this server` | `REMOTE_BACKUP_OFF` is `true`, so there is only the local copy. Was it switched off on purpose? Then silence this alert. Otherwise set it to `false` |
-   | `"step":"dump"` | It can't read the source: the database is down, or its password was changed |
-   | `only … bytes, the last one had …` | The data is suddenly much smaller. Is something missing? Look **before** you go on |
+   | The log says                                                  | Then                                                                                                                                                 |
+   | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Nothing at all                                                | Take one now, as in the next step. It says at once what is wrong. Does the command fail? Then start the container again                              |
+   | `no local copy is written`, or `not enough space on the disk` | [The disk is full](#the-disk-is-full)                                                                                                                |
+   | `"step":"store"` with `"destination":"s3"`                    | It can't write into the bucket: a key that expired or was changed, or a full bucket. The line after it often says more                               |
+   | `no copy outside this server`                                 | `REMOTE_BACKUP_OFF` is `true`, so there is only the local copy. Was it switched off on purpose? Then silence this alert. Otherwise set it to `false` |
+   | `"step":"dump"`                                               | It can't read the source: the database is down, or its password was changed                                                                          |
+   | `only … bytes, the last one had …`                            | The data is suddenly much smaller. Is something missing? Look **before** you go on                                                                   |
 
 2. Repair it, and take one now:
 
@@ -358,11 +360,11 @@ For SEV1 and SEV2. Write early: people forgive a mistake sooner than silence. Pr
 
 At once:
 
-> peyam has a problem right now: *you can't log in*. We are working on it. I write again at *10:30*, also if it isn't solved by then.
+> peyam has a problem right now: _you can't log in_. We are working on it. I write again at _10:30_, also if it isn't solved by then.
 
 When it works again:
 
-> peyam works again since *10:20*. The problem was *a mistake in the new version*, and it lasted *40 minutes*. *Nothing was lost*, and you don't have to
+> peyam works again since _10:20_. The problem was _a mistake in the new version_, and it lasted _40 minutes_. _Nothing was lost_, and you don't have to
 > do anything. If you still see something strange, please write to me.
 
 **Did personal data get out?** Then the owner has to act today. In the EU, the authority must know within 72 hours, and often the people themselves too.

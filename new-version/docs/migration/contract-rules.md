@@ -262,7 +262,7 @@ From `auth/access.ts`, `auth/org-context.ts`. The role in a conversation is anot
 - Titles carry `PLATFORM_NAME` or the name of the sender, in the language of the person. **Fault:** the old name was fixed in the code (`worker/processors.ts`, `infra/mail-templates.ts`).
 - They never say that a recording exists, except the notice that recording was switched on or off.
 
-What comes with a notification, for the phone and the service worker:
+What comes with a notification, for the phone and the service worker. A browser gets it as `{ title?, body?, tag, data }`, with these fields in `data`:
 
 | `type`                     | Old                | Fields                                                                                   | Lives                     |
 | -------------------------- | ------------------ | ---------------------------------------------------------------------------------------- | ------------------------- |

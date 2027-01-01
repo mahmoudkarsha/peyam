@@ -14,14 +14,14 @@ last, so nobody sees a half-finished server.
 
 These are never only on the server ([PROD-LOST-01](../guide/rules/production/lost-server.md)):
 
-| What | Where it is |
-|---|---|
-| The code | In git, with the tag of the release |
-| The settings and secrets of production | In the password manager |
-| The backups | At another provider. The password that opens them, `BACKUP_ENCRYPTION_PASSWORD`, is in the password manager |
-| The keys of the calls | With the settings. Nothing about calls is only on the server: LiveKit, Egress and the relay store nothing |
-| The images | In the registry. Is it gone too? [Build them again](#when-the-registry-is-gone-too) |
-| The logins of the server's provider, the DNS and the email | In the password manager |
+| What                                                       | Where it is                                                                                                 |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| The code                                                   | In git, with the tag of the release                                                                         |
+| The settings and secrets of production                     | In the password manager                                                                                     |
+| The backups                                                | At another provider. The password that opens them, `BACKUP_ENCRYPTION_PASSWORD`, is in the password manager |
+| The keys of the calls                                      | With the settings. Nothing about calls is only on the server: LiveKit, Egress and the relay store nothing   |
+| The images                                                 | In the registry. Is it gone too? [Build them again](#when-the-registry-is-gone-too)                         |
+| The logins of the server's provider, the DNS and the email | In the password manager                                                                                     |
 
 Is one of them missing? Look for it first. Everything below waits for it.
 
@@ -68,7 +68,7 @@ stay silent. Does the new server have a firewall? Open the same ports as before 
 ### 4. Only the data, without the apps
 
 Coolify can only start everything. That is fine, because the DNS doesn't lead here yet. Deploy the app, log in to the new server, and stop the apps
-again. `guide coolify peyam/production/peyam` shows the *Coolify ID*:
+again. `guide coolify peyam/production/peyam` shows the _Coolify ID_:
 
 ```bash
 app=paste-the-coolify-id-here
@@ -183,20 +183,20 @@ The images can be built again from the git tag, because the same code gives the 
 Once before going live, on a small temporary server, and then once a year. Follow the steps word for word, and correct this page where it was wrong. It is a
 practice, so some settings must be different, or real clients would notice:
 
-| Setting | In a practice |
-|---|---|
-| The hosts, such as `API_HOST` | A test address, such as `practice.example.com` |
-| `ENVIRONMENT` | `practice`, so that nobody gets an alert |
-| `SERVER_PUBLIC_IP` | The address of the temporary server |
-| The key of the backups | One that can **only read**, so that the real backups can't be touched |
-| Keys for emails, payments and other companies | The ones of staging, so that nothing is really sent or paid |
+| Setting                                       | In a practice                                                         |
+| --------------------------------------------- | --------------------------------------------------------------------- |
+| The hosts, such as `API_HOST`                 | A test address, such as `practice.example.com`                        |
+| `ENVIRONMENT`                                 | `practice`, so that nobody gets an alert                              |
+| `SERVER_PUBLIC_IP`                            | The address of the temporary server                                   |
+| The key of the backups                        | One that can **only read**, so that the real backups can't be touched |
+| Keys for emails, payments and other companies | The ones of staging, so that nothing is really sent or paid           |
 
-Leave out *The old server is off*, and give only the test address to the new server: the real one keeps running.
-Leave out the new backup under *Afterwards* too: the key that can only read refuses it.
+Leave out _The old server is off_, and give only the test address to the new server: the real one keeps running.
+Leave out the new backup under _Afterwards_ too: the key that can only read refuses it.
 At the end, delete the temporary server **and its disk**, because real data is
 on it. The time from the first step to the first login is what you can promise your clients. It is the RTO in
 [infra/README.md](../../infra/README.md).
 
 | Date | Time it took | What went wrong |
-|---|---|---|
-|  |  |  |
+| ---- | ------------ | --------------- |
+|      |              |                 |

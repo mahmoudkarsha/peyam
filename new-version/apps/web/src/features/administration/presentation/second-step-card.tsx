@@ -10,7 +10,8 @@ import {
   useSaveSettings,
 } from "../data/organization-data-queries";
 import { SettingsCard } from "./settings-card";
-import { useAttempt } from "./use-attempt";
+import { errorText } from "@/shared/errors/error-text";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
 
 /** Whether everybody here needs a second step at the login. Only somebody who has one can ask it of the others. */
 export function SecondStepCard({
@@ -21,7 +22,7 @@ export function SecondStepCard({
   const { t } = useTranslation();
   const { data: user } = useUser();
   const id = useId();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const save = useSaveSettings();
   const [isAsking, setAsking] = useState(false);
   const canSwitchOn = user?.hasSecondFactor === true;

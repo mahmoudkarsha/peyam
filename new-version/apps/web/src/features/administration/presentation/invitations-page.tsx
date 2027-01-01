@@ -18,7 +18,8 @@ import {
 import { InviteDialog } from "./invite-dialog";
 import { ReadOnlyHint, useIsReadOnly } from "@/features/plan";
 import { useListAddress } from "./list-address";
-import { useAttempt } from "./use-attempt";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { errorText } from "@/shared/errors/error-text";
 
 /** `/administration/invitations`: the links that nobody used yet. */
 export function InvitationsPage() {
@@ -123,7 +124,7 @@ function InvitationActions({
   invitation: OrganizationInvitation;
 }) {
   const { t } = useTranslation();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const isReadOnly = useIsReadOnly();
   const again = useSendInvitationAgain();
   const revoke = useRevokeInvitation();

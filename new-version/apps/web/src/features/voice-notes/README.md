@@ -24,7 +24,9 @@ Not responsible for: uploading and sending (messages).
 
 ## Data
 
-The speed, in `localStorage`. Personal data: None.
+The speed, in `localStorage`.
+
+Personal data: None.
 
 ## Dependencies
 
