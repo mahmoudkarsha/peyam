@@ -157,6 +157,8 @@ paths:
   /v1/member-sessions: { $ref: "paths/members.yaml#/allMemberSessions" }
   /v1/member-profiles: { $ref: "paths/members.yaml#/memberProfiles" }
   /v1/me/member-profile: { $ref: "paths/members.yaml#/myMemberProfile" }
+  /v1/me/contacts: { $ref: "paths/members.yaml#/contacts" }
+  /v1/me/contacts/{userId}: { $ref: "paths/members.yaml#/contact" }
   /v1/organization-invitations:
     { $ref: "paths/organization-invitations.yaml#/organizationInvitations" }
   /v1/organization-invitations/{invitationId}/renew:
