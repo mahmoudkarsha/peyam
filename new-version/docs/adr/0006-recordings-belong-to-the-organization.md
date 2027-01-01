@@ -34,6 +34,7 @@ Chosen option: "No way at all".
   - An owner who has just replaced a temporary password is told who else is an owner
   - Adding people, every role and every recording that somebody opens are written down for the owners
   - An invitation by email has no such risk, because nobody but the owner ever knows the password. Take it wherever it is possible
+- **A second one:** whoever changes the mail server could read the links for a new password. It is accepted too, and what stands against it is in [ADR 0008](0008-the-mail-server-is-set-in-the-console.md#consequences): above all the second step of the owner
 
 ### Confirmation
 

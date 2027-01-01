@@ -17,6 +17,7 @@ import {
   newCustomer,
 } from "../../../support/operations/customers.js";
 import { type Member, PASSWORD, type Person } from "../../../support/people.js";
+import { addSecondFactor } from "../../../support/second-factor.js";
 import { Browser, newAddress, resetLink } from "../../../support/sign-up.js";
 
 /** What an attacker tries who made an account for somebody else's address, or who got into somebody's session. */
@@ -134,6 +135,22 @@ describe("a password that was reset by email", () => {
     await mallory.get("/v1/me").expect(200);
     const right = await new Browser(test).choosePassword(page, OWN);
     expect(right.status).toBe(200);
+  });
+
+  // Whoever changes the mail server could read these links (ADR 0008).
+  it("isn't enough for an owner who has a second step", async () => {
+    await addSecondFactor(mallory);
+    const reader = new Browser(test);
+    await reader.choosePassword(await pageOf(mallory.email), OWN);
+
+    const answer = await reader.signIn(mallory.email, OWN);
+
+    expect(answer.body).toMatchObject({ twoFactorRedirect: true });
+    await reader.send().get("/v1/me").expect(401);
+    const off = await reader
+      .send()
+      .post("/api/auth/two-factor/disable", { password: OWN });
+    expect(off.status).toBe(401);
   });
 });
 

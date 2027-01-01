@@ -82,6 +82,8 @@ Leave out what this server has switched off ([infra/README.md](../infra/README.m
 - [ ] **The platform is set up.** A super admin stored the mail server in the operations console and looked at the limits ([ADR 0008](adr/0008-the-mail-server-is-set-in-the-console.md)).
       Without a mail server nobody gets an email.
 - [ ] **Every super admin has a second factor.** Without one, who has the password can switch it on, and then change the mail server.
+- [ ] **The owners of your customers know about the second step.** You told each one to switch it on: it protects their chats and recordings also when
+      somebody reads their emails ([ADR 0008](adr/0008-the-mail-server-is-set-in-the-console.md#consequences)).
 - [ ] **Emails arrive.** You signed up with an address at a big provider, and the email was in the inbox, not in spam. SPF, DKIM and DMARC are set
       ([DES-MAIL-07](guide/rules/design/email.md)).
 - [ ] **Guessing passwords is stopped.** Enter a wrong one 20 times in a row: at some point the answer is `429`
