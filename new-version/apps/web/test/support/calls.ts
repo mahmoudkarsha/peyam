@@ -1,7 +1,10 @@
 import { act } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { vi } from "vitest";
-import { emitLiveEvent, liveState, setLive } from "../../src/shared/live/live";
+import type {
+  LiveConnection,
+  LiveListener,
+} from "../../src/shared/live/connection";
 import type { ServerEvent } from "../../src/shared/live/messages";
 import { LiveRefusal } from "../../src/shared/live/refusal";
 import { SETTINGS } from "./administration";
@@ -18,6 +21,13 @@ export const DILAN = {
 export const PAIR_ID = "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1";
 export const GROUP_ID = "b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2";
 export const CALL_ID = "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3";
+
+/** The server of the live connection, as the test plays it. */
+const played: {
+  sent: { type: string; body: unknown }[];
+  answers: Record<string, object | string>;
+  listener?: LiveListener;
+} = { sent: [], answers: {} };
 
 /** A track of a microphone, a camera or a screen, which knows whether its light is on. */
 export class FakeTrack extends EventTarget {
@@ -173,7 +183,17 @@ export function withLive(
   answers: Record<string, object | string> = {},
 ): { type: string; body: unknown }[] {
   const sent: { type: string; body: unknown }[] = [];
-  setLive({
+  played.sent = sent;
+  played.answers = answers;
+  return sent;
+}
+
+/** Takes the place of `openLiveConnection`: online at once, and the test plays the played. */
+export function openFakeLive(listener: LiveListener): LiveConnection {
+  const { sent, answers } = played;
+  played.listener = listener;
+  listener.onState({ status: "online" });
+  return {
     isOnline: () => true,
     retry: () => {},
     stop: () => {},
@@ -182,17 +202,16 @@ export function withLive(
       const answer = answers[type] ?? {};
       return typeof answer === "string"
         ? Promise.reject(new LiveRefusal(answer))
-        : Promise.resolve(answer);
+        : // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- each test says what its server answers
+          Promise.resolve(answer as never);
     },
-  });
-  liveState.set({ status: "online" });
-  return sent;
+  };
 }
 
 /** The server says something over the live connection. */
 export function says(event: ServerEvent): void {
   act(() => {
-    emitLiveEvent(event);
+    played.listener?.onEvent(event);
   });
 }
 

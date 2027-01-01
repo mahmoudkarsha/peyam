@@ -10,6 +10,8 @@ import {
   type SwitchedOffOrganization,
 } from "../../../application/ports/organization-records.js";
 
+/** So many people are in one event. */
+const PEOPLE_AT_ONCE = 500;
 /** More than are ever due at once. The next pass takes the others. */
 const AT_ONCE = 1000;
 
@@ -25,13 +27,27 @@ export class DbOrganizationRecords extends OrganizationRecords {
       name: string;
       slug: string;
       deleted_at: Date | string | null;
+      customer_deleted_at: Date | string | null;
     }>(
-      "select name, slug, deleted_at from organizations where id = $1 for update",
+      `select o.name, o.slug, o.deleted_at, c.deleted_at as customer_deleted_at
+       from organizations o join customers c on c.id = o.customer_id where o.id = $1 for update of o`,
       [organizationId],
     );
     if (row === undefined) return undefined;
-    const { deleted_at: at, ...names } = row;
-    return at === null ? names : { ...names, deletedAt: new Date(at) };
+    const {
+      name,
+      slug,
+      deleted_at: at,
+      customer_deleted_at: withCustomer,
+    } = row;
+    return {
+      name,
+      slug,
+      ...(at === null ? {} : { deletedAt: new Date(at) }),
+      ...(withCustomer === null
+        ? {}
+        : { customerDeletedAt: new Date(withCustomer) }),
+    };
   }
 
   async roleOf(
@@ -74,6 +90,20 @@ export class DbOrganizationRecords extends OrganizationRecords {
       id,
       deletedAt: new Date(at),
     }));
+  }
+
+  async onlyHere(organizationId: string): Promise<string[][]> {
+    const rows = await this.uow.query<{ id: string }>(
+      `select u.id from members m join users u on u.id = m.user_id
+       where m.organization_id = $1 and u.role is distinct from 'super-admin'
+         and not exists (select 1 from members x where x.user_id = m.user_id and x.organization_id <> $1) order by u.id`,
+      [organizationId],
+    );
+    const ids = rows.map(({ id }) => id);
+    return Array.from(
+      { length: Math.ceil(ids.length / PEOPLE_AT_ONCE) },
+      (_, n) => ids.slice(n * PEOPLE_AT_ONCE, (n + 1) * PEOPLE_AT_ONCE),
+    );
   }
 
   async remove(organizationId: string): Promise<void> {

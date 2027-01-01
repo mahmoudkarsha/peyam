@@ -20,6 +20,7 @@ Not responsible for: whether a super admin asks and may, and the audit log (`ope
 | `PlatformAccounts.holdSuperAdmin`        | Service | Whether a super admin still counts, until the transaction ends      |
 | `PlatformAccounts.ban`, `unban`          | Service | Out everywhere, and in again                                        |
 | `PlatformAccounts.endSessions`           | Service | Signs somebody out, and once more after a ban                       |
+| `PlatformAccounts.endSessionsOf`         | Service | Signs out everybody of a customer that is deleted                   |
 | `PlatformAccounts.sendPasswordLink`      | Service | The email for a new owner                                           |
 | `AccountBlocked`                         | Event   | Somebody was banned: what works for them in the other areas is over |
 

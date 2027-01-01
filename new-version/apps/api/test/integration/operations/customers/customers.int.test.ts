@@ -4,7 +4,7 @@ import { startApp, type TestApp } from "../../../support/app.js";
 import {
   ask,
   codeOf,
-  entriesAbout,
+  entriesAboutCustomer,
 } from "../../../support/operations/console.js";
 import {
   type CustomerAnswer,
@@ -120,7 +120,7 @@ describe("the number of organizations", () => {
       ),
     );
 
-    const [, first, second] = await entriesAbout(id);
+    const [, first, second] = await entriesAboutCustomer(id);
     expect(first).toMatchObject({
       before: { maxOrganizations: 1 },
       after: { maxOrganizations: 5 },
@@ -152,7 +152,7 @@ describe("the switches of a customer", () => {
     const refused = await browser.send().get("/v1/me");
     expect(codeOf(refused)).toBe("LOGIN_DISABLED");
     await admin.get(CUSTOMERS).expect(200);
-    const [, entry] = await entriesAbout(customer.id);
+    const [, entry] = await entriesAboutCustomer(customer.id);
     expect(entry).toMatchObject({
       action: "customer.updated",
       actor_id: admin.id,

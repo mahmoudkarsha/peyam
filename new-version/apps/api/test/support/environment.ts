@@ -20,6 +20,7 @@ const SETTINGS = {
   S3_BUCKET: "files",
   S3_ACCESS_KEY: "test-only-key",
   S3_SECRET_KEY: "test-only-secret",
+  FILE_SCAN: "test",
   OPERATIONS_CONSOLE_ORIGIN: "http://operations.test",
   CORS_ORIGINS: "http://web.test,http://operations.test",
   MAIL_CATCHER: "mail.test:1025",

@@ -11,6 +11,7 @@ import { OrganizationsAreaModule } from "./contexts/organizations/index.js";
 import { AuditModule } from "./shared/audit/audit.module.js";
 import { AuthenticationGuard } from "./shared/authentication/authentication.guard.js";
 import { AuthenticationModule } from "./shared/authentication/authentication.module.js";
+import { AuthorizationModule } from "./shared/authorization/authorization.module.js";
 import { AuthorizationGuard } from "./shared/authorization/authorization.guard.js";
 import { OrganizationGuard } from "./shared/authorization/organization.guard.js";
 import { DatabaseModule } from "./shared/database/database.module.js";
@@ -18,6 +19,7 @@ import { EncryptionModule } from "./shared/encryption/encryption.module.js";
 import { ProblemDetailsFilter } from "./shared/errors/problem-details.filter.js";
 import { validationPipe } from "./shared/errors/validation.js";
 import { EventsModule } from "./shared/events/events.module.js";
+import { FileScanModule } from "./shared/file-scan/file-scan.module.js";
 import { FileStorageModule } from "./shared/file-storage/file-storage.module.js";
 import { HealthModule } from "./shared/health/health.module.js";
 import { JobsModule } from "./shared/jobs/jobs.module.js";
@@ -41,8 +43,10 @@ const SHARED = [
   EventsModule,
   EncryptionModule,
   FileStorageModule,
+  FileScanModule,
   OperatorSettingsModule,
   AuthenticationModule,
+  AuthorizationModule,
   LiveModule,
   HealthModule,
 ];

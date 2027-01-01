@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { permissionsOfMember } from "@peyam/authorization";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { startApp, type TestApp } from "../../support/app.js";
@@ -5,10 +6,11 @@ import type { Member } from "../../support/people.js";
 import { call, type Operation, operationsOfContract } from "./contract.js";
 
 /** Whether an owner may call it. The rest is for super admins. */
-const isForOwners = ({ need = "nothing" }: Operation) =>
+const isForOwners = ({ need = "nothing", ofConsole }: Operation) =>
   need === "login" ||
   need === "organization" ||
-  permissionsOfMember("owner").some((permission) => permission === need);
+  (!ofConsole &&
+    permissionsOfMember("owner").some((permission) => permission === need));
 const operations = operationsOfContract().filter(isForOwners);
 
 /** One of each thing that a member can address, by the name of its place in an address. A new feature adds its own. */
@@ -21,11 +23,32 @@ const thingsOf = async (owner: Member): Promise<Record<string, string>> => {
       role: "MEMBER",
     })
     .expect(201);
+  const colleague = await test.people.member("member", owner);
+  const opened = await owner
+    .put(`/v1/direct-conversations/${colleague.id}`, {})
+    .expect(200);
+  const conversationId = (opened.body as { id: string }).id;
+  const sent = await owner
+    .post(`/v1/conversations/${conversationId}/messages`, {
+      clientMessageId: randomUUID(),
+      type: "LIKE",
+    })
+    .expect(201);
+  const upload = await owner
+    .post("/v1/file-uploads", {
+      name: "a.pdf",
+      contentType: "application/pdf",
+      sizeBytes: 1,
+    })
+    .expect(201);
   return {
     organizationId: owner.organizationId,
+    conversationId,
+    messageId: (sent.body as { id: string }).id,
     sessionId: items[0].id,
     userId: owner.id,
     invitationId: (invited.body as { id: string }).id,
+    fileId: (upload.body as { file: { id: string } }).file.id,
   };
 };
 

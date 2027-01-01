@@ -140,6 +140,8 @@ services:
       PII_KEYS: ${PII_KEYS:?}
       PII_KEY_CURRENT: ${PII_KEY_CURRENT:?}
       PLATFORM_NAME: ${PLATFORM_NAME:?}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      CONTACT_PHONE: ${CONTACT_PHONE:-}
       PUBLIC_URL: http://localhost:8101
       WEB_ORIGIN: http://localhost:8102
       OPERATIONS_CONSOLE_ORIGIN: http://localhost:8103

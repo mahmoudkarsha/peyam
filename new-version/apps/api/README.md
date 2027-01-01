@@ -35,12 +35,17 @@ The example data ([seed-data.ts](src/db/seed-data.ts)) is one organization, Exam
 | `member@example.test`      | Member                        |
 | `super-admin@example.test` | Not a member: the super admin |
 
+A super admin always needs a second step, so the example one has it already. Add this key to an authenticator app once, by hand: `NRXWGYLMFVXW43DZFVSXQYLNOBWGKLLTMVRXEZLU`. It gives the code after the password, also after the database was made new. Without an app: `oathtool --totp -b <key>`.
+
+The organization has the default plan, paid for a year.
+
 ### Commands for an operator
 
 In the container of the API:
 
 ```bash
-# the first super admin: prints a link that works for one hour
+# the first super admin: prints a link that works for one hour. After choosing the password, log in to the console, switch the
+# second step on under your account, and log in again with the code. Until then everything else there is refused
 node dist/scripts/create-super-admin.js --email somebody@example.test
 # deletes the account of a person who asks for it, not of the only owner of an organization
 node dist/scripts/delete-account.js <userId>
@@ -66,14 +71,18 @@ The values for a developer's computer are in [`.env.example`](../../.env.example
 | `PII_KEYS`                                                               | yes      |              | What stored secrets are encrypted with: `1:<key>`, and `1:<key>,2:<key>` while a key is changed. `openssl rand -base64 32` makes one |
 | `PII_KEY_CURRENT`                                                        | yes      |              | The number of the key that new values are written with                                                                               |
 | `PLATFORM_NAME`                                                          | yes      |              | What the platform is called, in emails and in authenticator apps                                                                     |
+| `CONTACT_EMAIL`, `CONTACT_PHONE`                                         | no       |              | Whom a customer asks for another plan. Shown to owners and admins                                                                    |
 | `PUBLIC_URL`                                                             | yes      |              | The public address of this backend                                                                                                   |
 | `WEB_ORIGIN`                                                             | yes      |              | The web app. Links in emails lead there                                                                                              |
 | `OPERATIONS_CONSOLE_ORIGIN`                                              | yes      |              | The operations console                                                                                                               |
 | `CORS_ORIGINS`                                                           | no       | none         | The web apps that may read the answers, with a comma between them                                                                    |
-| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`             | yes      |              | The file storage. No feature stores a file yet                                                                                       |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`             | yes      |              | The file storage                                                                                                                     |
 | `S3_PUBLIC_ENDPOINT`                                                     | no       | the other    | Where browsers reach the storage, when that is another address                                                                       |
 | `S3_REGION`                                                              | no       | `us-east-1`  | The region of the storage                                                                                                            |
 | `MAX_UPLOAD_MIB`                                                         | no       | `100`        | The largest upload in MiB: what the virus check takes. An organization can only choose less                                          |
+| `FILE_SCAN`                                                              | no       | `clamav`     | What looks for viruses. `test` finds only a harmless test text, and needs `ENVIRONMENT=local`                                        |
+| `CLAMAV_HOST`                                                            | no       | `clamav`     | Where ClamAV is. While it is away, files wait                                                                                        |
+| `CLAMAV_PORT`                                                            | no       | `3310`       | The port of ClamAV                                                                                                                   |
 | `LIVEKIT_PUBLIC_URL`                                                     | no       |              | Where browsers and phones reach the media server, `https://<host>`. Without it there are no group calls                              |
 | `RECORDING_ENABLED`                                                      | no       | `false`      | Whether the media server has its recorder. Without it nobody can switch recording on                                                 |
 | `MAIL_CATCHER`                                                           | no       |              | `<host>:<port>` that gets every email while no mail server is stored. The app starts with it only when `ENVIRONMENT` is `local`      |

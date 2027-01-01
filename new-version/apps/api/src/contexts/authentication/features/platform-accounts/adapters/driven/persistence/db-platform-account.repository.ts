@@ -94,6 +94,13 @@ export class DbPlatformAccountRepository extends PlatformAccountRepository {
     await this.uow.query("delete from sessions where user_id = $1", [id]);
   }
 
+  async endSessionsOf(ids: readonly string[]): Promise<void> {
+    await this.uow.query(
+      "delete from sessions where user_id in (select value::uuid from jsonb_array_elements_text($1::jsonb))",
+      [JSON.stringify(ids)],
+    );
+  }
+
   async endPasswordLinks(id: string): Promise<void> {
     await this.uow.query(
       "delete from verifications where value = $1 and identifier like 'reset-password:%'",

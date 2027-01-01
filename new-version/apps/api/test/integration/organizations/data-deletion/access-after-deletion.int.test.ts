@@ -135,7 +135,7 @@ describe("what we see of a deleted organization", () => {
       .get(mia.organizationId);
     expect(suspendedAt).toBeDefined();
     expect(suspendedReason).toMatch(
-      /^An owner deleted it\. Its data is removed on \d{4}-\d\d-\d\d\.$/,
+      /^It was deleted\. Its data is removed on \d{4}-\d\d-\d\d\.$/,
     );
   });
 });

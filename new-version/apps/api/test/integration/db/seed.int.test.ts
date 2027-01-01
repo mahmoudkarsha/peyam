@@ -7,10 +7,13 @@ import {
   settingsFor,
   startSeed,
 } from "../../support/seed/seed-database.js";
+import { codeNow } from "../../support/second-factor.js";
 import { Browser } from "../../support/sign-up.js";
 
 const DATABASE = "peyam_seed";
 const LONG = 120_000;
+/** What a developer types into their authenticator app, as the README says it. */
+const EXAMPLE_SECOND_STEP_BASE32 = "NRXWGYLMFVXW43DZFVSXQYLNOBWGKLLTMVRXEZLU";
 
 const switches = async () =>
   askAsOperator(DATABASE, async (client) => {
@@ -46,6 +49,8 @@ describe("the seed", () => {
       "public.organizations": 1,
       "public.members": 3,
       "public.users": 4,
+      "public.two_factors": 1,
+      "organizations.subscriptions": 1,
     });
   });
 
@@ -90,6 +95,15 @@ describe("the people of the example", () => {
         "local-only-password",
       );
       expect(answer.status, JSON.stringify(answer.body)).toBe(200);
+      if (who === "super-admin")
+        browser.keep(
+          await browser
+            .send()
+            .post("/api/auth/two-factor/verify-totp", {
+              code: codeNow(EXAMPLE_SECOND_STEP_BASE32),
+            })
+            .expect(200),
+        );
       const me = await browser.send().get("/v1/me").expect(200);
       const { organizations } = me.body as { organizations: { id: string }[] };
       const organizationId = organizations[0]?.id;

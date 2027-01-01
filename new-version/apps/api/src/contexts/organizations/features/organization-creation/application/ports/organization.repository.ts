@@ -23,6 +23,8 @@ export interface Maker {
   readonly ownedOrganizationIds: readonly string[];
   /** Whether they are in any, also in one that waits for its removal. */
   readonly isMember: boolean;
+  /** They proved that the address is theirs. */
+  readonly isVerified: boolean;
 }
 
 /** The organizations and their owners, in the tables of the login. Every call is inside a transaction. */

@@ -25,6 +25,11 @@ import { openApp } from "../../support/open-app";
 import { server } from "../../support/server";
 import { asUser } from "../../support/world";
 
+vi.mock(import("../../../src/shared/live/connection"), async (original) => ({
+  ...(await original()),
+  openLiveConnection: (await import("../../support/calls")).openFakeLive,
+}));
+
 vi.mock("livekit-client", async () => {
   const { mediaServerLibrary } = await import("../../support/media-server");
   return mediaServerLibrary;

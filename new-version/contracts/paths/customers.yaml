@@ -131,6 +131,75 @@ operationsCustomer:
         $ref: ../openapi.yaml#/components/responses/Conflict
       "429":
         $ref: ../openapi.yaml#/components/responses/TooManyRequests
+  delete:
+    operationId: deleteCustomer
+    tags:
+      - customers
+    x-internal: true
+    summary: Delete a customer
+    description: "Needs `customer:delete`. All its organizations are closed at once, and everybody in them is logged out. For 30 days `restoreCustomer` brings everything back. After that, its chats, files, recordings, people and the customer itself are erased for good. `name` must be the name of the customer, so that nobody deletes the wrong one (`CUSTOMER_NAME_WRONG`)."
+    parameters:
+      - name: name
+        in: query
+        required: true
+        description: The name of the customer, as it is written.
+        schema:
+          type: string
+          maxLength: 120
+    responses:
+      "200":
+        description: The customer, with the day on which it is erased.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customers.yaml#/Customer
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsCustomerRestore:
+  x-internal: true
+  parameters:
+    - name: customerId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  post:
+    operationId: restoreCustomer
+    tags:
+      - customers
+    x-internal: true
+    summary: Bring back a deleted customer
+    description: "Needs `customer:delete`. Within 30 days after `deleteCustomer`. Its organizations are open again, except one that was suspended or that an owner had deleted before. People log in again. After the 30 days it is `409` `CUSTOMER_ERASED`."
+    responses:
+      "200":
+        description: The customer.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customers.yaml#/Customer
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
 operationsCustomerSendInvitation:
   x-internal: true
   parameters:

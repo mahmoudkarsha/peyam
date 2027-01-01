@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { PersonCaller } from "@/shared/authentication/caller.js";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import type { Locale } from "@/shared/languages/locale.js";
+import { ownKey } from "../../../shared/own-key.js";
 import { ConsoleLog } from "../../../shared/console-log.js";
 import {
   type OwnerAccess,
@@ -22,6 +23,10 @@ export interface CustomerValues {
   readonly access: OwnerAccess;
   readonly temporaryPassword?: string;
   readonly maxOrganizations?: number;
+  /** Missing: the default plan. */
+  readonly planId?: string;
+  /** Missing: a trial. */
+  readonly paidUntil?: Date;
 }
 
 /** A new customer: the customer, its first organization, the owner's account and the membership, all of it or nothing. */
@@ -37,7 +42,7 @@ export class CustomerCreation {
   /**
    * The ID of the new customer, or of the one that was made with this key.
    *
-   * @throws DomainError with `ACCOUNT_EXISTS` or `ORGANIZATION_SLUG_TAKEN`
+   * @throws DomainError with `ACCOUNT_EXISTS`, `ORGANIZATION_SLUG_TAKEN`, `PLAN_NOT_FOUND` or `PLAN_RETIRED`
    */
   async create(
     caller: PersonCaller,
@@ -50,10 +55,7 @@ export class CustomerCreation {
     );
     const passwordHash =
       password === undefined ? undefined : await this.owners.hash(password);
-    const key =
-      idempotencyKey === undefined
-        ? undefined
-        : `${caller.id}:${idempotencyKey}`;
+    const key = ownKey(caller, idempotencyKey);
     const { id, ownerId } = await this.uow.run(async () => {
       const before =
         key === undefined ? undefined : await this.customers.madeWith(key);
@@ -81,6 +83,8 @@ export class CustomerCreation {
         organizationName,
         organizationSlug,
         idempotencyKey,
+        planId: values.planId,
+        paidUntil: values.paidUntil,
       },
       async (vouchedBy) => {
         ownerId = await this.owners.make({

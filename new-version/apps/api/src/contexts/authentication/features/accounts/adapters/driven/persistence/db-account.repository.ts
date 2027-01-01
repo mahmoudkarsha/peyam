@@ -47,6 +47,31 @@ export class DbAccountRepository extends AccountRepository {
     return true;
   }
 
+  async erase(id: string): Promise<boolean> {
+    const [user] = await this.uow.query<{ email: string }>(
+      `select email from users u where id = $1 and role is distinct from 'super-admin'
+         and not exists (select 1 from members m where m.user_id = u.id) for update`,
+      [id],
+    );
+    if (user === undefined) return false;
+    await this.uow.query(
+      "delete from authentication.account_invitations where email = $1 or accepted_user_id = $2",
+      [user.email, id],
+    );
+    await this.uow.query("delete from invitations where lower(email) = $1", [
+      user.email,
+    ]);
+    await this.uow.query("delete from verifications where value = $1", [id]);
+    await this.uow.query("delete from users where id = $1", [id]);
+    // A restored backup brings the person back: then this list says who has to go again (SEC-PII-05e).
+    await this.uow.query(
+      `insert into authentication.erasures (id) values ($1)
+       on conflict (id) do update set erased_at = now(), updated_at = now()`,
+      [id],
+    );
+    return true;
+  }
+
   async removeUnconfirmed(id: string): Promise<void> {
     await this.uow.query(
       "delete from users where id = $1 and not email_verified",

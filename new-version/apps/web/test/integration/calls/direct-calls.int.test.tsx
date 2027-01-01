@@ -22,6 +22,11 @@ import { openApp } from "../../support/open-app";
 import { server } from "../../support/server";
 import { asUser } from "../../support/world";
 
+vi.mock(import("../../../src/shared/live/connection"), async (original) => ({
+  ...(await original()),
+  openLiveConnection: (await import("../../support/calls")).openFakeLive,
+}));
+
 const DIRECT = {
   CALL_START: {
     connection: {

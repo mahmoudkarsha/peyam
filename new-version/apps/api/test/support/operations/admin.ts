@@ -19,7 +19,7 @@ export interface Admin extends Person {
 
 /** A super admin with a second factor, logged in with both. */
 export async function adminWithFactor(test: TestApp): Promise<Admin> {
-  const person = await test.people.superAdmin();
+  const person = await test.people.person("super-admin");
   const code = await addSecondFactor(person);
   const requests = await logInWithBoth(test, person, code);
   return {

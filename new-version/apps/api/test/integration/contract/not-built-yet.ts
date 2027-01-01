@@ -7,31 +7,10 @@ export const NOT_BUILT_YET: ReadonlySet<string> = new Set([
   "getOrganizationOverview",
   // organization-export
   "exportOrganization",
-  // conversations
-  "listConversations",
-  "createConversation",
-  "openDirectConversation",
-  "getConversation",
-  "updateConversation",
-  "deleteConversation",
-  "listConversationMembers",
-  "addConversationMembers",
-  "updateConversationMember",
-  "removeConversationMember",
-  // messages
-  "listMessages",
-  "sendMessage",
-  "updateMessage",
-  "deleteMessage",
-  "updateReceipt",
-  "listChanges",
-  // files
-  "createFile",
-  "createFileUpload",
-  "completeFileUpload",
-  "getFile",
-  "deleteFile",
-  "getFileContent",
+  // contacts
+  "listContacts",
+  "addContact",
+  "removeContact",
   // notifications
   "getPushSettings",
   "createPushSubscription",

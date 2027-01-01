@@ -1,6 +1,7 @@
 import { Injectable, type Type } from "@nestjs/common";
 import type { Permission } from "@peyam/authorization";
 import type { MemberCaller } from "@/shared/authentication/caller.js";
+import { ReadOnlyCheck } from "@/shared/authorization/read-only.js";
 import { describeFailure } from "@/shared/errors/problem-details.filter.js";
 import {
   ForbiddenError,
@@ -49,7 +50,10 @@ interface Registered {
 export class LiveMessages {
   private readonly kinds = new Map<string, Registered>();
 
-  constructor(private readonly limits: LiveLimits) {}
+  constructor(
+    private readonly limits: LiveLimits,
+    private readonly plans: ReadOnlyCheck,
+  ) {}
 
   /**
    * Called in `onModuleInit` of a driving adapter. `handle` throws a `DomainError` to refuse, as a controller does. No transaction is open.
@@ -100,6 +104,7 @@ export class LiveMessages {
     const { caller } = source;
     if (!caller.permissions.includes(kind.needs)) throw new ForbiddenError();
     await this.limits.take(kind.limit, caller.id);
+    await this.plans.refuseMessage(caller.organizationId, kind.type);
     if (typeof body !== "object" || body === null || Array.isArray(body))
       throw new ValidationFailedError([]);
     const checked = (await validationPipe.transform(body, {

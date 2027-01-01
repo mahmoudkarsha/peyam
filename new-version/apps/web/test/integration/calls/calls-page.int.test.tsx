@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "../../../src/app/providers";
 import { createQueryClient } from "../../../src/app/query-client";
 import { CallButtons, CallMessage } from "../../../src/features/calls";
@@ -16,6 +16,11 @@ import { problem } from "../../support/answers";
 import { openApp } from "../../support/open-app";
 import { server } from "../../support/server";
 import { asUser } from "../../support/world";
+
+vi.mock(import("../../../src/shared/live/connection"), async (original) => ({
+  ...(await original()),
+  openLiveConnection: (await import("../../support/calls")).openFakeLive,
+}));
 
 const TARGET = {
   conversationId: PAIR_ID,

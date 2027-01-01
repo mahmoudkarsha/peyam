@@ -19,6 +19,9 @@ export class SignUpRules implements OnModuleInit {
 
   onModuleInit(): void {
     this.signUps.letInWith(async (attempt) => this.isInvited(attempt));
+    this.signUps.letBecomeCustomersWith(async (userId) =>
+      this.registration.mayBecomeCustomer(userId),
+    );
   }
 
   private async isInvited(attempt: SignUpAttempt): Promise<boolean> {

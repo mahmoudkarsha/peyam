@@ -3,6 +3,7 @@ import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { Outbox } from "@/shared/messaging/outbox.js";
 import { firstFree, handleOfAddress, keyOf } from "../domain/handle.js";
 import { MemberHandleTakenError } from "../domain/member-profile.errors.js";
+import { MemberPictures } from "./member-pictures.js";
 import {
   type ProfileChanges,
   ProfileRepository,
@@ -35,6 +36,7 @@ export interface WantedProfile {
 export class MemberProfiles {
   constructor(
     private readonly profiles: ProfileRepository,
+    private readonly pictures: MemberPictures,
     private readonly outbox: Outbox,
     private readonly uow: UnitOfWork,
   ) {}
@@ -85,6 +87,31 @@ export class MemberProfiles {
     });
   }
 
+  /**
+   * The picture before is deleted. Of two changes at the same moment, one waits for the other.
+   *
+   * @param fileId - `null` takes the picture away.
+   * @throws DomainError with `FILE_NOT_USABLE` or `FILE_NOT_READY` when the file can't be the picture of this person.
+   */
+  async changePicture(
+    organizationId: string,
+    userId: string,
+    fileId: string | null,
+  ): Promise<void> {
+    await this.uow.runFor(organizationId, async () => {
+      await this.give(organizationId, userId);
+      const before = await this.profiles.holdPicture(organizationId, userId);
+      if (before === (fileId ?? undefined)) return;
+      if (fileId !== null)
+        await this.pictures.use(organizationId, userId, fileId);
+      await this.profiles.change(organizationId, userId, {
+        pictureFileId: fileId,
+      });
+      if (before !== undefined)
+        await this.pictures.release(organizationId, before);
+    });
+  }
+
   /** Since when somebody is a member, and which change of the recording they confirmed. Undefined for whoever isn't one. */
   async noticeReader(
     organizationId: string,
@@ -117,11 +144,13 @@ export class MemberProfiles {
     );
   }
 
-  /** With the membership. */
+  /** With the membership. The picture goes too. */
   async remove(organizationId: string, userId: string): Promise<void> {
-    await this.uow.runFor(organizationId, async () =>
-      this.profiles.remove(organizationId, userId),
-    );
+    await this.uow.runFor(organizationId, async () => {
+      const picture = await this.profiles.remove(organizationId, userId);
+      if (picture !== undefined)
+        await this.pictures.release(organizationId, picture);
+    });
   }
 
   /**

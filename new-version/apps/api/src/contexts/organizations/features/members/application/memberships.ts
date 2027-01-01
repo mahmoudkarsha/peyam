@@ -12,6 +12,7 @@ import {
   MemberProfiles,
   type WantedProfile,
 } from "../../member-profiles/index.js";
+import { PeopleLimit } from "../../subscriptions/index.js";
 import { refuseManaging } from "../domain/member-rules.js";
 import {
   MemberExistsError,
@@ -31,6 +32,7 @@ export class Memberships {
     private readonly members: MemberRepository,
     private readonly profiles: MemberProfiles,
     private readonly oneCustomer: OneCustomer,
+    private readonly peopleLimit: PeopleLimit,
     private readonly audit: AuditLog,
     private readonly events: EventPublisher,
     private readonly uow: UnitOfWork,
@@ -134,6 +136,8 @@ export class Memberships {
    * @throws AccountInOtherCustomerError when they are in an organization of another customer.
    * @throws MemberExistsError when they are in this one.
    * @throws MemberHandleTakenError when somebody has the handle that was asked for.
+   * @throws PlanLimitReachedError when the plan has no place for one more person.
+   * @throws SubscriptionEndedError when the plan has ended.
    */
   async join(
     membership: NewMembership,
@@ -141,6 +145,7 @@ export class Memberships {
   ): Promise<Member> {
     const { organizationId, userId } = membership;
     await this.oneCustomer.enterOrganization(userId, organizationId);
+    await this.peopleLimit.takePlace(organizationId, userId);
     if (!(await this.members.add(membership))) throw new MemberExistsError();
     await this.profiles.give(organizationId, userId, profile);
     const member = await this.members.find(organizationId, userId);

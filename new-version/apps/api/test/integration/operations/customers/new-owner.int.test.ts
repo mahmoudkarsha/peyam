@@ -3,7 +3,7 @@ import { startApp, type TestApp } from "../../../support/app.js";
 import {
   ask,
   codeOf,
-  entriesAbout,
+  entriesAboutCustomer,
 } from "../../../support/operations/console.js";
 import {
   type CustomerAnswer,
@@ -91,7 +91,7 @@ describe("an owner with a link", () => {
     const [, second] = await links(test, body.ownerEmail, 2);
     expect((await use(new Browser(test), first)).status).toBe(400);
     expect((await use(new Browser(test), second)).status).toBe(200);
-    expect(await entriesAbout(id)).toMatchObject([
+    expect(await entriesAboutCustomer(id)).toMatchObject([
       { action: "customer.created" },
       { action: "customer.invitation-sent", actor_id: admin.id, after: {} },
     ]);

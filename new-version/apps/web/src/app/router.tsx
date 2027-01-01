@@ -24,10 +24,14 @@ import {
 } from "@/features/authentication";
 import { CallArea, loadCallsPage } from "@/features/calls";
 import {
-  loadConversationPage,
   loadConversationsLayout,
   loadNoConversationPage,
 } from "@/features/conversations";
+import {
+  ChatSession,
+  ForgetsOtherPeople,
+  loadConversationPage,
+} from "@/features/messages";
 import {
   loadRecordingAccessesPage,
   loadRecordingsLayout,
@@ -116,6 +120,7 @@ export const routes: RouteObject[] = [
   {
     ErrorBoundary: ErrorView,
     HydrateFallback: LoadingView,
+    Component: ForgetsOtherPeople,
     children: [
       {
         Component: AuthLayout,
@@ -141,13 +146,18 @@ export const routes: RouteObject[] = [
             Component: RequireOrganization,
             children: [
               {
-                // A call goes on while the user moves from page to page.
-                Component: CallArea,
+                Component: ChatSession,
                 children: [
                   {
-                    Component: AppLayout,
+                    // A call goes on while the user moves from page to page.
+                    Component: CallArea,
                     children: [
-                      { ErrorBoundary: ErrorView, children: APP_PAGES },
+                      {
+                        Component: AppLayout,
+                        children: [
+                          { ErrorBoundary: ErrorView, children: APP_PAGES },
+                        ],
+                      },
                     ],
                   },
                 ],

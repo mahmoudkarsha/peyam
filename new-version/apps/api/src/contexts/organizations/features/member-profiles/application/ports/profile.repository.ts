@@ -8,6 +8,7 @@ export interface MemberProfile {
   /** Missing only for somebody who became a member without our code, until something of theirs is changed. */
   readonly handle?: string | undefined;
   readonly bio?: string | undefined;
+  readonly pictureFileId?: string | undefined;
 }
 
 /** A profile to make. */
@@ -24,6 +25,8 @@ export interface ProfileChanges {
   readonly createsGroups?: boolean | undefined;
   /** `null` removes it. */
   readonly bio?: string | null | undefined;
+  /** `null` removes it. */
+  readonly pictureFileId?: string | null | undefined;
 }
 
 /** Which members somebody looks for: all conditions count together. */
@@ -74,5 +77,14 @@ export abstract class ProfileRepository {
     organizationId: string,
     idempotencyKey: string,
   ): Promise<string | undefined>;
-  abstract remove(organizationId: string, userId: string): Promise<void>;
+  /** The file of the picture. Nobody else changes the profile until the transaction ends. */
+  abstract holdPicture(
+    organizationId: string,
+    userId: string,
+  ): Promise<string | undefined>;
+  /** Returns the file of the picture that it had. */
+  abstract remove(
+    organizationId: string,
+    userId: string,
+  ): Promise<string | undefined>;
 }
