@@ -90,7 +90,29 @@ describe("a message for Firebase", () => {
       },
       android: { priority: "HIGH", ttl: "45s", collapse_key: "call-1" },
     });
-    expect(firebaseMessage(phone("IOS"), ringing)).toMatchObject({
+  });
+
+  it("is seen on an iPhone, which doesn't ring for it", () => {
+    const shownOnIphone = { title: "Mia", body: "📞 Call" };
+
+    expect(
+      firebaseMessage(phone("IOS"), { ...ringing, shownOnIphone }),
+    ).toMatchObject({
+      notification: shownOnIphone,
+      apns: { headers: { "apns-priority": "10", "apns-push-type": "alert" } },
+    });
+    expect(
+      firebaseMessage(phone(), { ...ringing, shownOnIphone }),
+    ).not.toHaveProperty("notification");
+  });
+
+  it("is silent on an iPhone when there is nothing to read", () => {
+    const ended: PushNotice = {
+      ...ringing,
+      data: { type: "CALL_ENDED", callId: "1" },
+    };
+
+    expect(firebaseMessage(phone("IOS"), ended)).toMatchObject({
       apns: {
         headers: { "apns-priority": "5", "apns-push-type": "background" },
         payload: { aps: { "content-available": 1 } },

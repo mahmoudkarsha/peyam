@@ -35,6 +35,11 @@ export interface PushNotice {
   readonly data: PushData;
   /** What somebody reads. Missing when only the app has to do something, such as ring. */
   readonly shown?: { readonly title: string; readonly body: string };
+  /**
+   * What somebody reads on an iPhone when `shown` is missing. Apple wakes a closed app only for calls that come over a connection to Apple of
+   * our own, which we don't have: an iPhone shows a call and doesn't ring.
+   */
+  readonly shownOnIphone?: { readonly title: string; readonly body: string };
   /** A newer one with the same tag takes the place of this one. */
   readonly tag: string;
   /** After that it is of no use, and nobody delivers it any more. */

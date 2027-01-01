@@ -19,6 +19,14 @@ export const ATTACHMENTS: Readonly<Record<AttachmentKind, Texts>> = {
   VIDEO: { ku: "Vîdyo", ar: "فيديو", tr: "Video", en: "Video" },
 };
 
+/** On an iPhone, which shows a call instead of ringing. It is still true when the call is over. */
+export const CALL: Texts = {
+  ku: "Bang",
+  ar: "مكالمة",
+  tr: "Arama",
+  en: "Call",
+};
+
 /** Who can play a recording is part of the notice, and it is only the owners (ADR 0006). The same words as in the email. */
 export const RECORDING_ON: Texts = {
   ku: 'Bangên di "{org}" de êdî tên tomarkirin. Tenê xwediyên rêxistinê dikarin tomaran vekin.',

@@ -11,6 +11,7 @@ import {
   NoticeJobs,
   type Part,
 } from "./notice-jobs.js";
+import { CALL } from "../domain/notice-texts.js";
 import { Notifier } from "./notifier.js";
 import { OnlinePeople } from "./ports/online-people.js";
 import { PushChannels } from "./push-channels.js";
@@ -140,7 +141,11 @@ export class CallNotifications {
       userIds,
       platforms: this.channels.phonePlatforms,
       only: data.only,
-      compose: () => ({
+      compose: (locale) => ({
+        shownOnIphone: {
+          title: callerName === "" ? this.platformName : callerName,
+          body: `📞 ${CALL[locale]}`,
+        },
         data: {
           type: "CALL_RINGING",
           organizationId,
