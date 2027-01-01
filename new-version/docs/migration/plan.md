@@ -73,6 +73,8 @@ These follow from the guide and from the answers above, so the lead decided them
 | 25  | Jenkins                                                     | Builds, scans and pushes the images. Checks and tests run on the owner's computer, as in Hevkar and Armanc ([ADR 0007](../adr/0007-tests-on-the-developers-computer.md)). The owner was told and didn't object |
 | 26  | Security faults of the old version                          | Closed in the new one, never moved                                                                                                                                                                             |
 | 27  | Questions of [contract-rules.md](contract-rules.md), part 4 | As suggested there. The switch for the second step is `secondStepRequired` in the organization's settings. A read-only organization gets the guide's `SUBSCRIPTION_ENDED` (PAY-03a)                            |
+| 28  | A call that nobody answered                                 | Leaves no recording: only the person who waited alone would be on it. The old version kept it. The owner hears of it with the next report                                                                      |
+| 29  | The technical way of a call that is over                    | Isn't said any more, in messages and in the list of recordings. No app showed it                                                                                                                               |
 
 ## Expected problems
 
