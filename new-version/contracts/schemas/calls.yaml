@@ -66,6 +66,30 @@ CallList:
   properties:
     items: { type: array, items: { $ref: "#/Call" } }
     nextCursor: { type: string, description: Missing on the last page. }
+PastCall:
+  type: object
+  description: "A call that is over, from its message."
+  required: [id, endedAt, startedBy, call, conversation]
+  properties:
+    id: { type: string, format: uuid, description: The ID of its message. }
+    endedAt: { type: string, format: date-time }
+    startedBy: { $ref: "members.yaml#/Person" }
+    call: { $ref: "messages.yaml#/MessageCall" }
+    conversation: { $ref: "#/PastCallConversation" }
+PastCallConversation:
+  type: object
+  required: [id, type]
+  properties:
+    id: { type: string, format: uuid }
+    type: { $ref: "conversations.yaml#/ConversationType" }
+    name: { type: string, description: Missing with a direct conversation. }
+    otherMember: { $ref: "members.yaml#/Person" }
+PastCallList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, items: { $ref: "#/PastCall" } }
+    nextCursor: { type: string, description: Missing on the last page. }
 NewCall:
   type: object
   additionalProperties: false

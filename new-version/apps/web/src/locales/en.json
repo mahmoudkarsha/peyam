@@ -206,7 +206,7 @@
     "joinAgain": "Join again",
     "ongoing": "Going on now",
     "past": "Past calls",
-    "pastText": "The calls among the newest messages of your chats.",
+    "pastText": "The calls of your chats that are over, the newest first.",
     "onlyMissed": "Only missed calls",
     "noneMissed": "No missed calls",
     "unknown": "Unknown",

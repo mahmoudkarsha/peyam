@@ -29,6 +29,20 @@ const TARGET = {
   other: DILAN,
 };
 
+const pastCall = (id: string, name: string) => ({
+  id,
+  endedAt: "2026-12-30T10:00:00Z",
+  startedBy: DILAN,
+  call: {
+    callId: PAIR_ID,
+    video: false,
+    outcome: "MISSED",
+    durationSeconds: 0,
+    recorded: false,
+  },
+  conversation: { id: PAIR_ID, type: "GROUP", name },
+});
+
 beforeEach(() => {
   withDevices();
   withLive();
@@ -42,16 +56,32 @@ describe("the page of the calls", () => {
     await screen.findByText("Missed voice call");
     expect(screen.getByText(/^Video call/)).toHaveTextContent("3:20");
     await user.click(screen.getByRole("switch", { name: "Only missed calls" }));
+    expect(await screen.findByText("Missed voice call")).toBeVisible();
     expect(screen.queryByText(/^Video call/)).toBeNull();
-    expect(screen.getByText("Missed voice call")).toBeVisible();
     expect(address()).toBe("/calls?missed=true");
+  });
+
+  it("loads more at the end of the list", async () => {
+    server.use(
+      http.get("*/v1/past-calls", ({ request }) => {
+        const isFirst = !new URL(request.url).searchParams.has("cursor");
+        return HttpResponse.json(
+          isFirst
+            ? { items: [pastCall("m1", "Older")], nextCursor: "next" }
+            : { items: [pastCall("m2", "Oldest")] },
+        );
+      }),
+    );
+    const { user } = openApp("/calls");
+    await user.click(await screen.findByRole("button", { name: "Show more" }));
+    await screen.findByText("Oldest");
+    expect(screen.getByText("Older")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
   });
 
   it("says when there are none", async () => {
     server.use(
-      http.get("*/v1/conversations", () =>
-        HttpResponse.json({ items: [], changesCursor: "x" }),
-      ),
+      http.get("*/v1/past-calls", () => HttpResponse.json({ items: [] })),
     );
     openApp("/calls");
     await screen.findByText("No calls yet");
@@ -59,7 +89,7 @@ describe("the page of the calls", () => {
 
   it("offers to try again when they can't be loaded", async () => {
     server.use(
-      http.get("*/v1/conversations", () => problem(500, "INTERNAL_ERROR")),
+      http.get("*/v1/past-calls", () => problem(500, "INTERNAL_ERROR")),
     );
     openApp("/calls");
     await screen.findByRole("button", { name: /again/i });
