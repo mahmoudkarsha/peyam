@@ -14,6 +14,7 @@ C4Component
     Component(uow, "shared/database", "Unit of work", "One transaction, for one organization")
     Component(jobs, "shared/messaging, jobs, events", "Outbox, inbox", "Events and jobs that don't get lost")
     Component(audit, "shared/audit", "Audit log", "Who changed what, saved with the change")
+    Component(live, "shared/live", "Live connections", "Socket.IO: tickets, rooms, who may stay")
     Component(mail, "shared/email", "Emails", "In the language of who gets them")
   }
   ContainerDb(postgres, "postgres", "PostgreSQL")
@@ -24,6 +25,9 @@ C4Component
   Rel(areas, uow, "Reads and writes in", "call")
   Rel(areas, jobs, "Announces, starts jobs", "call")
   Rel(areas, audit, "Records changes in", "call")
+  Rel(apps, live, "Is connected to", "WebSocket, or long polling")
+  Rel(areas, live, "Tells clients something, takes their messages", "call")
+  Rel(live, store, "Reaches the other copies, knows who is online", "RESP")
   Rel(areas, mail, "Writes emails with", "call")
   Rel(uow, postgres, "Uses", "SQL")
   Rel(jobs, postgres, "Keeps waiting messages", "SQL")
@@ -31,7 +35,7 @@ C4Component
   Rel(mail, server, "Sends", "SMTP")
 ```
 
-One image has three roles, which differ only in their settings: `api` answers requests, `api-realtime` is the same for the live connections that come with the chat, and `api-worker` does jobs and schedules (`RUNS_RECEIVERS`). Each of them sends what waits in the outbox, at once or at the time that a message names.
+One image has three roles, which differ only in their settings: `api` answers requests, `api-realtime` is the same for [live connections](../src/shared/live/README.md), and `api-worker` does jobs and schedules (`RUNS_RECEIVERS`). Each of them can hold live connections, and the gateway decides who gets them: everything under `/v1/live`, always the same copy for one client. So a release of `api` ends no connection. Each of them sends what waits in the outbox, at once or at the time that a message names.
 
 A request passes four guards: too many requests from one address, who is it, may they, and may their organization. The second one also refuses when a super admin switched the login off ([OPS-SWITCH](../../../docs/guide/choices/operations-console/index.md)). The last one refuses a suspended or deleted organization.
 
@@ -151,22 +155,24 @@ erDiagram
 
 A deleted organization is switched off at once (`organizations.deleted_at`), and removed with its data 30 days later ([data-deletion](../src/contexts/organizations/features/data-deletion/README.md)). `organizations` can't ask the areas after it, so each area adds itself to `DataOwners` when the app starts. Every minute, a job asks all owners to remove some of what is left, until nobody finds anything.
 
-| Owner           | After a deletion |
-| --------------- | ---------------- |
-| `organizations` | The standing     |
+| Owner           | After a deletion                         |
+| --------------- | ---------------------------------------- |
+| `organizations` | The standing                             |
+| `chat`          | When its people were seen last, in Redis |
 
 A new table with `organization_id` needs an owner, or a reason to stay: `everything.int.test.ts` fails without one.
 
 ## Context map
 
-Five areas, in this order: `organizations`, `authentication`, `chat`, `calls`, `operations`. `chat` and `calls` aren't there yet.
+Five areas, in this order: `organizations`, `authentication`, `chat`, `calls`, `operations`. `calls` isn't there yet, and `chat` has only presence.
 
 An arrow means "asks". An area asks only the areas before it, through what their `index.ts` exports. The other way round it goes by an event: the earlier area announces, and whoever has data of it listens. The linter checks it ([oxlint.config.ts](../oxlint.config.ts)). `operations` may ask all of them, and none of them knows it.
 
 ```mermaid
 flowchart BT
   authentication --> organizations
-  chat["chat (to come)"] -.-> authentication
+  chat -.->|"may ask"| authentication
+  chat --> organizations
   calls["calls (to come)"] -.-> chat
   operations -->|"may ask all"| authentication
   operations --> organizations

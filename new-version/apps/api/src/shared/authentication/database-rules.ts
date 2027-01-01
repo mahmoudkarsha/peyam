@@ -2,6 +2,7 @@ import type { BetterAuthOptions } from "better-auth";
 import type { Pool } from "pg";
 import { ErrorCode } from "@/shared/errors/generated/error-code.js";
 import { inLibraryTerms } from "./in-library-terms.js";
+import type { LoginChanges } from "./login-changes.js";
 import { refusal, RefusedCallerError } from "./refusal.js";
 import type { SignUpDoor } from "./sign-up-door.js";
 import type { SignUps } from "./sign-ups.js";
@@ -18,11 +19,12 @@ export interface DatabaseRuleParts {
   readonly pool: Pool;
   readonly door: SignUpDoor;
   readonly signUps: SignUps;
+  readonly changes: LoginChanges;
 }
 
 /** Rules that hold for every way to sign up and to log in, also for ways that are added later (OPS-SWITCH-02a). */
 export function databaseRules(parts: DatabaseRuleParts): DatabaseHooks {
-  const { pool, door, signUps } = parts;
+  const { pool, door, signUps, changes } = parts;
   return {
     user: {
       create: {
@@ -51,6 +53,7 @@ export function databaseRules(parts: DatabaseRuleParts): DatabaseHooks {
           }),
         after: async ({ userId }) => rememberFirstLogin(pool, userId),
       },
+      ...tellingChanges(changes),
     },
     account: {
       update: {
@@ -61,6 +64,24 @@ export function databaseRules(parts: DatabaseRuleParts): DatabaseHooks {
             });
         },
       },
+    },
+  };
+}
+
+/** For whoever has to know at once that a login ended, or works in another organization. */
+function tellingChanges(
+  changes: LoginChanges,
+): Pick<NonNullable<DatabaseHooks["session"]>, "update" | "delete"> {
+  return {
+    update: {
+      after: async ({ userId }) => changes.tell({ userId }),
+    },
+    delete: {
+      after: async ({ id, userId }, context) =>
+        changes.tell({
+          userId,
+          ...(isRenewed(id, context) && { renewedSessionId: id }),
+        }),
     },
   };
 }
@@ -81,6 +102,11 @@ function activeUntilNow(userId: string, context: Context): string | undefined {
     activeOrganizationId?: string | null;
   };
   return activeOrganizationId ?? undefined;
+}
+
+/** Whether the caller's own login goes on as a new one. `/sign-out` asks for no login first, so there it has really ended. */
+function isRenewed(sessionId: string, context: Context): boolean {
+  return context?.context.session?.session.id === sessionId;
 }
 
 /** Without a request it is our own code, which may always make an account. */

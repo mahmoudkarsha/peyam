@@ -139,6 +139,12 @@ export class Env {
   @IsBooleanString()
   RUNS_RECEIVERS = "true";
 
+  /** The most live connections of one organization at once, over all copies of the app (API-LIVE-03). */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  LIVE_CONNECTIONS_PER_ORGANIZATION = 2000;
+
   @IsNotEmpty()
   OTEL_SERVICE_NAME = "api";
 

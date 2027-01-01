@@ -10,6 +10,10 @@ const METHODS = ["get", "post", "put", "patch", "delete"] as const;
 type Method = (typeof METHODS)[number];
 /** An ID that nothing has. */
 const NOTHING = "0192f4a1-0000-7000-8000-000000000001";
+/** What a list doesn't answer without. */
+const QUERIES: Readonly<Record<string, string>> = {
+  listPresences: `?userId=${NOTHING}`,
+};
 
 interface WrittenOperation {
   operationId: string;
@@ -93,14 +97,16 @@ function needIn(description: string): Need | undefined {
 /** Calls an operation with these IDs in its address. What isn't given gets an ID that nothing has. */
 export async function call(
   who: Requests,
-  { method, address }: Operation,
+  { id, method, address }: Operation,
   ids: Readonly<Record<string, string>> = {},
 ): Promise<Response> {
   const whole = address.replaceAll(
     /\{(\w+)\}/g,
     (_, name: string) => ids[name] ?? NOTHING,
   );
-  return method === "get" ? who.get(whole) : who[method](whole, {});
+  return method === "get"
+    ? who.get(`${whole}${QUERIES[id] ?? ""}`)
+    : who[method](whole, {});
 }
 
 /** `get /v1/me/sessions/{}`: the same for the contract and for a route, whatever the place in the address is called. */
