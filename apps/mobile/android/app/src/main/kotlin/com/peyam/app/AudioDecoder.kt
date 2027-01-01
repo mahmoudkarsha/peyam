@@ -23,7 +23,7 @@ import kotlin.math.sqrt
  * - `peaks`: [bars] levels in 0..1 for the waveform (RMS per 20 ms block, bucketed and normalised),
  * - `durationMs`: the real length, counted from decoded samples (browser WebM files carry none),
  * - a mono 16-bit WAV at [wavPath], which plays and seeks reliably (browser WebM has no seek index).
- * Channel `peyam/audio`, method `decode` {path, wavPath, bars}.
+ * Channel `app/audio`, method `decode` {path, wavPath, bars}.
  */
 object AudioDecoder {
     private val executor = Executors.newSingleThreadExecutor()
