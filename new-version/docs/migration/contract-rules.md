@@ -311,6 +311,8 @@ What comes with a notification, for the phone and the service worker. A browser 
 - Rejecting ends a call between two, also one through the media server. In a group only your devices stop ringing (`calls/sfu-calls.service.ts`).
 - The last one out ends a group call. Nothing of a call is kept for more than 4 hours, so it ends by then (`calls/call-keys.ts`).
 - Mute, remove and end for others: who started it, an admin of the group, an owner or admin of the organization. Only while they are in the call themselves (`calls/sfu-calls.service.ts`).
+- Who muted or removed somebody, or ended a call for everybody, is in the organization's audit log, about the conversation and without the ID of the call. The platform sees that it happened, not in which conversation or to whom (`calls/call-records.service.ts`).
+- Muting somebody who isn't connected to the media server is `CALL_PARTICIPANT_NOT_FOUND`. What is off already stays off, without an entry. A muted screen is no longer shared, and everybody is told (`calls/sfu-calls.service.ts`).
 - Removed means out for 5 minutes: the person gets `CALL_ENDED` with `REMOVED`, the others `CALL_PARTICIPANTS_CHANGED` (`calls/sfu-calls.service.ts`).
 - One screen at a time. A new one takes the place of the old one, and the whole conversation is told of both (`calls/sfu-calls.service.ts`). In a direct call only the other side is told (`calls/p2p-calls.service.ts`).
 - The token of the media server is for one person and one call, and lives 10 minutes. Who loses the login loses their place (`calls/livekit/livekit.service.ts`).

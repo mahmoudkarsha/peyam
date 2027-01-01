@@ -57,6 +57,9 @@ In the container of the API:
 # the first super admin: prints a link that works for one hour. After choosing the password, log in to the console, switch the
 # second step on under your account, and log in again with the code. Until then everything else there is refused
 node dist/scripts/create-super-admin.js --email somebody@example.test
+# takes the role away from a super admin, logs them out everywhere and blocks the account. Not for the last one who can log in: make another
+# one first, with create-super-admin and --additional. For the same address again, delete the account before
+node dist/scripts/remove-super-admin.js --email somebody@example.test
 # deletes the account of a person who asks for it, not of the only owner of an organization
 node dist/scripts/delete-account.js <userId>
 # undoes the deletion of an organization, for 30 days after it
