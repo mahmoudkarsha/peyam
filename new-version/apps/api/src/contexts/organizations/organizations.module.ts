@@ -7,6 +7,7 @@ import { MembersModule } from "./features/members/index.js";
 import { OrganizationCreationModule } from "./features/organization-creation/index.js";
 import { OrganizationSettingsModule } from "./features/organization-settings/index.js";
 import { OrganizationStandingModule } from "./features/organization-standing/index.js";
+import { SubscriptionsModule } from "./features/subscriptions/index.js";
 
 /** The customers' organizations and the record of who changed what. It imports the modules of its features, and exports only what other areas may ask. */
 @Module({
@@ -19,6 +20,7 @@ import { OrganizationStandingModule } from "./features/organization-standing/ind
     MembersModule,
     OrganizationSettingsModule,
     DataDeletionModule,
+    SubscriptionsModule,
   ],
   exports: [
     AuditLogModule,
@@ -27,6 +29,7 @@ import { OrganizationStandingModule } from "./features/organization-standing/ind
     MembersModule,
     OrganizationSettingsModule,
     DataDeletionModule,
+    SubscriptionsModule,
   ],
 })
 export class OrganizationsAreaModule {}

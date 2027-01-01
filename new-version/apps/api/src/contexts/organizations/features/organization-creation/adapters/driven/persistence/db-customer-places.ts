@@ -33,6 +33,14 @@ export class DbCustomerPlaces extends CustomerPlaces {
     return row?.id;
   }
 
+  async isDeleted(id: string): Promise<boolean> {
+    const rows = await this.uow.query(
+      "select 1 from customers where id = $1 and deleted_at is not null",
+      [id],
+    );
+    return rows.length > 0;
+  }
+
   async addForOwner(id: string, name: string, userId: string): Promise<void> {
     await this.uow.query(
       "insert into customers (id, name, owner_user_id) values ($1, $2, $3)",
@@ -45,7 +53,7 @@ export class DbCustomerPlaces extends CustomerPlaces {
       `update customers set organization_count = organization_count + 1,
          max_organizations = case when $2 then greatest(max_organizations, organization_count + 1) else max_organizations end,
          updated_at = now()
-       where id = $1 and ($2 or organization_count < max_organizations)
+       where id = $1 and deleted_at is null and ($2 or organization_count < max_organizations)
        returning id`,
       [id, isUnlimited],
     );

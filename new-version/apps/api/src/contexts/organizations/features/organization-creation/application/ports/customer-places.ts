@@ -5,6 +5,8 @@ export abstract class CustomerPlaces {
   ): Promise<string | undefined>;
   /** The customer of an organization that they own, or else the one whose first owner they are. */
   abstract idOfOwner(userId: string): Promise<string | undefined>;
+  /** It is closed, and waits until its data is erased. */
+  abstract isDeleted(id: string): Promise<boolean>;
   /** Makes a customer with this person as its owner, for somebody who signed up. */
   abstract addForOwner(id: string, name: string, userId: string): Promise<void>;
   /**

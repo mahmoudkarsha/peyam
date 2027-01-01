@@ -50,3 +50,20 @@ export class RecordingSwitched {
     readonly changedAt: string,
   ) {}
 }
+
+/** A customer was erased, and these people were only in its organizations. Their accounts go too. */
+export class PeopleLeftBehind {
+  constructor(
+    /** At most 500. */
+    readonly userIds: readonly string[],
+    readonly leftAt: string,
+  ) {}
+}
+
+/** The plan of the customer allows less than before. Whoever depends on it looks at what is allowed now, and switches off the rest. */
+export class PlanAllowsLess {
+  constructor(
+    readonly organizationId: string,
+    readonly changedAt: string,
+  ) {}
+}

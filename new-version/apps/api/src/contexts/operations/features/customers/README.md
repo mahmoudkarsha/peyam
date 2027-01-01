@@ -26,6 +26,8 @@ None.
 8. A switch counts from the next request. Login off: the organizations are closed, sessions come back with it. Registration off: they add nobody. Something works only when both switches, for everybody and for the customer, are on. In a new installation, login is on and sign-up is off. Super admins can always log in.
 9. The list is newest first and searches the customer's name and the owner's email. No sign in it is a wildcard.
 10. Audit, with values before and after and without names or addresses: `customer.created`, `customer.updated`, `customer.invitation-sent`, `platform-settings.updated`.
+11. A new customer begins with the trial of the default plan, or with a plan and a day until which it is paid ([subscriptions](../../../organizations/features/subscriptions/README.md)).
+12. Deleting a customer needs its name (`customer:delete`). It closes everything at once, and can be undone for 30 days ([data deletion](../../../organizations/features/data-deletion/README.md)). Meanwhile nothing about it can be changed (`CUSTOMER_DELETED`).
 
 ## Data
 

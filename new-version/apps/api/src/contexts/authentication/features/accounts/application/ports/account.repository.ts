@@ -27,6 +27,11 @@ export abstract class AccountRepository {
   abstract findByEmail(email: string): Promise<KnownAccount | undefined>;
   /** False when the address got one at the same moment. */
   abstract add(account: GivenAccount): Promise<boolean>;
+  /**
+   * Erases an account with everything that is kept of the person by their address. False when they are in an organization, are a super
+   * admin, or are gone already.
+   */
+  abstract erase(id: string): Promise<boolean>;
   /** Removes an account that nobody confirmed. */
   abstract removeUnconfirmed(id: string): Promise<void>;
 }

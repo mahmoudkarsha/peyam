@@ -43,11 +43,11 @@ pnpm --dir apps/web dev
 pnpm --dir apps/operations-console dev
 ```
 
-| App | URL                                                  | Own commands                                |
-| --- | ---------------------------------------------------- | ------------------------------------------- |
-| api | [localhost:3000](http://localhost:3000/health/ready) | [apps/api/README.md](../apps/api/README.md) |
-| web | [localhost:5173](http://localhost:5173) | [apps/web/README.md](../apps/web/README.md) |
-| operations-console | [localhost:5174](http://localhost:5174) | [apps/operations-console/README.md](../apps/operations-console/README.md) |
+| App                | URL                                                  | Own commands                                                              |
+| ------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------- |
+| api                | [localhost:3000](http://localhost:3000/health/ready) | [apps/api/README.md](../apps/api/README.md)                               |
+| web                | [localhost:5173](http://localhost:5173)              | [apps/web/README.md](../apps/web/README.md)                               |
+| operations-console | [localhost:5174](http://localhost:5174)              | [apps/operations-console/README.md](../apps/operations-console/README.md) |
 
 ### Calls
 
@@ -60,6 +60,8 @@ The example data has one. In a database without it, and on a server, this prints
 ```bash
 scripts/with-env.sh api node apps/api/dist/scripts/create-super-admin.js --email somebody@example.test
 ```
+
+Then log in to the operations console, and switch the second step on under your account: scan the code with an authenticator app, and log in again with both. Without it a super admin reaches nothing. The super admin of the example data has one already ([its key](../apps/api/README.md#local-development)).
 
 Nobody can sign up in a new installation. A super admin invites people, makes customers, or switches the sign-up on.
 

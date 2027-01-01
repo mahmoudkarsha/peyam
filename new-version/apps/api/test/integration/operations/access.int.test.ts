@@ -60,7 +60,11 @@ describe("a super admin", () => {
       .spyOn(test.app.get(CallerFinder), "find")
       .mockImplementation(async (headers) => {
         const caller = await find(headers);
-        return { ...caller, permissions: given } as typeof caller;
+        return {
+          ...caller,
+          permissions: given,
+          ownPermissions: given,
+        } as typeof caller;
       });
 
     const wrong: string[] = [];
@@ -85,7 +89,10 @@ describe("a super admin", () => {
     const ofOwners = permissionsOfMember("owner").map(String);
 
     expect(needs.size).toBeGreaterThan(8);
-    expect(ofOwners.filter((permission) => needs.has(permission))).toEqual([]);
+    // An owner reads their own subscription. Here it means everybody's, so the console asks for the one of a super admin.
+    expect(ofOwners.filter((permission) => needs.has(permission))).toEqual([
+      "subscription:read",
+    ]);
   });
 
   it("may do nothing with what the members have, also not with their recordings (ADR 0006)", () => {

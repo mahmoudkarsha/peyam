@@ -2,6 +2,7 @@ import { randomUUIDv7 } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { type Page, pageOf } from "@/shared/http/page.js";
+import { removalDateOf } from "../../../../../shared/organization-removal.js";
 import {
   type CustomerOrder,
   type CustomerOrganizationEntry,
@@ -18,7 +19,7 @@ const COLUMNS = {
 } as const satisfies Record<keyof CustomerTerms, string>;
 
 const SELECT = `select c.id, c.name, c.max_organizations, c.organization_count, c.login_enabled, c.registration_enabled,
-  c.created_at, u.id as owner_id, u.name as owner_name, u.email as owner_email,
+  c.created_at, c.deleted_at, u.id as owner_id, u.name as owner_name, u.email as owner_email,
   u.first_login_at is not null as has_logged_in, coalesce(u.must_change_password, false) as must_change_password
   from customers c left join users u on u.id = c.owner_user_id`;
 
@@ -30,6 +31,7 @@ interface Row {
   login_enabled: boolean;
   registration_enabled: boolean;
   created_at: Date | string;
+  deleted_at: Date | string | null;
   owner_id: string | null;
   owner_name: string;
   owner_email: string;
@@ -179,6 +181,12 @@ function toRecord(
     loginEnabled: row.login_enabled,
     registrationEnabled: row.registration_enabled,
     createdAt: new Date(row.created_at),
+    ...(row.deleted_at === null
+      ? {}
+      : {
+          deletedAt: new Date(row.deleted_at),
+          erasedFrom: removalDateOf(new Date(row.deleted_at)),
+        }),
     ...(row.owner_id === null
       ? {}
       : {

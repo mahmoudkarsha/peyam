@@ -46,11 +46,11 @@ const refusedBy = async (who: Requests, chosen: readonly Operation[]) => {
   return refused;
 };
 /** Whether it is only for somebody who works in an organization. */
-const isInOrganization = (need: Need | undefined) =>
-  need === "organization" || isForMembers(need as Permission);
+const isInOrganization = ({ need, ofConsole }: Operation) =>
+  need === "organization" || (!ofConsole && isForMembers(need as Permission));
 /** What a session without an organization hears. */
-const codeFor = (need: Need | undefined) =>
-  isInOrganization(need) ? "NO_ORGANIZATION" : "FORBIDDEN";
+const codeFor = (operation: Operation) =>
+  isInOrganization(operation) ? "NO_ORGANIZATION" : "FORBIDDEN";
 
 describe("the contract", () => {
   it("says of every operation what it needs, in one of the usual sentences", () => {
@@ -90,7 +90,7 @@ describe("a session", WALK, () => {
     expect(refused).toEqual(
       closed
         .filter(({ need }) => need !== "login")
-        .map(({ id, need }) => `${id} 403 ${codeFor(need)}`),
+        .map((each) => `${each.id} 403 ${codeFor(each)}`),
     );
   });
 
@@ -105,7 +105,7 @@ describe("a session", WALK, () => {
 
     expect(refused).toEqual(
       closed
-        .filter(({ need }) => !may.includes(need))
+        .filter(({ need, ofConsole }) => ofConsole || !may.includes(need))
         .map(({ id }) => `${id} 403 FORBIDDEN`),
     );
   });
@@ -115,7 +115,7 @@ describe("a session", WALK, () => {
 
     expect(refused).toEqual(
       closed
-        .filter(({ need }) => isInOrganization(need))
+        .filter(isInOrganization)
         .map(({ id }) => `${id} 403 NO_ORGANIZATION`),
     );
   });

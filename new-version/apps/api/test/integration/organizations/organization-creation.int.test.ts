@@ -3,8 +3,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApp, type TestApp } from "../../support/app.js";
 import { ask, entriesAbout } from "../../support/operations/console.js";
 import { outcomeOf } from "../../support/organizations/members.js";
-import type { Member, Person } from "../../support/people.js";
+import { type Member, PASSWORD, type Person } from "../../support/people.js";
 import type { Requests } from "../../support/requests.js";
+import { Browser, newAddress } from "../../support/sign-up.js";
 
 /** The own account, as `/v1/me` shows it. */
 interface Me {
@@ -69,16 +70,60 @@ describe("the first organization of somebody who signed up", () => {
     });
   });
 
-  it("is made while nobody may sign up: a super admin invited them", async () => {
+  const set = async (isOn: boolean) =>
+    ask("update platform_settings set registration_enabled = $1", [isOn]);
+
+  it("begins with the trial of the default plan", async () => {
     const person = await test.people.person();
-    const set = async (isOn: boolean) =>
-      ask("update platform_settings set registration_enabled = $1", [isOn]);
+
+    const id = idOf(await create(person));
+
+    await person
+      .post("/api/auth/organization/set-active", { organizationId: id })
+      .expect(200);
+    expect(
+      (await person.get("/v1/subscription").expect(200)).body,
+    ).toMatchObject({
+      plan: { name: "Starter" },
+      paidBy: "TRIAL",
+      access: "FULL",
+    });
+  });
+
+  it("isn't made while nobody may sign up", async () => {
+    const person = await test.people.person();
     await set(false);
 
     const answer = await create(person);
     await set(true);
 
-    expect(answer.status).toBe(201);
+    expect(outcomeOf(answer)).toBe("403 REGISTRATION_DISABLED");
+  });
+
+  it("is made then by somebody whom a super admin invited", async () => {
+    const admin = await test.people.superAdmin();
+    const email = newAddress();
+    const invitation = await admin
+      .post("/v1/operations/account-invitations", { email })
+      .expect(201);
+    const { link } = invitation.body as { link: string };
+    const token = new URL(link).searchParams.get("invite") ?? "";
+    await set(false);
+    const browser = new Browser(test);
+    await browser.signUp(email, PASSWORD, { token });
+    // An address that nobody has proven makes no customer.
+    await browser.signIn(email, PASSWORD);
+    const before = await create(browser.send());
+    await ask("update users set email_verified = true where email = $1", [
+      email,
+    ]);
+    await browser.signIn(email, PASSWORD);
+
+    const answer = await create(browser.send());
+    await set(true);
+
+    expect(before.status).toBeGreaterThanOrEqual(400);
+    expect(outcomeOf(answer)).toBe("201");
   });
 });
 

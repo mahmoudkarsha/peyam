@@ -5,10 +5,11 @@ import type { Member } from "../../support/people.js";
 import { call, type Operation, operationsOfContract } from "./contract.js";
 
 /** Whether an owner may call it. The rest is for super admins. */
-const isForOwners = ({ need = "nothing" }: Operation) =>
+const isForOwners = ({ need = "nothing", ofConsole }: Operation) =>
   need === "login" ||
   need === "organization" ||
-  permissionsOfMember("owner").some((permission) => permission === need);
+  (!ofConsole &&
+    permissionsOfMember("owner").some((permission) => permission === need));
 const operations = operationsOfContract().filter(isForOwners);
 
 /** One of each thing that a member can address, by the name of its place in an address. A new feature adds its own. */

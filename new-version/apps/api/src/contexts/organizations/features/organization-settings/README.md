@@ -26,7 +26,10 @@ Not responsible for: holding the settings. Each feature asks `OrganizationPolici
 5. `groupCallsAvailable` and `recordingAvailable` say what the server can do: `LIVEKIT_PUBLIC_URL`, and `RECORDING_ENABLED` with it.
 6. After each switch of recording, every member gets a notice that is `PENDING` until they confirm it. Whoever joins later gets it only while calls are recorded.
 7. A confirmation names the switch that it is for (`changedAt`). When somebody switches it again in the meantime, the new notice stays.
-8. With `singleDevice`, a new login ends the others (`authentication`). Switching it on ends nobody.
+8. Recording also has to be in the plan (`FEATURE_NOT_IN_PLAN`). When a plan without it begins, it goes off, and the owners get an email. A plan that has ended stops it too, and when it is paid again, it is as it was.
+9. An owner can require a second step for everybody (`secondStepRequired`). They need one themselves, so that they don't lock themselves out. Whoever has none reaches only their own account from then on (`SECOND_STEP_REQUIRED`), and their live connection ends.
+10. `isReadOnly` says to every member that the plan has ended. Then an owner can only switch recording off.
+11. With `singleDevice`, a new login ends the others (`authentication`). Switching it on ends nobody.
 
 ## Data
 

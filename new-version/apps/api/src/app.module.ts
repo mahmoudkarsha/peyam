@@ -11,6 +11,7 @@ import { OrganizationsAreaModule } from "./contexts/organizations/index.js";
 import { AuditModule } from "./shared/audit/audit.module.js";
 import { AuthenticationGuard } from "./shared/authentication/authentication.guard.js";
 import { AuthenticationModule } from "./shared/authentication/authentication.module.js";
+import { AuthorizationModule } from "./shared/authorization/authorization.module.js";
 import { AuthorizationGuard } from "./shared/authorization/authorization.guard.js";
 import { OrganizationGuard } from "./shared/authorization/organization.guard.js";
 import { DatabaseModule } from "./shared/database/database.module.js";
@@ -43,6 +44,7 @@ const SHARED = [
   FileStorageModule,
   OperatorSettingsModule,
   AuthenticationModule,
+  AuthorizationModule,
   LiveModule,
   HealthModule,
 ];

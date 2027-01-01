@@ -1,4 +1,5 @@
 import {
+  FeatureNotInPlanError,
   NoRecorderError,
   UploadLimitTooHighError,
 } from "./organization-settings.errors.js";
@@ -16,6 +17,8 @@ export interface SettingsValues {
   readonly recordingEnabled: boolean;
   /** `null`: recordings are kept for ever. */
   readonly recordingRetentionDays: number | null;
+  /** Nobody works in the organization without a second step at the login. */
+  readonly secondStepRequired: boolean;
 }
 
 /** The same, with the time at which recording was switched on or off last. */
@@ -37,6 +40,11 @@ export interface ServerAbilities {
   readonly maxUploadSizeBytes: number;
 }
 
+/** What the plan of the customer allows. */
+export interface PlanAbilities {
+  readonly recording: boolean;
+}
+
 const MIB = 1024 * 1024;
 
 /** What an organization has until its owner changes something. */
@@ -50,6 +58,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   maxCallParticipants: 50,
   recordingEnabled: false,
   recordingRetentionDays: null,
+  secondStepRequired: false,
 };
 
 /** The names of the settings that get another value. */
@@ -62,28 +71,37 @@ export function changedIn(
   );
 }
 
+/** Whether recording goes off and nothing else changes. That still works when the plan has ended. */
+export function isOnlyRecordingOff(changes: SettingsChanges): boolean {
+  const sent = Object.entries(changes).filter(([, v]) => v !== undefined);
+  return sent.length === 1 && changes.recordingEnabled === false;
+}
+
 /**
  * The settings after a change. Recording can always be switched off.
  *
  * @throws UploadLimitTooHighError
  * @throws NoRecorderError when recording is switched on, and nothing could record.
+ * @throws FeatureNotInPlanError when recording is switched on, and the plan doesn't have it.
  */
 export function changedSettings(
   before: SettingsState,
   changes: SettingsChanges,
-  { server, now }: { server: ServerAbilities; now: Date },
+  {
+    server,
+    plan,
+    now,
+  }: { server: ServerAbilities; plan: PlanAbilities; now: Date },
 ): SettingsState {
   const { maxUploadSizeBytes = 0 } = changes;
   if (maxUploadSizeBytes > server.maxUploadSizeBytes)
     throw new UploadLimitTooHighError();
   const changed = changedIn(before, changes);
   const isSwitched = changed.includes("recordingEnabled");
-  if (
-    isSwitched &&
-    changes.recordingEnabled === true &&
-    !server.recordingAvailable
-  )
-    throw new NoRecorderError();
+  if (isSwitched && changes.recordingEnabled === true) {
+    if (!server.recordingAvailable) throw new NoRecorderError();
+    if (!plan.recording) throw new FeatureNotInPlanError();
+  }
   return {
     ...before,
     ...Object.fromEntries(changed.map((name) => [name, changes[name]])),

@@ -30,6 +30,8 @@ export abstract class AccountInvitationRepository {
     userId: string,
     at: Date,
   ): Promise<readonly string[]>;
+  /** Whether this account was made with one. */
+  abstract hasAccepted(userId: string): Promise<boolean>;
   /** Deletes those that were accepted, revoked or over before this time. */
   abstract deleteEndedBefore(time: Date): Promise<void>;
   abstract accountExists(email: string): Promise<boolean>;

@@ -36,14 +36,21 @@ async function restore(client: PoolClient, id: string): Promise<string> {
   const { rows } = await client.query<{
     name: string;
     deleted_at: Date | null;
-  }>("select name, deleted_at from organizations where id = $1 for update", [
-    id,
-  ]);
+    of_deleted: boolean;
+  }>(
+    `select o.name, o.deleted_at, c.deleted_at is not null as of_deleted
+     from organizations o join customers c on c.id = o.customer_id where o.id = $1 for update of o`,
+    [id],
+  );
   const [organization] = rows;
   if (organization === undefined)
     throw new Error("there is no such organization. Its data may be removed");
   if (organization.deleted_at === null)
     throw new Error("this organization isn't deleted");
+  if (organization.of_deleted)
+    throw new Error(
+      "its customer is deleted. Bring that back in the operations console",
+    );
   const owners = await client.query(
     "select 1 from members where organization_id = $1 and role = 'owner' limit 1",
     [id],
