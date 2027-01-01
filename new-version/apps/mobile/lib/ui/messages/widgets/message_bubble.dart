@@ -176,7 +176,10 @@ class MessageBubble extends StatelessWidget {
         if (message.isDeleted)
           Text(
             l10n.messageDeleted,
-            style: TextStyle(color: color, fontStyle: FontStyle.italic),
+            style: context.texts.bodyMedium?.copyWith(
+              color: color,
+              fontStyle: FontStyle.italic,
+            ),
           )
         else ...[
           if (file != null) _content(context, file, color),
@@ -184,10 +187,13 @@ class MessageBubble extends StatelessWidget {
             Text(
               '👍',
               semanticsLabel: l10n.likeButton,
-              style: const TextStyle(fontSize: 40),
+              style: context.texts.displaySmall,
             ),
           if (message.type == MessageType.unknown && text == null)
-            Text(l10n.messageUnknown, style: TextStyle(color: color)),
+            Text(
+              l10n.messageUnknown,
+              style: context.texts.bodyMedium?.copyWith(color: color),
+            ),
           if (text != null && text.isNotEmpty) LinkText(text, color: color),
         ],
         Wrap(
@@ -234,7 +240,7 @@ class MessageBubble extends StatelessWidget {
         Flexible(
           child: Text(
             '${file.name}\n${formatSize(file.sizeBytes)}',
-            style: TextStyle(color: color),
+            style: context.texts.bodyMedium?.copyWith(color: color),
           ),
         ),
         IconButton(
@@ -332,7 +338,8 @@ class _LinkTextState extends State<LinkText> {
                 ? TextSpan(text: text)
                 : TextSpan(
                     text: text,
-                    style: const TextStyle(
+                    style: context.texts.bodyLarge?.copyWith(
+                      color: widget.color,
                       decoration: TextDecoration.underline,
                     ),
                     recognizer: (_taps..add(TapGestureRecognizer())).last

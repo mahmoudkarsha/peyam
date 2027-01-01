@@ -122,7 +122,7 @@ class _CallOverlayState extends ConsumerState<CallOverlay> {
                           if (isRecorded) l10n.callRecordingActive,
                         ].join(' · '),
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: context.texts.bodyMedium?.copyWith(
                           color: context.colors.onPrimaryContainer,
                         ),
                       ),

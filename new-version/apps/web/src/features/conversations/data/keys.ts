@@ -1,5 +1,5 @@
 /** The keys of what the chat loads. All begin with `chat`, so that a new organization forgets them together. */
-export const CHAT_KEY = ["chat"] as const;
+
 /** The list of conversations. */
 export const CONVERSATIONS_KEY = ["chat", "conversations"] as const;
 /** Who is online. */

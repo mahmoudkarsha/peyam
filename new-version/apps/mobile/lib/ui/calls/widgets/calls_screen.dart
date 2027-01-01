@@ -218,7 +218,9 @@ class _Past extends StatelessWidget {
       subtitle: Text(
         '${pastCallText(l10n, call, isMine: isMine)} · '
         '${formatMoment(context, past.endedAt)}',
-        style: missed ? TextStyle(color: context.colors.error) : null,
+        style: missed
+            ? context.texts.bodyMedium?.copyWith(color: context.colors.error)
+            : null,
       ),
       trailing: !offers
           ? null

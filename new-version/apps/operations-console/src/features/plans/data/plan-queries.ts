@@ -8,13 +8,7 @@ import {
   useUpdatePlan,
 } from "@/shared/http";
 
-export type {
-  NewPlan,
-  Plan,
-  PlanChanges,
-  PlanLimits,
-  Price,
-} from "@/shared/http";
+export type { Plan } from "@/shared/http";
 
 /** All plans, retired ones last. */
 export const usePlans = () => useListPlans();

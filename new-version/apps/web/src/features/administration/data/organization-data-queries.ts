@@ -14,7 +14,6 @@ export type {
   AuditLogEntry,
   OrganizationOverview,
   OrganizationSettings,
-  OrganizationSettingsChanges,
 } from "@/shared/http";
 
 /** The numbers of the organization. */

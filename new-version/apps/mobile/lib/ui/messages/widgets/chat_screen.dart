@@ -449,15 +449,15 @@ class _OutgoingBubble extends StatelessWidget {
       isError: failed,
       children: [
         if (item.text case final text?)
-          Text(text, style: TextStyle(color: color))
+          Text(text, style: context.texts.bodyMedium?.copyWith(color: color))
         else if (item.type == MessageType.like)
-          const Text('👍', style: TextStyle(fontSize: 40)),
+          Text('👍', style: context.texts.displaySmall),
         if (file != null)
           Text(
             item.type == MessageType.voice
                 ? l10n.messageVoice
                 : '${file.name} · ${formatSize(file.sizeBytes)}',
-            style: TextStyle(color: color),
+            style: context.texts.bodyMedium?.copyWith(color: color),
           ),
         Row(
           mainAxisSize: MainAxisSize.min,

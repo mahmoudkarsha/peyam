@@ -7,12 +7,7 @@ import {
   useUpdateCustomerSubscription,
 } from "@/shared/http";
 
-export type {
-  CustomerSubscription,
-  CustomerSubscriptionChanges,
-  ExtraLimits,
-  SubscriptionFilter,
-} from "@/shared/http";
+export type { CustomerSubscription, SubscriptionFilter } from "@/shared/http";
 
 /** One page of what customers have, what ends first coming first. */
 export function useSubscriptions({

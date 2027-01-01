@@ -1,5 +1,4 @@
 export { targetOfConversation } from "./data/call-queries";
-export type { CallTarget } from "./domain/call";
 export { clock } from "./domain/clock";
 export { CallArea } from "./presentation/call-area";
 export { CallButtons } from "./presentation/call-buttons";
