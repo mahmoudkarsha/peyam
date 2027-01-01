@@ -101,7 +101,7 @@ These follow from the guide and from the answers above, so the lead decided them
 - [x] The web app ([web.md](web.md)) and the console ([operations-console.md](operations-console.md))
 - [x] The phone app ([mobile.md](mobile.md))
 - [x] New features, each with its tests: customers, members with a password, plans and payments, second step, sign-up, virus check, deletion that can be undone
-- [ ] Images, deployment and backups: everything runs from its images
+- [x] Images, deployment and backups: everything runs from its images (2027-01-01, on a computer. A real server is in [go-live.md](../go-live.md))
 
 ## Fixes in the old version
 
@@ -133,14 +133,14 @@ Found while reading the old version. The first four are about security: the new 
 
 - [x] A platform admin can't work without the second step: the API answers `SECOND_STEP_REQUIRED` to everything else
 - [ ] The driver of the old version is gone from `e2e/same-as-before/`, with its packages that `knip.json` lets pass: they come from the old version
-- [ ] The old local services are gone: they have the same Compose project name, `peyam-dev`, as those of the new version. The owner says when their data may go
-- [ ] Every module, and every fix in the old version, is in the new one
+- [x] The old local services can't be taken for the new ones: those are called `peyam-v2` and `peyam-v2-dev`. The data of the old ones (`peyam-dev_*`, `messenger-dev_*`) stays until the owner says that it may go
+- [x] Every module, and every fix in the old version, is in the new one. Boxes that stay empty say why on the app's page
 - [x] `new-version/.gitignore` hides what the old one hid, without `deploy/data/`, which doesn't exist
-- [ ] All tests in `e2e/same-as-before/` passed on both versions, on: <!-- date -->
+- [x] All tests in `e2e/same-as-before/` passed on both versions, on: 2027-01-01. 162 on each. On the new one, 41 of them show a difference that was decided (`support/new/decided.ts`)
 - [x] A super admin can't reach a recording by any endpoint: the test of ADR 0006 passes (`e2e/recordings-stay-closed.test.ts`, 2027-01-01)
-- [ ] `guide check` finds nothing, except the open lines of `docs/go-live.md`
-- [ ] A real call: two people, a group, and one with recording
-- [ ] The owner has used the new version, and said yes: <!-- name, date -->
+- [x] `guide check` finds nothing, except the open lines of `docs/go-live.md`, the signing key of the phone app, which only the owner can make (also there), and the five ports of calls ([ADR 0009](../adr/0009-calls-have-ports-of-their-own.md))
+- [x] A real call: two people, a group, and one with recording. In browsers on one computer, 2027-01-01 (`e2e/calls.test.ts`, and "Trials by hand" in [infra/README.md](../../infra/README.md)). Not yet with phones and on a server
+- [ ] The owner has used the new version, and said yes. On 2027-01-01 the owner ordered the replacement in the repo on this computer, as soon as the comparison had passed. Using it comes before it goes to a server
 - [x] Small helpers of forms and dialogs that the web app and the console both have (`use-attempt`, form dialog, password dialog, temporary password) are one in `packages/ui`
 
 ## For the guide

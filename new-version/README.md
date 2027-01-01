@@ -19,10 +19,12 @@ scripts/with-env.sh --owner api pnpm --dir apps/api migrate
 scripts/with-env.sh api pnpm --dir apps/api dev               # http://localhost:3000
 ```
 
+The whole project from its images, as on a server: `scripts/build.sh`, then `scripts/up.sh calls` ([more](infra/README.md)).
+
 ## Structure
 
 ```
-apps/        what runs: the API so far
+apps/        what runs: the API, the web app, the operations console and the phone app
 packages/    what the apps share
 contracts/   what the API promises
 infra/       the local stack, the servers, the backups

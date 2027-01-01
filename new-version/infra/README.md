@@ -223,7 +223,7 @@ What the relay does, seen there:
 
 - A call goes on after its login has ended. With a login of 2 minutes it still ran after 13, and the browsers had renewed their places 7 minutes after the end.
 - A browser took 2 to 4 places for one call: one over UDP and one over TCP for each network of the computer. `user-quota` counts them for the person, over all their logins.
-- A browser that is closed during a call keeps its UDP places for 10 minutes. With a quota of 4, that person then got no new one (`486`). So it is 8: a call that broke off, and a new one. The total is ten times that, so that one person can't take the whole relay.
+- A browser that is closed during a call keeps its UDP places for 10 minutes. With a quota of 4, that person then got no new one (`486`). So it is 8: a call that broke off, and a new one. The total is ten times that, so that one person can't take the whole relay. Tried with the finished image: the ninth place of a person is refused, and ten people get eight each.
 
 ### What only a real server proves
 
