@@ -21,6 +21,14 @@ services:
     depends_on:
       otel-lgtm: { condition: service_healthy }
 
+  api-realtime:
+    environment:
+      OTEL_SDK_DISABLED: "false"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+    depends_on:
+      otel-lgtm: { condition: service_healthy }
+
   api-worker:
     environment:
       OTEL_SDK_DISABLED: "false"

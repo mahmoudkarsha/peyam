@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { problem } from "../../support/answers";
 import { expectAccessible } from "../../support/expect-accessible";
 import { openApp } from "../../support/open-app";
+import { administrationAnswers } from "../../support/administration";
 import { server } from "../../support/server";
 import { asUser, asVisitor } from "../../support/world";
 
@@ -17,14 +18,18 @@ const VISITOR_PAGES = [
   "/reset-password",
   "/reset-password?token=abc",
   "/two-factor",
-  "/accept-invitation",
-  "/accept-invitation?token=abc",
+  "/invite/abc",
 ];
 const USER_PAGES = [
   "/chats",
   "/chats/7",
   "/calls",
   "/administration",
+  "/administration/members",
+  "/administration/invitations",
+  "/administration/settings",
+  "/administration/audit-log",
+  "/organization",
   "/recordings",
   "/account",
   "/nowhere",
@@ -61,12 +66,15 @@ describe.each(LOOKS)("in %s, %s", (language, theme) => {
     async (address) => {
       asVisitor(!address.includes("invite=old"));
       server.use(
-        http.get("*/v1/invitation", () =>
+        http.post("*/v1/organization-invitations/inspect", () =>
           HttpResponse.json({
             organizationName: "Sahel",
+            invitedByName: "Azad",
             email: "rojda@example.test",
             role: "ADMIN",
-            hasAccount: false,
+            status: "PENDING",
+            expiresAt: "2099-01-01T00:00:00Z",
+            accountExists: false,
           }),
         ),
       );
@@ -76,6 +84,7 @@ describe.each(LOOKS)("in %s, %s", (language, theme) => {
 
   it.each(USER_PAGES)("%s has no mistake that axe finds", async (address) => {
     asUser();
+    server.use(...administrationAnswers());
     await look(address);
   });
 

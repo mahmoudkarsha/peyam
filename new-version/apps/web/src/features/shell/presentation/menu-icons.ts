@@ -1,4 +1,5 @@
 import {
+  BuildingIcon,
   type LucideIcon,
   MessagesSquareIcon,
   PhoneIcon,
@@ -13,4 +14,5 @@ export const MENU_ICONS: Record<MenuEntry["label"], LucideIcon> = {
   calls: PhoneIcon,
   recordings: VideoIcon,
   administration: Settings2Icon,
+  organization: BuildingIcon,
 };

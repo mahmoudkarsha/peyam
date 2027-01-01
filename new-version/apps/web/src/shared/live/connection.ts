@@ -128,6 +128,8 @@ class Connection implements LiveConnection {
       path: "/v1/live",
       auth: { ticket },
       reconnection: false,
+      // The gateway may keep a browser without WebSockets at one server with a cookie.
+      withCredentials: true,
     });
     this.#socket = socket;
     socket.onAny((type: string, body: unknown) => {

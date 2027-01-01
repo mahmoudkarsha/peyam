@@ -3,6 +3,7 @@ export {
   Customers,
   OrganizationsOfPlatform,
 } from "./features/customers/index.js";
+export { MemberPictures } from "./features/member-profiles/index.js";
 export { Memberships } from "./features/members/index.js";
 export { OrganizationPolicies } from "./features/organization-settings/index.js";
 export { OrganizationSuspensions } from "./features/organization-standing/index.js";
@@ -15,6 +16,7 @@ export {
 } from "./shared/data-owners.js";
 export {
   MemberLeft,
+  MemberRoleChanged,
   OrganizationDeleted,
   OrganizationSettingsChanged,
   OrganizationSuspended,

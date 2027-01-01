@@ -1,12 +1,16 @@
 # The whole project on this computer, from images, like on a server (DEP-LOCAL-02). scripts/up.sh starts it.
-# The settings are in .env. The server's Compose file has the same services.
-name: peyam
+# The settings are in .env. The server's Compose file has the same services. The media server, the relay and recording are
+# off (ADR 0005): scripts/up.sh calls relay recording starts them too, from compose.calls.yml and its neighbours.
+#
+# Not "peyam": the old version of this project uses that name on some computers, and scripts/dev-down.sh would take it down.
+name: peyam-v2
 
 x-service: &service
   logging: { driver: local }
 
 x-backup: &backup
   <<: *service
+  mem_limit: 512m              # a restore of the store runs a second Redis in here, which holds all its data (MEMORY_SIZE)
   cap_drop: [ALL]
   cap_add: [DAC_OVERRIDE]        # read and write the mounted folders, whoever owns them
   healthcheck:
@@ -31,6 +35,7 @@ services:
   caddy:
     <<: *service
     image: ${IMAGE_PREFIX}caddy:${IMAGE_TAG}
+    mem_limit: 160m
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
       interval: 10s
@@ -55,6 +60,7 @@ services:
   web:
     <<: *service
     image: ${IMAGE_PREFIX}web:${IMAGE_TAG}
+    mem_limit: 96m # a web server with static files
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
       interval: 10s
@@ -62,23 +68,28 @@ services:
       retries: 3
     environment:
       API_URL: http://localhost:8101
+      PLATFORM_NAME: ${PLATFORM_NAME:?}
       ENVIRONMENT: local
 
   operations-console:
     <<: *service
     image: ${IMAGE_PREFIX}operations-console:${IMAGE_TAG}
+    mem_limit: 96m # a web server with static files
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
       interval: 10s
       timeout: 3s
       retries: 3
     environment:
-      API_URL: http://localhost:8101
+      # Its own address: the gateway serves /v1/operations only there (OPS-01c).
+      API_URL: http://localhost:8103
+      PLATFORM_NAME: ${PLATFORM_NAME:?}
       ENVIRONMENT: local
 
   # Brings the database up to date, and stops. The apps wait for it (DEP-MIG-01).
   migrate:
     image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
+    mem_limit: 512m
     restart: "no"
     command: ["node", "dist/db/migrate.js"]
     environment:
@@ -86,7 +97,7 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
 
-  api:
+  api: &api
     <<: *service
     image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
     mem_limit: 512m
@@ -98,12 +109,17 @@ services:
       timeout: 3s
       start_period: 30s
       retries: 3
-    environment:
+    environment: &api-env
       ENVIRONMENT: local
       OTEL_SERVICE_NAME: api
       OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=local
       OTEL_SDK_DISABLED: "true"
+      RUNS_RECEIVERS: "false"
+      ALLOW_PRIVATE_NETWORK: ${ALLOW_PRIVATE_NETWORK:-false}
       DATABASE_URL: postgresql://${DB_NAME:?}_app:${DB_APP_PASSWORD:?}@postgres:5432/${DB_NAME:?}
+      # Per container. Three containers fit into Postgres' 100 connections.
+      DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-10}
+      LOGIN_POOL_SIZE: ${LOGIN_POOL_SIZE:-5}
       MEMORY_CACHE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-cache:6379
       MEMORY_STORE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-store:6379
       STORAGE: seaweedfs
@@ -119,72 +135,42 @@ services:
       CLAMAV_HOST: clamav
       CLAMAV_PORT: "3310"
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      BETTER_AUTH_SECRETS: ${BETTER_AUTH_SECRETS:-}
       SECURITY_EVENTS_KEY: ${SECURITY_EVENTS_KEY:?}
+      PII_KEYS: ${PII_KEYS:?}
+      PII_KEY_CURRENT: ${PII_KEY_CURRENT:?}
+      PLATFORM_NAME: ${PLATFORM_NAME:?}
       PUBLIC_URL: http://localhost:8101
       WEB_ORIGIN: http://localhost:8102
       OPERATIONS_CONSOLE_ORIGIN: http://localhost:8103
       CORS_ORIGINS: http://localhost:8102,http://localhost:8103
-      SMTP_HOST: mailpit
-      SMTP_PORT: "1025"
-      MAIL_FROM: ${MAIL_FROM:?}
-      RUNS_RECEIVERS: "false"
+      MAIL_CATCHER: mailpit:1025
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis-cache: { condition: service_healthy }
       redis-store: { condition: service_healthy }
       storage-init: { condition: service_completed_successfully }
 
-  api-worker:
-    <<: *service
-    image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
-    mem_limit: 512m
-    stop_grace_period: 30s      # the app finishes open requests for up to 20 (PROD-STOP-02)
-    init: true        # without it, Node doesn't stop until Docker kills it, when the app forgets protectApp()
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health/ready"]
-      interval: 10s
-      timeout: 3s
-      start_period: 30s
-      retries: 3
+  # The same image: Caddy sends it the live connections (ADR 0004). A release of the API doesn't cut them off sooner than needed.
+  api-realtime:
+    <<: *api
     environment:
-      ENVIRONMENT: local
+      <<: *api-env
+      OTEL_SERVICE_NAME: api-realtime
+
+  # It does the jobs, so that a long one never makes a request slow (ASYNC-RUN-01b).
+  api-worker:
+    <<: *api
+    environment:
+      <<: *api-env
       OTEL_SERVICE_NAME: api-worker
-      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=local
-      OTEL_SDK_DISABLED: "true"
-      DATABASE_URL: postgresql://${DB_NAME:?}_app:${DB_APP_PASSWORD:?}@postgres:5432/${DB_NAME:?}
-      MEMORY_CACHE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-cache:6379
-      MEMORY_STORE_URL: redis://api:${MEMORY_API_PASSWORD:?}@redis-store:6379
-      STORAGE: seaweedfs
-      S3_ENDPOINT: http://seaweedfs:8333
-      S3_PUBLIC_ENDPOINT: http://localhost:8100
-      S3_REGION: us-east-1
-      S3_BUCKET: ${S3_BUCKET:?}
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
-      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
-      S3_PUBLIC_BUCKET: ${S3_BUCKET:?}-public
-      PUBLIC_FILES_URL: http://localhost:8100/${S3_BUCKET:?}-public
-      FILE_SCAN: clamav
-      CLAMAV_HOST: clamav
-      CLAMAV_PORT: "3310"
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
-      SECURITY_EVENTS_KEY: ${SECURITY_EVENTS_KEY:?}
-      PUBLIC_URL: http://localhost:8101
-      WEB_ORIGIN: http://localhost:8102
-      OPERATIONS_CONSOLE_ORIGIN: http://localhost:8103
-      CORS_ORIGINS: http://localhost:8102,http://localhost:8103
-      SMTP_HOST: mailpit
-      SMTP_PORT: "1025"
-      MAIL_FROM: ${MAIL_FROM:?}
       RUNS_RECEIVERS: "true"
-    depends_on:
-      migrate: { condition: service_completed_successfully }
-      redis-cache: { condition: service_healthy }
-      redis-store: { condition: service_healthy }
-      storage-init: { condition: service_completed_successfully }
 
   postgres:
     <<: *service
     image: ${IMAGE_PREFIX}postgres:${IMAGE_TAG}
+    # Room for the usual 100 connections and shared_buffers of 128 MB, which are Postgres' own settings.
+    mem_limit: 1g
     # Finds slow queries, and keeps the values in them out of the log (PROD-HEAVY-03).
     command:
       - --log_min_duration_statement=${POSTGRES_SLOW_QUERY_MS:--1}
@@ -251,6 +237,7 @@ services:
   seaweedfs:
     <<: *service
     image: ${IMAGE_PREFIX}seaweedfs:${IMAGE_TAG}
+    mem_limit: 512m
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
       interval: 5s
@@ -267,6 +254,7 @@ services:
   # Creates the bucket, and stops (DEP-FILE-04).
   storage-init:
     image: ${IMAGE_PREFIX}seaweedfs:${IMAGE_TAG}
+    mem_limit: 256m
     restart: "no"
     network_mode: service:seaweedfs # what it needs listens only inside that container (DEP-FILE-04f)
     entrypoint: ["/bin/sh", "/project/create-bucket.sh"]

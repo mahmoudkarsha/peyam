@@ -24,6 +24,7 @@ import { OrganizationStandingModule } from "./features/organization-standing/ind
     AuditLogModule,
     OrganizationStandingModule,
     CustomersModule,
+    MemberProfilesModule,
     MembersModule,
     OrganizationSettingsModule,
     DataDeletionModule,

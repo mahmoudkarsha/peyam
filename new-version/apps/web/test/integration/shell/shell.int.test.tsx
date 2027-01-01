@@ -10,9 +10,12 @@ const menu = () => screen.findByRole("navigation", { name: "Main menu" });
 
 describe("the menu", () => {
   it.each([
-    ["OWNER", ["Chats", "Calls", "Recordings", "Administration"]],
-    ["ADMIN", ["Chats", "Calls", "Administration"]],
-    ["MEMBER", ["Chats", "Calls"]],
+    [
+      "OWNER",
+      ["Chats", "Calls", "Recordings", "Administration", "Organization"],
+    ],
+    ["ADMIN", ["Chats", "Calls", "Administration", "Organization"]],
+    ["MEMBER", ["Chats", "Calls", "Organization"]],
   ] as const)("shows an %s only their places", async (role, names) => {
     asUser({ role });
     openApp("/calls");

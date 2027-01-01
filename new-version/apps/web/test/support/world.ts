@@ -71,6 +71,9 @@ export function asUser(situation: Situation = {}): void {
       HttpResponse.json({ items: [], changesCursor: "c0" }),
     ),
     http.post("*/v1/live-tickets", () => problem(503, "OVERLOADED")),
+    http.get("*/v1/recording-notice", () =>
+      HttpResponse.json({ status: "NONE", recordingEnabled: false }),
+    ),
     getListSessionsMockHandler({
       items: [
         {

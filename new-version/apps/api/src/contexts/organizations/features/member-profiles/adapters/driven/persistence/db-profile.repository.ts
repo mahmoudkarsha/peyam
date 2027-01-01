@@ -17,6 +17,7 @@ interface Row {
   role: string;
   handle: string | null;
   bio: string | null;
+  picture_file_id: string | null;
 }
 
 /** `organizations.member_profiles`, with the name and the role from the tables of the login. */
@@ -31,7 +32,7 @@ export class DbProfileRepository extends ProfileRepository {
     { handleKey, userIds, limit, cursor }: ProfileQuery,
   ): Promise<MemberProfile[]> {
     const rows = await this.uow.query<Row>(
-      `select m.user_id, u.name, m.role, p.handle, p.bio from members m
+      `select m.user_id, u.name, m.role, p.handle, p.bio, p.picture_file_id from members m
        join users u on u.id = m.user_id
        left join organizations.member_profiles p on p.organization_id = m.organization_id and p.user_id = m.user_id
        where m.organization_id = $1 and ($2::text is null or p.handle_key = $2)
@@ -100,14 +101,15 @@ export class DbProfileRepository extends ProfileRepository {
   async change(
     organizationId: string,
     userId: string,
-    { handle, createsGroups, bio }: ProfileChanges,
+    { handle, createsGroups, bio, pictureFileId }: ProfileChanges,
   ): Promise<boolean> {
     const key = handle === undefined ? null : keyOf(handle);
     if (key !== null && (await this.isTaken(organizationId, userId, key)))
       return false;
     await this.uow.query(
       `update organizations.member_profiles set handle = coalesce($3, handle), handle_key = coalesce($4, handle_key),
-         creates_groups = coalesce($5, creates_groups), bio = case when $6 then $7 else bio end, updated_at = now()
+         creates_groups = coalesce($5, creates_groups), bio = case when $6 then $7 else bio end,
+         picture_file_id = case when $8 then $9::uuid else picture_file_id end, updated_at = now()
        where organization_id = $1 and user_id = $2`,
       [
         organizationId,
@@ -117,6 +119,8 @@ export class DbProfileRepository extends ProfileRepository {
         createsGroups ?? null,
         bio !== undefined,
         bio ?? null,
+        pictureFileId !== undefined,
+        pictureFileId ?? null,
       ],
     );
     return true;
@@ -158,11 +162,27 @@ export class DbProfileRepository extends ProfileRepository {
     );
   }
 
-  async remove(organizationId: string, userId: string): Promise<void> {
-    await this.uow.query(
-      "delete from organizations.member_profiles where organization_id = $1 and user_id = $2",
+  async holdPicture(
+    organizationId: string,
+    userId: string,
+  ): Promise<string | undefined> {
+    const [row] = await this.uow.query<Pick<Row, "picture_file_id">>(
+      `select picture_file_id from organizations.member_profiles
+       where organization_id = $1 and user_id = $2 for update`,
       [organizationId, userId],
     );
+    return row?.picture_file_id ?? undefined;
+  }
+
+  async remove(
+    organizationId: string,
+    userId: string,
+  ): Promise<string | undefined> {
+    const [row] = await this.uow.query<Pick<Row, "picture_file_id">>(
+      `delete from organizations.member_profiles where organization_id = $1 and user_id = $2 returning picture_file_id`,
+      [organizationId, userId],
+    );
+    return row?.picture_file_id ?? undefined;
   }
 
   async findByKey(
@@ -200,12 +220,14 @@ export class DbProfileRepository extends ProfileRepository {
   }
 }
 
-function toProfile({ user_id, role, handle, bio, name }: Row): MemberProfile {
+function toProfile(row: Row): MemberProfile {
+  const { user_id, role, handle, bio, name, picture_file_id } = row;
   return {
     userId: user_id,
     name,
     role: roleFromDatabase(role),
     ...(handle === null ? {} : { handle }),
     ...(bio === null ? {} : { bio }),
+    ...(picture_file_id === null ? {} : { pictureFileId: picture_file_id }),
   };
 }

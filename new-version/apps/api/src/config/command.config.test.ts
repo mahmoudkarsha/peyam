@@ -18,8 +18,9 @@ const ENVIRONMENT_OF_COMPOSE = {
   S3_SECRET_KEY: "secret",
   OPERATIONS_CONSOLE_ORIGIN: "https://operations.example.com",
   ENVIRONMENT: "production",
-  // The setup of the tests has it on, and production refuses that
+  // The setup of the tests has other values for these two, and production refuses them
   MAIL_CATCHER: "",
+  FILE_SCAN: "clamav",
   // As Compose passes settings that aren't there
   BETTER_AUTH_SECRETS: "",
 };

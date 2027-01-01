@@ -43,3 +43,12 @@ export const recoveryCodeSchema = z.object({
 export type SignInValues = z.output<typeof signInSchema>;
 /** A checked new account. */
 export type SignUpValues = z.output<typeof signUpSchema>;
+
+/** The account of somebody who was invited into an organization: the address is the invited one. */
+export const invitationSignUpSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  password: newPassword,
+});
+
+/** A checked account from an invitation. */
+export type InvitationSignUpValues = z.output<typeof invitationSignUpSchema>;

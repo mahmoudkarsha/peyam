@@ -8,7 +8,7 @@ Person:
   required: [userId, name]
   properties:
     userId: { type: string, format: uuid }
-    name: { type: string }
+    name: { type: string, description: "Empty when the account was erased: the app shows its own text." }
     handle: { type: string }
     pictureFileId:
       type: string

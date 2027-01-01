@@ -30,6 +30,7 @@ The commands that start with `docker` run on the server, and `guide` on your com
 ```bash
 app=paste-the-coolify-id-here
 in_app() { docker ps -aq --filter "label=com.docker.compose.project=$app" --filter "label=com.docker.compose.service=$1"; }
+apps() { for part in api api-realtime api-worker; do in_app $part; done; }
 ```
 
 1. Find out **when** it began: the time of a release, of a script, or of the first complaint. You need a backup from before it.
@@ -41,21 +42,21 @@ in_app() { docker ps -aq --filter "label=com.docker.compose.project=$app" --filt
 
 ## Mitigation
 
-1. Stop the apps, so nobody writes any more:
+1. Stop the apps, so nobody writes any more. `api`, `api-realtime` and `api-worker` are three containers of the same program, and each of them writes:
 
    ```bash
-   docker stop $(in_app api) $(in_app api-worker)
+   docker stop $(apps)
    ```
+   A backup that runs at this moment holds the database open, and the restore fails. The nightly one starts at 03:00 UTC: wait until it is done.
 2. Keep what is there now, damaged or not. It is the way back when the restore was a mistake. It fails when the database is broken: then go on.
 
    ```bash
    docker exec -it $(in_app postgres-backup) backup --once --to local
    ```
-3. Save the list of people who were deleted, because the restore brings them back ([SEC-PII-05g](../guide/rules/security/personal-data.md)). It is the table `erasures`.
-   An app without personal data has none.
+3. Save the list of people who were deleted, because the restore brings them back ([SEC-PII-05g](../guide/rules/security/personal-data.md)). It is the table `authentication.erasures`.
 
    ```bash
-   docker exec $(in_app postgres) psql -U postgres -d peyam -c "copy erasures to stdout csv" > erased-peyam.csv
+   docker exec $(in_app postgres) psql -U postgres -d peyam -c "copy authentication.erasures to stdout csv" > erased-peyam.csv
    ```
 4. Restore. `latest` is the newest daily backup. For an older one, write its name from the list instead, such as `daily/…`. It ends with `restore finished`.
    Does it say `restore refused`, because there is a newer backup by hand? Then write the name of the one you want ([DEP-BAK-10g](../guide/rules/backups/index.md)).
@@ -68,12 +69,19 @@ in_app() { docker ps -aq --filter "label=com.docker.compose.project=$app" --filt
    ```bash
    guide coolify redeploy peyam/production/peyam
    ```
-6. Delete the people on the saved list again, and those in newer log lines `person erased`, with the app's `erase-person`. Then delete the list.
+6. Delete the people on the saved list again. Each line has the ID of an account first. Then delete the list.
+
+   ```bash
+   docker exec -it $(in_app api) node dist/scripts/delete-account.js paste-the-id-here
+   ```
 7. Look whether the data is there. The tables have a size, not all of them 8 kB:
 
    ```bash
    docker exec -it $(in_app postgres) psql -U postgres -d peyam -c "select schemaname, relname, pg_size_pretty(pg_total_relation_size(relid)) from pg_stat_user_tables order by pg_total_relation_size(relid) desc limit 10"
    ```
+
+**The files come from another backup.** A file or a recording that was deleted after the backup of the database is gone, but its row is back. Its link
+then answers "not found". That is right: don't bring the file back for it.
 
 It worked when you can log in, and see the data that was missing. Then tell the clients **from when to when** work is lost
 ([message](production-down.md#5-tell-the-clients)).

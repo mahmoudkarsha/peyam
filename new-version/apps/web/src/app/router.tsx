@@ -3,7 +3,14 @@ import { LoadingView } from "@peyam/ui/components/loading-view";
 import { NotFoundView } from "@peyam/ui/components/not-found-view";
 import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 import { loadAccountPage } from "@/features/account";
-import { loadAdministrationPage } from "@/features/administration";
+import {
+  loadAdministrationLayout,
+  loadAuditLogPage,
+  loadInvitationsPage,
+  loadMembersPage,
+  loadOverviewPage,
+  loadSettingsPage,
+} from "@/features/administration";
 import {
   loadAcceptInvitationPage,
   loadForgotPasswordPage,
@@ -26,6 +33,7 @@ import {
   loadConversationPage,
 } from "@/features/messages";
 import { loadRecordingsPage } from "@/features/recordings";
+import { loadOrganizationPage } from "@/features/organization";
 import {
   loadNoOrganizationPage,
   RequireNoOrganization,
@@ -44,7 +52,7 @@ const PUBLIC_PAGES: RouteObject[] = [
   { path: "forgot-password", lazy: loadForgotPasswordPage },
   { path: "reset-password", lazy: loadResetPasswordPage },
   { path: "two-factor", lazy: loadTwoFactorPage },
-  { path: "accept-invitation", lazy: loadAcceptInvitationPage },
+  { path: "invite/:token", lazy: loadAcceptInvitationPage },
 ];
 
 /** The pages of an organization. A feature that writes one adds its route here, and its entry in the menu of `shell`. */
@@ -69,7 +77,19 @@ const APP_PAGES: RouteObject[] = [
       {
         path: "administration",
         element: <RequirePermission permission="member:update" />,
-        children: [{ index: true, lazy: loadAdministrationPage }],
+        // A route below the permission, as `lazy` would replace the element that asks for it.
+        children: [
+          {
+            lazy: loadAdministrationLayout,
+            children: [
+              { index: true, lazy: loadOverviewPage },
+              { path: "members", lazy: loadMembersPage },
+              { path: "invitations", lazy: loadInvitationsPage },
+              { path: "settings", lazy: loadSettingsPage },
+              { path: "audit-log", lazy: loadAuditLogPage },
+            ],
+          },
+        ],
       },
       {
         path: "recordings",
@@ -77,6 +97,7 @@ const APP_PAGES: RouteObject[] = [
         children: [{ index: true, lazy: loadRecordingsPage }],
       },
       { path: "account", lazy: loadAccountPage },
+      { path: "organization", lazy: loadOrganizationPage },
       { path: "*", Component: NotFoundView },
     ],
   },
