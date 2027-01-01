@@ -5,7 +5,7 @@ import { EnvServerSettings } from "./env-server-settings.js";
 
 const abilitiesWith = (env: Partial<Env>) => {
   const all: Partial<Env> = {
-    EGRESS_ENABLED: false,
+    RECORDING_ENABLED: false,
     MAX_UPLOAD_MIB: 100,
     ...env,
   };
@@ -13,15 +13,15 @@ const abilitiesWith = (env: Partial<Env>) => {
     get: (name: keyof Env) => all[name],
   } as unknown as ConfigService<Env, true>).abilities();
 };
-const LIVEKIT_URL = "wss://media.example.test";
+const LIVEKIT_PUBLIC_URL = "https://media.example.test";
 
 describe("what the server can do", () => {
   it("has group calls with a media server, and recordings only with its recorder too", () => {
     const answers = [
       abilitiesWith({}),
-      abilitiesWith({ LIVEKIT_URL }),
-      abilitiesWith({ EGRESS_ENABLED: true }),
-      abilitiesWith({ LIVEKIT_URL, EGRESS_ENABLED: true }),
+      abilitiesWith({ LIVEKIT_PUBLIC_URL }),
+      abilitiesWith({ RECORDING_ENABLED: true }),
+      abilitiesWith({ LIVEKIT_PUBLIC_URL, RECORDING_ENABLED: true }),
     ];
 
     expect(

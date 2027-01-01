@@ -122,15 +122,15 @@ export class Env {
   /** Where browsers and phones reach LiveKit, the media server. Without it there are only calls between two people. */
   @EmptyIsMissing()
   @IsOptional()
-  @IsUrl({ ...WEB_ADDRESS, protocols: ["ws", "wss"] })
-  LIVEKIT_URL?: string;
+  @IsUrl({ ...WEB_ADDRESS, protocols: ["http", "https"] })
+  LIVEKIT_PUBLIC_URL?: string;
 
   /** Whether LiveKit has its recorder, Egress. Without it, no organization can switch recording on. */
   @Transform(
     ({ value }: { value: unknown }) => value === true || value === "true",
   )
   @IsBoolean()
-  EGRESS_ENABLED = false;
+  RECORDING_ENABLED = false;
 
   /**
    * `<host>:<port>` of the mail catcher on a developer's computer and in tests, which gets every email while no mail server is stored. A
