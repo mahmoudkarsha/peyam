@@ -33,6 +33,22 @@ describe("the sign-in page", () => {
     });
   });
 
+  it("leads somebody with a temporary password to a new one", async () => {
+    const { user } = openApp("/sign-in");
+    server.use(
+      http.post("*/api/auth/sign-in/email", () => {
+        server.use(
+          http.get("*/v1/me", () => problem(403, "PASSWORD_CHANGE_REQUIRED")),
+        );
+        return HttpResponse.json({ redirect: false });
+      }),
+    );
+    await fillIn(user);
+    expect(
+      await screen.findByLabelText("Temporary password"),
+    ).toBeInTheDocument();
+  });
+
   it("asks for the second step", async () => {
     server.use(login("post", "sign-in/email", { twoFactorRedirect: true }));
     const { user, address } = openApp("/sign-in?redirect=%2Fcalls");

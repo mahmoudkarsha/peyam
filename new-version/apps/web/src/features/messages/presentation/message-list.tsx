@@ -30,7 +30,7 @@ export function MessageList({
   const jump = useJump(conversation.id, scroll);
   const shared = { conversation, me, onReply, onEdit, onJump: jump };
 
-  if (history.isPending) return <LoadingView />;
+  if (history.isPending) return <Loading />;
   if (!history.data)
     return (
       <Broken error={history.error} onRetry={() => void history.refetch()} />
@@ -144,6 +144,15 @@ function Beginning({ history }: { history: ReturnType<typeof useHistory> }) {
     <p className="py-2 text-center text-xs text-muted-foreground">
       {t("messages.beginning")}
     </p>
+  );
+}
+
+/** It takes the room of the messages, so that the field to write in stands where it stays. */
+function Loading() {
+  return (
+    <div className="flex-1">
+      <LoadingView />
+    </div>
   );
 }
 

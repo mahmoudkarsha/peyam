@@ -50,6 +50,7 @@
     "e2e": {
       "entry": [
         "same-as-before/playwright.config.ts",
+        "recorder/*.ts",
         "**/*.test.ts"
       ],
       "ignoreDependencies": [

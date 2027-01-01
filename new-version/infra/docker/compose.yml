@@ -8,6 +8,11 @@ name: peyam-v2
 x-service: &service
   logging: { driver: local }
 
+# For what answers strangers and needs no rights of the system.
+x-unprivileged: &unprivileged
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
 x-backup: &backup
   <<: *service
   mem_limit: 512m              # a restore of the store runs a second Redis in here, which holds all its data (MEMORY_SIZE)
@@ -34,6 +39,7 @@ x-backup-env: &backup-env
 services:
   caddy:
     <<: *service
+    networks: [default, websites]
     image: ${IMAGE_PREFIX}caddy:${IMAGE_TAG}
     mem_limit: 160m
     healthcheck:
@@ -58,7 +64,8 @@ services:
       S3_BUCKET: ${S3_BUCKET:?}
 
   web:
-    <<: *service
+    <<: [*service, *unprivileged]
+    networks: [websites]
     image: ${IMAGE_PREFIX}web:${IMAGE_TAG}
     mem_limit: 96m # a web server with static files
     healthcheck:
@@ -72,7 +79,8 @@ services:
       ENVIRONMENT: local
 
   operations-console:
-    <<: *service
+    <<: [*service, *unprivileged]
+    networks: [websites]
     image: ${IMAGE_PREFIX}operations-console:${IMAGE_TAG}
     mem_limit: 96m # a web server with static files
     healthcheck:
@@ -98,7 +106,8 @@ services:
       postgres: { condition: service_healthy }
 
   api: &api
-    <<: *service
+    <<: [*service, *unprivileged]
+    networks: [default, virus-scan]
     image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
     mem_limit: 512m
     stop_grace_period: 30s      # the app finishes open requests for up to 20 (PROD-STOP-02)
@@ -274,6 +283,7 @@ services:
   # Checks uploaded files for viruses (DEP-CLAMAV-01). The apps don't wait for it: files stay pending while it is down.
   clamav:
     <<: *service
+    networks: [virus-scan]
     image: clamav/clamav:1.5.5
     mem_limit: 3g                          # what ClamAV's makers advise as the least (DEP-CLAMAV-02)
     healthcheck:
@@ -349,6 +359,12 @@ services:
       RCLONE_CONFIG_FILES_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?}
     depends_on:
       storage-init: { condition: service_completed_successfully }
+
+# So that who breaks into a website or into ClamAV finds no database there.
+networks:
+  default:
+  websites: # the gateway and what it serves pages from
+  virus-scan: # the API and ClamAV, which loads its signatures from the internet
 
 volumes:
   caddy-data:

@@ -12,6 +12,7 @@ infra/
 │   ├── compose.calls.yml           + the media server for group calls: scripts/up.sh calls
 │   ├── compose.relay.yml           + the relay for calls between two people: scripts/up.sh relay
 │   ├── compose.recording.yml       + recording, which needs calls too: scripts/up.sh calls recording
+│   ├── compose.e2e.yml             + what the browser tests change: scripts/e2e.sh calls e2e
 │   ├── compose.observability.yml   + logs, traces and metrics: scripts/up.sh observability
 │   ├── caddy/                      the gateway
 │   ├── postgres/                   PostgreSQL and its logins
@@ -68,7 +69,54 @@ First the databases start. `migrate` then brings PostgreSQL up to date and `stor
 | Joining a call     | `localhost:8104`, only with `scripts/up.sh calls`                |
 | Emails             | [localhost:8125](http://localhost:8125)                          |
 
+For the browser tests, `scripts/up.sh calls e2e` starts the same images without ClamAV, and with a stand-in for the recorder ([e2e/README.md](../e2e/README.md)).
+
 ClamAV gets its signatures first. Until then it isn't healthy, for up to ten minutes the first time, and uploaded files wait.
+
+## Networks
+
+Each container is only in the networks it needs, so that who breaks into one of them doesn't stand beside the database.
+
+```mermaid
+flowchart LR
+  subgraph websites
+    web
+    console["operations-console"]
+  end
+  subgraph default
+    api["api, api-realtime, api-worker"]
+    data[("postgres, redis-store, redis-cache, seaweedfs")]
+    backups["migrate and the backups"]
+  end
+  subgraph scan["virus-scan"]
+    clamav
+  end
+  subgraph calls
+    livekit
+  end
+  subgraph recording
+    egress
+    livekit-redis
+  end
+  subgraph relay
+    coturn
+  end
+  caddy["caddy, the only way in"] --> web & console & api & data
+  caddy --> livekit
+  api --> data
+  backups --> data
+  api --> clamav
+  api --> livekit
+  livekit --> livekit-redis
+  egress --> livekit-redis & livekit & data
+```
+
+- `caddy` is in `default`, `websites` and `calls`, because it passes requests on to all three. Of `default` it needs the API and the storage, and reaches the databases too.
+- The API is in `default`, `virus-scan` and `calls`. ClamAV needs the internet for its signatures, so `virus-scan` isn't closed to the outside.
+- `seaweedfs` is in `default` and `recording`: `egress` writes there, and reaches no database. Its key only writes below `recordings/`: it can't read, list or delete. It could write over a recording whose name it knows.
+- The API, the websites, the media server, the relay and Egress run without any right of the system (`cap_drop: [ALL]`, `no-new-privileges`).
+
+**On a server with Coolify this holds only in part.** Coolify puts every service of a Compose file into one more network, which all of them share ([ACCESS-05](../docs/guide/choices/access/index.md#access-05-an-app-that-opens-what-strangers-send)). There the passwords of the databases and the missing rights protect, not the networks. That Coolify does so was read, not tried.
 
 ## Servers
 
