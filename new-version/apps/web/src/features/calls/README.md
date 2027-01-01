@@ -6,6 +6,7 @@ Voice and video calls of the conversations of an organization, between two brows
 
 - Calling, ringing, accepting, declining, joining a call that goes on, and the way back into one after a lost connection or a
   reload.
+- A call that rings while the page is behind other windows is also shown as a notification (`notifications`).
 - The window of a call, large or small, with microphone, camera, screen, devices, who is there and who speaks.
 - What those who run a call may do: mute, remove, end it for everybody.
 - `/calls`: what goes on now, and the calls that are over.
@@ -36,7 +37,11 @@ server says (`call-events.ts`). `presentation/` only draws the state.
 3. Before a recorded call, the user is asked. In one, everybody always sees the sign, and it stays when the recording stops.
 4. A direct call ends with the live connection of either side. One through the media server goes on without it.
 5. One call at a time. A call that comes in the middle of another one doesn't ring.
-6. Descriptions, candidates, addresses and tokens go into no log and no error report: of a failure, only its name.
+6. A screen in a call through the media server has its sound when the person allows it in the browser's question. The sound
+   comes and goes with the picture, and the microphone's button doesn't touch it. A direct call has one place for sound, which is
+   the voice. The app's own tab is never offered.
+7. With more than six people in a group, who speaks is large and the others stand beside them, as in the phone app.
+8. Descriptions, candidates, addresses and tokens go into no log and no error report: of a failure, only its name.
 
 ## Data
 
@@ -49,5 +54,5 @@ group call that the tab is in, until the call ends.
 
 ## Dependencies
 
-`authentication` for who is logged in and what they may do. `livekit-client`, loaded with the first call through the media
+`authentication` for who is logged in and what they may do, `notifications` for a call that rings behind other windows. `livekit-client`, loaded with the first call through the media
 server.

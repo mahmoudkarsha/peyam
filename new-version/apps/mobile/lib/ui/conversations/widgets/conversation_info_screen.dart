@@ -12,6 +12,7 @@ import 'package:mobile/ui/core/themes/app_theme.dart';
 import 'package:mobile/ui/core/ui/app_screen.dart';
 import 'package:mobile/ui/core/ui/async_view.dart';
 import 'package:mobile/ui/core/ui/avatar.dart';
+import 'package:mobile/ui/core/ui/chat_texts.dart';
 import 'package:mobile/ui/core/ui/error_texts.dart';
 import 'package:mobile/ui/core/ui/message_view.dart';
 import 'package:mobile/shared/files/attachment_source.dart';
@@ -43,6 +44,17 @@ class ConversationInfoScreen extends ConsumerWidget {
     }
     return false;
   }
+
+  static List<ConversationMember> _adminsFirst(
+    List<ConversationMember> members,
+  ) => [...members]
+    ..sort(
+      (a, b) => a.role == b.role
+          ? a.person.name.toLowerCase().compareTo(b.person.name.toLowerCase())
+          : a.role == ConversationRole.admin
+          ? -1
+          : 1,
+    );
 
   Future<bool> _sure(BuildContext context, String title, String button) async {
     final l10n = AppLocalizations.of(context);
@@ -159,6 +171,17 @@ class ConversationInfoScreen extends ConsumerWidget {
     // ended.
     final isReadOnly = ReadOnlyScope.of(context);
     final canChange = conversation.canManage && !isReadOnly;
+    final presence = ref.watch(presenceProvider);
+    final ownId = ref.watch(ownIdProvider);
+    final profile = other == null
+        ? null
+        : ref.watch(memberProfileProvider(other.userId)).value;
+    final contacts = other == null ? null : ref.watch(contactIdsProvider);
+    // Offered to whom isn't one, and when that can't be known.
+    final isNewContact =
+        contacts != null &&
+        !contacts.isLoading &&
+        !(contacts.value?.contains(other?.userId) ?? false);
 
     return AppScreen(
       title: l10n.conversationInfo,
@@ -193,7 +216,23 @@ class ConversationInfoScreen extends ConsumerWidget {
                 : l10n.memberCount(conversation.memberCount),
             textAlign: TextAlign.center,
           ),
+          if (other != null)
+            Text(
+              presenceText(
+                l10n,
+                isOnline: presence.online.contains(other.userId),
+                lastSeen: presence.lastSeen[other.userId] ?? profile?.lastSeen,
+              ),
+              textAlign: TextAlign.center,
+              style: context.texts.bodySmall,
+            ),
           const SizedBox(height: Space.m),
+          if (profile?.bio case final bio? when bio.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: Text(l10n.bioLabel),
+              subtitle: Text(bio, textDirection: directionOf(bio)),
+            ),
           if (canChange)
             ListTile(
               leading: const Icon(Icons.edit_outlined),
@@ -205,7 +244,7 @@ class ConversationInfoScreen extends ConsumerWidget {
             title: Text(l10n.chatExport),
             onTap: () => _try(context, () => actions.export(conversation)),
           ),
-          if (other != null) ...[
+          if (other != null && isNewContact)
             ListTile(
               leading: const Icon(Icons.person_add_alt),
               title: Text(l10n.addContact),
@@ -220,6 +259,7 @@ class ConversationInfoScreen extends ConsumerWidget {
                 }
               },
             ),
+          if (other != null)
             ListTile(
               leading: const Icon(Icons.waving_hand_outlined),
               title: Text(l10n.poke),
@@ -235,7 +275,6 @@ class ConversationInfoScreen extends ConsumerWidget {
                 );
               },
             ),
-          ],
           if (!isDirect) ...[
             const Divider(),
             if (canChange)
@@ -263,21 +302,33 @@ class ConversationInfoScreen extends ConsumerWidget {
               ),
               builder: (context, list) => Column(
                 children: [
-                  for (final member in list)
+                  for (final member in _adminsFirst(list))
                     ListTile(
                       leading: Avatar(
                         name: member.person.name,
                         pictureId: member.person.pictureFileId,
+                        isOnline: presence.online.contains(
+                          member.person.userId,
+                        ),
                       ),
-                      title: Text(member.person.name),
+                      title: Text(
+                        member.person.userId == ownId
+                            ? '${member.person.name} (${l10n.callYou})'
+                            : member.person.name,
+                      ),
                       subtitle: Text(
                         [
                           if (member.person.handle != null)
                             '@${member.person.handle}',
                           if (member.role == ConversationRole.admin) l10n.admin,
+                          if (presence.online.contains(member.person.userId))
+                            l10n.online,
                         ].join(' · '),
                       ),
-                      trailing: !conversation.canManage
+                      // Leaving is the way for oneself.
+                      trailing:
+                          !conversation.canManage ||
+                              member.person.userId == ownId
                           ? null
                           : PopupMenuButton<String>(
                               tooltip: l10n.memberActions(member.person.name),

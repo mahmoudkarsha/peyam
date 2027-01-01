@@ -61,6 +61,11 @@ export interface Notice {
 /** Show one, or take one away. */
 export type PushAction = { show: Notice } | { close: string };
 
+/** What an open page asks the worker for: to treat something like a push, or to take away what was read. */
+export type PageMessage =
+  | { type: "NOTICE"; payload: PushPayload }
+  | { type: "CONVERSATIONS_READ"; conversationIds: readonly string[] };
+
 const ID = /^[\w-]+$/;
 
 const isYes = (value: boolean | string | undefined) =>
@@ -70,6 +75,9 @@ const idOf = (value: string | undefined) =>
   value !== undefined && ID.test(value) ? value : undefined;
 
 const callTag = (payload: PushPayload) => `call-${payload.callId ?? ""}`;
+
+/** The tag of everything that was written in a conversation. */
+export const conversationTag = (id: string) => `conversation-${id}`;
 
 /** The conversation when the message names one, which also shows its ringing call; else the chats. */
 export function targetOf(payload: PushPayload): Target {
@@ -98,7 +106,7 @@ function wordsOf(
       return {
         ...plain,
         body: texts.newMessage,
-        tag: `conversation-${payload.conversationId ?? ""}`,
+        tag: conversationTag(payload.conversationId ?? ""),
       };
     case "CALL_RINGING":
       return {

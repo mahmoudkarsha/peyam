@@ -196,6 +196,77 @@ void main() {
     expect(media.peers, 0);
   });
 
+  /// A call of the group that goes on already, and the way into it.
+  void runsAlready() {
+    final running = {
+      ..._call(route: 'MEDIA_SERVER', group: 'Team'),
+      'id': 'call-2',
+      'status': 'ACTIVE',
+      'myState': 'INVITED',
+    };
+    api.answers['GET /v1/calls'] = Answer({
+      'items': [running],
+      'nextCursor': null,
+    });
+    api.answers['POST /v1/calls/call-2/join'] = Answer({
+      ..._connection(route: 'MEDIA_SERVER'),
+      'callId': 'call-2',
+    });
+  }
+
+  void expectJoined() {
+    expect(api.calls, contains('POST /v1/calls/call-2/join'));
+    expect(calls.current.session!.callId, 'call-2');
+    expect(media.media.calls, contains('connect wss://media.example.com'));
+    expect(notices.whereType<CallProblem>(), isEmpty);
+  }
+
+  test('starting where a call runs already joins it', () async {
+    runsAlready();
+    live.answer = (type, _) => type == 'CALL_START'
+        ? {
+            'ok': false,
+            'problem': {
+              'status': 409,
+              'code': 'CALL_IN_PROGRESS',
+              'callId': 'call-2',
+            },
+          }
+        : {'ok': true};
+
+    await calls.call(_direct, video: false);
+    await wait();
+
+    expectJoined();
+  });
+
+  test('the same over HTTP, without the live connection', () async {
+    runsAlready();
+    live.isConnected = false;
+    api.answers['POST /v1/calls'] = const Answer({
+      'status': 409,
+      'code': 'CALL_IN_PROGRESS',
+      'callId': 'call-2',
+    }, 409);
+
+    await calls.call(_direct, video: false);
+    await wait();
+
+    expect(api.calls, contains('POST /v1/calls'));
+    expectJoined();
+  });
+
+  test('a room that the server closes is a call that ended', () async {
+    connection = _connection(route: 'MEDIA_SERVER');
+    await calls.call(_direct, video: false);
+
+    media.media.happen(RoomState.deleted);
+    await wait();
+
+    expect(reason(), CallEndReason.ended);
+    expect(calls.current.session, isNull);
+  });
+
   test('without the microphone nothing is sent', () async {
     device.microphone = false;
 

@@ -32,6 +32,7 @@ The checks at the start, and every code, are in [contract-rules.md](../../../../
 9. Who is in a call is told once a second at most.
 10. A direct call ends with either of its two live connections. A call through the media server goes on without them, but when one ends, somebody asks whether its person still has the login with which they joined. So who signs out is out of the call at once.
 11. Offer, answer and candidates have addresses of people in them. They are in Redis for as long as it can ring, never in the database, and never in a log.
+12. Muting, removing and ending for everybody are in the organization's audit log: `call.participant-muted`, `call.participant-removed` and `call.ended`, about the conversation and without the ID of the call. A call that ends by itself isn't. A mute is written down when the media server has done it: not when it failed, and not when it was off already. Somebody who isn't connected there can't be muted (`CALL_PARTICIPANT_NOT_FOUND`). A muted screen is no longer shared, also when the app of that person never ends it. When somebody else shows theirs by then, that one stays.
 
 ## Data
 
@@ -43,4 +44,5 @@ Personal data: who called whom and when; deleted a day after the call. The messa
 
 - `media-server`, `recordings`, `neighbours`.
 - `shared/live`: what apps send, and when a connection is gone. The limits of the messages are in [call-limits.ts](application/call-limits.ts), also for what goes over HTTP.
+- `shared/audit`: what somebody did to others in a call.
 - Events: `ConversationLeft`, `ConversationDeleted` of `chat`; `MemberLeft`, `OrganizationSuspended`, `OrganizationDeleted` of `organizations`; `SessionsEnded`, `AccountBlocked` of `authentication`.

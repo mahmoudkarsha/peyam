@@ -45,7 +45,7 @@ export function aBrowser(permission: NotificationPermission = "default") {
   });
   vi.stubGlobal("PushManager", Object);
   vi.stubGlobal("Notification", notification);
-  return { pushManager, serviceWorker, notification, shown };
+  return { pushManager, serviceWorker, notification, registration, shown };
 }
 
 /** jsdom's own browser again. */

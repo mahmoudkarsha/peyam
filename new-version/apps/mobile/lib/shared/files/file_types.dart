@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 /// The types that the API takes (`createFile`), by the end of the name. The
 /// content decides at the API; this is what the app says before.
 const _types = {
@@ -29,11 +31,21 @@ const _types = {
 String contentTypeOf(String name) =>
     _types[name.split('.').last.toLowerCase()] ?? 'application/octet-stream';
 
-/// A file name that stays inside its folder, whatever the sender called it.
+/// A file name that stays inside its folder, whatever the sender called it:
+/// no separators, no marks that turn the reading order, no leading dot, and
+/// short enough for the file system. The end, with its extension, stays.
 String safeName(String name) {
-  final clean = name
-      .replaceAll(RegExp(r'[\x00-\x1f/\\:*?"<>|]'), '_')
-      .replaceFirst(RegExp(r'^\.+'), '_');
-  if (clean.isEmpty) return 'file';
-  return clean.length <= 100 ? clean : clean.substring(clean.length - 100);
+  var runes = name
+      .replaceAll(
+        RegExp(r'[\x00-\x1f\x7f/\\:*?"<>|\u202a-\u202e\u2066-\u2069]'),
+        '_',
+      )
+      .runes
+      .toList();
+  if (runes.length > 100) runes = runes.sublist(runes.length - 100);
+  while (utf8.encode(String.fromCharCodes(runes)).length > 200) {
+    runes = runes.sublist(1);
+  }
+  final clean = String.fromCharCodes(runes).replaceFirst(RegExp(r'^\.+'), '_');
+  return clean.isEmpty ? 'file' : clean;
 }

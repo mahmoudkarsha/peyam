@@ -33,6 +33,7 @@ const played: {
 export class FakeTrack extends EventTarget {
   readonly id = crypto.randomUUID();
   enabled = true;
+  contentHint = "";
   readyState: "live" | "ended" = "live";
   readonly kind: "audio" | "video";
 
@@ -113,7 +114,20 @@ export class FakePeer {
     this.candidates.push(candidate);
     return Promise.resolve();
   }
-  getStats = () => Promise.resolve(new Map<string, object>());
+  /** So many pictures arrived from the other side; while `isFilmed`, one more at each look. */
+  #frames = 0;
+  isFilmed = false;
+  getStats() {
+    if (this.isFilmed) this.#frames += 1;
+    return Promise.resolve(
+      new Map<string, object>([
+        [
+          "pictures",
+          { type: "inbound-rtp", kind: "video", framesReceived: this.#frames },
+        ],
+      ]),
+    );
+  }
   close() {
     this.connectionState = "closed";
   }
@@ -132,18 +146,18 @@ export const devices = {
   opened: [] as FakeTrack[],
   getUserMedia:
     vi.fn<(wanted: MediaStreamConstraints) => Promise<MediaStream>>(),
-  getDisplayMedia: vi.fn<() => Promise<MediaStream>>(),
+  getDisplayMedia: vi.fn<(wanted: object) => Promise<MediaStream>>(),
 };
 
 /** How many of them are on now. */
 export const lights = () =>
   devices.opened.filter(({ readyState }) => readyState === "live").length;
 
-/** A stream with one new track, as the browser gives it. */
-export function stream(kind: "audio" | "video"): MediaStream {
-  const track = new FakeTrack(kind);
-  devices.opened.push(track);
-  return { getTracks: () => [track] } as unknown as MediaStream;
+/** A stream with new tracks, as the browser gives it. */
+export function stream(...kinds: ("audio" | "video")[]): MediaStream {
+  const tracks = kinds.map((kind) => new FakeTrack(kind));
+  devices.opened.push(...tracks);
+  return { getTracks: () => tracks } as unknown as MediaStream;
 }
 
 /** Gives the browser of the tests microphone, camera, screen and connections. */

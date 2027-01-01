@@ -38,7 +38,9 @@ export function CallNotices({ media }: { media: MediaView }) {
         </Notice>
       )}
       {media.screen && (
-        <Notice icon={ScreenShareIcon}>{t("calls.youShare")}</Notice>
+        <Notice icon={ScreenShareIcon}>
+          {t(media.screen.hasSound ? "calls.youShareSound" : "calls.youShare")}
+        </Notice>
       )}
     </div>
   );

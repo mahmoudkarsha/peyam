@@ -25,6 +25,19 @@ class ContactsScreen extends ConsumerStatefulWidget {
 class _ContactsScreenState extends ConsumerState<ContactsScreen> {
   final _handle = TextEditingController();
   String? _problem;
+  var _wanted = '';
+
+  /// Those whose name or handle has what was typed.
+  List<Person> _shown(List<Person> people) {
+    final wanted = _wanted.trim().toLowerCase().replaceFirst(RegExp('^@'), '');
+    return [
+      for (final person in people)
+        if (wanted.isEmpty ||
+            person.name.toLowerCase().contains(wanted) ||
+            (person.handle?.toLowerCase().contains(wanted) ?? false))
+          person,
+    ];
+  }
 
   @override
   void dispose() {
@@ -68,6 +81,23 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
   Future<void> _remove(Person person) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog.adaptive(
+        title: Text(l10n.removeContactConfirm(person.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancelButton),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.removeButton),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !mounted) return;
     try {
       await ref.read(contactsViewModelProvider.notifier).remove(person.userId);
     } on Exception catch (error) {
@@ -110,12 +140,29 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                 ),
               ),
             ),
+            if (people.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                child: TextField(
+                  onChanged: (value) => setState(() => _wanted = value),
+                  decoration: InputDecoration(
+                    hintText: l10n.searchHint,
+                    prefixIcon: const Icon(Icons.search),
+                    isDense: true,
+                  ),
+                ),
+              ),
+            if (people.isNotEmpty && _shown(people).isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(Space.xl),
+                child: Text(l10n.searchNothing, textAlign: TextAlign.center),
+              ),
             if (people.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(Space.xl),
                 child: Text(l10n.contactsEmpty, textAlign: TextAlign.center),
               ),
-            for (final person in people)
+            for (final person in _shown(people))
               ListTile(
                 leading: Avatar(
                   name: person.name,

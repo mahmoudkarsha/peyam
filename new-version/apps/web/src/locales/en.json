@@ -275,6 +275,7 @@
     "cameraOf": "Camera of {{name}}",
     "screenOf": "Screen of {{name}}",
     "youShare": "You are sharing your screen. Everybody in the call can see it.",
+    "youShareSound": "You are sharing your screen and its sound. Everybody in the call can see and hear it.",
     "someoneShares": "{{name}} is sharing their screen",
     "people": "People in the call",
     "peopleText": "Who is in the call now.",

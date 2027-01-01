@@ -35,6 +35,10 @@ abstract interface class ConversationRepository {
   /// Who is in it.
   Future<List<ConversationMember>> members(String conversationId);
 
+  /// What somebody says about themselves, and when they were last there; null
+  /// when they are no member.
+  Future<MemberProfile?> profile(String userId);
+
   /// Adds people.
   Future<void> addMembers(String conversationId, List<String> userIds);
 

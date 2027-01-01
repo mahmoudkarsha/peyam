@@ -11,6 +11,7 @@ export {
   forgetConversation,
   putConversation,
   useConversation,
+  useConversations,
   useUnreadCount,
 } from "./data/conversation-queries";
 export { CONVERSATIONS_KEY, membersKey, PRESENCE_KEY } from "./data/keys";

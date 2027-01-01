@@ -1,5 +1,11 @@
 /// <reference lib="webworker" />
-import { onClick, onPush, onSubscriptionChange } from "./push-events";
+import type { PageMessage } from "../domain/notice";
+import {
+  onClick,
+  onPageMessage,
+  onPush,
+  onSubscriptionChange,
+} from "./push-events";
 import { answerFor, dropOldShells, keepShell, type Shell } from "./shell";
 
 // The service worker: notifications, the click on one, and the app's own files. `vite.sw.config.ts` builds it into
@@ -26,6 +32,10 @@ worker.addEventListener("fetch", (event) => {
 });
 worker.addEventListener("push", (event) => {
   event.waitUntil(onPush(worker, event.data));
+});
+worker.addEventListener("message", (event) => {
+  // Only pages of this website can send one.
+  event.waitUntil(onPageMessage(worker, event.data as PageMessage | undefined));
 });
 worker.addEventListener("notificationclick", (event) => {
   event.waitUntil(onClick(worker, event.notification));

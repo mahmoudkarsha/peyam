@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/data/repositories/chat/chat_repository.dart';
+import 'package:mobile/data/repositories/chat/chat_scope.dart';
 import 'package:mobile/data/repositories/chat/conversation_repository.dart';
 import 'package:mobile/data/repositories/media/media_repository.dart';
 import 'package:mobile/domain/models/chat.dart';
@@ -10,6 +13,39 @@ import 'package:mobile/shared/files/attachment_source.dart';
 final conversationProvider = Provider.autoDispose.family<Conversation?, String>(
   (ref, id) => ref.watch(chatProvider).conversation(id),
 );
+
+/// Who is signed in.
+final ownIdProvider = Provider.autoDispose<String>(
+  (ref) => ref.watch(chatScopeProvider)?.userId ?? '',
+);
+
+/// Who of the others is online, and when they were there.
+final presenceProvider =
+    Provider.autoDispose<
+      ({Set<String> online, Map<String, DateTime> lastSeen})
+    >((ref) {
+      final chat = ref.watch(chatProvider);
+      return (online: chat.online, lastSeen: chat.lastSeen);
+    });
+
+/// Who the person saved already.
+final contactIdsProvider = FutureProvider.autoDispose<Set<String>>(
+  (ref) async => {
+    for (final person
+        in await ref.watch(conversationRepositoryProvider)?.contacts() ??
+            const <Person>[])
+      person.userId,
+  },
+  retry: retryFailedLoad,
+);
+
+/// The profile of somebody else.
+final memberProfileProvider = FutureProvider.autoDispose
+    .family<MemberProfile?, String>(
+      (ref, userId) async =>
+          ref.watch(conversationRepositoryProvider)?.profile(userId),
+      retry: retryFailedLoad,
+    );
 
 /// Everything about one conversation.
 class ConversationInfoViewModel
@@ -36,7 +72,13 @@ class ConversationInfoViewModel
         shape.$1 == ConversationType.direct) {
       return const [];
     }
-    return repository.members(conversationId);
+    final members = await repository.members(conversationId);
+    unawaited(
+      ref.read(chatRepositoryProvider)?.watchPresence([
+        for (final m in members) m.person.userId,
+      ]),
+    );
+    return members;
   }
 
   /// Changes the name.
@@ -81,7 +123,10 @@ class ConversationInfoViewModel
   }
 
   /// Saves the other one of a direct conversation.
-  Future<void> addContact(Person person) => _repository.addContact(person);
+  Future<void> addContact(Person person) async {
+    await _repository.addContact(person);
+    ref.invalidate(contactIdsProvider);
+  }
 
   /// False when it couldn't be sent.
   Future<bool> poke() async =>

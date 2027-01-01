@@ -135,7 +135,9 @@ class ConversationsScreen extends ConsumerWidget {
                   itemCount: shown.length,
                   itemBuilder: (context, index) => _ConversationTile(
                     conversation: shown[index],
+                    userId: state.userId,
                     isOnline: state.isOnline(shown[index]),
+                    hasFailed: state.hasFailed(shown[index]),
                     typing: chat.typing[shown[index].id] ?? const [],
                   ),
                 ),
@@ -151,13 +153,26 @@ class ConversationsScreen extends ConsumerWidget {
 class _ConversationTile extends StatelessWidget {
   const _ConversationTile({
     required this.conversation,
+    required this.userId,
     required this.isOnline,
+    required this.hasFailed,
     required this.typing,
   });
 
   final Conversation conversation;
+  final String userId;
   final bool isOnline;
+  final bool hasFailed;
   final List<Person> typing;
+
+  /// Who wrote it, before the text: oneself, and in a group the first name.
+  /// A call and a deleted message say enough.
+  String _writer(AppLocalizations l10n, Message message) {
+    if (message.isDeleted || message.call != null) return '';
+    if (message.sender.userId == userId) return '${l10n.callYou}: ';
+    if (conversation.type == ConversationType.direct) return '';
+    return '${message.sender.name.split(' ').first}: ';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -168,7 +183,7 @@ class _ConversationTile extends StatelessWidget {
         ? l10n.typingOne(typing.first.name)
         : last == null
         ? l10n.noMessages
-        : previewOf(l10n, last);
+        : '${_writer(l10n, last)}${previewOf(l10n, last, userId: userId)}';
     return MergeSemantics(
       child: ListTile(
         leading: Avatar(
@@ -198,11 +213,25 @@ class _ConversationTile extends StatelessWidget {
             ),
           ],
         ),
-        subtitle: Text(
-          isOnline ? '$preview\u2068\u2069' : preview,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          semanticsLabel: isOnline ? '${l10n.online}. $preview' : null,
+        subtitle: Row(
+          spacing: Space.xs,
+          children: [
+            if (hasFailed)
+              Icon(
+                Icons.error_outline,
+                size: 16,
+                color: context.colors.error,
+                semanticLabel: l10n.messageNotSent,
+              ),
+            Expanded(
+              child: Text(
+                isOnline ? '$preview\u2068\u2069' : preview,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                semanticsLabel: isOnline ? '${l10n.online}. $preview' : null,
+              ),
+            ),
+          ],
         ),
         trailing: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 96),
@@ -214,7 +243,7 @@ class _ConversationTile extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    formatMoment(context, conversation.lastActivityAt),
+                    formatListMoment(context, conversation.lastActivityAt),
                     style: context.texts.bodySmall,
                   ),
                 ),

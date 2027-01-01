@@ -8,6 +8,7 @@ import {
 import {
   type CallSource,
   MediaRooms,
+  type MuteOutcome,
   type RoomAccess,
   type RoomPerson,
 } from "@/contexts/calls/features/media-server/application/ports/media-rooms.js";
@@ -69,13 +70,19 @@ export class FakeRooms extends MediaRooms {
     if (left !== undefined) this.rooms.set(room, left);
   }
 
+  /** Who is connected sends everything, until it is muted here. */
   async mute(
-    _place: CallPlace,
+    place: CallPlace,
     userId: string,
     source: CallSource,
-  ): Promise<void> {
+  ): Promise<MuteOutcome> {
     await this.ready();
+    const people = this.rooms.get(roomNameOf(place)) ?? [];
+    if (!people.some((one) => one.userId === userId)) return "NOT_THERE";
+    if (this.muted.some((o) => o.userId === userId && o.source === source))
+      return "WAS_OFF";
     this.muted.push({ userId, source });
+    return "MUTED";
   }
 
   /** Somebody is connected to a room. */

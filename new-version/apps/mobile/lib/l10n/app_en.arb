@@ -592,6 +592,14 @@
   "callRecordedTitle": "This call is recorded",
   "callContinue": "Join call",
   "callRunning": "Call in progress",
+  "callPeopleCount": "{count, plural, =1{1 participant} other{{count} participants}}",
+  "@callPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "callJoin": "Join",
   "callOverEnded": "Call ended",
   "callOverRejected": "Call declined",
@@ -667,5 +675,37 @@
   "readOnlyHint": "Not possible: the plan has ended and everything is read-only.",
   "planReminder": "The paid time ended on {date}. From {until} everything is read-only.",
   "@planReminder": {"placeholders": {"date": {"type": "String"}, "until": {"type": "String"}}},
-  "chatExport": "Export chat"
+  "chatExport": "Export chat",
+  "fileNoApp": "No app on this phone can open this file.",
+  "fileNotOpened": "The file couldn't be opened.",
+  "messageNotSent": "Not sent",
+  "uploadPercent": "{percent}%",
+  "@uploadPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "removeContactConfirm": "Remove {name} from contacts?",
+  "@removeContactConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleSelected": "{count} selected",
+  "@peopleSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "signedOutPlain": "You were signed out.",
+  "signedOutElsewhere": "You signed in on another device.",
+  "signedOutByAdmin": "An administrator signed you out.",
+  "signedOutBlocked": "Your account was blocked.",
+  "signedOutMembership": "You are no longer a member of this organization."
 }

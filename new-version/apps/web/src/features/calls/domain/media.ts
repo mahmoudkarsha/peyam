@@ -5,6 +5,8 @@ import type { MediaTrouble } from "./media-problem";
 /** Moving pictures that an element can show. */
 export interface Picture {
   id: string;
+  /** Of the own screen: its sound is sent too. */
+  hasSound?: boolean;
   /** Shows them there, until the returned function is called. */
   attach: (element: HTMLVideoElement) => () => void;
 }
@@ -117,6 +119,21 @@ export function tilesOf(
       ...people.filter(({ isMe }) => isMe),
     ],
   };
+}
+
+/** With more people, pictures of one size get too small. */
+const MOST_IN_GRID = 6;
+
+/** In a large group: who is large, which is who speaks or else the first of the others, and the rest beside them. */
+export function speakerView(
+  people: readonly Tile[],
+): { speaker: Tile; rest: Tile[] } | undefined {
+  if (people.length <= MOST_IN_GRID) return undefined;
+  const others = people.filter(({ isMe }) => !isMe);
+  const speaker = others.find(({ isSpeaking }) => isSpeaking) ?? others[0];
+  return (
+    speaker && { speaker, rest: people.filter((tile) => tile !== speaker) }
+  );
 }
 
 /** Whom the small window shows: the screen, who speaks, or the first of the others. */

@@ -216,12 +216,7 @@ class _Running extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final status = switch (call.phase) {
-      CallPhase.ringingOut => l10n.callRinging,
-      CallPhase.reconnecting => l10n.callReconnecting,
-      CallPhase.active => null,
-      _ => l10n.connecting,
-    };
+    final status = callStatusText(l10n, call.phase);
     final sharer = call.members
         .where((m) => !m.isSelf && m.isSharing)
         .firstOrNull;
@@ -295,7 +290,13 @@ class _Running extends StatelessWidget {
             if (call.isGroup)
               IconButton(
                 tooltip: l10n.callPeople,
-                icon: const Icon(Icons.group),
+                // How many are in it.
+                icon: Badge.count(
+                  count: call.members.length,
+                  backgroundColor: context.colors.primary,
+                  textColor: context.colors.onPrimary,
+                  child: const Icon(Icons.group),
+                ),
                 onPressed: () => unawaited(
                   showModalBottomSheet<void>(
                     context: context,

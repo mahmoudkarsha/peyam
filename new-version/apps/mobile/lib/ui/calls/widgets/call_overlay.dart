@@ -79,89 +79,124 @@ class _CallOverlayState extends ConsumerState<CallOverlay> {
       };
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
     });
-    final (:isThere, :isMinimised, :title) = ref.watch(
+    final (:isThere, :isMinimised) = ref.watch(
       callViewModelProvider.select(
-        (s) => (
-          isThere: s.session != null,
-          isMinimised: s.isMinimised,
-          title: s.session?.title ?? '',
-        ),
+        (s) => (isThere: s.session != null, isMinimised: s.isMinimised),
       ),
-    );
-    final isRecorded = ref.watch(
-      callViewModelProvider.select((s) => s.session?.isRecorded ?? false),
     );
     final isFull = isThere && !isMinimised;
     _hearBack(full: isFull);
     final isBar = isThere && isMinimised;
     return Column(
       children: [
-        if (isBar)
-          Material(
-            key: const ValueKey('call bar'),
-            color: context.colors.primaryContainer,
-            child: SafeArea(
-              bottom: false,
+        if (isBar) const _CallBar(),
+        Expanded(
+          key: const ValueKey('app'),
+          // The screens of the app hide what was painted before them from
+          // screen readers; this keeps the bar above them readable.
+          child: Semantics(
+            container: true,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Nothing behind the call can be reached, also not by a screen
+                // reader.
+                ExcludeSemantics(
+                  excluding: isFull,
+                  child: ExcludeFocus(
+                    excluding: isFull,
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeTop: isBar,
+                      child: widget.child,
+                    ),
+                  ),
+                ),
+                if (isFull)
+                  HeroControllerScope.none(
+                    child: Navigator(
+                      key: _navigator,
+                      pages: const [MaterialPage<void>(child: CallScreen())],
+                      onDidRemovePage: (_) {},
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The minimised call: a tap brings it back, and it can be left from here.
+class _CallBar extends ConsumerWidget {
+  const _CallBar() : super(key: const ValueKey('call bar'));
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final call = ref.watch(callViewModelProvider.select((s) => s.session));
+    if (call == null) return const SizedBox.shrink();
+    final actions = ref.read(callViewModelProvider.notifier);
+    final style = context.texts.bodyMedium?.copyWith(
+      color: context.colors.onPrimaryContainer,
+    );
+    final status = callStatusText(l10n, call.phase);
+    return Material(
+      color: context.colors.primaryContainer,
+      child: SafeArea(
+        bottom: false,
+        child: Row(
+          children: [
+            Expanded(
               child: Semantics(
                 button: true,
                 child: InkWell(
-                  onTap: () => ref
-                      .read(callViewModelProvider.notifier)
-                      .setMinimised(value: false),
+                  onTap: () => actions.setMinimised(value: false),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
                       minHeight: Sizes.touchTarget,
-                      minWidth: double.infinity,
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(Space.s),
-                      child: Text(
-                        [
-                          l10n.callReturn,
-                          title,
-                          if (isRecorded) l10n.callRecordingActive,
-                        ].join(' · '),
-                        textAlign: TextAlign.center,
-                        style: context.texts.bodyMedium?.copyWith(
-                          color: context.colors.onPrimaryContainer,
-                        ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            [
+                              l10n.callReturn,
+                              call.title,
+                              if (call.isRecorded) l10n.callRecordingActive,
+                            ].join(' · '),
+                            textAlign: TextAlign.center,
+                            style: style,
+                          ),
+                          DefaultTextStyle.merge(
+                            style: style,
+                            child: status != null
+                                ? Text(status)
+                                : CallDuration(since: call.connectedAt),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        Expanded(
-          key: const ValueKey('app'),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Nothing behind the call can be reached, also not by a screen
-              // reader.
-              ExcludeSemantics(
-                excluding: isFull,
-                child: ExcludeFocus(
-                  excluding: isFull,
-                  child: MediaQuery.removePadding(
-                    context: context,
-                    removeTop: isBar,
-                    child: widget.child,
-                  ),
-                ),
+            // The bar is above the app's screens: it has no place for a tooltip.
+            IconButton(
+              icon: Icon(
+                Icons.call_end,
+                semanticLabel: call.isGroup ? l10n.callLeave : l10n.callHangUp,
               ),
-              if (isFull)
-                HeroControllerScope.none(
-                  child: Navigator(
-                    key: _navigator,
-                    pages: const [MaterialPage<void>(child: CallScreen())],
-                    onDidRemovePage: (_) {},
-                  ),
-                ),
-            ],
-          ),
+              color: context.colors.error,
+              onPressed: () => unawaited(actions.hangUp()),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

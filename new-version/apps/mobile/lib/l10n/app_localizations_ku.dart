@@ -1297,6 +1297,16 @@ class AppLocalizationsKu extends AppLocalizations {
   String get callRunning => 'Bang berdewam e';
 
   @override
+  String callPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count beşdar',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get callJoin => 'Tevlî bibe';
 
   @override
@@ -1514,4 +1524,49 @@ class AppLocalizationsKu extends AppLocalizations {
 
   @override
   String get chatExport => 'Axaftinê derxe';
+
+  @override
+  String get fileNoApp => 'Li ser vê telefonê tu sepan vê dosyayê venake.';
+
+  @override
+  String get fileNotOpened => 'Dosya venebû.';
+
+  @override
+  String get messageNotSent => 'Nehat şandin';
+
+  @override
+  String uploadPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String removeContactConfirm(String name) {
+    return '$name ji têkiliyan bê rakirin?';
+  }
+
+  @override
+  String peopleSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hatin hilbijartin',
+      one: '$count hat hilbijartin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get signedOutPlain => 'Tu derketî.';
+
+  @override
+  String get signedOutElsewhere => 'Tu li ser amûreke din têketî.';
+
+  @override
+  String get signedOutByAdmin => 'Rêveberekî tu derxistî.';
+
+  @override
+  String get signedOutBlocked => 'Hesabê te hat astengkirin.';
+
+  @override
+  String get signedOutMembership => 'Tu êdî ne endamê vê rêxistinê yî.';
 }

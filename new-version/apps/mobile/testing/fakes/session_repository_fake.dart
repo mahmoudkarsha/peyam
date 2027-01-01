@@ -31,6 +31,15 @@ class SessionRepositoryFake implements SessionRepository {
   }
 
   @override
+  String? endReason;
+
+  @override
+  void endedBecause(String reason) {
+    endReason = reason;
+    calls.add('endedBecause $reason');
+  }
+
+  @override
   Stream<Session> get changes => _changes.stream;
 
   @override
