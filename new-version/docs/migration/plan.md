@@ -135,6 +135,7 @@ Found while reading the old version. The first four are about security: the new 
 - [ ] `guide check` finds nothing, except the open lines of `docs/go-live.md`
 - [ ] A real call: two people, a group, and one with recording
 - [ ] The owner has used the new version, and said yes: <!-- name, date -->
+- [ ] Small helpers of forms and dialogs that the web app and the console both have (`use-attempt`, form dialog, password dialog, temporary password) are one in `packages/ui`
 
 ## For the guide
 
