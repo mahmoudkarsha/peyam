@@ -18,7 +18,7 @@ Not responsible for: who is in a conversation ([conversations](../conversations/
 | `CallMessages`   | Service | Writes the message about a call, for `calls`  |
 | `MessageNotices` | Service | What to say about a message, and whom to tell |
 
-`MessageSending`, `ReceiptService` and `AttentionService` are the same for HTTP and for the live connection. Their `tell` is called when the sender has the answer.
+`MessageSending` and `ReceiptService` are the same for HTTP and for the live connection. `AttentionService` is only for the live one.
 
 ## Business rules
 
@@ -33,6 +33,8 @@ Not responsible for: who is in a conversation ([conversations](../conversations/
 9. Each person hears the lowest receipt of all others, which is another one for whoever is the last.
 10. A call marks only itself as read for the caller, and nothing that they haven't seen.
 11. Nobody hears of a message from before they joined, also not that it was edited or deleted.
+12. Typing is told to the others in the conversation, and not of somebody who can't write in a channel. Asking for attention works only in a direct conversation.
+13. The limits (`application/message-limits.ts`) count for a person over all devices. HTTP and the live connection take from the same ones, before the use case.
 
 ## Data
 
@@ -41,8 +43,5 @@ Not responsible for: who is in a conversation ([conversations](../conversations/
 ## Dependencies
 
 - [conversations](../conversations/README.md).
-- `ChatLive` and `ReadyFiles` ([chat](../../README.md)), `shared/rate-limits`.
-
-## Notes
-
-`SendingLimits` counts under the names of `LiveLimits` of `shared/live`, so that both ways count together.
+- [files](../files/README.md): what a message takes.
+- `ChatLive` ([chat](../../README.md)).

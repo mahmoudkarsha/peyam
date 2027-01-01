@@ -24,6 +24,8 @@ export abstract class FileRepository {
   /** The same, and nobody else changes it until the transaction ends. */
   abstract findAndHold(id: string): Promise<StoredFile | undefined>;
   abstract findMany(ids: readonly string[]): Promise<StoredFile[]>;
+  /** Nobody else changes them until the transaction ends. Always in the order of their IDs, so that two never wait for each other. */
+  abstract hold(ids: readonly string[]): Promise<void>;
   /** What this person made with this key in the last 24 hours. */
   abstract findByKey(
     organizationId: string,

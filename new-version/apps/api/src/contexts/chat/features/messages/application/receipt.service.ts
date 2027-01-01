@@ -2,8 +2,8 @@ import { Injectable, Logger } from "@nestjs/common";
 import type { MemberCaller } from "@/shared/authentication/caller.js";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { ValidationFailedError } from "@/shared/errors/shared-errors.js";
-import { type AfterCommit, ChatLive } from "../../../shared/chat-live.js";
-import { LIMITS, SendingLimits } from "../../../shared/sending-limits.js";
+import { ChatLive } from "../../../shared/chat-live.js";
+
 import {
   ConversationAccess,
   type ConversationMember,
@@ -29,13 +29,6 @@ export interface ReceiptResponse {
   readByAllNumber?: number;
 }
 
-/** A receipt as it is now. */
-export interface KeptReceipt {
-  readonly receipt: ReceiptResponse;
-  /** Tells the others. Called once, when the sender has the answer. Does nothing when nothing changed. */
-  readonly tell: AfterCommit;
-}
-
 /** Notes how far people are. The numbers only go up. */
 @Injectable()
 export class ReceiptService {
@@ -43,13 +36,14 @@ export class ReceiptService {
 
   constructor(
     private readonly access: ConversationAccess,
-    private readonly limits: SendingLimits,
+
     private readonly live: ChatLive,
     private readonly uow: UnitOfWork,
   ) {}
 
   /**
-   * @throws RateLimitedError
+   * The others hear of it when something changed.
+   *
    * @throws ConversationNotFoundError
    * @throws ValidationFailedError when nothing is sent.
    */
@@ -57,9 +51,8 @@ export class ReceiptService {
     { id, organizationId }: MemberCaller,
     conversationId: string,
     { deliveredNumber, readNumber }: ReceiptValues,
-  ): Promise<KeptReceipt> {
-    await this.limits.take(LIMITS.updateReceipt, id);
-    return this.uow.runFor(organizationId, async () => {
+  ): Promise<ReceiptResponse> {
+    const { views, isNew } = await this.uow.runFor(organizationId, async () => {
       const own = await this.access.find(conversationId, id);
       if (deliveredNumber === undefined && readNumber === undefined)
         throw new ValidationFailedError([{ field: "body", code: "REQUIRED" }]);
@@ -67,19 +60,12 @@ export class ReceiptService {
         deliveredNumber: deliveredNumber ?? 0,
         readNumber: readNumber ?? 0,
       });
-      const views = await this.viewsOf(own);
-      const receipt = views.find(({ userIds }) =>
-        userIds.includes(id),
-      )?.receipt;
-      if (receipt === undefined) throw new Error("Somebody without a receipt");
-      return {
-        receipt,
-        tell: async () =>
-          raised === undefined
-            ? Promise.resolve()
-            : this.tell(organizationId, views),
-      };
+      return { views: await this.viewsOf(own), isNew: raised !== undefined };
     });
+    const receipt = views.find(({ userIds }) => userIds.includes(id))?.receipt;
+    if (receipt === undefined) throw new Error("Somebody without a receipt");
+    if (isNew) await this.tell(organizationId, views);
+    return receipt;
   }
 
   private async tell(

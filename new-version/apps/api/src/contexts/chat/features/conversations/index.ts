@@ -10,6 +10,7 @@ export type {
   ConversationMember,
   Receipt,
 } from "./application/ports/conversation.repository.js";
+export { UnusedFiles } from "./application/unused-files.js";
 export { ConversationsModule } from "./conversations.module.js";
 export { ConversationNotFoundError } from "./domain/conversation.errors.js";
 export {

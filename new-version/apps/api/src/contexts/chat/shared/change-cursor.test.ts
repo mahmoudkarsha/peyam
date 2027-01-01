@@ -8,12 +8,15 @@ import {
 import { snapshotFrom, snapshotText } from "./snapshot.js";
 
 const issuedAt = new Date("2027-01-01T12:00:00.123Z");
+/** The longest that there is. */
+const database = 2n ** 63n - 1n;
 
 describe("a cursor", () => {
   it.each<ChangeCursor>([
-    { issuedAt, since: snapshotFrom("10:20:10,14,15") },
+    { issuedAt, database, since: snapshotFrom("10:20:10,14,15") },
     {
       issuedAt,
+      database,
       since: snapshotFrom("7:7:"),
       rest: {
         until: snapshotFrom("9:12:9"),
@@ -22,6 +25,7 @@ describe("a cursor", () => {
     },
     {
       issuedAt,
+      database,
       since: snapshotFrom("7:7:"),
       rest: {
         until: snapshotFrom("9:12:9"),
@@ -44,6 +48,7 @@ describe("a cursor", () => {
     const snapshot = { xmin: first, xmax: first + 99_999n, inProgress: many };
     const text = writeChangeCursor({
       issuedAt,
+      database,
       since: snapshot,
       rest: {
         until: snapshot,
@@ -66,15 +71,17 @@ describe("a cursor", () => {
     "",
     "abc",
     "abc.1",
-    "abc.0-0",
-    "abc.1-0-5",
-    "abc.1-0.1-0",
-    "abc.1-0.1-0.x",
-    "abc.1-0.1-0.m-1",
-    "abc.1-0.1-0.m-1-zz",
-    "abc.1-0.1-0.c.more",
-    "abc.zzzzzzzzzzzzz-zzzzzzzzzzzzz",
-    "ABC.1-0",
+    "abc.1.1",
+    "abc.1-0",
+    "abc.1.0-0",
+    "abc.1.1-0-5",
+    "abc.1.1-0.1-0",
+    "abc.1.1-0.1-0.x",
+    "abc.1.1-0.1-0.m-1",
+    "abc.1.1-0.1-0.m-1-zz",
+    "abc.1.1-0.1-0.c.more",
+    "abc.1.zzzzzzzzzzzzz-zzzzzzzzzzzzz",
+    "ABC.1.1-0",
   ])("is refused when it isn't one: %s", (text) => {
     expect(() => readChangeCursor(text)).toThrow(ValidationFailedError);
   });

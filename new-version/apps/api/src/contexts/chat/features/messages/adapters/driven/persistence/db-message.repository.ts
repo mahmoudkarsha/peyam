@@ -109,14 +109,6 @@ export class DbMessageRepository extends MessageRepository {
     );
   }
 
-  async isFileUsed(fileId: string): Promise<boolean> {
-    const rows = await this.uow.query(
-      "select 1 from chat.messages where file_id = $1 limit 1",
-      [fileId],
-    );
-    return rows.length > 0;
-  }
-
   private async one(
     condition: string,
     value: string,

@@ -8,10 +8,11 @@ import {
   ConversationDeleted,
   ConversationLeft,
 } from "../../../shared/integration-events.js";
-import { ReadyFiles } from "../../../shared/ready-files.js";
+
 import type { Membership } from "../domain/conversation.js";
 import { ConversationNews } from "./conversation-news.js";
 import { ConversationRepository } from "./ports/conversation.repository.js";
+import { UnusedFiles } from "./unused-files.js";
 
 /** The job that removes the messages of a deleted conversation. Its subject is the conversation. */
 export const REMOVE_CONVERSATION = "remove-conversation";
@@ -25,7 +26,7 @@ export class ConversationEnding {
   constructor(
     private readonly conversations: ConversationRepository,
     private readonly news: ConversationNews,
-    private readonly files: ReadyFiles,
+    private readonly files: UnusedFiles,
     private readonly audit: AuditLog,
     private readonly events: EventPublisher,
     private readonly outbox: Outbox,
@@ -103,11 +104,7 @@ export class ConversationEnding {
           conversationId,
           MESSAGES_AT_ONCE,
         );
-        if (fileIds !== undefined && fileIds.length > 0)
-          await this.files.release(
-            organizationId,
-            await this.conversations.withoutUsed(fileIds),
-          );
+        await this.files.release(organizationId, fileIds ?? []);
         if (fileIds === undefined)
           await this.conversations.remove(conversationId);
         return fileIds === undefined;

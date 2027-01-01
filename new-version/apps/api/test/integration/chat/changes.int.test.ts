@@ -241,22 +241,33 @@ describe("a cursor", () => {
     outcomeOf(await member.get(`/v1/changes?cursor=${cursor}`));
 
   it("counts for 7 days", async () => {
-    const { since } = readChangeCursor(await cursorOf(member));
+    const cursor = readChangeCursor(await cursorOf(member));
     const aged = (days: number) =>
       writeChangeCursor({
+        ...cursor,
         issuedAt: new Date(Date.now() - days * DAY_MS),
-        since,
       });
 
     expect(await ask(aged(6.9))).toMatch(/^200/);
     expect(await ask(aged(7.1))).toBe("410 CHANGES_CURSOR_EXPIRED");
   });
 
+  it("isn't for another database, such as a new one with a backup in it", async () => {
+    const cursor = readChangeCursor(await cursorOf(member));
+    const ofOther = { ...cursor, database: cursor.database + 1n };
+
+    expect(cursor.database).toBeGreaterThan(0n);
+    expect(await ask(writeChangeCursor(cursor))).toMatch(/^200/);
+    expect(await ask(writeChangeCursor(ofOther))).toBe(
+      "410 CHANGES_CURSOR_EXPIRED",
+    );
+  });
+
   it("is refused when nobody here wrote it", async () => {
     const outcomes = [
       await ask("nonsense"),
-      await ask("a.1-0.1-0.x"),
-      await ask("k.0-0"),
+      await ask("a.1.1-0.1-0.x"),
+      await ask("k.1.0-0"),
       outcomeOf(await member.get("/v1/changes")),
     ];
 

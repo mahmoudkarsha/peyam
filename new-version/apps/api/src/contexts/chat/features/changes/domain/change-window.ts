@@ -2,6 +2,7 @@ import type {
   ChangeCursor,
   ChangePosition,
 } from "../../../shared/change-cursor.js";
+import type { ChangeMoment } from "../../../shared/change-clock.js";
 import type { Snapshot } from "../../../shared/snapshot.js";
 import { ChangesCursorExpiredError } from "./change.errors.js";
 
@@ -14,6 +15,7 @@ const TOLERANCE_MS = 60_000;
 /** Which changes one answer is about: those that ended after `since` and before `until`. */
 export interface ChangeWindow {
   readonly issuedAt: Date;
+  readonly database: bigint;
   readonly since: Snapshot;
   readonly until: Snapshot;
   readonly position: ChangePosition;
@@ -28,19 +30,22 @@ export interface ChangeWindow {
  * @throws ChangesCursorExpiredError after 7 days, and when the database is another one than the cursor was made for.
  */
 export function windowOf(
-  { issuedAt, since, rest }: ChangeCursor,
-  current: Snapshot,
+  { issuedAt, database, since, rest }: ChangeCursor,
+  { database: here, snapshot: current }: ChangeMoment,
   now: Date,
 ): ChangeWindow {
   const age = now.getTime() - issuedAt.getTime();
-  // The numbers of transactions only go up. After a backup was put into a new database, they begin low again.
-  const isOfOther = [since, rest?.until].some(
-    (snapshot) => snapshot !== undefined && snapshot.xmax > current.xmax,
-  );
+  // A backup in a new database begins to count anew. A database that was set back to an earlier moment goes on from there.
+  const isOfOther =
+    database !== here ||
+    [since, rest?.until].some(
+      (snapshot) => snapshot !== undefined && snapshot.xmax > current.xmax,
+    );
   if (age > KEPT_MS || age < -TOLERANCE_MS || isOfOther)
     throw new ChangesCursorExpiredError();
   return {
     issuedAt,
+    database,
     since,
     until: rest?.until ?? current,
     position: rest?.position ?? { part: "CONVERSATIONS" },
@@ -50,11 +55,11 @@ export function windowOf(
 
 /** The cursor behind this answer. */
 export function cursorAfter(
-  { issuedAt, since, until }: ChangeWindow,
+  { issuedAt, database, since, until }: ChangeWindow,
   next: ChangePosition | undefined,
   now: Date,
 ): ChangeCursor {
   return next === undefined
-    ? { issuedAt: now, since: until }
-    : { issuedAt, since, rest: { until, position: next } };
+    ? { issuedAt: now, database, since: until }
+    : { issuedAt, database, since, rest: { until, position: next } };
 }

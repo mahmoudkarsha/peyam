@@ -19,7 +19,7 @@ export class AttentionService {
   ) {}
 
   /**
-   * The others see that somebody writes, or stopped.
+   * The others see that somebody writes, or stopped. Nothing happens when they can't write in a channel.
    *
    * @throws ConversationNotFoundError
    */
@@ -29,9 +29,11 @@ export class AttentionService {
     isTyping: boolean,
   ): Promise<void> {
     const person = await this.uow.runFor(organizationId, async () => {
-      await this.access.find(conversationId, id);
+      const { type, role } = await this.access.find(conversationId, id);
+      if (type === "CHANNEL" && role !== "ADMIN") return undefined;
       return this.show(organizationId, id);
     });
+    if (person === undefined) return;
     await this.live.toConversation(
       organizationId,
       conversationId,

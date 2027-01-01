@@ -12,7 +12,7 @@ import { cursorOf, type Page, pageOf, readCursor } from "@/shared/http/page.js";
 import { ChangeClock } from "../../../shared/change-clock.js";
 import { writeChangeCursor } from "../../../shared/change-cursor.js";
 import type { AfterCommit } from "../../../shared/chat-live.js";
-import { ReadyFiles } from "../../../shared/ready-files.js";
+import { FileUses } from "../../files/index.js";
 import {
   ConversationNotFoundError,
   ConversationWithSelfError,
@@ -33,6 +33,7 @@ import {
   type ConversationChanges,
   ConversationRepository,
 } from "./ports/conversation.repository.js";
+import { UnusedFiles } from "./unused-files.js";
 
 /** What somebody sends to make a group or a channel. */
 export interface GroupValues {
@@ -65,7 +66,8 @@ export class ConversationService {
     private readonly news: ConversationNews,
     private readonly ending: ConversationEnding,
     private readonly people: ChatPeople,
-    private readonly files: ReadyFiles,
+    private readonly files: FileUses,
+    private readonly unused: UnusedFiles,
     private readonly clock: ChangeClock,
     private readonly audit: AuditLog,
     private readonly uow: UnitOfWork,
@@ -81,7 +83,7 @@ export class ConversationService {
       cursor === undefined ? undefined : readCursor(cursor, ["time", "id"]);
     return this.uow.runFor(organizationId, async () => {
       // Before the list: what changes while it is read comes again with the changes.
-      const since = await this.clock.now();
+      const { database, snapshot } = await this.clock.now();
       const found = await this.views.list(organizationId, id, {
         ...(after !== undefined && {
           after: { lastActivityAt: after[0], id: after[1] },
@@ -92,7 +94,11 @@ export class ConversationService {
         ...pageOf(found, limit, (last) =>
           cursorOf(new Date(last.lastActivityAt), last.id),
         ),
-        changesCursor: writeChangeCursor({ issuedAt: new Date(), since }),
+        changesCursor: writeChangeCursor({
+          issuedAt: new Date(),
+          database,
+          since: snapshot,
+        }),
       };
     });
   }
@@ -158,7 +164,7 @@ export class ConversationService {
    * The caller becomes its admin. Who isn't in the organization is left out. The same idempotency key gives the group of the first time.
    *
    * @throws ForbiddenError when the caller may not make groups.
-   * @throws FileNotUsableError and others of {@link ReadyFiles.take}, for the picture.
+   * @throws FileNotUsableError and others of {@link FileUses.take}, for the picture.
    */
   async create(
     caller: MemberCaller,
@@ -197,16 +203,20 @@ export class ConversationService {
       if (name === undefined && pictureFileId === undefined)
         throw new ValidationFailedError([{ field: "body", code: "REQUIRED" }]);
       assertMayManage(own);
-      if (typeof pictureFileId === "string")
-        await this.takePicture(organizationId, id, pictureFileId);
-      await this.conversations.change(conversationId, changes);
       const { pictureFileId: before } = own;
+      if (typeof pictureFileId === "string") {
+        // Both at once, so that two changes never wait for each other.
+        if (before !== undefined)
+          await this.files.hold(organizationId, [before, pictureFileId]);
+        await this.takePicture(organizationId, id, pictureFileId);
+      }
+      await this.conversations.change(conversationId, changes);
       if (
         pictureFileId !== undefined &&
         before !== undefined &&
         before !== pictureFileId
       )
-        await this.files.release(organizationId, [before]);
+        await this.unused.release(organizationId, [before]);
       return this.news.changed(organizationId, conversationId, own.memberCount);
     });
     await tell();
@@ -304,11 +314,10 @@ export class ConversationService {
     userId: string,
     fileId: string,
   ): Promise<void> {
-    await this.files.take({
-      organizationId,
-      userId,
+    await this.files.take(
+      { organizationId, userId },
       fileId,
-      purpose: "CONVERSATION_PICTURE",
-    });
+      "CONVERSATION_PICTURE",
+    );
   }
 }

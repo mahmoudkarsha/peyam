@@ -28,6 +28,14 @@ export class DbFileRepository extends FileRepository {
     return row && toFile(row);
   }
 
+  async hold(ids: readonly string[]): Promise<void> {
+    await this.uow.query(
+      `select f.id from chat.files f
+       where f.id in (select value::uuid from jsonb_array_elements_text($1::jsonb)) order by f.id for update`,
+      [JSON.stringify(ids)],
+    );
+  }
+
   async findMany(ids: readonly string[]): Promise<StoredFile[]> {
     const rows = await this.uow.query<FileRow>(
       `select ${COLUMNS} from chat.files f

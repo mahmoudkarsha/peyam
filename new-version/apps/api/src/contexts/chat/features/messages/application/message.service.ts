@@ -9,13 +9,13 @@ import {
   type StoredMessage,
   toMessageResponse,
 } from "../../../shared/message.js";
-import { ReadyFiles } from "../../../shared/ready-files.js";
-import { LIMITS, SendingLimits } from "../../../shared/sending-limits.js";
+
 import {
   ChatPeople,
   ConversationAccess,
   ConversationNotFoundError,
   type Membership,
+  UnusedFiles,
 } from "../../conversations/index.js";
 import { MessageNotFoundError } from "../domain/message.errors.js";
 import {
@@ -48,9 +48,9 @@ export class MessageService {
     private readonly messages: MessageRepository,
     private readonly access: ConversationAccess,
     private readonly people: ChatPeople,
-    private readonly files: ReadyFiles,
+    private readonly unused: UnusedFiles,
     private readonly news: MessageNews,
-    private readonly limits: SendingLimits,
+
     private readonly uow: UnitOfWork,
   ) {}
 
@@ -88,7 +88,7 @@ export class MessageService {
   }
 
   /**
-   * @throws RateLimitedError
+   
    * @throws MessageNotFoundError
    * @throws ForbiddenError when somebody else wrote it.
    * @throws MessageNotEditableError
@@ -98,7 +98,6 @@ export class MessageService {
     messageId: string,
     sent: string,
   ): Promise<MessageResponse> {
-    await this.limits.take(LIMITS.changeMessage, id);
     const { message, tell } = await this.uow.runFor(
       organizationId,
       async () => {
@@ -124,7 +123,7 @@ export class MessageService {
   /**
    * Its text and its file are gone for good, and its number stays. Again, it changes nothing.
    *
-   * @throws RateLimitedError
+   
    * @throws MessageNotFoundError
    * @throws ForbiddenError when somebody else wrote it and the caller isn't an admin of the group.
    */
@@ -132,16 +131,13 @@ export class MessageService {
     { id, organizationId }: MemberCaller,
     messageId: string,
   ): Promise<void> {
-    await this.limits.take(LIMITS.changeMessage, id);
     const tell = await this.uow.runFor(organizationId, async () => {
       const { own, message } = await this.hold(messageId, id);
       assertMayDelete(message, own);
       if (message.deletedAt !== undefined) return undefined;
       await this.messages.empty(messageId, new Date());
-      const { file } = message;
-      // The same file can be in several messages.
-      if (file !== undefined && !(await this.messages.isFileUsed(file.id)))
-        await this.files.release(organizationId, [file.id]);
+      if (message.file !== undefined)
+        await this.unused.release(organizationId, [message.file.id]);
       return this.changed(organizationId, own, await this.reload(messageId));
     });
     await tell?.();

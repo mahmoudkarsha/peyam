@@ -18,6 +18,7 @@ Not responsible for: what is written ([messages](../messages/README.md)).
 | `ConversationAccess` | Service | Who is in a conversation, its next number, and how far everybody is |
 | `ConversationViews`  | Service | Conversations as one person sees them                               |
 | `ChatPeople`         | Port    | The names that are shown next to messages                           |
+| `UnusedFiles`        | Service | Gives files free that no message and no conversation has any more   |
 
 ## Business rules
 
@@ -44,4 +45,5 @@ Personal data: who is in which conversation since when, and how far they have re
 ## Dependencies
 
 - `organizations`: the names and handles of colleagues (`People`), and `MemberLeft`.
-- `ChatLive` and `ReadyFiles` ([chat](../../README.md)).
+- [files](../files/README.md): the pictures of groups.
+- `ChatLive` ([chat](../../README.md)).
