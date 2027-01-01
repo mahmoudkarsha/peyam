@@ -120,7 +120,14 @@ paths:
     $ref: paths/customers.yaml#/operationsPlatformSettings
   # subscriptions
   /v1/subscription: { $ref: "paths/subscriptions.yaml#/subscription" }
+  /v1/plans: { $ref: "paths/subscriptions.yaml#/plans" }
   /v1/operations/plans: { $ref: "paths/subscriptions.yaml#/operationsPlans" }
+  /v1/operations/plans/{planId}:
+    { $ref: "paths/subscriptions.yaml#/operationsPlan" }
+  /v1/operations/plans/{planId}/retire:
+    { $ref: "paths/subscriptions.yaml#/operationsPlanRetire" }
+  /v1/operations/plans/{planId}/unretire:
+    { $ref: "paths/subscriptions.yaml#/operationsPlanUnretire" }
   /v1/operations/subscriptions:
     { $ref: "paths/subscriptions.yaml#/operationsSubscriptions" }
   /v1/operations/customers/{customerId}/subscription:

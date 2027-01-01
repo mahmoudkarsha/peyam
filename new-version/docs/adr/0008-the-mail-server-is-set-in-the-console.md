@@ -19,10 +19,10 @@ The guide keeps the mail server in the variables of the server (DES-MAIL-02). Ch
 
 Chosen option: "What doesn't concern the server itself is only in the console", because then there is one place to look.
 
-| Group | What | Where it is |
-|---|---|---|
-| For the whole platform | The mail server, the limit for one address, whether people can sign up | In the database, changed by a super admin. The password of the mail server is encrypted with `PII_KEYS` |
-| For the server | Database, Redis, storage, keys, addresses, ports, the media server and the relay | Variables. The app needs them before it can read its database, or they belong to other containers too |
+| Group                  | What                                                                             | Where it is                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| For the whole platform | The mail server, the limit for one address, whether people can sign up           | In the database, changed by a super admin. The password of the mail server is encrypted with `PII_KEYS` |
+| For the server         | Database, Redis, storage, keys, addresses, ports, the media server and the relay | Variables. The app needs them before it can read its database, or they belong to other containers too   |
 
 - There is **no** `SMTP_…` and no `MAIL_FROM` in the Compose files. A server starts without a mail server, and the first super admin comes by a link that a command prints.
 - A developer's computer and the tests have `MAIL_CATCHER`. A server refuses to start with it.

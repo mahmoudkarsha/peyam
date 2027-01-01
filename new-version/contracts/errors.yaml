@@ -270,10 +270,46 @@ errors:
     when: "A change, a message or a call in an organization whose plan ended and whose days after it are over."
     action: "Everything can still be read. An owner contacts us to go on."
     feature: subscriptions
+  FEATURE_NOT_IN_PLAN:
+    status: 403
+    title: "This isn't part of your plan"
+    when: "Switching recording on with a plan that has no recording."
+    action: "Ask us for a plan that has it."
+    feature: subscriptions
+  PLAN_NOT_FOUND:
+    status: 404
+    title: "Plan not found"
+    when: "There is no plan with this ID."
+    action: "Check the ID."
+    feature: subscriptions
+  PLAN_NAME_TAKEN:
+    status: 409
+    title: "Another plan has this name"
+    when: "The name is taken, also by a retired plan."
+    action: "Choose another name."
+    feature: subscriptions
+  PLAN_IN_USE:
+    status: 409
+    title: "Customers have this plan, or had it"
+    when: "Deleting a plan that is or was used."
+    action: "Retire it: nobody new gets it then."
+    feature: subscriptions
+  PLAN_IS_DEFAULT:
+    status: 409
+    title: "New customers get this plan"
+    when: "Retiring or deleting the default plan."
+    action: "Make another plan the default first."
+    feature: subscriptions
+  PLAN_RETIRED:
+    status: 409
+    title: "This plan is retired"
+    when: "Giving a retired plan to a customer, or making it the default."
+    action: "Choose another plan, or use this one again."
+    feature: subscriptions
   CUSTOMER_ABOVE_PLAN:
     status: 409
     title: "The customer uses more than this plan allows"
-    when: "Changing to a plan, or to limits, that are below what is used. `planLimit` says which limit it is."
+    when: "Changing to a plan that allows less than what is used. `planLimit` says which limit it is."
     action: "Choose a larger plan, or wait until the customer removed something."
     feature: subscriptions
   PAYMENT_NOT_FOUND:

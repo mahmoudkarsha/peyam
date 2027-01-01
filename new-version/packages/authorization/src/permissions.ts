@@ -11,7 +11,7 @@ const operations = {
   customer: ["read", "create", "update", "delete"],
   customerOrganization: ["read", "update", "suspend"],
   payment: ["read", "create"],
-  plan: ["read"],
+  plan: ["read", "update"],
   platformAuditLog: ["read"],
   platformJob: ["read", "retry"],
   platformOverview: ["read"],

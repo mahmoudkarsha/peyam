@@ -317,7 +317,11 @@ What comes with a notification, for the phone and the service worker:
 
 All of it is new. The guide's pages are `docs/guide/choices/payments/`.
 
-- One plan for each customer, for all its organizations together. The plans are in one file of the code, and nothing asks for the name of a plan: only for a limit.
+- One plan for each customer, for all its organizations together. Super admins make, change and retire the plans in the console ([ADR 0010](../adr/0010-plans-are-made-in-the-console.md)). Nothing asks for the name of a plan: only for a limit.
+- A fresh database has three: Starter (10 people, 10 GiB), Business (50, 100 GiB) and Enterprise (no limit, 1 TiB), all with recording, a trial of 14 days and no price. Starter is the default. They are changed like any other.
+- Changing a plan counts at once for everybody who has it, and the console says how many that are first. A limit below what somebody uses deletes and hides nothing: it only stops new people and new files.
+- A plan that somebody has or had is never deleted, only retired. A payment keeps the name that the plan had.
+- A plan without recording: owners can't switch it on. Where it was on, `recordingEnabled` is `false` from then on, members see the notice, and the owners get an email. What was recorded stays. So no call is held that people believe is recorded.
 - The number of organizations isn't part of a plan. A super admin sets it for each customer (`maxOrganizations`).
 - The date decides, on every request. No job switches anything off. Paid: 14 more days with a reminder for owners and admins, then read-only. Trial or cancelled: read-only at once.
 - Read-only refuses every change with `403 SUBSCRIPTION_ENDED`: everything that isn't `GET`, `MESSAGE_SEND` and `CALL_START`. These still work: logging in and out, one's own profile, password, sessions and second step, receipts, notifications, loading and playing what is there, the export, deleting, leaving, and switching recording off. A call that goes on isn't cut off.

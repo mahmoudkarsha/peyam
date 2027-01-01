@@ -39,7 +39,7 @@ OrganizationSettings:
       description: "The server has a media server. Without one the apps don't offer group calls."
     recordingAvailable:
       type: boolean
-      description: "The server can record. Without it `recordingEnabled` can't be switched on."
+      description: "The server can record, and the plan has it. Without both `recordingEnabled` is `false` and can't be switched on."
     secondStepRequired:
       type: boolean
       description: "Everybody here needs a second step at the login. Who has none gets `SECOND_STEP_REQUIRED` until they set one up."

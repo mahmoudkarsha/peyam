@@ -155,13 +155,14 @@ NewCustomer:
       minimum: 1
       maximum: 1000
       default: 1
-    plan:
-      $ref: subscriptions.yaml#/PlanName
-      description: "Missing: `STARTER`."
+    planId:
+      type: string
+      format: uuid
+      description: "Missing: the default plan."
     paidUntil:
       type: string
       format: date-time
-      description: "For a customer who has paid or has an agreement. Missing: a trial of 14 days."
+      description: "For a customer who has paid or has an agreement. Missing: a trial, as long as the plan says."
   if:
     properties:
       access:

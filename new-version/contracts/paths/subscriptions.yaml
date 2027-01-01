@@ -15,6 +15,23 @@ subscription:
       "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
       "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
       "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+plans:
+  x-internal: true
+  get:
+    operationId: listOfferedPlans
+    tags: [subscriptions]
+    x-internal: true
+    summary: List the plans that one can ask for
+    description: "Those that are visible and not retired, the cheapest first. Needs `subscription:read` (owners and admins)."
+    responses:
+      "200":
+        description: "The plans."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/subscriptions.yaml#/OfferedPlanList" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
 operationsPlans:
   x-internal: true
   get:
@@ -22,15 +39,133 @@ operationsPlans:
     tags: [subscriptions]
     x-internal: true
     summary: List the plans
-    description: "What each plan allows. The plans are in the code. What they cost is not. Needs `plan:read`."
+    description: "All of them, retired ones last. Needs `plan:read`."
     responses:
       "200":
-        description: "The plans, the smallest first."
+        description: "The plans."
         content:
           application/json:
             schema: { $ref: "../schemas/subscriptions.yaml#/PlanList" }
       "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
       "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+  post:
+    operationId: createPlan
+    tags: [subscriptions]
+    x-internal: true
+    summary: Create a plan
+    description: "Needs `plan:update`. A name that another plan has is `PLAN_NAME_TAKEN`. Written to the audit log."
+    parameters:
+      - $ref: "../openapi.yaml#/components/parameters/IdempotencyKey"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/subscriptions.yaml#/NewPlan" }
+    responses:
+      "201":
+        description: "The new plan."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/subscriptions.yaml#/Plan" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "409": { $ref: "../openapi.yaml#/components/responses/Conflict" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+operationsPlan:
+  x-internal: true
+  parameters:
+    - name: planId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  patch:
+    operationId: updatePlan
+    tags: [subscriptions]
+    x-internal: true
+    summary: Change a plan
+    description: "Needs `plan:update`. It counts at once for all `customerCount` customers who have it. A limit below what one of them uses takes nothing away: it only stops new people and new files. Written to the audit log, from what to what."
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema: { $ref: "../schemas/subscriptions.yaml#/PlanChanges" }
+    responses:
+      "200":
+        description: "The changed plan."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/subscriptions.yaml#/Plan" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409": { $ref: "../openapi.yaml#/components/responses/Conflict" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+  delete:
+    operationId: deletePlan
+    tags: [subscriptions]
+    x-internal: true
+    summary: Delete a plan that nobody ever had
+    description: "Needs `plan:update`. One that a customer has or had is `PLAN_IN_USE`: retire it. The default plan is `PLAN_IS_DEFAULT`."
+    responses:
+      "204":
+        description: "It is gone."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409": { $ref: "../openapi.yaml#/components/responses/Conflict" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+operationsPlanRetire:
+  x-internal: true
+  parameters:
+    - name: planId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  post:
+    operationId: retirePlan
+    tags: [subscriptions]
+    x-internal: true
+    summary: Retire a plan
+    description: "Needs `plan:update`. Nobody new gets it, and it is no longer offered. Who has it keeps it, and can go on paying for it. The default plan is `PLAN_IS_DEFAULT`. Written to the audit log."
+    responses:
+      "200":
+        description: "The plan."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/subscriptions.yaml#/Plan" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409": { $ref: "../openapi.yaml#/components/responses/Conflict" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+operationsPlanUnretire:
+  x-internal: true
+  parameters:
+    - name: planId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  post:
+    operationId: unretirePlan
+    tags: [subscriptions]
+    x-internal: true
+    summary: Use a retired plan again
+    description: "Needs `plan:update`. It can be chosen again. Written to the audit log."
+    responses:
+      "200":
+        description: "The plan."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/subscriptions.yaml#/Plan" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
       "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
 operationsSubscriptions:
   x-internal: true
@@ -90,7 +225,7 @@ operationsCustomerSubscription:
     tags: [subscriptions]
     x-internal: true
     summary: Change the plan of a customer
-    description: "Needs `subscription:update`. A larger plan counts at once. A smaller one is `nextPlan` until the paid time is over, and is refused with `CUSTOMER_ABOVE_PLAN` while the customer uses more than it allows. `extraLimits` are for this customer only, and stay when the plan changes. Written to the audit log."
+    description: "Needs `subscription:update`. A larger plan counts at once. One with a lower limit is `nextPlan` until the paid time is over, and is refused with `CUSTOMER_ABOVE_PLAN` while the customer uses more than it allows. A retired one is `PLAN_RETIRED`, unless the customer has it. `extraLimits` are for this customer only, and stay when the plan changes; one below what is used only stops new people and new files. Written to the audit log."
     requestBody:
       required: true
       content:
