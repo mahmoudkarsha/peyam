@@ -1,44 +1,8 @@
 # The same as before
 
-Tests that say what the old version of the product does. The same files, unchanged, must pass on the new version
-(ADR 0001, `docs/guide/choices/adopting/tests-first.md`). They use no browser. All of them take three to five minutes: about a minute of that is waiting for a ringing call
-(45 seconds) and for the old version to give up starting a recording (15 seconds each, four at a time).
-
-## Run them on the old version
-
-From the root of the repo, in Git Bash. Needs Node 22+, pnpm, Docker and openssl.
-
-```bash
-export MSYS_NO_PATHCONV=1
-bash new-version/e2e/same-as-before/old-stack/start.sh
-(cd new-version && CI=true pnpm install --ignore-scripts)
-(cd new-version/e2e && PLAYWRIGHT_SKIP_BROWSER_GC=1 pnpm exec playwright test -c same-as-before/playwright.config.ts)
-bash new-version/e2e/same-as-before/old-stack/stop.sh
-```
-
-`start.sh` is safe to run again. The first time it installs and builds the old version, and writes a `.env` in the
-root of the repo from `.env.example`, with random secrets and only addresses of this computer. Logs of the two APIs
-and the worker are in `.run/`.
-
-By hand, when the containers exist already:
-
-```bash
-docker start peyam-old-mongo peyam-old-redis peyam-old-s3 peyam-old-mailpit peyam-old-livekit
-cd apps/server
-NODE_EXTRA_CA_CERTS=<repo>/new-version/e2e/same-as-before/.certs/cert.pem PORT=3310 node dist/main.js
-NODE_EXTRA_CA_CERTS=<repo>/new-version/e2e/same-as-before/.certs/cert.pem PORT=3311 node dist/main.js
-NODE_EXTRA_CA_CERTS=<repo>/new-version/e2e/same-as-before/.certs/cert.pem node dist/worker.js
-```
-
-| What                      | Port on this computer |
-| ------------------------- | --------------------- |
-| The two copies of the API | 3310, 3311            |
-| MongoDB, Redis, S3        | 27317, 6479, 8433     |
-| Mailpit: mail, web        | 1325, 8325            |
-| LiveKit                   | 7980, 7981, 7982/udp  |
-
-No recorder (LiveKit Egress) and no coturn run. The API is told that there is a recorder (`EGRESS_ENABLED=true`), so
-that recording can be switched on; starting it then fails, which is what one test is about.
+Tests that say what the old version of the product did. The same files passed on both versions before this one took its place
+(ADR 0001, `docs/guide/choices/adopting/tests-first.md`). The old version and its driver are at the tag `before-the-guide`. They use no browser. All of them take three to five minutes: about a minute of that is waiting for a ringing call
+(45 seconds).
 
 ## The language
 
@@ -46,10 +10,9 @@ that recording can be switched on; starting it then fails, which is what one tes
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
 | `support/world.ts`                                     | What people, the operator, the media server and push services can do. No name of any API |
 | `support/answers.ts`                                   | The shapes of the answers. Tests compare them whole                                      |
-| `support/fixtures.ts`                                  | Gives every test a `world`, with the driver named by `E2E_VERSION` (`old` if unset)      |
-| `support/old-version.ts`, `support/old/`               | The driver of the old version. Deleted with it                                           |
+| `support/fixtures.ts`                                  | Gives every test a `world`                                                               |
 | `support/new-version.ts`, `support/new/`               | The driver of the new version                                                            |
-| `support/mailpit.ts`, `livekit.ts`, `push-receiver.ts` | Stand-ins for the outside. Both versions use them                                        |
+| `support/mailpit.ts`, `livekit.ts`, `push-receiver.ts` | Stand-ins for the outside. Both versions used them                                       |
 
 A test reads like this: `const device = await member.connect()`, `await owner.createGroup("Team", [member.id])`,
 `await device.hears("conversation")`. Each test makes its own organization, so tests don't disturb each other.
@@ -62,7 +25,7 @@ A test reads like this: `const device = await member.connect()`, `await owner.cr
 
 ## The driver of the new version
 
-`E2E_VERSION=new` chooses it. Its rules are those of the old one:
+Its rules:
 
 1. It only renames and rearranges. It never computes a value, fills in a missing one or sorts away a difference. What
    the new version doesn't say is `undefined` (`notSaid`), so that the test sees it. Both drivers sort only lists whose
@@ -86,21 +49,18 @@ A test reads like this: `const device = await member.connect()`, `await owner.cr
 | `media-server.ts`                               | The media server and the recorder, as the tests play them                                                   |
 | `backstage.ts`                                  | The recorder's file in the storage, and days that pass: an older recording, and the daily job of the worker |
 
-Both drivers use the packages of `e2e/package.json`. Only `mongodb` still comes from the old version, and goes with it.
-
 ### Its stack
 
 ```bash
 export MSYS_NO_PATHCONV=1
-cd new-version
 CI=true pnpm install --ignore-scripts
 bash scripts/generate.sh && pnpm exec turbo run build --filter=api
 bash e2e/same-as-before/new-stack/start.sh
-(cd e2e && E2E_VERSION=new PLAYWRIGHT_SKIP_BROWSER_GC=1 pnpm exec playwright test -c same-as-before/playwright.config.ts)
+(cd e2e && PLAYWRIGHT_SKIP_BROWSER_GC=1 pnpm exec playwright test -c same-as-before/playwright.config.ts)
 bash e2e/same-as-before/new-stack/stop.sh
 ```
 
-`start.sh` is safe to run again. The first time it writes `new-stack/.env` from `new-version/.env.example`, with random
+`start.sh` is safe to run again. The first time it writes `new-stack/.env` from `.env.example`, with random
 secrets and only addresses of this computer, and makes the operator with their second step. `stop.sh --remove` deletes
 the containers, the volumes and that file too. After a new build, stop and start it: the three processes run what was built.
 Logs are in `.run/new-*.log`.
@@ -121,7 +81,7 @@ What is not as on a server:
 - **The recorder is played** (`new-stack/recorder.ts`): the new version starts a call that must be recorded only when the
   recorder says yes. The old one went on without. The stand-in takes every order, and the driver says later what became of
   it: a call with video is recorded, one without fails, because the one test about a recorder that fails calls without.
-- **`LIVEKIT_PUBLIC_URL`** is the same as in the old stack. It is a name that is handed to browsers, and nobody here uses it.
+- **`LIVEKIT_PUBLIC_URL`** is a name that is handed to browsers, and nobody here uses it.
 - **No gateway.** The tests stand where it does: the API believes `x-forwarded-for` from an address of the same network, so
   each person has an address of their own there (from 198.18.0.0/15, which is kept for tests: a private one would count as
   one more proxy). Both roles get both kinds of work, and each names the other as its public address. So everybody's live

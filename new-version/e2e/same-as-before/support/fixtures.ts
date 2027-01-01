@@ -1,28 +1,19 @@
-// The test of this folder: it has a `world`, spoken through the driver of the version that is asked.
+// The test of this folder: it has a `world`. Until the replacement the old version had a driver too (tag before-the-guide).
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { test as base, type TestInfo } from "@playwright/test";
-import { VERSION } from "../version.config.ts";
 import { DECIDED, type Decided } from "./new/decided.ts";
+import { newVersion } from "./new-version.ts";
 import type { World } from "./world.ts";
-
-/** One driver for each version, loaded only when it is asked for: each needs packages that the other one doesn't. */
-const DRIVERS: Record<string, () => Promise<World>> = {
-  old: async () => (await import("./old-version.ts")).oldVersion(),
-  new: async () => (await import("./new-version.ts")).newVersion(),
-};
 
 /** The runner's `test`, with a `world` for each case. */
 export const test = base.extend<{ world: World }>({
   // oxlint-disable-next-line no-empty-pattern -- Playwright reads from this pattern what a fixture needs: nothing
   world: async ({}, use, testInfo) => {
-    const driver = DRIVERS[VERSION];
-    if (driver === undefined)
-      throw new Error(`no driver for the version "${VERSION}"`);
-    const world = await driver();
+    const world: World = newVersion();
     await use(world);
     await world.close();
-    if (VERSION === "new") expectDecided(testInfo);
+    expectDecided(testInfo);
   },
 });
 

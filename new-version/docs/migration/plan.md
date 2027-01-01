@@ -132,7 +132,7 @@ Found while reading the old version. The first four are about security: the new 
 ## Before the replacement
 
 - [x] A platform admin can't work without the second step: the API answers `SECOND_STEP_REQUIRED` to everything else
-- [ ] The driver of the old version is gone from `e2e/same-as-before/`, with its packages that `knip.json` lets pass: they come from the old version
+- [x] The driver of the old version is gone from `e2e/same-as-before/`, with its packages that `knip.json` lets pass: they come from the old version
 - [x] The old local services can't be taken for the new ones: those are called `peyam-v2` and `peyam-v2-dev`. The data of the old ones (`peyam-dev_*`, `messenger-dev_*`) stays until the owner says that it may go
 - [x] Every module, and every fix in the old version, is in the new one. Boxes that stay empty say why on the app's page
 - [x] `new-version/.gitignore` hides what the old one hid, without `deploy/data/`, which doesn't exist

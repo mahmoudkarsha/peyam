@@ -1,4 +1,4 @@
-// Only these tests, without a browser. `E2E_VERSION` says which version they ask (old, later new).
+// Only these tests, without a browser.
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({

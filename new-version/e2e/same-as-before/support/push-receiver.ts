@@ -1,5 +1,5 @@
 // A push service on this computer, as the standard of Web Push describes it (RFC 8030 and 8291). The same for both
-// versions. The API must trust its certificate: `old-stack/start.sh` makes it and tells Node about it.
+// versions. The API must trust its certificate: `new-stack/start.sh` makes it and tells Node about it.
 import {
   createDecipheriv,
   createECDH,

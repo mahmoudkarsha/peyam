@@ -36,8 +36,7 @@
         "same-as-before/new-stack/*.ts",
         "recorder/*.ts",
         "**/*.test.ts"
-      ],
-      "ignoreDependencies": ["mongodb"]
+      ]
     }
   }
 }
