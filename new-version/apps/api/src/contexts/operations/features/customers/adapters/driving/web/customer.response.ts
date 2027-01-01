@@ -31,6 +31,12 @@ export function toCustomerResponse(customer: CustomerView) {
         : { suspendedAt: suspendedAt.toISOString() }),
     })),
     createdAt: customer.createdAt.toISOString(),
+    ...(customer.deletedAt === undefined
+      ? {}
+      : {
+          deletedAt: customer.deletedAt.toISOString(),
+          erasedFrom: customer.erasedFrom?.toISOString(),
+        }),
   };
 }
 

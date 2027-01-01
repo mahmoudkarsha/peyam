@@ -5,9 +5,11 @@ import type { Pool } from "pg";
 import { AUTH_POOL } from "@/shared/authentication/auth.js";
 import { LoginLibrary } from "@/shared/authentication/login-library.js";
 import { WEB, type Requests, requestsWith } from "./requests.js";
+import { addSecondFactor, logInWithBoth } from "./second-factor.js";
+import { LOGIN_PASSWORD } from "./test-password.js";
 
 /** The password of everybody whom these helpers make. */
-export const PASSWORD = "a-long-enough-password";
+export const PASSWORD = LOGIN_PASSWORD;
 
 /** Somebody who is logged in. */
 export interface Person extends Requests {
@@ -48,8 +50,19 @@ export class People {
     return { id: user.id, email, ...login };
   }
 
+  /** A super admin who logged in with a second step: without it they reach nothing. */
   async superAdmin(): Promise<Person> {
-    return this.person("super-admin");
+    const person = await this.person("super-admin");
+    return { ...person, ...(await this.withSecondStep(person)) };
+  }
+
+  /** Switches the second step on for somebody, who logs in with it. */
+  async withSecondStep<Somebody extends Person>(
+    person: Somebody,
+  ): Promise<Somebody> {
+    const code = await addSecondFactor(person);
+    const stranger = (headers = {}) => requestsWith(this.app, headers);
+    return { ...person, ...(await logInWithBoth({ stranger }, person, code)) };
   }
 
   /** Somebody with this role in an organization: a new one, or the one of `colleague`. */
@@ -78,7 +91,7 @@ export class People {
     return { ...person, organizationId };
   }
 
-  /** A customer with one organization, and nobody in it. */
+  /** A customer with one organization, and nobody in it. It has paid for a year, for as many people as it likes. */
   async organization(): Promise<string> {
     const [customerId, id] = [randomUUIDv7(), randomUUIDv7()];
     await this.pool.query(
@@ -88,6 +101,11 @@ export class People {
     await this.pool.query(
       "insert into organizations (id, customer_id, name, slug) values ($1, $2, 'Acme', $3)",
       [id, customerId, `acme-${id}`],
+    );
+    await this.pool.query(
+      `insert into organizations.subscriptions (id, customer_id, plan_id, paid_by, ends_at)
+       select $1, $2, id, 'HAND', now() + interval '1 year' from organizations.plans where name = 'Enterprise'`,
+      [randomUUIDv7(), customerId],
     );
     return id;
   }

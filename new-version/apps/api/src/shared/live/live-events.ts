@@ -14,6 +14,8 @@ export const LIVE_EVENTS = {
   /** Also when its owner deleted it. */
   organizationSuspended: "OrganizationSuspended",
   organizationDeleted: "OrganizationDeleted",
+  /** A second step at the login can be required from now on. */
+  organizationSettingsChanged: "OrganizationSettingsChanged",
 } as const;
 
 /** What is read of an event about one person. */

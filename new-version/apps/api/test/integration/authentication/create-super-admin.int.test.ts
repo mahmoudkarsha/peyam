@@ -2,7 +2,11 @@ import type { Pool } from "pg";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { AUTH_POOL } from "@/shared/authentication/auth.js";
 import { startApp, type TestApp } from "../../support/app.js";
+import { CUSTOMERS } from "../../support/operations/customers.js";
 import { WEB } from "../../support/requests.js";
+import { addSecondFactor, logInWithBoth } from "../../support/second-factor.js";
+import { Browser } from "../../support/sign-up.js";
+import { LOGIN_PASSWORD } from "../../support/test-password.js";
 
 let test: TestApp;
 let pool: Pool;
@@ -65,6 +69,18 @@ it("makes the first super admin also while nobody may register, and without a ma
       organization_id: null,
     },
   ]);
+});
+
+it("whom it made sets up a second step, and then reaches the console", async () => {
+  const email = "first@example.test";
+  const browser = new Browser(test);
+  await browser.signIn(email, LOGIN_PASSWORD);
+  await browser.send().get(CUSTOMERS).expect(403);
+
+  const code = await addSecondFactor(browser.send());
+
+  const both = await logInWithBoth(test, { email }, code);
+  await both.get(CUSTOMERS).expect(200);
 });
 
 it("makes another one only when that is wanted", async () => {

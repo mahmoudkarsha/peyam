@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { problem } from "../../support/answers";
 import { expectAccessible } from "../../support/expect-accessible";
 import { openApp } from "../../support/open-app";
-import { administrationAnswers } from "../../support/administration";
+import { withConversations } from "../../support/calls";
+import { withRecordings } from "../../support/recordings";
 import { server } from "../../support/server";
 import { asUser, asVisitor } from "../../support/world";
 
@@ -31,6 +32,7 @@ const USER_PAGES = [
   "/administration/audit-log",
   "/organization",
   "/recordings",
+  "/recordings/accesses",
   "/account",
   "/nowhere",
 ];
@@ -84,7 +86,8 @@ describe.each(LOOKS)("in %s, %s", (language, theme) => {
 
   it.each(USER_PAGES)("%s has no mistake that axe finds", async (address) => {
     asUser();
-    server.use(...administrationAnswers());
+    withConversations();
+    withRecordings();
     await look(address);
   });
 

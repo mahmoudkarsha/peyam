@@ -42,6 +42,15 @@ export class RegistrationService {
     );
   }
 
+  /** Whoever has an account and no customer yet: while the switch is on, or when a super admin invited them. */
+  async mayBecomeCustomer(userId: string): Promise<boolean> {
+    return this.uow.run(
+      async () =>
+        (await this.switches.signUp()).registrationEnabled ||
+        (await this.invitations.hasAccepted(userId)),
+    );
+  }
+
   private async addressBehind(token: string): Promise<string | undefined> {
     const invitation = await this.invitations.findUsableByToken(
       hashOfToken(token),

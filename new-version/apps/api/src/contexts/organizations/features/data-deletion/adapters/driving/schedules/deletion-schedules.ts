@@ -1,5 +1,6 @@
 import { Injectable, type OnModuleInit } from "@nestjs/common";
 import { Jobs } from "@/shared/jobs/jobs.js";
+import { EraseCustomers } from "../../../application/erase-customers.js";
 import { PurgeDeletedData } from "../../../application/purge-deleted-data.js";
 import { RemoveOrganizations } from "../../../application/remove-organizations.js";
 
@@ -9,6 +10,7 @@ export class DeletionSchedules implements OnModuleInit {
   constructor(
     private readonly jobs: Jobs,
     private readonly organizations: RemoveOrganizations,
+    private readonly customers: EraseCustomers,
     private readonly purge: PurgeDeletedData,
   ) {}
 
@@ -17,6 +19,7 @@ export class DeletionSchedules implements OnModuleInit {
       { name: "purge-deleted-data", pattern: "* * * * *" },
       async () => {
         await this.organizations.run();
+        await this.customers.run();
         await this.purge.run();
       },
     );

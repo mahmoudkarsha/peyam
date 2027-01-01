@@ -15,3 +15,14 @@ export const ALLOWED_WHEN_SUSPENDED = "authentication:allowed-when-suspended";
  */
 export const AllowWhenSuspended = () =>
   SetMetadata(ALLOWED_WHEN_SUSPENDED, true);
+
+/** The mark of {@link AllowWithoutSecondStep}, for the guard. */
+export const ALLOWED_WITHOUT_SECOND_STEP =
+  "authentication:allowed-without-second-step";
+
+/**
+ * Lets somebody use an endpoint who must have a second step at the login and has none yet. Only for what they need to set it up, and for
+ * their own account and logins.
+ */
+export const AllowWithoutSecondStep = () =>
+  SetMetadata(ALLOWED_WITHOUT_SECOND_STEP, true);

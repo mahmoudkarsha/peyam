@@ -47,6 +47,7 @@ export abstract class PlatformAccountRepository {
   abstract unban(id: string): Promise<void>;
   /** Signs them out everywhere. */
   abstract endSessions(id: string): Promise<void>;
+  abstract endSessionsOf(ids: readonly string[]): Promise<void>;
   /** The links that set a password and weren't used stop working. */
   abstract endPasswordLinks(id: string): Promise<void>;
 }

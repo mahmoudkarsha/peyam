@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -22,10 +23,12 @@ import type { Locale } from "@/shared/languages/locale.js";
 import { sentFields } from "../../../../../shared/sent-fields.js";
 import { CustomerChangeService } from "../../../application/customer-changes.service.js";
 import { CustomerCreation } from "../../../application/customer-creation.service.js";
+import { CustomerDeletionService } from "../../../application/customer-deletion.service.js";
 import { CustomerDirectory } from "../../../application/customer-directory.js";
 import {
   CreateCustomerRequest,
   CustomerListRequest,
+  DeleteCustomerRequest,
   UpdateCustomerRequest,
 } from "./customer.requests.js";
 import {
@@ -40,6 +43,7 @@ export class CustomerController {
     private readonly directory: CustomerDirectory,
     private readonly changes: CustomerChangeService,
     private readonly creation: CustomerCreation,
+    private readonly deletion: CustomerDeletionService,
   ) {}
 
   @Needs("customer:read")
@@ -83,6 +87,24 @@ export class CustomerController {
     @Body() body: UpdateCustomerRequest,
   ): Promise<CustomerResponse> {
     await this.changes.change(id, sentFields(body));
+    return toCustomerResponse(await this.directory.get(id));
+  }
+
+  @Needs("customer:delete")
+  @Delete(":customerId")
+  async delete(
+    @IdParam("customerId") id: string,
+    @Query() { name }: DeleteCustomerRequest,
+  ): Promise<CustomerResponse> {
+    await this.deletion.delete(id, name);
+    return toCustomerResponse(await this.directory.get(id));
+  }
+
+  @Needs("customer:delete")
+  @Post(":customerId/restore")
+  @HttpCode(HttpStatus.OK)
+  async restore(@IdParam("customerId") id: string): Promise<CustomerResponse> {
+    await this.deletion.restore(id);
     return toCustomerResponse(await this.directory.get(id));
   }
 

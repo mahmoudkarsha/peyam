@@ -6,12 +6,11 @@ import {
   describe,
   expect,
   it,
+  type MockInstance,
   vi,
 } from "vitest";
-import {
-  FileAudience,
-  FileUses,
-} from "@/contexts/chat/features/files/index.js";
+import { ChatFileReader } from "@/contexts/chat/features/file-access/index.js";
+import { FileUses } from "@/contexts/chat/features/files/index.js";
 import { startApp, type TestApp } from "../../../support/app.js";
 import {
   pdf,
@@ -30,18 +29,18 @@ let uses: FileUses;
 let mia: Member;
 let tom: Member;
 let stranger: Member;
-/** Who sees a file because of a conversation: what the features for those will answer. */
-const reader = { maySee: vi.fn(async () => Promise.resolve(false)) };
+/** Who sees a file because of a conversation. What it really answers is tested with the conversations. */
+let maySee: MockInstance<ChatFileReader["maySee"]>;
 beforeAll(async () => {
   test = await startApp({ receives: false });
   uses = test.app.get(FileUses);
-  test.app.get(FileAudience).answerWith(reader);
+  maySee = vi.spyOn(test.app.get(ChatFileReader), "maySee");
   mia = await test.people.member("member");
   tom = await test.people.member("owner", mia);
   stranger = await test.people.member("owner");
 });
 beforeEach(() => {
-  reader.maySee.mockReset().mockResolvedValue(false);
+  maySee.mockReset().mockResolvedValue(false);
 });
 afterAll(async () => test.app.close());
 
@@ -67,18 +66,18 @@ describe("a file", () => {
 
   it("that was sent is there for who sees it in the chat, and for nobody else", async () => {
     const id = await sentPhoto(mia);
-    reader.maySee.mockResolvedValue(true);
+    maySee.mockResolvedValue(true);
     // Not sent yet, so nobody is asked.
     expect(await tries(tom, id)).toEqual(NOTHING);
     await uses.take(by(mia), id, "MESSAGE");
 
     await shown(tom, id);
 
-    expect(reader.maySee.mock.calls).toEqual([[by(tom), id]]);
+    expect(maySee.mock.calls).toEqual([[by(tom), id]]);
     // Whatever is answered: another organization has no such file, and only who uploaded it deletes it.
     expect(await tries(stranger, id)).toEqual(NOTHING);
     expect((await tries(tom, id))[2]).toBe("404 FILE_NOT_FOUND");
-    reader.maySee.mockResolvedValue(false);
+    maySee.mockResolvedValue(false);
     expect(await tries(tom, id)).toEqual(NOTHING);
   });
 });

@@ -64,7 +64,10 @@ export class LiveServer
 
   /** Runs in `app.listen()`, so after `protectApp`: what is added last answers first. */
   onApplicationBootstrap(): void {
-    const { httpAdapter } = this.host;
+    // Typed as if it were always there. A command, such as the seed, starts the app without a server.
+    const httpAdapter = this.host.httpAdapter as
+      HttpAdapterHost["httpAdapter"] | null;
+    if (httpAdapter === null) return;
     const server = new Server({
       path: LIVE_PATH,
       serveClient: false,

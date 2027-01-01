@@ -41,6 +41,17 @@ export class FileUses {
     });
   }
 
+  /**
+   * Nobody takes these files until the transaction ends. Whoever wants to release some holds them first, and looks only then whether something
+   * else uses them: a message that is being saved with the same file isn't seen before.
+   */
+  async hold(
+    organizationId: string,
+    fileIds: readonly string[],
+  ): Promise<void> {
+    await this.uow.runFor(organizationId, async () => this.files.hold(fileIds));
+  }
+
   /** Nothing uses these files any more, so they are deleted. One that is gone already is left out. */
   async release(
     organizationId: string,

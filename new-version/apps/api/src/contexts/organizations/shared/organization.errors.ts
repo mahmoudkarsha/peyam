@@ -27,3 +27,20 @@ export class AccountInOtherCustomerError extends DomainError {
     );
   }
 }
+
+/** There is no customer with this ID. */
+export class CustomerNotFoundError extends DomainError {
+  constructor() {
+    super(ErrorCode.CUSTOMER_NOT_FOUND, "There is no such customer.");
+  }
+}
+
+/** Nothing about a deleted customer changes, except that it comes back. */
+export class CustomerDeletedError extends DomainError {
+  constructor() {
+    super(
+      ErrorCode.CUSTOMER_DELETED,
+      "This customer is deleted. Bring it back first.",
+    );
+  }
+}

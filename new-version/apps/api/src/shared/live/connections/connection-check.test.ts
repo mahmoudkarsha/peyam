@@ -12,6 +12,7 @@ const FINE: LoginFacts = {
   mustChangePassword: false,
   loginIsOn: true,
   isSuspended: false,
+  lacksSecondStep: false,
 };
 
 it("lets somebody stay, with the permissions of their role now", () => {
@@ -41,6 +42,7 @@ it.each<[Partial<LoginFacts>, string]>([
   [{ activeOrganizationId: null }, "ORGANIZATION_CHANGED"],
   [{ mustChangePassword: true }, "SIGNED_OUT_BY_ADMIN"],
   [{ loginIsOn: false }, "SIGNED_OUT_BY_ADMIN"],
+  [{ lacksSecondStep: true }, "SERVER_STOPPING"],
 ])("with %j it ends: %s", (facts, ends) => {
   expect(verdictOf(ACME, { ...FINE, ...facts })).toEqual({ ends });
 });

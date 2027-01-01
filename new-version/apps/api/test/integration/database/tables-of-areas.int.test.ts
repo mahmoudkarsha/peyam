@@ -6,7 +6,7 @@ import {
   addRows,
   rowsOfAreas,
 } from "../../support/organizations/everything.js";
-import { UNPROTECTED } from "../../support/unprotected-tables.js";
+import { OF_CUSTOMERS, UNPROTECTED } from "../../support/unprotected-tables.js";
 
 /** Reads the catalog of the real database, so a new table is checked without anybody thinking of it. */
 const owner = new Client({ connectionString: OWNER_DATABASE });
@@ -45,7 +45,7 @@ const foreignKeysThat = async (condition: string) =>
     `select s.nspname || '.' || f.conname as name ${foreignKeys} and ${condition}`,
   );
 
-const unprotected = Object.keys(UNPROTECTED)
+const unprotected = Object.keys({ ...UNPROTECTED, ...OF_CUSTOMERS })
   .filter((name) => /^(organizations|chat|calls)\./.test(name))
   .toSorted();
 
@@ -107,8 +107,9 @@ describe("every foreign key of the areas", () => {
   });
 
   it("starts with the organization on both sides, so no row refers to one of somebody else", async () => {
+    const ofCustomers = Object.keys(OF_CUSTOMERS).map((name) => `'${name}'`);
     const wrong = await foreignKeysThat(
-      `not (f.conkey[1] = ${column("t", "organization_id")} and f.confkey[1] = ${column("o", "organization_id")})`,
+      `s.nspname || '.' || t.relname not in (${ofCustomers.join(", ")}) and not (f.conkey[1] = ${column("t", "organization_id")} and f.confkey[1] = ${column("o", "organization_id")})`,
     );
 
     expect(wrong).toEqual([]);

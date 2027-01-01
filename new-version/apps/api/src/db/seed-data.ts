@@ -14,6 +14,12 @@ export const EXAMPLE_SUPER_ADMIN = {
   email: "super-admin@example.test",
 };
 
+/**
+ * The secret of their second step, which every super admin needs. The app on a phone gets it as Base32:
+ * `NRXWGYLMFVXW43DZFVSXQYLNOBWGKLLTMVRXEZLU`.
+ */
+export const EXAMPLE_SECOND_STEP = "local-only-example-secret";
+
 /** The customer that the members work for. */
 export const EXAMPLE_ORGANIZATION = {
   customerId: "0192f4a1-0000-7000-8000-0000000000c1",

@@ -5,7 +5,7 @@ import { logged } from "../../../support/logged.js";
 import {
   ask,
   codeOf,
-  entriesAbout,
+  entriesAboutCustomer,
   entriesBy,
   expectNowhere,
 } from "../../../support/operations/console.js";
@@ -48,7 +48,7 @@ describe("a new customer", () => {
     });
     const [link] = await links(test, body.ownerEmail, 1);
     expect(link).toContain("http://web.test/reset-password?token=");
-    const entries = await entriesAbout(made.id);
+    const entries = await entriesAboutCustomer(made.id);
     expect(entries).toMatchObject([
       {
         action: "customer.created",
@@ -90,7 +90,7 @@ describe("a new customer", () => {
     });
 
     const { id } = answer as CustomerAnswer;
-    expectNowhere(TEMPORARY, answer, lines, await entriesAbout(id));
+    expectNowhere(TEMPORARY, answer, lines, await entriesAboutCustomer(id));
     expectNowhere(
       TEMPORARY,
       test.emails.sent,
@@ -113,7 +113,7 @@ describe("a new customer", () => {
     const ids = all.map((answer) => (answer.body as CustomerAnswer).id);
     expect(new Set(ids).size).toBe(1);
     expect(await accounts(body.ownerEmail)).toHaveLength(1);
-    expect(await entriesAbout(ids[0] ?? "")).toHaveLength(1);
+    expect(await entriesAboutCustomer(ids[0] ?? "")).toHaveLength(1);
   });
 
   it("isn't the one of another super admin who sends the same key", async () => {

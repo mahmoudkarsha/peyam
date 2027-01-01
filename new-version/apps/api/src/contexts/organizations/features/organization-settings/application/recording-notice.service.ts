@@ -60,7 +60,7 @@ export class RecordingNoticeService {
 
   private async switchIn(organizationId: string): Promise<RecordingSwitch> {
     const { recordingEnabled, recordingChangedAt } =
-      await this.policies.of(organizationId);
+      await this.policies.chosen(organizationId);
     return { recordingEnabled, changedAt: recordingChangedAt };
   }
 

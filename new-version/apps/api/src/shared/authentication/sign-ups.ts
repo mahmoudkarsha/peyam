@@ -17,6 +17,9 @@ export interface NewAccount {
 /** Whether somebody was invited, so that they may sign up although nobody else may. */
 export type IsInvited = (attempt: SignUpAttempt) => Promise<boolean>;
 
+/** Whether an account may begin as a customer of its own now. */
+export type MayBecomeCustomer = (userId: string) => Promise<boolean>;
+
 /**
  * Lets features decide who may sign up while that is switched off, and tells them about every new account. Without such a feature, nobody
  * can sign up then.
@@ -26,6 +29,17 @@ export class SignUps {
   private readonly logger = new Logger(SignUps.name);
   private readonly invitations: IsInvited[] = [];
   private readonly listeners: ((account: NewAccount) => Promise<void>)[] = [];
+
+  private newCustomers: MayBecomeCustomer = async () => Promise.resolve(false);
+
+  /** Called once, by the feature that knows the switch for new customers. Until then, nobody may. */
+  letBecomeCustomersWith(mayBecome: MayBecomeCustomer): void {
+    this.newCustomers = mayBecome;
+  }
+
+  async mayBecomeCustomer(userId: string): Promise<boolean> {
+    return this.newCustomers(userId);
+  }
 
   /** Called in `onModuleInit` of a feature that knows invitations. One that knows this one is enough. */
   letInWith(isInvited: IsInvited): void {

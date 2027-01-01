@@ -57,8 +57,58 @@ export async function addRows(
   return { organizationId, rows };
 }
 
+/** A call that somebody started, with everything that is kept of one. */
+export function rowsOfCall({
+  callId,
+  recordingId,
+  userId,
+}: {
+  readonly callId: string;
+  readonly recordingId: string;
+  readonly userId: string;
+}): readonly WantedRow[] {
+  const startedAt = new Date().toISOString();
+  const call = { conversationId: randomUUID(), startedByUserId: userId };
+  return [
+    [
+      "calls.calls",
+      {
+        ...call,
+        id: callId,
+        conversationType: "GROUP",
+        route: "MEDIA_SERVER",
+        status: "ONGOING",
+        video: false,
+        recorded: true,
+        startedAt,
+      },
+    ],
+    [
+      "calls.call_participants",
+      { callId, userId, state: "JOINED", joinedAt: startedAt },
+    ],
+    [
+      "calls.recordings",
+      {
+        ...call,
+        id: recordingId,
+        callId,
+        conversationType: "GROUP",
+        video: false,
+        participantUserIds: [userId],
+        status: "FAILED",
+        storageKey: `recordings/${recordingId}.mp4`,
+        startedAt,
+      },
+    ],
+    ["calls.recording_accesses", { recordingId, userId, action: "DELETE" }],
+    ["calls.media_server_events", { eventKey: randomUUID() }],
+  ];
+}
+
 /** A row for every table of the areas that has something of an organization. A new table gets its row here. */
 export function rowsOfAreas(): readonly WantedRow[] {
+  const [conversationId, userId] = [randomUUID(), randomUUID()];
   const fileId = randomUUID();
   return [
     ["organizations.organization_standings", {}],
@@ -66,6 +116,38 @@ export function rowsOfAreas(): readonly WantedRow[] {
     [
       "organizations.member_profiles",
       { userId: randomUUID(), handle: "mia", handleKey: "mia" },
+    ],
+    [
+      "organizations.contacts",
+      { userId: randomUUID(), contactUserId: randomUUID() },
+    ],
+    [
+      "organizations.storage_usages",
+      { customerId: randomUUID(), usedBytes: 5 },
+    ],
+    [
+      "chat.conversations",
+      {
+        id: conversationId,
+        type: "GROUP",
+        name: "Everybody",
+        createdByUserId: userId,
+        memberCount: 1,
+        lastNumber: 1,
+      },
+    ],
+    ["chat.conversation_members", { conversationId, userId, role: "ADMIN" }],
+    ["chat.conversation_removals", { conversationId, userId }],
+    [
+      "chat.messages",
+      {
+        conversationId,
+        number: 1,
+        clientMessageId: randomUUID(),
+        senderUserId: userId,
+        type: "TEXT",
+        text: "Hi",
+      },
     ],
     [
       "chat.files",
@@ -85,6 +167,11 @@ export function rowsOfAreas(): readonly WantedRow[] {
     ],
     ["chat.content_removals", { fileKey: randomUUID() }],
     ["chat.storage_usages", { fileBytes: 4 }],
+    ...rowsOfCall({
+      callId: randomUUID(),
+      recordingId: randomUUID(),
+      userId: randomUUID(),
+    }),
   ];
 }
 

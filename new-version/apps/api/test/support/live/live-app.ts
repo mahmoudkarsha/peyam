@@ -1,6 +1,6 @@
 import type { AddressInfo } from "node:net";
 import { LiveTimes } from "@/shared/live/live-times.js";
-import { type TestApp, startApp } from "../app.js";
+import { type Fake, type TestApp, startApp } from "../app.js";
 import { ExampleAreaModule } from "../example-area/index.js";
 
 /** So quick that a test doesn't wait for a minute. */
@@ -18,10 +18,16 @@ export interface LiveApp extends TestApp {
 }
 
 /** Starts the app with the example area, and listens. */
-export async function startLiveApp(times?: LiveTimes): Promise<LiveApp> {
+export async function startLiveApp(
+  times?: LiveTimes,
+  fakes: readonly Fake[] = [],
+): Promise<LiveApp> {
   const test = await startApp({
     imports: [ExampleAreaModule],
-    fakes: times === undefined ? [] : [{ of: LiveTimes, value: times }],
+    fakes: [
+      ...fakes,
+      ...(times === undefined ? [] : [{ of: LiveTimes, value: times }]),
+    ],
   });
   await test.app.listen(0, "127.0.0.1");
   const { port } = test.app.getHttpServer().address() as AddressInfo;

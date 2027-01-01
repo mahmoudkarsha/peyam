@@ -3,6 +3,7 @@ import { type Permission, permissionsOfMember } from "@peyam/authorization";
 import type { Pool } from "pg";
 import { AUTH_POOL } from "@/shared/authentication/auth.js";
 import { OrganizationStandings } from "@/shared/authentication/organization-standings.js";
+import { LACKS_SECOND_STEP } from "@/shared/authentication/second-step.js";
 import type { EndReason, LivePerson } from "../live-message.js";
 
 /** A login in an organization: what a connection was opened with. */
@@ -31,6 +32,8 @@ export interface LoginFacts {
   /** Whether logging in is on, for everybody and for this customer. */
   readonly loginIsOn: boolean;
   readonly isSuspended: boolean;
+  /** They must log in with a second step, and didn't. */
+  readonly lacksSecondStep: boolean;
 }
 
 /** One row for each login that was asked for, also when nothing of it is there any more. */
@@ -39,7 +42,8 @@ select w.at::int as "at", u.role, coalesce(u.email_verified, false) as "emailVer
   coalesce(u.banned and (u.ban_expires_at is null or u.ban_expires_at > now()), false) as "isBanned",
   s.id is not null as "hasSession", s.active_organization_id as "activeOrganizationId", m.role as "memberRole",
   coalesce(u.must_change_password, false) as "mustChangePassword",
-  coalesce(p.login_enabled and c.login_enabled, false) as "loginIsOn"
+  coalesce(p.login_enabled and c.login_enabled, false) as "loginIsOn",
+  coalesce(${LACKS_SECOND_STEP}, true) as "lacksSecondStep"
 from unnest($1::uuid[], $2::uuid[], $3::uuid[]) with ordinality as w(user_id, session_id, organization_id, at)
 left join users u on u.id = w.user_id
 left join sessions s on s.id = w.session_id and s.user_id = w.user_id and s.expires_at > now()
@@ -111,6 +115,8 @@ export function verdictOf(organizationId: string, facts: LoginFacts): Verdict {
     [!facts.hasSession || facts.role === "super-admin", "SIGNED_OUT"],
     [facts.activeOrganizationId !== organizationId, "ORGANIZATION_CHANGED"],
     [facts.mustChangePassword || !facts.loginIsOn, "SIGNED_OUT_BY_ADMIN"],
+    // They connect again, and hear then what is missing. The login itself goes on: they set up the second step with it.
+    [facts.lacksSecondStep, "SERVER_STOPPING"],
   ];
   const ends = reasons.find(([holds]) => holds)?.[1];
   return ends === undefined

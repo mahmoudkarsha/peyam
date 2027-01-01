@@ -112,7 +112,7 @@ describe("when somebody was seen", () => {
     const owner = test.app
       .get(DataOwners)
       .all()
-      .find(({ name }) => name === "chat");
+      .find(({ name }) => name === "chat.presence");
 
     const first = await owner?.purge(mia.organizationId, 0);
     const second = await owner?.purge(mia.organizationId, 0);
