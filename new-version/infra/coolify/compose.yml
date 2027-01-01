@@ -130,6 +130,9 @@ services:
       FILE_SCAN: clamav
       CLAMAV_HOST: clamav
       CLAMAV_PORT: "3310"
+      MAX_UPLOAD_MIB: ${MAX_UPLOAD_MIB:-100}
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      EGRESS_ENABLED: ${EGRESS_ENABLED:-false}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
       SECURITY_EVENTS_KEY: ${SECURITY_EVENTS_KEY:?}
       PUBLIC_URL: ${API_ORIGIN:?}
@@ -183,6 +186,9 @@ services:
       FILE_SCAN: clamav
       CLAMAV_HOST: clamav
       CLAMAV_PORT: "3310"
+      MAX_UPLOAD_MIB: ${MAX_UPLOAD_MIB:-100}
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      EGRESS_ENABLED: ${EGRESS_ENABLED:-false}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
       SECURITY_EVENTS_KEY: ${SECURITY_EVENTS_KEY:?}
       PUBLIC_URL: ${API_ORIGIN:?}
@@ -309,9 +315,9 @@ services:
     volumes:
       - "clamav-data:/var/lib/clamav"
     environment:
-      CLAMD_CONF_StreamMaxLength: 100M
-      CLAMD_CONF_MaxFileSize: 100M
-      CLAMD_CONF_MaxScanSize: 400M
+      CLAMD_CONF_StreamMaxLength: ${MAX_UPLOAD_MIB:-100}M
+      CLAMD_CONF_MaxFileSize: ${MAX_UPLOAD_MIB:-100}M
+      CLAMD_CONF_MaxScanSize: 400M   # never less than MAX_UPLOAD_MIB
       CLAMD_CONF_AlertExceedsMax: "yes"
       CLAMD_CONF_ConcurrentDatabaseReload: "no"
 

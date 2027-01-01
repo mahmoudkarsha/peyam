@@ -39,7 +39,11 @@ export class DataDeletionModule implements OnModuleInit {
     this.owners.add(
       ownerOfTables(this.uow, {
         name: "organizations",
-        tables: ["organizations.organization_standings"],
+        tables: [
+          "organizations.member_profiles",
+          "organizations.organization_settings",
+          "organizations.organization_standings",
+        ],
       }),
     );
   }

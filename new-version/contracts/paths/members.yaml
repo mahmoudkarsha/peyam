@@ -58,7 +58,7 @@ members:
           application/problem+json:
             schema: { $ref: "../schemas/plan-limits.yaml#/PlanLimitProblem" }
       "409":
-        description: "`ACCOUNT_EXISTS`, `MEMBER_EXISTS` or `MEMBER_HANDLE_TAKEN`."
+        description: "`ACCOUNT_EXISTS`, `MEMBER_EXISTS`, `MEMBER_HANDLE_TAKEN`, `ACCOUNT_IN_OTHER_CUSTOMER`, or `IDEMPOTENCY_KEY_REUSED`."
         content:
           application/problem+json:
             schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }

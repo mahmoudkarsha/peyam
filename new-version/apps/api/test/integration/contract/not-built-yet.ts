@@ -3,22 +3,6 @@
  * The file goes with the last one.
  */
 export const NOT_BUILT_YET: ReadonlySet<string> = new Set([
-  // members
-  "listMembers",
-  "createMember",
-  "getMember",
-  "updateMember",
-  "removeMember",
-  "endMemberSessions",
-  "endAllMemberSessions",
-  "listMemberProfiles",
-  "getMyMemberProfile",
-  "updateMyMemberProfile",
-  // organization-settings
-  "getOrganizationSettings",
-  "updateOrganizationSettings",
-  "getRecordingNotice",
-  "confirmRecordingNotice",
   // organization-overview
   "getOrganizationOverview",
   // organization-export

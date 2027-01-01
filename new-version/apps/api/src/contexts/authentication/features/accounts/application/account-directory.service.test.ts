@@ -34,7 +34,7 @@ describe("somebody whom an admin adds", () => {
   it("gets an account whose password they have to change", async () => {
     const id = await directory.makeAdded(TOM);
 
-    expect(accounts.vouched).toMatchObject([
+    expect(accounts.given).toMatchObject([
       { id, locale: "tr", vouchedById: "acme", mustChangePassword: true },
     ]);
   });
@@ -65,12 +65,32 @@ describe("somebody whom an admin adds", () => {
   });
 });
 
+describe("somebody who comes with the link of an invitation", () => {
+  const { organizationId: _, ...tom } = TOM;
+
+  it("gets an account that nobody vouched for: the mailbox proves the address", async () => {
+    const id = await directory.makeInvited(tom);
+
+    expect(accounts.given).toMatchObject([
+      { id, vouchedById: undefined, mustChangePassword: false },
+    ]);
+  });
+
+  it("gets no second account", async () => {
+    accounts.put(confirmed);
+
+    await expect(directory.makeInvited(tom)).rejects.toBeInstanceOf(
+      AccountExistsError,
+    );
+  });
+});
+
 describe("the owner of a new customer", () => {
   it("gets an account without a password, and chooses the first one", async () => {
     const { passwordHash: _, ...tom } = TOM;
     const id = await directory.makeWithoutPassword(tom);
 
-    expect(accounts.vouched).toMatchObject([
+    expect(accounts.given).toMatchObject([
       { id, passwordHash: undefined, mustChangePassword: false },
     ]);
   });

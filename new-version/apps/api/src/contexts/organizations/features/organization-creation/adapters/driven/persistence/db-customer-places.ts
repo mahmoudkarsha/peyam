@@ -23,9 +23,9 @@ export class DbCustomerPlaces extends CustomerPlaces {
 
   async idOfOwner(userId: string): Promise<string | undefined> {
     const [row] = await this.uow.query<{ id: string }>(
-      `(select id, 1 as rank from customers where owner_user_id = $1 order by id limit 1)
+      `(select id, 2 as rank from customers where owner_user_id = $1 order by id limit 1)
        union all
-       (select o.customer_id, 2 from members m join organizations o on o.id = m.organization_id
+       (select o.customer_id, 1 from members m join organizations o on o.id = m.organization_id
         where m.user_id = $1 and m.role = 'owner' order by o.id limit 1)
        order by rank limit 1`,
       [userId],

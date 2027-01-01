@@ -17,8 +17,8 @@ interface WrittenOperation {
   security?: Record<string, unknown>[];
 }
 
-/** What the description of an operation says that it needs: a permission, any login, or none. */
-export type Need = Permission | "login" | "nothing";
+/** What the description of an operation says that it needs: a permission, any login in an organization, any login, or none. */
+export type Need = Permission | "organization" | "login" | "nothing";
 
 /** One operation of the contract, as the tests call it. */
 export interface Operation {
@@ -86,21 +86,30 @@ function toOperation(
 function needIn(description: string): Need | undefined {
   const permission = /Needs `(\w+:\w+)`/.exec(description)?.[1];
   if (permission !== undefined) return permission as Permission;
+  if (description.includes("Needs a login in an organization only"))
+    return "organization";
   if (description.includes("Needs a login only")) return "login";
   return description.includes("Needs no login") ? "nothing" : undefined;
 }
 
+/** What a list needs to answer at all. */
+const QUERIES: Readonly<Partial<Record<string, string>>> = {
+  listMemberProfiles: "?handle=nobody",
+};
+
 /** Calls an operation with these IDs in its address. What isn't given gets an ID that nothing has. */
 export async function call(
   who: Requests,
-  { method, address }: Operation,
+  { id, method, address }: Operation,
   ids: Readonly<Record<string, string>> = {},
 ): Promise<Response> {
   const whole = address.replaceAll(
     /\{(\w+)\}/g,
     (_, name: string) => ids[name] ?? NOTHING,
   );
-  return method === "get" ? who.get(whole) : who[method](whole, {});
+  return method === "get"
+    ? who.get(`${whole}${QUERIES[id] ?? ""}`)
+    : who[method](whole, {});
 }
 
 /** `get /v1/me/sessions/{}`: the same for the contract and for a route, whatever the place in the address is called. */

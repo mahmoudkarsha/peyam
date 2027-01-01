@@ -4,6 +4,8 @@ import { AuditLog } from "@/shared/audit/audit-log.js";
 import type { PersonCaller } from "@/shared/authentication/caller.js";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { OrganizationSlugTakenError } from "../../../shared/organization.errors.js";
+import { OneCustomer } from "../../customers/index.js";
+import { MemberProfiles } from "../../member-profiles/index.js";
 import { OrganizationSuspensions } from "../../organization-standing/index.js";
 import { assertMayCreateOrganization } from "../domain/further-organization.js";
 import { OrganizationLimitReachedError } from "../domain/organization-creation.errors.js";
@@ -27,6 +29,8 @@ export class OrganizationCreation {
   constructor(
     private readonly organizations: OrganizationRepository,
     private readonly customers: CustomerPlaces,
+    private readonly oneCustomer: OneCustomer,
+    private readonly profiles: MemberProfiles,
     private readonly suspensions: OrganizationSuspensions,
     private readonly audit: AuditLog,
     private readonly uow: UnitOfWork,
@@ -34,6 +38,7 @@ export class OrganizationCreation {
 
   /**
    * @throws ForbiddenError for a member of an organization who isn't its owner.
+   * @throws AccountInOtherCustomerError when they joined one of another customer at the same moment.
    * @throws OwnsSuspendedOrganizationError
    * @throws OrganizationLimitReachedError when the customer has as many as they may.
    * @throws OrganizationSlugTakenError when another organization has the slug.
@@ -57,6 +62,7 @@ export class OrganizationCreation {
       const before = await this.madeWith(caller.id, idempotencyKey);
       if (before !== undefined) return before;
       const customerId = await this.customerFor(caller, maker);
+      await this.oneCustomer.enter(caller.id, customerId);
       if (!(await this.customers.takePlace(customerId, isSuperAdmin)))
         throw new OrganizationLimitReachedError(
           await this.customers.nextRemovalDay(customerId),
@@ -70,6 +76,7 @@ export class OrganizationCreation {
       });
       // The transaction is rolled back, and with it the place.
       if (made === undefined) throw new OrganizationSlugTakenError();
+      await this.profiles.give(id, caller.id);
       await this.audit.record({
         action: "organization.created",
         target: { type: "organization", id },

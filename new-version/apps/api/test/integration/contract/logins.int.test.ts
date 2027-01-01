@@ -45,9 +45,12 @@ const refusedBy = async (who: Requests, chosen: readonly Operation[]) => {
   }
   return refused;
 };
+/** Whether it is only for somebody who works in an organization. */
+const isInOrganization = (need: Need | undefined) =>
+  need === "organization" || isForMembers(need as Permission);
 /** What a session without an organization hears. */
 const codeFor = (need: Need | undefined) =>
-  isForMembers(need as Permission) ? "NO_ORGANIZATION" : "FORBIDDEN";
+  isInOrganization(need) ? "NO_ORGANIZATION" : "FORBIDDEN";
 
 describe("the contract", () => {
   it("says of every operation what it needs, in one of the usual sentences", () => {
@@ -92,13 +95,17 @@ describe("a session", WALK, () => {
   });
 
   it.each(ROLES)("of the role %s reaches what its role may", async (role) => {
-    const may = permissionsOfMember(role) as readonly (Need | undefined)[];
+    const may: readonly (Need | undefined)[] = [
+      "login",
+      "organization",
+      ...permissionsOfMember(role),
+    ];
 
     const refused = await refusedBy(await test.people.member(role), closed);
 
     expect(refused).toEqual(
       closed
-        .filter(({ need }) => need !== "login" && !may.includes(need))
+        .filter(({ need }) => !may.includes(need))
         .map(({ id }) => `${id} 403 FORBIDDEN`),
     );
   });
@@ -108,7 +115,7 @@ describe("a session", WALK, () => {
 
     expect(refused).toEqual(
       closed
-        .filter(({ need }) => isForMembers(need as Permission))
+        .filter(({ need }) => isInOrganization(need))
         .map(({ id }) => `${id} 403 NO_ORGANIZATION`),
     );
   });

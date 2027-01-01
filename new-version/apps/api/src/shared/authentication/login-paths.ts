@@ -11,6 +11,8 @@ export interface LoginPathRequest {
   readonly cookie: (name: string) => string | null;
   /** Who is logged in. Missing on the addresses that need no login, such as `/sign-in/email`. */
   readonly userId?: string;
+  /** The login that the request came with. Missing when `userId` is. */
+  readonly sessionId?: string;
   /** Whether they have to choose a password of their own now. */
   readonly hasTemporaryPassword?: boolean;
 }

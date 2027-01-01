@@ -3,7 +3,7 @@ export abstract class CustomerPlaces {
   abstract idOfOrganization(
     organizationId: string,
   ): Promise<string | undefined>;
-  /** The customer whose first owner they are, or else that of an organization that they own. */
+  /** The customer of an organization that they own, or else the one whose first owner they are. */
   abstract idOfOwner(userId: string): Promise<string | undefined>;
   /** Makes a customer with this person as its owner, for somebody who signed up. */
   abstract addForOwner(id: string, name: string, userId: string): Promise<void>;

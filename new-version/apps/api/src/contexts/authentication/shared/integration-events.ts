@@ -6,3 +6,18 @@ export class AccountBlocked {
     readonly blockedAt: string,
   ) {}
 }
+
+/** Why somebody was signed out by somebody or something else. */
+export type SignOutReason = "SIGNED_OUT_BY_ADMIN" | "SIGNED_IN_ELSEWHERE";
+
+/** People were signed out. Their open connections end, and so does a call that they are in. */
+export class SessionsEnded {
+  constructor(
+    /** At most 500: an organization with more people gets several events. */
+    readonly userIds: readonly string[],
+    readonly reason: SignOutReason,
+    readonly endedAt: string,
+    /** The login that goes on, when only the others ended. */
+    readonly keptSessionId?: string,
+  ) {}
+}

@@ -13,7 +13,10 @@ export interface Login {
     readonly role?: string | null;
     readonly mustChangePassword?: boolean | null;
   };
-  readonly session: { readonly activeOrganizationId?: string | null };
+  readonly session: {
+    readonly id: string;
+    readonly activeOrganizationId?: string | null;
+  };
 }
 
 /** What a user may do in an organization. Undefined when they are not a member, or not any more. */

@@ -7,6 +7,7 @@ import { call, type Operation, operationsOfContract } from "./contract.js";
 /** Whether an owner may call it. The rest is for super admins. */
 const isForOwners = ({ need = "nothing" }: Operation) =>
   need === "login" ||
+  need === "organization" ||
   permissionsOfMember("owner").some((permission) => permission === need);
 const operations = operationsOfContract().filter(isForOwners);
 
@@ -14,7 +15,18 @@ const operations = operationsOfContract().filter(isForOwners);
 const thingsOf = async (owner: Member): Promise<Record<string, string>> => {
   const answer = await owner.get("/v1/me/sessions").expect(200);
   const { items } = answer.body as { items: [{ id: string }] };
-  return { organizationId: owner.organizationId, sessionId: items[0].id };
+  const invited = await owner
+    .post("/v1/organization-invitations", {
+      email: `${owner.id}@example.test`,
+      role: "MEMBER",
+    })
+    .expect(201);
+  return {
+    organizationId: owner.organizationId,
+    sessionId: items[0].id,
+    userId: owner.id,
+    invitationId: (invited.body as { id: string }).id,
+  };
 };
 
 let test: TestApp;

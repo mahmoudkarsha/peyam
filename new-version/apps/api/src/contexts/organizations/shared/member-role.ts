@@ -8,3 +8,13 @@ export type MemberRole = (typeof MEMBER_ROLES)[number];
 export function roleFromDatabase(column: string): MemberRole {
   return column.toUpperCase() as MemberRole;
 }
+
+/** As the login library writes it. */
+export function roleInDatabase(role: MemberRole): string {
+  return role.toLowerCase();
+}
+
+/** Whether they manage the members: owners and admins do. */
+export function isManager(role: MemberRole): boolean {
+  return role !== "MEMBER";
+}

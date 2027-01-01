@@ -264,6 +264,30 @@ errors:
     when: "The last owner of an organization leaves, gets another role or is removed."
     action: "Make somebody else an owner first."
     feature: organizations
+  ACCOUNT_IN_OTHER_CUSTOMER:
+    status: 409
+    title: "This person belongs to another customer"
+    when: "Inviting or adding somebody who is in an organization of another customer, or accepting such an invitation. One email address belongs to one customer only."
+    action: "Use another email address of this person, or let them leave the other organization first."
+    feature: customers
+  ORGANIZATION_INVITATION_NOT_FOUND:
+    status: 404
+    title: "Invitation not found"
+    when: "There is no open invitation with this ID, or none with this link."
+    action: "Load the list again, or check the link."
+    feature: organization-invitations
+  ORGANIZATION_INVITATION_NOT_PENDING:
+    status: 409
+    title: "This invitation can't be used any more"
+    when: "It was accepted or revoked, or its time is over."
+    action: "Ask for a new invitation."
+    feature: organization-invitations
+  ORGANIZATION_INVITATION_FOR_OTHER_ADDRESS:
+    status: 403
+    title: "This invitation is for another email address"
+    when: "Somebody accepts an invitation while they are logged in with another address."
+    action: "Log in with the address that was invited."
+    feature: organization-invitations
   ORGANIZATION_UPLOAD_LIMIT_TOO_HIGH:
     status: 422
     title: "The server takes no files as large as this"

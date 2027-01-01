@@ -43,6 +43,9 @@ tags:
   - name: members
     description: "The people of the organization: managing them, and what they see of each other."
     x-internal: true
+  - name: organization-invitations
+    description: "Inviting people into an organization, joining it with the link, and leaving it."
+    x-internal: true
   - name: organization-settings
     description: "What the owners decide for everybody, and the notice about recording."
     x-internal: true
@@ -154,6 +157,30 @@ paths:
   /v1/member-sessions: { $ref: "paths/members.yaml#/allMemberSessions" }
   /v1/member-profiles: { $ref: "paths/members.yaml#/memberProfiles" }
   /v1/me/member-profile: { $ref: "paths/members.yaml#/myMemberProfile" }
+  /v1/organization-invitations:
+    { $ref: "paths/organization-invitations.yaml#/organizationInvitations" }
+  /v1/organization-invitations/{invitationId}/renew:
+    {
+      $ref: "paths/organization-invitations.yaml#/organizationInvitationRenewal",
+    }
+  /v1/organization-invitations/{invitationId}/revoke:
+    {
+      $ref: "paths/organization-invitations.yaml#/organizationInvitationRevocation",
+    }
+  /v1/organization-invitations/inspect:
+    {
+      $ref: "paths/organization-invitations.yaml#/organizationInvitationInspection",
+    }
+  /v1/organization-invitations/accept:
+    {
+      $ref: "paths/organization-invitations.yaml#/organizationInvitationAcceptance",
+    }
+  /v1/organization-invitations/sign-up:
+    {
+      $ref: "paths/organization-invitations.yaml#/organizationInvitationSignUp",
+    }
+  /v1/organizations/{organizationId}/leave:
+    { $ref: "paths/organization-invitations.yaml#/organizationLeave" }
   /v1/organization-settings:
     { $ref: "paths/organization-settings.yaml#/organizationSettings" }
   /v1/recording-notice:
@@ -397,6 +424,10 @@ components:
         - MEMBER_IS_SELF
         - MEMBER_HANDLE_TAKEN
         - ORGANIZATION_LAST_OWNER
+        - ACCOUNT_IN_OTHER_CUSTOMER
+        - ORGANIZATION_INVITATION_NOT_FOUND
+        - ORGANIZATION_INVITATION_NOT_PENDING
+        - ORGANIZATION_INVITATION_FOR_OTHER_ADDRESS
         - ORGANIZATION_UPLOAD_LIMIT_TOO_HIGH
         - CONVERSATION_NOT_FOUND
         - CONVERSATION_IS_DIRECT

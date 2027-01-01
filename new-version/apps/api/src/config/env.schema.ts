@@ -112,6 +112,26 @@ export class Env {
   @IsNotEmpty()
   S3_SECRET_KEY!: string;
 
+  /** The largest file that somebody can upload, in MiB: what the virus check takes. An organization can only choose less. */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(2048)
+  MAX_UPLOAD_MIB = 100;
+
+  /** Where browsers and phones reach LiveKit, the media server. Without it there are only calls between two people. */
+  @EmptyIsMissing()
+  @IsOptional()
+  @IsUrl({ ...WEB_ADDRESS, protocols: ["ws", "wss"] })
+  LIVEKIT_URL?: string;
+
+  /** Whether LiveKit has its recorder, Egress. Without it, no organization can switch recording on. */
+  @Transform(
+    ({ value }: { value: unknown }) => value === true || value === "true",
+  )
+  @IsBoolean()
+  EGRESS_ENABLED = false;
+
   /**
    * `<host>:<port>` of the mail catcher on a developer's computer and in tests, which gets every email while no mail server is stored. A
    * server refuses it: there the mail server is only in the operations console.

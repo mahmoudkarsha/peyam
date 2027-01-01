@@ -2,7 +2,10 @@ import { Module } from "@nestjs/common";
 import { AuditLogModule } from "./features/audit-log/index.js";
 import { CustomersModule } from "./features/customers/index.js";
 import { DataDeletionModule } from "./features/data-deletion/index.js";
+import { MemberProfilesModule } from "./features/member-profiles/index.js";
+import { MembersModule } from "./features/members/index.js";
 import { OrganizationCreationModule } from "./features/organization-creation/index.js";
+import { OrganizationSettingsModule } from "./features/organization-settings/index.js";
 import { OrganizationStandingModule } from "./features/organization-standing/index.js";
 
 /** The customers' organizations and the record of who changed what. It imports the modules of its features, and exports only what other areas may ask. */
@@ -12,12 +15,17 @@ import { OrganizationStandingModule } from "./features/organization-standing/ind
     OrganizationStandingModule,
     CustomersModule,
     OrganizationCreationModule,
+    MemberProfilesModule,
+    MembersModule,
+    OrganizationSettingsModule,
     DataDeletionModule,
   ],
   exports: [
     AuditLogModule,
     OrganizationStandingModule,
     CustomersModule,
+    MembersModule,
+    OrganizationSettingsModule,
     DataDeletionModule,
   ],
 })

@@ -82,7 +82,7 @@ One public method is one use case, and one transaction: [note.service.ts](../tes
 `apps/api/test/integration/contract/` calls every operation of `contracts/openapi.yaml` that the API has. Whoever builds an area does this:
 
 - Build each operation of it: `built-operations.int.test.ts` fails when one is missing, or when the API has a route that the contract doesn't have.
-- Say in the description of the operation what it needs, in one of these sentences: "Needs `thing:action`", "Needs a login only", "Needs no login". From it follows who is let in: nobody, a session without an organization, each role, a super admin.
+- Say in the description of the operation what it needs, in one of these sentences: "Needs `thing:action`", "Needs a login in an organization only" (every role), "Needs a login only", "Needs no login". From it follows who is let in: nobody, a session without an organization, each role, a super admin.
 - When an address has a new ID in it, make such a thing in `other-organization.int.test.ts` (`thingsOf`). The owner of another organization has to get `404`, also when the body is empty: look for the thing before you look at the body, or give `call()` a body.
 - Every operation is `x-internal: true`: nobody but our own apps calls the API.
 

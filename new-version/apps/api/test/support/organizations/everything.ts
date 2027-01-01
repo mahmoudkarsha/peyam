@@ -59,7 +59,14 @@ export async function addRows(
 
 /** A row for every table of the areas that has something of an organization. A new table gets its row here. */
 export function rowsOfAreas(): readonly WantedRow[] {
-  return [["organizations.organization_standings", {}]];
+  return [
+    ["organizations.organization_standings", {}],
+    ["organizations.organization_settings", {}],
+    [
+      "organizations.member_profiles",
+      { userId: randomUUID(), handle: "mia", handleKey: "mia" },
+    ],
+  ];
 }
 
 /** The same, with those of the login. */
