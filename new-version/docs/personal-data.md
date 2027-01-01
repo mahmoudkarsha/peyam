@@ -53,7 +53,9 @@ itself, or its backups with their password, has the recordings too. Who that is 
 | The push service of a browser (Google, Mozilla, Apple, Microsoft: the browser chooses) | The address of the browser, when a notification comes and how large it is. It can't read it: only the browser can (RFC 8291)                                                        | To tell somebody whose browser is closed                        | Where the browser's maker has it         | It keeps a notification for an hour at most. Logging out deletes the address here |
 | Firebase (Google), and Apple for iPhones                                               | The token of the phone, and the notification **readable**: who wrote, in which conversation, up to 140 characters of the text; for a call who calls and whether it is recorded; IDs | To tell somebody whose app is closed, and to let the phone ring | Google and Apple, also outside of the EU | They keep a notification for an hour at most. Logging out deletes the token here  |
 
-Nobody gets notifications before they allow them in their browser or on their phone, and without the keys of a push service in the settings of the server there are none at all. The privacy page has to say what Firebase can read.
+Nobody gets notifications before they allow them in their browser or on their phone, and without the keys of a push service in the settings of the server there are none at all. The owner wants the text to be in it (2027-01-01), so the privacy page has to say, in words like these:
+
+> When somebody writes to you or calls you, your phone shows who it is and the beginning of the message. This notification goes through Google, and on an iPhone also through Apple. They could read it. They get it only when you allow notifications, and you can switch them off at any time.
 
 ## When data leaks
 

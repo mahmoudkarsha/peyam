@@ -329,7 +329,7 @@ What comes with a notification, for the phone and the service worker. A browser 
 - Nothing in the other half may show, name or list one. The console has two numbers for each organization: how many, and how many bytes.
 - Every link is written down with the person and the use. The same person playing the same recording again within 10 minutes is written down once; downloads and deleting always (`calls/recordings.service.ts`).
 - A link for playing works for 5 minutes, and one for a download for 1 minute, enough to begin it. The exception under "files" counts here too. New.
-- A call that nobody answered leaves no recording: whoever waited alone isn't kept. The old version kept it. New (lead, comparison of 2027-01-01).
+- A call that nobody answered leaves no recording: whoever waited alone isn't kept. The old version kept it. New, decided by the owner on 2027-01-01.
 - The list of accesses stays when a recording is deleted (`calls/recordings.service.ts`).
 - Deleted for good: the file goes, the message of the call stays, with `recorded` as it was (`calls/recordings.service.ts`).
 - Links and names of files of recordings are never logged. The key in the storage says nothing about the organization's people.

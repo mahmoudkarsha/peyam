@@ -112,7 +112,7 @@ Leave out what this server has switched off ([infra/README.md](../infra/README.m
 ## People
 
 - [ ] **The privacy page is there**, and everybody can open it without a login. It names the same data and companies as `docs/personal-data.md`,
-      and says who can reach a recording
+      says who can reach a recording, and says that a notification on a phone goes through Google or Apple, who could read who wrote and the text
       ([SEC-PII-01](guide/rules/security/personal-data.md)).
 - [ ] **Old data is deleted by itself.** The daily job runs in production, and its log line says how much it deleted
       ([SEC-PII-04](guide/rules/security/personal-data.md)).
