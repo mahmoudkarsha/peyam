@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useUser } from "@/features/authentication";
+import { useOwnProfile, useUser } from "@/features/authentication";
 import { useStore } from "@/shared/live/external-store";
 import { liveState, onLiveEvent } from "@/shared/live/live";
 import type { CallPerson, KnownCall } from "../domain/call";
@@ -23,10 +23,17 @@ export function useMe(): CallPerson | undefined {
   const { data: user } = useUser();
   const userId = user?.id;
   const name = user?.name;
+  const pictureFileId = useOwnProfile().data?.pictureFileId;
   return useMemo(
     () =>
-      userId === undefined || name === undefined ? undefined : { userId, name },
-    [userId, name],
+      userId === undefined || name === undefined
+        ? undefined
+        : {
+            userId,
+            name,
+            ...(pictureFileId !== undefined && { pictureFileId }),
+          },
+    [userId, name, pictureFileId],
   );
 }
 

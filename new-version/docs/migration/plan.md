@@ -97,7 +97,7 @@ These follow from the guide and from the answers above, so the lead decided them
 - [x] The API's modules ([api.md](api.md))
 - [x] The web app ([web.md](web.md)) and the console ([operations-console.md](operations-console.md))
 - [x] The phone app ([mobile.md](mobile.md))
-- [ ] New features, each with its tests: customers, members with a password, plans and payments, second step, sign-up, virus check, deletion that can be undone
+- [x] New features, each with its tests: customers, members with a password, plans and payments, second step, sign-up, virus check, deletion that can be undone
 - [ ] Images, deployment and backups: everything runs from its images
 
 ## Fixes in the old version
