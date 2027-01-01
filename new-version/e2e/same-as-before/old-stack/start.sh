@@ -49,7 +49,7 @@ if [ ! -f "$tests/.certs/cert.pem" ]; then
 fi
 
 # `docker compose up` can hang at "Starting" on this computer: create, then start one by one.
-docker compose -p peyam-old --env-file "$root/.env" -f "$here/compose.yml" create
+docker compose -p peyam-old --env-file "$root/.env" -f "$root/new-version/infra/docker/compose.same-old.yml" create
 for name in $services; do docker start "peyam-old-$name" >/dev/null; done
 docker exec peyam-old-mongo sh -c 'for i in $(seq 60); do
   mongosh --quiet --eval "try { rs.status().ok } catch (e) { rs.initiate({_id:\"rs0\",members:[{_id:0,host:\"localhost:27017\"}]}).ok }" >/dev/null 2>&1 &&

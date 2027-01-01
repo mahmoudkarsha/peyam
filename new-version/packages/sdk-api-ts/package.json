@@ -1,6 +1,6 @@
 {
   "name": "@peyam/sdk-api",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "The TypeScript client of the API for our own web apps, generated from the contract.",
   "license": "UNLICENSED",

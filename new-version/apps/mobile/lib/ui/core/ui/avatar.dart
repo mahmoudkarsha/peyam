@@ -50,13 +50,18 @@ class _AvatarState extends State<Avatar> {
         : widget.name.trim().characters.first.toUpperCase();
     final size = widget.radius * 2;
     final fallback = Center(
-      child: Text(
-        letter,
-        textScaler: TextScaler.noScaling,
-        style: context.texts.bodyMedium?.copyWith(
-          color: context.colors.onSecondaryContainer,
-          fontSize: widget.radius * 0.8,
-          fontWeight: FontWeight.w600,
+      // As large as its circle asks for.
+      child: SizedBox.square(
+        dimension: widget.radius * 1.15,
+        child: FittedBox(
+          child: Text(
+            letter,
+            textScaler: TextScaler.noScaling,
+            style: context.texts.bodyMedium?.copyWith(
+              color: context.colors.onSecondaryContainer,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       ),
     );

@@ -66,7 +66,7 @@ if [ ! -f "$tests/.certs/cert.pem" ]; then
 fi
 
 # `docker compose up` can hang at "Starting" on this computer: create, then start one by one.
-docker compose -p peyam-new --env-file "$settings" -f "$here/compose.yml" create
+docker compose -p peyam-new --env-file "$settings" -f "$root/infra/docker/compose.same-new.yml" create
 for name in $services; do docker start "peyam-new-$name" >/dev/null; done
 
 ready() { # what, seconds, command: asks again until it works

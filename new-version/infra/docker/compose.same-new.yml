@@ -1,4 +1,4 @@
-# The services of the new version, for the tests in ../ only. Images and named volumes, no files of this computer
+# The services of the new version, for the tests in e2e/same-as-before/ only. Images and named volumes, no files of this computer
 # mounted. Ports of their own, so that neither the old stack nor the services of dev-up.sh are in the way.
 # The settings are those of infra/docker/compose.dev.yml, with less memory.
 name: peyam-new
@@ -6,8 +6,14 @@ name: peyam-new
 services:
   postgres:
     image: local/peyam/postgres:dev
-    build: ../../../infra/docker/postgres
+    build: ./postgres
     container_name: peyam-new-postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 5
     command: ["--shared_preload_libraries=pg_stat_statements"]
     mem_limit: 384m
     ports: ["127.0.0.1:5532:5432"]
@@ -22,8 +28,14 @@ services:
   # One for both, the cache and the store, to save memory. A server has two.
   redis:
     image: local/peyam/redis:dev
-    build: ../../../infra/docker/redis
+    build: ./redis
     container_name: peyam-new-redis
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --user health --pass any --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 5
     mem_limit: 128m
     ports: ["127.0.0.1:6579:6379"]
     volumes: ["redis-data:/data"]
@@ -37,8 +49,14 @@ services:
 
   s3:
     image: local/peyam/seaweedfs:dev
-    build: ../../../infra/docker/seaweedfs
+    build: ./seaweedfs
     container_name: peyam-new-s3
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 5
     mem_limit: 384m
     ports: ["127.0.0.1:8533:8333"]
     volumes: ["s3-data:/data"]
@@ -50,6 +68,12 @@ services:
   mailpit:
     image: axllent/mailpit:v1.34.1
     container_name: peyam-new-mailpit
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      start_period: 15s
+      retries: 5
     mem_limit: 128m
     ports: ["127.0.0.1:8425:8025", "127.0.0.1:1425:1025"]
 
@@ -57,6 +81,12 @@ services:
   livekit:
     image: livekit/livekit-server:v1.14.1
     container_name: peyam-new-livekit
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7880/"]
+      interval: 5s
+      timeout: 3s
+      start_period: 15s
+      retries: 5
     mem_limit: 256m
     ports: ["127.0.0.1:6780:7880"]
     environment:

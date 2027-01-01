@@ -510,12 +510,12 @@ class VideoThumbnail extends StatelessWidget {
           width: 220,
           height: 124,
           decoration: BoxDecoration(
-            color: Colors.black,
+            color: context.colors.inverseSurface,
             borderRadius: BorderRadius.circular(Sizes.corner),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.play_circle_outline,
-            color: Colors.white,
+            color: context.colors.onInverseSurface,
             size: 48,
           ),
         ),
