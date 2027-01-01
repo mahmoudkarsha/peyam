@@ -14,6 +14,13 @@ condition = "AND"
 commits = ["6804c49d8c333da38f9a0c727424c9b6050a3702"]
 paths = ['''^new-version/infra/docker/seaweedfs/entrypoint\.sh$''']
 
+[[allowlists]]
+description = "Code of the old version that names two settings, without a value"
+targetRules = ["generic-api-key"]
+condition = "AND"
+commits = ["16d3b611fa62f61d0043a0531f7b51909bad6b7f"]
+paths = ['''^apps/server/src/infra/storage\.service\.ts$''']
+
 # Something in one file that looks like a key, while real keys in that file are still found: `targetRules` is needed.
 # Without it, gitleaks passes over the whole file, whatever `condition` says.
 #
