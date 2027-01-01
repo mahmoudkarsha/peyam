@@ -117,6 +117,8 @@ const BODIES: Readonly<Partial<Record<string, object>>> = {
   updateConversationMember: { role: "MEMBER" },
   sendMessage: { clientMessageId: NOTHING, type: "LIKE" },
   updateMessage: { text: "New" },
+  muteParticipant: { userId: NOTHING, source: "MICROPHONE" },
+  createRecordingLink: { use: "PLAY" },
 };
 
 /** What a list needs that only a person knows: for the changes, a cursor of this database from before everything. */

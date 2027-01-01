@@ -21,6 +21,13 @@ const RIGHT = {
   ENVIRONMENT: "production",
 };
 
+const MEDIA_SERVER = {
+  LIVEKIT_PUBLIC_URL: "https://media.example.com",
+  LIVEKIT_URL: "http://livekit:7880",
+  LIVEKIT_API_KEY: "key",
+  LIVEKIT_API_SECRET: "z".repeat(32),
+};
+
 /** Settings of `.env.example`, which everybody can read. */
 const EXAMPLE = {
   DATABASE_URL: "postgresql://peyam_app:local-only-db-app-password@db/peyam",
@@ -74,7 +81,7 @@ describe("the settings of the app", () => {
 
   it("takes a media server with its recorder, and another upload limit", () => {
     const settings = {
-      LIVEKIT_PUBLIC_URL: "https://media.example.com",
+      ...MEDIA_SERVER,
       RECORDING_ENABLED: "true",
       MAX_UPLOAD_MIB: "250",
     };
@@ -86,9 +93,31 @@ describe("the settings of the app", () => {
     });
   });
 
+  it("needs all of a switch that is on, and nothing of one that is off", () => {
+    const empty = {
+      LIVEKIT_URL: "http://livekit:7880",
+      LIVEKIT_API_KEY: "",
+      LIVEKIT_API_SECRET: "",
+      TURN_URLS: "",
+      TURN_SECRET: "",
+      DISK_URGENT_PERCENT: "",
+    };
+
+    expect(validateEnv({ ...RIGHT, ...empty }).DISK_URGENT_PERCENT).toBe(90);
+    const on = {
+      LIVEKIT_PUBLIC_URL: MEDIA_SERVER.LIVEKIT_PUBLIC_URL,
+      TURN_URLS: "turn:relay.example.com:3478?transport=udp",
+    };
+    expect(() => validateEnv({ ...RIGHT, ...empty, ...on })).toThrow(
+      "Missing or wrong environment variables: LIVEKIT_API_KEY, LIVEKIT_API_SECRET, TURN_SECRET",
+    );
+  });
+
   it.each([
     { LIVEKIT_PUBLIC_URL: "wss://media.example.com" },
     { MAX_UPLOAD_MIB: "0" },
+    { TURN_URLS: "relay.example.com" },
+    { DISK_URGENT_PERCENT: "100" },
   ])("are refused with %j", (wrong) => {
     expect(() => validateEnv({ ...RIGHT, ...wrong })).toThrow(
       `Missing or wrong environment variables: ${Object.keys(wrong).join()}`,

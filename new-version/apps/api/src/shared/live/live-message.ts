@@ -37,4 +37,9 @@ export const roomOf = {
     `${organizationId}/person/${userId}`,
   conversation: (organizationId: string, conversationId: string) =>
     `${organizationId}/conversation/${conversationId}`,
+  /** One connection, and all those of one login: a browser has one for each tab. */
+  connection: (organizationId: string, connectionId: string) =>
+    `${organizationId}/connection/${connectionId}`,
+  session: (organizationId: string, sessionId: string) =>
+    `${organizationId}/session/${sessionId}`,
 };

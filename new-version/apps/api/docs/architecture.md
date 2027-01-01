@@ -200,6 +200,8 @@ erDiagram
 - A trigger on `members` refuses the change that would leave an organization without an owner, unless it is deleted.
 - `invitations` is a table of the login library, but only [organization-invitations](../src/contexts/authentication/features/organization-invitations/README.md) writes it. The library's own addresses for it stay closed.
 - `organizations.member_profiles` (one row for each membership: the handle, the text, the right to make groups) and `organizations.organization_settings` (at most one row for an organization) refer to nothing: they are removed with the membership, and with the organization.
+- The tables of `calls`: `calls.calls` has `calls.call_participants`, and both are deleted a day after the call. `calls.media_server_events` holds for a day which events of the media server were worked on. `calls.recordings` (one row for each recorded call) and `calls.recording_accesses` (who played, downloaded or deleted one) refer to nothing, so the list stays when a recording is deleted. Only owners get to see either ([recordings](../src/contexts/calls/features/recordings/README.md)).
+- Two unique indexes decide about calls: one call for a conversation, and one call for a person over all their organizations.
 - A person is in the organizations of one customer only. That stands in no constraint, because `members` doesn't know the customer: every feature that makes a membership takes a lock on the person first ([customers](../src/contexts/organizations/features/customers/README.md)).
 - `organizations.plans`, `subscriptions` and `payments` belong to customers, who are above the organizations, so they have no `organization_id` and no row-level security. `organizations.storage_usages` has one number for each organization, and is added up over all of a customer. [Subscriptions](../src/contexts/organizations/features/subscriptions/README.md) is the only feature that reads and writes them. No constraint ties a subscription or a payment to `customers`, because payments stay when the customer is erased.
 - `sessions.second_step` says that the login was made with the code of the second step, `organizations.second_step_required` that the owner asks for it.
@@ -207,7 +209,7 @@ erDiagram
 - `platform_settings` (one row, with the switches; sign-up is off at first), `platform_limits` and `mail_settings` (at most one row) hold what super admins changed. Every process reads the last two every two seconds.
 
 - `chat.files` has the uploaded files, and `chat.file_pictures` the three sizes of each photo. A message, a conversation and the profile of a member keep the ID of their file without a foreign key, because files are another feature or area: `unused_since_at` says since when nothing uses a file. `chat.content_removals` lists what is still to be deleted from the storage.
-- `chat.storage_usages` (one row for an organization) is the sum of everything stored, and changes in the same transaction as each file. It is counted again every night.
+- `chat.storage_usages` (one row for an organization) is the sum of everything stored, and changes in the same transaction as each file. The files in it are counted again every night; the recordings are told by `calls`.
 
 ### Who deletes what
 
@@ -216,6 +218,8 @@ A deleted organization is switched off at once (`organizations.deleted_at`), and
 | Owner           | After a deletion                                                                                     |
 | --------------- | ---------------------------------------------------------------------------------------------------- |
 | `organizations` | The profiles of the members, the settings, the standing, how much was stored                         |
+| `recordings`    | The recordings, each with its file                                                                   |
+| `calls`         | The calls, and who opened a recording                                                                |
 | `chat`          | The messages, who was in which conversation, the conversations; in Redis, when people were seen last |
 | `chat.files`    | The files, their contents in the storage, the sum of both                                            |
 
@@ -225,7 +229,7 @@ A new table with `organization_id` needs an owner, or a reason to stay: `everyth
 
 ## Context map
 
-Five areas, in this order: `organizations`, `authentication`, `chat`, `calls`, `operations`. `calls` isn't there yet.
+Five areas, in this order: `organizations`, `authentication`, `chat`, `calls`, `operations`.
 
 An arrow means "asks". An area asks only the areas before it, through what their `index.ts` exports. The other way round it goes by an event: the earlier area announces, and whoever has data of it listens. The linter checks it ([oxlint.config.ts](../oxlint.config.ts)). `operations` may ask all of them, and none of them knows it.
 
@@ -234,7 +238,9 @@ flowchart BT
   authentication --> organizations
   chat --> authentication
   chat --> organizations
-  calls["calls (to come)"] -.-> chat
+  calls --> chat
+  calls --> authentication
+  calls --> organizations
   operations -->|"may ask all"| authentication
   operations --> organizations
 ```
