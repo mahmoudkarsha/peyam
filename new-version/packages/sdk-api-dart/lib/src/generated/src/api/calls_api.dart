@@ -527,7 +527,7 @@ class CallsApi {
   }
 
   /// Mute somebody in a call
-  /// Switches off their microphone, camera or shared screen. They can switch it on again. Needs &#x60;call:create&#x60;, and to be in the call as who started it, as an admin of the group, or as an owner or admin of the organization.
+  /// Switches off their microphone, camera or shared screen. They can switch it on again. When it is off already, nothing happens and the answer is the same. Needs &#x60;call:create&#x60;, and to be in the call as who started it, as an admin of the group, or as an owner or admin of the organization.
   ///
   /// Parameters:
   /// * [callId]
