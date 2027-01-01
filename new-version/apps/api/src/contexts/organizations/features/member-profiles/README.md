@@ -13,7 +13,6 @@ Not responsible for: the name and the language (`authentication`, they are the s
 **Still missing:**
 
 - The picture. `pictureFileId` is in the contract, but there are no files yet: any ID is refused with `FILE_NOT_USABLE`, and `null` is accepted, because there is none. The feature for files adds the column, checks that the file is a picture of this person in this organization, and returns `pictureUrl`.
-- Who is online. `online` is always `false` and `lastSeenAt` is missing, until the feature for presence answers it.
 
 ## Public API
 

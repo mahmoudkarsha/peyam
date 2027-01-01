@@ -1,9 +1,11 @@
 import { Module } from "@nestjs/common";
+import { RegisterPresences } from "./adapters/driven/live/register-presences.js";
 import { DbProfileRepository } from "./adapters/driven/persistence/db-profile.repository.js";
 import { GiveMemberProfileConsumer } from "./adapters/driving/messaging/give-member-profile.consumer.js";
 import { MemberProfileController } from "./adapters/driving/web/member-profile.controller.js";
 import { MemberLookupService } from "./application/member-lookup.service.js";
 import { MemberProfiles } from "./application/member-profiles.js";
+import { Presences } from "./application/ports/presences.js";
 import { ProfileRepository } from "./application/ports/profile.repository.js";
 
 /** Binds every port to its adapter (DES-HEX-02c). */
@@ -13,6 +15,7 @@ import { ProfileRepository } from "./application/ports/profile.repository.js";
     MemberProfiles,
     MemberLookupService,
     GiveMemberProfileConsumer,
+    { provide: Presences, useClass: RegisterPresences },
     { provide: ProfileRepository, useClass: DbProfileRepository },
   ],
   exports: [MemberProfiles],

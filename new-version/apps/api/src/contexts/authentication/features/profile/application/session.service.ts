@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { LoginChanges } from "@/shared/authentication/login-changes.js";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { SessionNotFoundError } from "../domain/session.errors.js";
 import {
@@ -12,6 +13,7 @@ export class SessionService {
   constructor(
     private readonly sessions: SessionRepository,
     private readonly uow: UnitOfWork,
+    private readonly changes: LoginChanges,
   ) {}
 
   /** The one that asks comes first, then the one that was used last. */
@@ -32,10 +34,12 @@ export class SessionService {
       this.sessions.end(userId, sessionId),
     );
     if (!hasEnded) throw new SessionNotFoundError();
+    await this.changes.tell({ userId });
   }
 
   async endOthers(userId: string, currentId: string): Promise<void> {
     await this.uow.run(async () => this.sessions.endAllBut(userId, currentId));
+    await this.changes.tell({ userId });
   }
 
   /** What has ended is of no use to anybody, and says where people were. */

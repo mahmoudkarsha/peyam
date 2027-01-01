@@ -50,16 +50,12 @@ export const NOT_BUILT_YET: ReadonlySet<string> = new Set([
   "getFile",
   "deleteFile",
   "getFileContent",
-  // presence
-  "listPresences",
   // notifications
   "getPushSettings",
   "createPushSubscription",
   "deletePushSubscription",
   "createPushDevice",
   "deletePushDevice",
-  // live-tickets
-  "createLiveTicket",
   // calls
   "listCalls",
   "startCall",

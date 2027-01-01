@@ -1,4 +1,5 @@
 import type { MemberRole } from "../../../../../shared/member-role.js";
+import type { Presence } from "../../../application/ports/presences.js";
 import type { MemberProfile } from "../../../application/ports/profile.repository.js";
 
 /** A member as every other one sees them, as the contract describes it. */
@@ -8,24 +9,25 @@ export interface MemberProfileResponse {
   handle?: string;
   role: MemberRole;
   bio?: string;
-  /** Always `false` until the feature `presence` exists: README.md, "Not here yet". */
   online: boolean;
+  /** ISO 8601. Missing while they are online, and when they never were. */
+  lastSeenAt?: string;
 }
 
 /** Without the email address, which only owners and admins see. */
-export function toProfileResponse({
-  userId,
-  name,
-  handle,
-  role,
-  bio,
-}: MemberProfile): MemberProfileResponse {
+export function toProfileResponse(
+  { userId, name, handle, role, bio }: MemberProfile,
+  presence: Presence = { isOnline: false },
+): MemberProfileResponse {
   return {
     userId,
     name,
     ...(handle === undefined ? {} : { handle }),
     role,
     ...(bio === undefined ? {} : { bio }),
-    online: false,
+    online: presence.isOnline,
+    ...(presence.lastSeenAt === undefined
+      ? {}
+      : { lastSeenAt: presence.lastSeenAt.toISOString() }),
   };
 }
