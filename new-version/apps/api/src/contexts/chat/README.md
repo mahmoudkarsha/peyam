@@ -1,0 +1,40 @@
+# chat
+
+What the people of an organization write and show to each other.
+
+Level 3: it may ask `organizations` and `authentication`. `calls` and `operations` may ask it ([the levels](../../../docs/architecture.md#context-map)).
+
+## Glossary
+
+| Word         | What it means here                                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Conversation | Where messages are written: a direct one between two people, a group, or a channel, in which only admins write        |
+| Number       | The place of a message in its conversation: 1, 2, 3, without a gap. A deleted message keeps its number                |
+| Joined       | The number of the newest message when somebody came into a conversation. Nothing up to it ever reaches them           |
+| Receipt      | Up to which number somebody's devices have the messages (delivered), and up to which number they have read them       |
+| Change       | Anything in a conversation that an app must know to show it as it is now: a new or changed message, a receipt, a name |
+| Removal      | The note that somebody is no longer in a conversation, for their devices that were offline                            |
+
+## Features
+
+- [conversations](features/conversations/README.md): direct conversations, groups and channels, and who is in them.
+- [messages](features/messages/README.md): writing, editing, deleting, reading, and how far everybody is.
+- [changes](features/changes/README.md): what an app missed while it was away.
+- [file-access](features/file-access/README.md): who may see a file because of the chat.
+- [export](features/export/README.md): everything of an organization, for its owner.
+
+## What other modules give and take
+
+| Module              | How they meet                                                                                                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The live connection | It binds `ChatLive` (`shared/chat-live.ts`): tell people, tell a conversation, let people in and out. Until then, `NobodyHears`                                                    |
+| Files               | It binds `ReadyFiles` (`shared/ready-files.ts`): `take` inside the transaction of a message or a picture, `release` when nothing in the chat uses a file. Until then, `NoFilesYet` |
+| Files               | It asks `FileAccess.maySee` who may see a file                                                                                                                                     |
+| Calls               | They call `CallMessages.write` after a call, and `CallMessages.markRecorded` when its recording is there                                                                           |
+| Calls               | They listen to `ConversationLeft` and `ConversationDeleted`, and ask `ConversationAccess` who is in a conversation                                                                 |
+| Notifications       | They listen to `MessageSent` (only IDs), and ask `MessageNotices.of` what to say and `MessageNotices.recipients` whom to tell                                                      |
+| Export              | It reads `ChatExport.conversations` and `ChatExport.messages`, part by part                                                                                                        |
+| Erasing an account  | Nothing to do: the chat keeps IDs and no names. A person who isn't there any more has the name `""`, and the apps show their own text                                              |
+| Organizations       | `ChatDataOwner` removes everything of a deleted organization. `MemberLeft` takes somebody out of their groups                                                                      |
+
+The text of a message is in no event, no job, no log and no audit entry. Whoever needs it asks for it with the ID.

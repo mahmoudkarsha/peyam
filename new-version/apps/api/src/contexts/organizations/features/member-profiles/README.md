@@ -17,11 +17,12 @@ Not responsible for: the name and the language (`authentication`, they are the s
 
 ## Public API
 
-| Name                                                      | Kind    | Purpose                                       |
-| --------------------------------------------------------- | ------- | --------------------------------------------- |
-| `MemberProfiles.give`, `giveLater`, `addedWith`, `remove` | Service | Begins and ends a profile with its membership |
-| `MemberProfiles.change`                                   | Service | The handle and the right to make groups       |
-| `MemberProfiles.noticeReader`, `confirmRecording`         | Service | What somebody knows about recording           |
+| Name                                                      | Kind    | Purpose                                                                  |
+| --------------------------------------------------------- | ------- | ------------------------------------------------------------------------ |
+| `MemberProfiles.give`, `giveLater`, `addedWith`, `remove` | Service | Begins and ends a profile with its membership                            |
+| `MemberProfiles.change`                                   | Service | The handle and the right to make groups                                  |
+| `MemberProfiles.noticeReader`, `confirmRecording`         | Service | What somebody knows about recording                                      |
+| `People.of`, `membersAmong`, `createsGroups`              | Service | Names and handles for other areas, who is a member, and who makes groups |
 
 ## Business rules
 

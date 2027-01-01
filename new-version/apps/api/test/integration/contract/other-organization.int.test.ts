@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { permissionsOfMember } from "@peyam/authorization";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { startApp, type TestApp } from "../../support/app.js";
@@ -21,8 +22,21 @@ const thingsOf = async (owner: Member): Promise<Record<string, string>> => {
       role: "MEMBER",
     })
     .expect(201);
+  const colleague = await test.people.member("member", owner);
+  const opened = await owner
+    .put(`/v1/direct-conversations/${colleague.id}`, {})
+    .expect(200);
+  const conversationId = (opened.body as { id: string }).id;
+  const sent = await owner
+    .post(`/v1/conversations/${conversationId}/messages`, {
+      clientMessageId: randomUUID(),
+      type: "LIKE",
+    })
+    .expect(201);
   return {
     organizationId: owner.organizationId,
+    conversationId,
+    messageId: (sent.body as { id: string }).id,
     sessionId: items[0].id,
     userId: owner.id,
     invitationId: (invited.body as { id: string }).id,

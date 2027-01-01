@@ -59,12 +59,37 @@ export async function addRows(
 
 /** A row for every table of the areas that has something of an organization. A new table gets its row here. */
 export function rowsOfAreas(): readonly WantedRow[] {
+  const [conversationId, userId] = [randomUUID(), randomUUID()];
   return [
     ["organizations.organization_standings", {}],
     ["organizations.organization_settings", {}],
     [
       "organizations.member_profiles",
       { userId: randomUUID(), handle: "mia", handleKey: "mia" },
+    ],
+    [
+      "chat.conversations",
+      {
+        id: conversationId,
+        type: "GROUP",
+        name: "Everybody",
+        createdByUserId: userId,
+        memberCount: 1,
+        lastNumber: 1,
+      },
+    ],
+    ["chat.conversation_members", { conversationId, userId, role: "ADMIN" }],
+    ["chat.conversation_removals", { conversationId, userId }],
+    [
+      "chat.messages",
+      {
+        conversationId,
+        number: 1,
+        clientMessageId: randomUUID(),
+        senderUserId: userId,
+        type: "TEXT",
+        text: "Hi",
+      },
     ],
   ];
 }

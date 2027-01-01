@@ -5,6 +5,7 @@ import { environmentModule } from "./config/config.module.js";
 import { memoryStoreUrl } from "./config/messaging.config.js";
 import { runningSettings } from "./config/running.config.js";
 import { AuthenticationAreaModule } from "./contexts/authentication/index.js";
+import { ChatAreaModule } from "./contexts/chat/index.js";
 import { OperationsAreaModule } from "./contexts/operations/index.js";
 import { OrganizationsAreaModule } from "./contexts/organizations/index.js";
 import { AuditModule } from "./shared/audit/audit.module.js";
@@ -50,6 +51,7 @@ const SHARED = [
     ...SHARED,
     OrganizationsAreaModule,
     AuthenticationAreaModule,
+    ChatAreaModule,
     OperationsAreaModule,
   ],
   providers: [

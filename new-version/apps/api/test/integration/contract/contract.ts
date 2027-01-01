@@ -3,6 +3,7 @@ import type { Permission } from "@peyam/authorization";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import type { Response } from "supertest";
 import { parse } from "yaml";
+import { writeChangeCursor } from "@/contexts/chat/shared/change-cursor.js";
 import { NOT_BUILT_YET } from "./not-built-yet.js";
 import type { Requests } from "../../support/requests.js";
 
@@ -95,6 +96,19 @@ function needIn(description: string): Need | undefined {
 /** What a list needs to answer at all. */
 const QUERIES: Readonly<Partial<Record<string, string>>> = {
   listMemberProfiles: "?handle=nobody",
+  listChanges: `?cursor=${writeChangeCursor({
+    issuedAt: new Date(),
+    since: { xmin: 3n, xmax: 3n, inProgress: [] },
+  })}`,
+};
+
+/** What an operation needs to look for the thing at all: with an empty body it only says what is missing. */
+const BODIES: Readonly<Partial<Record<string, object>>> = {
+  createConversation: { type: "GROUP", name: "New", memberUserIds: [] },
+  addConversationMembers: { userIds: [NOTHING] },
+  updateConversationMember: { role: "MEMBER" },
+  sendMessage: { clientMessageId: NOTHING, type: "LIKE" },
+  updateMessage: { text: "New" },
 };
 
 /** Calls an operation with these IDs in its address. What isn't given gets an ID that nothing has. */
@@ -109,7 +123,7 @@ export async function call(
   );
   return method === "get"
     ? who.get(`${whole}${QUERIES[id] ?? ""}`)
-    : who[method](whole, {});
+    : who[method](whole, BODIES[id] ?? {});
 }
 
 /** `get /v1/me/sessions/{}`: the same for the contract and for a route, whatever the place in the address is called. */
