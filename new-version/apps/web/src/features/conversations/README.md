@@ -9,7 +9,7 @@ feature `messages`.
   them.
 - A new direct conversation by handle, a new group or channel, and the information about one: members, roles, adding,
   removing, leaving, deleting, the name and the picture.
-- The contacts, which are kept on the device.
+- The contacts, which the server keeps: the same in the browser and on the phone, also after a logout.
 
 Not responsible for: messages and the live connection (messages, `shared/live`), calls, and the people of the organization
 (administration).
@@ -26,7 +26,8 @@ something arrives.
 
 ## Data
 
-The list and the contacts are copied into the offline store of `shared/live`, which is deleted at the logout.
+The list and the contacts are copied into the offline store of `shared/live`, which is deleted at the logout. The contacts
+themselves are at the server (`/v1/me/contacts`).
 
 Personal data: names and last messages, in the browser of the person.
 

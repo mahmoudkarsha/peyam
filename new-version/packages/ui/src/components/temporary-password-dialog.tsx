@@ -1,4 +1,4 @@
-import { CopyButton } from "@peyam/ui/components/copy-button";
+import { useTranslation } from "react-i18next";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -6,19 +6,20 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@peyam/ui/primitives/alert-dialog";
-import { Button } from "@peyam/ui/primitives/button";
-import { useTranslation } from "react-i18next";
+} from "../primitives/alert-dialog";
+import { Button } from "../primitives/button";
+import { CopyButton } from "./copy-button";
 
 /**
- * The only time the password of a new owner is shown. It stays in the memory of this page until the dialog is closed, and
- * nowhere else. Only the button closes it, so that a stray key doesn't lose it.
+ * The only time a temporary password is shown. It stays in the memory of this page until the dialog is closed, and nowhere
+ * else. Only the button closes it, so that a stray key doesn't lose it.
  */
 export function TemporaryPasswordDialog({
   email,
   password,
   onClose,
 }: {
+  /** Whom it is for. */
   email: string;
   password: string;
   onClose: () => void;

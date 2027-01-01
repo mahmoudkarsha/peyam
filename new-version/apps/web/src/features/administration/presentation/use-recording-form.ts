@@ -33,6 +33,8 @@ export function useRecordingForm(settings: OrganizationSettings) {
   const form = useForm({
     resolver: formResolver(recordingSchema),
     defaultValues: valuesOf(settings),
+    values: valuesOf(settings),
+    resetOptions: { keepDirtyValues: true },
   });
   const send = async (next: Recording) => {
     await save.mutateAsync({ data: { ...next } });

@@ -10,7 +10,8 @@ import { MailPlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useListAddress } from "@/shared/ui/list-address";
-import { useAttempt } from "@/shared/ui/use-attempt";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { errorText } from "@/shared/errors/error-text";
 import {
   type AccountInvitation,
   useInvitations,
@@ -105,7 +106,7 @@ function useColumns(): Column<AccountInvitation>[] {
 
 function Revoke({ id: invitationId, email }: AccountInvitation) {
   const { t } = useTranslation();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const revoke = useRevoke();
   return (
     <ConfirmDialog

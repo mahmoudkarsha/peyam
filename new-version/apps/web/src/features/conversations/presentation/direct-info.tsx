@@ -7,6 +7,7 @@ import { useContactActions, useContacts } from "../data/contacts";
 import { usePresences, useProfile } from "../data/member-queries";
 import { PersonAvatar } from "./avatars";
 import { usePresenceLabel } from "./use-labels";
+import { useSayError } from "./use-say-error";
 
 /** The other person of a direct conversation. */
 export function DirectInfo({ conversation }: { conversation: Conversation }) {
@@ -41,7 +42,7 @@ export function DirectInfo({ conversation }: { conversation: Conversation }) {
 function KeepContact({ profile }: { profile: MemberProfile }) {
   const { t } = useTranslation();
   const contacts = useContacts();
-  const { keep } = useContactActions();
+  const { keep } = useContactActions(useSayError());
   if (contacts.data?.some(({ userId }) => userId === profile.userId))
     return null;
   const { userId, name, handle, pictureFileId } = profile;

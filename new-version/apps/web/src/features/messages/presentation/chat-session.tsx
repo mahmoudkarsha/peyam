@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { useUser } from "@/features/authentication";
 import { usePreviewText } from "@/features/conversations";
 import type { Message } from "../data/types";
+import { useStore } from "@/shared/live/external-store";
+import { liveState } from "@/shared/live/live";
 import { localStore } from "@/shared/live/local-store";
 import { isReading } from "../data/receipts";
 import { startSession } from "../data/session";
@@ -30,6 +32,7 @@ export function ChatSession() {
   const organizationId = user?.activeOrganization?.id;
   const ready = useStoreOf(userId, organizationId);
   const announcement = useSession(ready ? userId : undefined, organizationId);
+  useSaysSuspended();
   if (!ready) return <LoadingView />;
   return (
     <>
@@ -39,6 +42,21 @@ export function ChatSession() {
       <Outlet />
     </>
   );
+}
+
+/** Says on every page that the organization was suspended meanwhile; the list of chats keeps saying it. */
+function useSaysSuspended(): void {
+  const { t } = useTranslation();
+  const state = useStore(liveState);
+  const isSuspended =
+    (state.status === "refused" &&
+      state.code === "ORGANIZATION_SUSPENDED" &&
+      state.isSaid !== true) ||
+    (state.status === "ended" && state.reason === "ORGANIZATION_SUSPENDED");
+  useEffect(() => {
+    if (isSuspended)
+      toast.error(t("errors.ORGANIZATION_SUSPENDED"), { id: "suspended" });
+  }, [isSuspended, t]);
 }
 
 /** Whether the offline store is the one of this person and organization: nothing may read it before. */

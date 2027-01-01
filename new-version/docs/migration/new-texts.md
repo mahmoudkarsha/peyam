@@ -23,15 +23,16 @@ One line is a file and the first part of its keys, with the number of new texts 
 | `packages/ui/src/locales/`             | `recoveryCodes.*`     | 2   | 2   | 2   |         |
 | `packages/ui/src/locales/`             | `setupKey.*`          | 4   | 4   | 4   |         |
 | `packages/ui/src/locales/`             | `password.*`          | 8   | 8   | 8   |         |
+| `packages/ui/src/locales/`             | `temporaryPassword.*` | 4   | 4   | 4   |         |
 | `apps/web/src/locales/`                | `account.*`           | 12  | 12  | 12  |         |
-| `apps/web/src/locales/`                | `administration.*`    | 74  | 82  | 87  |         |
+| `apps/web/src/locales/`                | `administration.*`    | 70  | 78  | 83  |         |
 | `apps/web/src/locales/`                | `authentication.*`    | 30  | 31  | 30  |         |
 | `apps/web/src/locales/`                | `brand.*`             | 5   | 5   | 5   |         |
 | `apps/web/src/locales/`                | `calls.*`             | 3   | 3   | 3   |         |
 | `apps/web/src/locales/`                | `chats.*`             | 12  | 12  | 13  |         |
-| `apps/web/src/locales/`                | `errors.*`            | 45  | 45  | 45  |         |
+| `apps/web/src/locales/`                | `errors.*`            | 46  | 46  | 46  |         |
 | `apps/web/src/locales/`                | `invitation.*`        | 15  | 14  | 15  |         |
-| `apps/web/src/locales/`                | `menu.*`              | 5   | 5   | 5   |         |
+| `apps/web/src/locales/`                | `menu.*`              | 6   | 6   | 6   |         |
 | `apps/web/src/locales/`                | `organization.*`      | 8   | 9   | 9   |         |
 | `apps/web/src/locales/`                | `recordings.*`        | 3   | 3   | 3   |         |
 | `apps/web/src/locales/`                | `twoFactor.*`         | 25  | 24  | 25  |         |
@@ -40,6 +41,7 @@ One line is a file and the first part of its keys, with the number of new texts 
 | `apps/web/src/locales/`                | `messages.*`          | 21  | 21  | 21  |         |
 | `apps/web/src/locales/`                | `voiceNotes.*`        | 1   | 1   | 1   |         |
 | `apps/web/src/locales/`                | `recordingNotice.*`   | 2   | 2   | 4   |         |
+| `apps/web/src/locales/`                | `notifications.*`     | 13  | 13  | 13  |         |
 | `apps/operations-console/src/locales/` | `account.*`           | 5   | 5   | 5   |         |
 | `apps/operations-console/src/locales/` | `authentication.*`    | 15  | 15  | 15  |         |
 | `apps/operations-console/src/locales/` | `brand.*`             | 6   | 6   | 6   |         |
@@ -48,7 +50,6 @@ One line is a file and the first part of its keys, with the number of new texts 
 | `apps/operations-console/src/locales/` | `overview.*`          | 10  | 10  | 11  |         |
 | `apps/operations-console/src/locales/` | `twoFactor.*`         | 26  | 25  | 26  |         |
 | `apps/operations-console/src/locales/` | `list.*`              | 1   | 1   | 1   |         |
-| `apps/operations-console/src/locales/` | `temporaryPassword.*` | 4   | 4   | 4   |         |
 | `apps/operations-console/src/locales/` | `customers.*`         | 31  | 31  | 33  |         |
 | `apps/operations-console/src/locales/` | `organizations.*`     | 15  | 15  | 18  |         |
 | `apps/operations-console/src/locales/` | `users.*`             | 24  | 24  | 22  |         |

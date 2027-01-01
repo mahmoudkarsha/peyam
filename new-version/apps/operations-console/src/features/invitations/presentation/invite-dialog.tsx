@@ -6,8 +6,8 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { formResolver } from "@/shared/forms/form-resolver";
 import { submitForm } from "@/shared/forms/submit-form";
-import { ChoiceField } from "@/shared/ui/choice-field";
-import { FormDialog } from "@/shared/ui/form-dialog";
+import { ChoiceField } from "@peyam/ui/components/choice-field";
+import { FormDialog } from "@peyam/ui/components/form-dialog";
 import { invitationSchema, useInvite } from "../data/invitation-queries";
 
 // Each language by its own name, whatever the console speaks.

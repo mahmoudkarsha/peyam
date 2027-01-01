@@ -66,10 +66,6 @@
     "addWithPassword": "Add with a password",
     "addTitle": "Add a member with a temporary password",
     "addText": "For somebody who gets no email. You are shown a password once; they choose their own at the first login.",
-    "passwordShownTitle": "Note the temporary password now",
-    "passwordShownText": "Give it to {{email}} in person or by phone. It is shown only this once.",
-    "copyPassword": "Copy the password",
-    "passwordNoted": "I noted it",
     "signOutAll": "Sign everybody out",
     "signOutAllTitle": "Sign everybody out?",
     "signOutAllText": "Every member except you is signed out on all devices and has to sign in again.",
@@ -306,7 +302,8 @@
     "FILE_TYPE_NOT_SUPPORTED": "This type of file is not allowed.",
     "FILE_NOT_USABLE": "This file cannot be used.",
     "FILE_PENDING_LIMIT_REACHED": "Too many files are still being uploaded or checked. Wait a moment.",
-    "SUBSCRIPTION_ENDED": "The subscription of your organization has ended."
+    "SUBSCRIPTION_ENDED": "The subscription of your organization has ended.",
+    "CONTACTS_FULL": "Your contacts are full (1,000). Remove somebody first."
   },
   "invitation": {
     "title": "Join {{organization}}",
@@ -336,7 +333,9 @@
     "calls": "Calls",
     "recordings": "Recordings",
     "administration": "Administration",
-    "organization": "Organization"
+    "organization": "Organization",
+    "unread_one": "{{count}} conversation with unread messages",
+    "unread_other": "{{count}} conversations with unread messages"
   },
   "organization": {
     "switch": "Switch organization",
@@ -400,7 +399,7 @@
   },
   "contacts": {
     "title": "Contacts",
-    "hint": "Contacts are saved on this device. Handles are verified within your organization.",
+    "hint": "Only you see your contacts. They are the same on all your devices.",
     "empty": "No contacts yet.",
     "added": "{{name}} added to contacts",
     "remove": "Remove",
@@ -512,5 +511,22 @@
     "speed": "Playback speed {{speed}}×",
     "unavailable": "Voice message unavailable",
     "denied": "The microphone is not allowed. Allow it in your browser."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "switch": "Notify me on this device",
+    "hint": "Also when the app is closed. Only this browser.",
+    "unsupported": "This browser can’t show notifications.",
+    "off": "Notifications are switched off on this server.",
+    "denied": "Notifications are blocked in your browser settings.",
+    "push": {
+      "newMessage": "New message",
+      "incomingVoice": "Incoming voice call",
+      "incomingVideo": "Incoming video call",
+      "callStarted": "A call started",
+      "recordingOn": "Calls are now recorded",
+      "recordingOff": "Calls are no longer recorded",
+      "other": "There is something new"
+    }
   }
 }

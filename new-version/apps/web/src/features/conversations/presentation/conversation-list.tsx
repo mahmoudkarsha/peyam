@@ -20,7 +20,7 @@ import { ConversationItem } from "./conversation-item";
 import { LiveStatus } from "./live-status";
 import { NewMenu } from "./new-menu";
 
-/** The list of chats with its search, and the contacts of this device. */
+/** The list of chats with its search, and the own contacts. */
 export function ConversationList({
   isHeading,
 }: {

@@ -4,7 +4,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@peyam/ui/primitives/dialog";
+} from "../primitives/dialog";
 import type { ReactNode } from "react";
 
 /** A dialog with a few fields. It exists only while it is open, so a new one starts empty. */

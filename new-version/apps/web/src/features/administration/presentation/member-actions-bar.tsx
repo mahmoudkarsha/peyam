@@ -6,8 +6,9 @@ import type { Role } from "@/features/authentication";
 import { useSignEverybodyOut } from "../data/member-queries";
 import { AddMemberDialog } from "./add-member-dialog";
 import { InviteDialog } from "./invite-dialog";
-import { TemporaryPasswordDialog } from "./temporary-password-dialog";
-import { useAttempt } from "./use-attempt";
+import { TemporaryPasswordDialog } from "@peyam/ui/components/temporary-password-dialog";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { errorText } from "@/shared/errors/error-text";
 
 /** Adding people, and signing everybody else out. */
 export function MemberActionsBar({ caller }: { caller: Role }) {
@@ -60,7 +61,7 @@ export function MemberActionsBar({ caller }: { caller: Role }) {
 
 function SignEverybodyOut() {
   const { t } = useTranslation();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const signOut = useSignEverybodyOut();
   return (
     <ConfirmDialog

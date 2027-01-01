@@ -23,6 +23,8 @@ export interface User {
   organizations: readonly Membership[];
   /** The organization that the user works in. One for all their tabs. */
   activeOrganization: Membership | undefined;
+  /** Whether they may make groups and channels in it. */
+  createsGroups: boolean;
   /** What the user may do in the active organization. Decides what the pages show; the API decides what happens. */
   permissions: ReadonlySet<MemberPermission>;
 }

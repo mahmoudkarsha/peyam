@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
-import { TemporaryPasswordDialog } from "@/shared/ui/temporary-password-dialog";
+import { TemporaryPasswordDialog } from "@peyam/ui/components/temporary-password-dialog";
 import { NewCustomerForm } from "./new-customer-form";
 
 /** `/customers/new`: a customer with their first organization and owner. */

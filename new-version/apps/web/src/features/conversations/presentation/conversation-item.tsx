@@ -7,6 +7,7 @@ import { NavLink } from "react-router";
 import type { Conversation } from "../data/types";
 import { useHasFailed, useTyping } from "../data/activity";
 import { ConversationAvatar } from "./avatars";
+import { NamedLine } from "./named-line";
 import { useListTime, usePreviewText, useTitle } from "./use-labels";
 
 interface ItemProps {
@@ -90,14 +91,11 @@ function LastLine({
         </>
       )}
       <span className="min-w-0 truncate">
-        {sender !== undefined && (
-          <>
-            <bdi>{sender}</bdi>:{" "}
-          </>
+        {lastMessage ? (
+          <NamedLine name={sender} text={preview(lastMessage, me)} />
+        ) : (
+          t("chats.noMessages")
         )}
-        <span dir="auto">
-          {lastMessage ? preview(lastMessage, me) : t("chats.noMessages")}
-        </span>
       </span>
     </span>
   );

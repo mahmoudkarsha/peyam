@@ -20,10 +20,12 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { useUser } from "@/features/authentication";
 import { findByHandle, useContactActions } from "../data/contacts";
 import { useOpenDirect } from "../data/conversation-actions";
 import { AddByHandle } from "./add-by-handle";
 import { NewGroupForm } from "./new-group-form";
+import { useSayError } from "./use-say-error";
 
 type Kind = "DIRECT" | "GROUP" | "CHANNEL";
 
@@ -67,6 +69,7 @@ export function NewMenu() {
 
 function KindMenu({ onPick }: { onPick: (kind: Kind) => void }) {
   const { t } = useTranslation();
+  const createsGroups = useUser().data?.createsGroups === true;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -83,6 +86,17 @@ function KindMenu({ onPick }: { onPick: (kind: Kind) => void }) {
         >
           <UserRoundIcon aria-hidden /> {t("chats.newChat")}
         </DropdownMenuItem>
+        {createsGroups && <GroupKinds onPick={onPick} />}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** Only for who may make them. */
+function GroupKinds({ onPick }: { onPick: (kind: Kind) => void }) {
+  const { t } = useTranslation();
+  return (
+    <>
         <DropdownMenuItem
           onClick={() => {
             onPick("GROUP");
@@ -97,8 +111,7 @@ function KindMenu({ onPick }: { onPick: (kind: Kind) => void }) {
         >
           <MegaphoneIcon aria-hidden /> {t("chats.newChannel")}
         </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    </>
   );
 }
 
@@ -106,7 +119,7 @@ function KindMenu({ onPick }: { onPick: (kind: Kind) => void }) {
 function NewDirect({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
   const open = useOpenDirect();
-  const { keep } = useContactActions();
+  const { keep } = useContactActions(useSayError());
   const navigate = useNavigate();
   return (
     <div className="grid gap-2">
@@ -116,7 +129,7 @@ function NewDirect({ onDone }: { onDone: () => void }) {
         onAdd={async (handle) => {
           const person = await findByHandle(handle);
           const { id } = await open.mutateAsync(person.userId);
-          await keep.mutateAsync(person);
+          keep.mutate(person);
           onDone();
           await navigate(`/chats/${id}`);
         }}
