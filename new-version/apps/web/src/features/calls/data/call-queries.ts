@@ -1,10 +1,13 @@
-import { useQuery, type QueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useQuery,
+  type QueryClient,
+} from "@tanstack/react-query";
 import {
   endCall,
   getGetOrganizationSettingsQueryKey,
   listCalls,
-  listConversations,
-  listMessages,
+  listPastCalls,
   muteParticipant,
   removeParticipant,
   useGetConversation,
@@ -12,7 +15,7 @@ import {
 } from "@/shared/http";
 import type { ServerEvent } from "@/shared/live/messages";
 import type { CallTarget, KnownCall, Source } from "../domain/call";
-import { callsOf, type PastCall } from "../domain/history";
+import { pastCallOf } from "../domain/history";
 import { withCall, withoutCall, withParticipants } from "../domain/ongoing";
 import type { Call, Conversation } from "./types";
 
@@ -63,9 +66,14 @@ export function keepListsFresh(queries: QueryClient, event: ServerEvent): void {
       if (event.body.reason !== "ENDED")
         void queries.invalidateQueries({ queryKey: ONGOING_KEY });
       break;
+    // A call that ended, that was recorded or that somebody deleted.
     case "MESSAGE_CREATED":
+    case "MESSAGE_CHANGED":
       if (event.body.message.call)
         void queries.invalidateQueries({ queryKey: HISTORY_KEY });
+      break;
+    case "CONVERSATION_REMOVED":
+      void queries.invalidateQueries({ queryKey: HISTORY_KEY });
       break;
     case "ORGANIZATION_SETTINGS_CHANGED":
       queries.setQueryData(
@@ -108,45 +116,29 @@ export function endForAll(callId: string): Promise<void> {
   return endCall(callId);
 }
 
-/** How many of the last active conversations are looked through, and how many messages of each. */
-const CONVERSATIONS = 20;
-const MESSAGES = 100;
-const AT_ONCE = 4;
-
-/**
- * The calls that are over. The API has no list of them, so they are picked from the newest messages of the last active
- * conversations: an older call may be missing. With a list of its own, only this function changes.
- */
-export function useCallHistory(me: string, unknownName: string) {
-  return useQuery({
-    queryKey: [...HISTORY_KEY, me],
+/** The calls that are over, the newest first, page after page. */
+export function useCallHistory(
+  me: string,
+  unknownName: string,
+  onlyMissed: boolean,
+) {
+  return useInfiniteQuery({
+    queryKey: [...HISTORY_KEY, me, onlyMissed],
     staleTime: 60_000,
-    queryFn: async ({ signal }): Promise<PastCall[]> => {
-      const { items } = await listConversations(
-        { limit: CONVERSATIONS },
+    queryFn: ({ pageParam, signal }) =>
+      listPastCalls(
+        {
+          ...(onlyMissed && { missed: true }),
+          ...(pageParam !== undefined && { cursor: pageParam }),
+        },
         { signal },
-      );
-      const waiting = items.filter(({ type }) => type !== "CHANNEL");
-      const found: PastCall[] = [];
-      const work = async () => {
-        for (let one = waiting.shift(); one; one = waiting.shift()) {
-          const messages = await listMessages(
-            one.id,
-            { limit: MESSAGES },
-            { signal },
-          );
-          found.push(
-            ...callsOf(
-              targetOfConversation(one, unknownName),
-              messages.items,
-              me,
-            ),
-          );
-        }
-      };
-      await Promise.all(Array.from({ length: AT_ONCE }, work));
-      return found;
-    },
+      ),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => page.nextCursor,
+    select: ({ pages }) =>
+      pages.flatMap(({ items }) =>
+        items.map((item) => pastCallOf(item, me, unknownName)),
+      ),
   });
 }
 

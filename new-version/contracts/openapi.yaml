@@ -245,6 +245,7 @@ paths:
   /v1/push-devices: { $ref: "paths/notifications.yaml#/pushDevices" }
   /v1/push-devices/{deviceId}: { $ref: "paths/notifications.yaml#/pushDevice" }
   /v1/live-tickets: { $ref: "paths/live-tickets.yaml#/liveTickets" }
+  /v1/past-calls: { $ref: "paths/calls.yaml#/pastCalls" }
   /v1/calls: { $ref: "paths/calls.yaml#/calls" }
   /v1/calls/{callId}: { $ref: "paths/calls.yaml#/call" }
   /v1/calls/{callId}/join: { $ref: "paths/calls.yaml#/callJoin" }

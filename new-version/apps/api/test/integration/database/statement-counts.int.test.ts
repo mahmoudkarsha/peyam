@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PlatformAccounts } from "@/contexts/authentication/index.js";
 import { OrganizationInvitationService } from "@/contexts/authentication/features/organization-invitations/application/organization-invitation.service.js";
@@ -5,6 +6,8 @@ import { ChangeService } from "@/contexts/chat/features/changes/application/chan
 import { ConversationMemberService } from "@/contexts/chat/features/conversations/application/conversation-member.service.js";
 import { ConversationService } from "@/contexts/chat/features/conversations/application/conversation.service.js";
 import { MessageService } from "@/contexts/chat/features/messages/application/message.service.js";
+import { CallMessages } from "@/contexts/chat/features/messages/index.js";
+import { PastCallService } from "@/contexts/chat/features/past-calls/application/past-call.service.js";
 import {
   readChangeCursor,
   writeChangeCursor,
@@ -71,6 +74,19 @@ const listsOfChat = async (): Promise<Record<string, List>> => {
     ({ id } = await group(owner, []));
     // oxlint-disable-next-line no-await-in-loop
     await write(owner, id, "Hi");
+    // oxlint-disable-next-line no-await-in-loop
+    await test.app.get(CallMessages).write({
+      organizationId: owner.organizationId,
+      conversationId: id,
+      callerUserId: owner.id,
+      call: {
+        callId: randomUUID(),
+        video: false,
+        outcome: "MISSED",
+        durationSeconds: 0,
+        recorded: false,
+      },
+    });
   }
   for (let made = 1; made < MANY; made += 1) {
     // oxlint-disable-next-line no-await-in-loop
@@ -100,6 +116,8 @@ const listsOfChat = async (): Promise<Record<string, List>> => {
       app.get(ConversationMemberService).list(caller, id, limit),
     messages: async (limit) =>
       app.get(MessageService).list(caller, id, { limit }),
+    "past calls": async (limit) =>
+      app.get(PastCallService).list(caller, { onlyMissed: false, limit }),
     "changed conversations": async (limit) => {
       const found = await app.get(ChangeService).list(caller, since, limit);
       return { items: found.conversations };
@@ -162,6 +180,7 @@ describe("how often a list asks the database", () => {
     "conversations",
     "members of a conversation",
     "messages",
+    "past calls",
     "changed conversations",
     "changed messages",
   ])("is as often for many as for one: %s", async (name) => {

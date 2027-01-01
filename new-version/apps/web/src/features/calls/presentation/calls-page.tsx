@@ -1,6 +1,7 @@
 import { EmptyState } from "@peyam/ui/components/empty-state";
 import { LoadError } from "@peyam/ui/components/load-error";
 import { PageHeader } from "@peyam/ui/components/page-header";
+import { Button } from "@peyam/ui/primitives/button";
 import { Label } from "@peyam/ui/primitives/label";
 import { Skeleton } from "@peyam/ui/primitives/skeleton";
 import { Switch } from "@peyam/ui/primitives/switch";
@@ -9,7 +10,6 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { useCallHistory } from "../data/call-queries";
 import { useMe } from "../data/use-call";
-import { sortCalls } from "../domain/history";
 import { OngoingCalls } from "./ongoing-calls";
 import { PastCallRow } from "./past-call-row";
 
@@ -55,27 +55,35 @@ function PastCalls() {
   );
 }
 
+function Loading() {
+  return (
+    <div aria-busy className="grid gap-2">
+      <Skeleton className="h-14" />
+      <Skeleton className="h-14" />
+      <Skeleton className="h-14" />
+    </div>
+  );
+}
+
 function PastCallList({ onlyMissed }: { onlyMissed: boolean }) {
   const { t } = useTranslation();
   const me = useMe();
-  const history = useCallHistory(me?.userId ?? "", t("calls.unknown"));
+  const history = useCallHistory(
+    me?.userId ?? "",
+    t("calls.unknown"),
+    onlyMissed,
+  );
   if (history.isError && history.data === undefined)
     return (
       <LoadError error={history.error} onRetry={() => void history.refetch()} />
     );
-  const calls = history.data && sortCalls(history.data, onlyMissed);
+  const calls = history.data;
   return (
     <>
       <p role="status" className="sr-only">
         {calls && t("list.rows", { count: calls.length })}
       </p>
-      {!calls && (
-        <div aria-busy className="grid gap-2">
-          <Skeleton className="h-14" />
-          <Skeleton className="h-14" />
-          <Skeleton className="h-14" />
-        </div>
-      )}
+      {!calls && <Loading />}
       {calls?.length === 0 &&
         (onlyMissed ? (
           <EmptyState icon={PhoneIcon} title={t("calls.noneMissed")} />
@@ -92,6 +100,15 @@ function PastCallList({ onlyMissed }: { onlyMissed: boolean }) {
             <PastCallRow key={call.id} call={call} />
           ))}
         </ul>
+      )}
+      {history.hasNextPage && (
+        <Button
+          variant="ghost"
+          disabled={history.isFetchingNextPage}
+          onClick={() => void history.fetchNextPage()}
+        >
+          {t("groups.showMore")}
+        </Button>
       )}
     </>
   );

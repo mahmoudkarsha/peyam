@@ -4,7 +4,7 @@ import { CandidateQueue, toCandidate } from "./candidates";
 import { clock } from "./clock";
 import { endText, goesAway, isWorthAnotherTry } from "./end-text";
 import { columnsFor, CORNERS, nextCorner } from "./grid";
-import { callsOf, logKey, sortCalls } from "./history";
+import { logKey, pastCallOf } from "./history";
 import { MediaProblem, problemOf } from "./media-problem";
 import { joinable, withCall, withoutCall, withParticipants } from "./ongoing";
 import { readStatistics } from "./statistics";
@@ -79,28 +79,32 @@ test("the list of calls follows what the server says", () => {
 });
 
 describe("past calls", () => {
-  const call = {
-    video: false,
-    outcome: "MISSED" as const,
-    durationSeconds: 0,
-    recorded: false,
+  const item = {
+    id: "1",
+    endedAt: "2026-12-01T00:00:00Z",
+    startedBy: DILAN,
+    call: {
+      video: false,
+      outcome: "MISSED" as const,
+      durationSeconds: 0,
+      recorded: false,
+    },
+    conversation: { id: "c", type: "DIRECT" as const, otherMember: DILAN },
   };
-  const target = { conversationId: "c", title: "Dilan", isGroup: false };
-  const calls = callsOf(
-    target,
-    [
-      { id: "1", sender: DILAN, createdAt: "2026-12-01T00:00:00Z", call },
-      { id: "2", sender: DILAN, createdAt: "2026-12-02T00:00:00Z" },
-      { id: "3", sender: ME, createdAt: "2026-12-03T00:00:00Z", call },
-    ],
-    "me",
-  );
 
-  test("come from the messages, the newest first", () => {
-    expect(sortCalls(calls, false).map(({ id }) => id)).toEqual(["3", "1"]);
+  test("are named after the other person of two", () => {
+    expect(pastCallOf(item, "me", "?")).toMatchObject({
+      isMissed: true,
+      isOwn: false,
+      target: { title: DILAN.name, isGroup: false, other: DILAN },
+    });
   });
-  test("only those of others are missed", () => {
-    expect(sortCalls(calls, true).map(({ id }) => id)).toEqual(["1"]);
+  test("without a name when the account was erased", () => {
+    const gone = { userId: "x", name: "" };
+    const conversation = { ...item.conversation, otherMember: gone };
+    expect(pastCallOf({ ...item, conversation }, "me", "?").target.title).toBe(
+      "?",
+    );
   });
   test.each([
     [false, true, true, "noAnswerVoice"],

@@ -24,6 +24,7 @@ Level 3: it may ask `organizations` and `authentication`. `calls` and `operation
 - [conversations](features/conversations/README.md): direct conversations, groups and channels, and who is in them.
 - [messages](features/messages/README.md): writing, editing, deleting, reading, and how far everybody is.
 - [changes](features/changes/README.md): what an app missed while it was away.
+- [past-calls](features/past-calls/README.md): the calls that are over, from their messages.
 - [file-access](features/file-access/README.md): who may see a file because of the chat.
 - [export](features/export/README.md): everything of an organization, for its owner.
 - [files](features/files/README.md): uploads, the check for viruses, who may see a file, and how much an organization stores.
