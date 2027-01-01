@@ -2,7 +2,7 @@ import { ErrorView } from "@peyam/ui/components/error-view";
 import { LoadingView } from "@peyam/ui/components/loading-view";
 import { NotFoundView } from "@peyam/ui/components/not-found-view";
 import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
-import { loadAccountPage } from "@/features/account";
+import { loadAccountPage, loadSecondStepPage } from "@/features/account";
 import {
   loadAdministrationLayout,
   loadAuditLogPage,
@@ -34,6 +34,7 @@ import {
 } from "@/features/messages";
 import { loadRecordingsPage } from "@/features/recordings";
 import { loadOrganizationPage } from "@/features/organization";
+import { loadPlanPage } from "@/features/plan";
 import {
   loadNoOrganizationPage,
   RequireNoOrganization,
@@ -86,6 +87,7 @@ const APP_PAGES: RouteObject[] = [
               { path: "members", lazy: loadMembersPage },
               { path: "invitations", lazy: loadInvitationsPage },
               { path: "settings", lazy: loadSettingsPage },
+              { path: "plan", lazy: loadPlanPage },
               { path: "audit-log", lazy: loadAuditLogPage },
             ],
           },
@@ -117,6 +119,8 @@ export const routes: RouteObject[] = [
           {
             Component: RequireLogin,
             children: [
+              // Beside no menu and no chat: it asks for nothing that a login without the second step is refused.
+              { path: "second-step", lazy: loadSecondStepPage },
               {
                 Component: RequireNoOrganization,
                 children: [

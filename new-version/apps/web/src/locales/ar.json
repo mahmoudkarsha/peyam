@@ -133,7 +133,17 @@
     "what": "ماذا",
     "from": "من العنوان",
     "system": "النظام",
-    "unknownActor": "شخص ما"
+    "unknownActor": "شخص ما",
+    "secondStepTitle": "تسجيل الدخول",
+    "secondStep": "يحتاج الجميع إلى خطوة ثانية",
+    "secondStepHint": "رمز من تطبيق المصادقة عند كل دخول.",
+    "secondStepOwnFirst": "أعدّ خطوتك الثانية أولاً.",
+    "secondStepOwnLink": "إلى حسابك",
+    "secondStepOnTitle": "طلب خطوة ثانية من الجميع؟",
+    "secondStepOnText": "من ليس لديه خطوة ثانية يعدّها عند استخدامه التطبيق التالي قبل المتابعة.",
+    "recordOff": "إيقاف التسجيل",
+    "recordOffTitle": "إيقاف التسجيل؟",
+    "recordOffText": "لن يُسجَّل شيء جديد. وتبقى التسجيلات السابقة."
   },
   "authentication": {
     "signIn": "تسجيل الدخول",
@@ -330,7 +340,10 @@
     "FILE_TYPE_NOT_SUPPORTED": "نوع الملف هذا غير مسموح به.",
     "FILE_NOT_USABLE": "لا يمكن استخدام هذا الملف.",
     "FILE_PENDING_LIMIT_REACHED": "هناك ملفات كثيرة قيد الرفع أو الفحص. انتظر قليلًا.",
-    "SUBSCRIPTION_ENDED": "انتهى اشتراك مؤسستك."
+    "SUBSCRIPTION_ENDED": "انتهى اشتراك مؤسستك.",
+    "SECOND_STEP_REQUIRED": "هنا تلزم خطوة ثانية.",
+    "SECOND_FACTOR_NEEDED": "فعّل خطوتك الثانية أولاً.",
+    "FEATURE_NOT_IN_PLAN": "خطتك لا تشمل هذا."
   },
   "invitation": {
     "title": "الانضمام إلى {{organization}}",
@@ -540,5 +553,53 @@
     "speed": "سرعة التشغيل {{speed}}×",
     "unavailable": "الرسالة الصوتية غير متاحة",
     "denied": "الميكروفون غير مسموح به. اسمح به من المتصفح."
+  },
+  "plan": {
+    "title": "الخطة",
+    "description": "ما تستطيع مؤسستك استخدامه، وحتى متى.",
+    "state": {
+      "TRIAL": "تجربة",
+      "PAID": "مدفوعة",
+      "NOTICE": "فترة التنبيه",
+      "READ_ONLY": "للقراءة فقط"
+    },
+    "cancelled": "ملغاة",
+    "until": "حتى {{date}}",
+    "readOnlyFrom": "للقراءة فقط ابتداءً من {{date}} دون دفع",
+    "people": "الأشخاص",
+    "storage": "التخزين",
+    "usedOf": "{{used}} من {{limit}}",
+    "usedNoLimit": "{{used}}، بلا حد",
+    "recordingOn": "تسجيل المكالمات مشمول",
+    "recordingOff": "تسجيل المكالمات غير مشمول",
+    "contactTitle": "الدفع أو تغيير الخطة",
+    "contactText": "لا يُدفع شيء داخل التطبيق. تواصل معنا.",
+    "noContact": "لا يُدفع شيء داخل التطبيق. اسأل من أنشأ حسابك.",
+    "otherPlans": "خطط أخرى",
+    "perMonth": "{{price}} في الشهر",
+    "anyPeople": "أي عدد من الأشخاص",
+    "upToPeople_zero": "حتى {{count}} شخص",
+    "upToPeople_one": "حتى شخص واحد ({{count}})",
+    "upToPeople_two": "حتى شخصين ({{count}})",
+    "upToPeople_few": "حتى {{count}} أشخاص",
+    "upToPeople_many": "حتى {{count}} شخصاً",
+    "upToPeople_other": "حتى {{count}} شخص",
+    "anyStorage": "تخزين بلا حد",
+    "someStorage": "تخزين {{size}}",
+    "readOnlyNotice": "انتهت الخطة. يمكن قراءة كل شيء، ولا يمكن تغيير أو إرسال شيء.",
+    "reminderNotice": "انتهت المدة المدفوعة في {{date}}. ابتداءً من {{until}} يصبح كل شيء للقراءة فقط.",
+    "storageNearlyFull": "امتلأ التخزين بأكثر من 80٪.",
+    "storageFull": "التخزين ممتلئ. لا يمكن إضافة ملفات جديدة.",
+    "link": "عرض الخطة",
+    "readOnlyHint": "غير ممكن: انتهت الخطة وكل شيء للقراءة فقط."
+  },
+  "secondStep": {
+    "title": "أعدّ خطوة ثانية",
+    "text": "تطلب مؤسستك من الجميع خطوة ثانية عند الدخول. أعدّها للمتابعة.",
+    "againText": "تم هذا الدخول دون خطوتك الثانية. سجّل الدخول من جديد بها.",
+    "setUp": "إعداد الآن",
+    "signInAgain": "تسجيل الدخول من جديد",
+    "signOut": "تسجيل الخروج",
+    "workIn": "العمل في {{name}}"
   }
 }

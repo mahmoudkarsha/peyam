@@ -29,6 +29,8 @@ const USER_PAGES = [
   "/administration/invitations",
   "/administration/settings",
   "/administration/audit-log",
+  "/administration/plan",
+  "/second-step",
   "/organization",
   "/recordings",
   "/account",

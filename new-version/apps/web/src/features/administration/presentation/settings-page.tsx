@@ -4,9 +4,16 @@ import { LoadingView } from "@peyam/ui/components/loading-view";
 import { PageHeader } from "@peyam/ui/components/page-header";
 import { useTranslation } from "react-i18next";
 import { can, useUser } from "@/features/authentication";
-import { exportAddress, useSettings } from "../data/organization-data-queries";
+import { useIsReadOnly } from "@/features/plan";
+import {
+  exportAddress,
+  type OrganizationSettings,
+  useSettings,
+} from "../data/organization-data-queries";
 import { CallSettingsForm } from "./call-settings-form";
+import { ReadOnlySettings } from "./read-only-settings";
 import { RecordingForm } from "./recording-form";
+import { SecondStepCard } from "./second-step-card";
 import { SettingsCard } from "./settings-card";
 import { SettingsSummary } from "./settings-summary";
 
@@ -35,17 +42,30 @@ export function SettingsPage() {
       )}
       {settings.data && (
         <div className="grid max-w-2xl gap-4">
-          {isOwner ? (
-            <>
-              <CallSettingsForm settings={settings.data} />
-              <RecordingForm settings={settings.data} />
-            </>
-          ) : (
-            <SettingsSummary settings={settings.data} />
-          )}
+          <Settings settings={settings.data} isOwner={isOwner} />
           {can(user, "organizationExport:read") && <ExportCard />}
         </div>
       )}
+    </>
+  );
+}
+
+/** Owners change, admins read. While the organization is read-only, owners read too. */
+function Settings({
+  settings,
+  isOwner,
+}: {
+  settings: OrganizationSettings;
+  isOwner: boolean;
+}) {
+  const isReadOnly = useIsReadOnly();
+  if (!isOwner) return <SettingsSummary settings={settings} />;
+  if (isReadOnly) return <ReadOnlySettings settings={settings} />;
+  return (
+    <>
+      <CallSettingsForm settings={settings} />
+      <RecordingForm settings={settings} />
+      <SecondStepCard settings={settings} />
     </>
   );
 }

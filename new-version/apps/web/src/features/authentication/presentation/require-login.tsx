@@ -2,6 +2,10 @@ import { LoadError } from "@peyam/ui/components/load-error";
 import { LoadingView } from "@peyam/ui/components/loading-view";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { codeOf } from "@/shared/errors/error-code";
+import {
+  secondStepAddress,
+  useSecondStepNeeded,
+} from "@/shared/errors/second-step";
 import { useSignedOut, useUser } from "../data/user-queries";
 import { signInAddress } from "../domain/next-page";
 import { ChangePasswordView } from "./change-password-view";
@@ -13,6 +17,7 @@ export function RequireLogin() {
   const user = useUser();
   const signedOut = useSignedOut(user.data);
   useAccountLanguage(user.data);
+  const needsSecondStep = useSecondStepNeeded();
 
   if (user.isPending) return <LoadingView />;
   if (codeOf(user.error) === "PASSWORD_CHANGE_REQUIRED") {
@@ -29,6 +34,9 @@ export function RequireLogin() {
   if (user.data === null) {
     const to = signedOut ? "/sign-in" : signInAddress(pathname, search);
     return <Navigate to={to} replace />;
+  }
+  if (needsSecondStep && pathname !== "/second-step") {
+    return <Navigate to={secondStepAddress(pathname, search)} replace />;
   }
   return <Outlet />;
 }

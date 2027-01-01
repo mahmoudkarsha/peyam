@@ -10,6 +10,7 @@ const operations = {
   accountInvitation: ["read", "create", "delete"],
   customer: ["read", "create", "update", "delete"],
   customerOrganization: ["read", "update", "suspend"],
+  customerSubscription: ["read", "update"],
   payment: ["read", "create"],
   plan: ["read", "update"],
   platformAuditLog: ["read"],
@@ -18,7 +19,6 @@ const operations = {
   platformSettings: ["read", "update"],
   platformUser: ["read", "ban", "signOut"],
   registration: ["read", "update"],
-  subscription: ["read", "update"],
 } as const;
 
 const access = createAccessControl({ ...defaultStatements, ...operations });

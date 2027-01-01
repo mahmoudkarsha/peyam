@@ -79,6 +79,7 @@ Open connections don't count as open requests: over long polling every client al
 | A copy of the app stops | `ENDED` with `SERVER_STOPPING`, then it closes. Its people stay online while their clients connect to another copy                                                                                       |
 | A copy of the app dies  | The others find its connections a minute after their last sign of life                                                                                                                                   |
 | The database is away    | Connections stay open, and are checked again a minute later                                                                                                                                              |
+| A second step is asked  | `ENDED` with `SECOND_STEP_REQUIRED`, and no new connection until the login has one                                                                                                                       |
 | A password changes      | The own device gets a new login, and `SERVER_STOPPING`: it connects again with it. All others get `SIGNED_OUT`                                                                                           |
 
 ## Data

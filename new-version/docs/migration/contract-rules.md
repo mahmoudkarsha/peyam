@@ -124,7 +124,7 @@ Old files are in `apps/server/src/` unless a path says otherwise. **Fault** mark
 | `call:recording-failed` | `RECORDING_FAILED`              | –                                                                  |
 | `org:recording-notice`  | `RECORDING_NOTICE_CHANGED`      | –                                                                  |
 | `org:settings`          | `ORGANIZATION_SETTINGS_CHANGED` | With the settings, so that nobody asks for them                    |
-| `session:force-logout`  | `ENDED` with a reason           | –                                                                  |
+| `session:force-logout`  | `ENDED` with a reason           | `SECOND_STEP_REQUIRED` is new: the app leads to where it is set up |
 | –                       | `READY`, `FILE_CHECKED`         | New                                                                |
 
 ### Error codes with another name

@@ -21,6 +21,7 @@ export function useConfirmTwoFactor() {
 export function useDisableTwoFactor() {
   const queries = useQueryClient();
   return useMutation({
+    meta: { keepsPage: true },
     mutationFn: (password: string) =>
       authClient.twoFactor.disable({ password }),
     onSuccess: () => queries.invalidateQueries({ queryKey: USER_KEY }),

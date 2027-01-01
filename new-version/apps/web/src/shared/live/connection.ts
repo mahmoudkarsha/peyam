@@ -172,6 +172,7 @@ class Connection implements LiveConnection {
   #refused(code: string | undefined): void {
     if (
       code === "ORGANIZATION_SUSPENDED" ||
+      code === "SECOND_STEP_REQUIRED" ||
       code === "LIVE_ORIGIN_NOT_ALLOWED"
     ) {
       this.#close();

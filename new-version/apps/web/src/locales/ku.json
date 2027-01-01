@@ -133,7 +133,17 @@
     "what": "Çi",
     "from": "Ji navnîşana",
     "system": "Pergal",
-    "unknownActor": "Kesek"
+    "unknownActor": "Kesek",
+    "secondStepTitle": "Têketin",
+    "secondStep": "Ji her kesî re gava duyem pêwîst e",
+    "secondStepHint": "Di her têketinê de kodek ji sepana piştrastkirinê.",
+    "secondStepOwnFirst": "Pêşî gava duyem a xwe saz bike.",
+    "secondStepOwnLink": "Biçe hesabê xwe",
+    "secondStepOnTitle": "Ji her kesî gava duyem were xwestin?",
+    "secondStepOnText": "Kê ku nîne, cara din ku sepanê bi kar tîne berî berdewamkirinê saz dike.",
+    "recordOff": "Tomarkirinê bigire",
+    "recordOffTitle": "Tomarkirin were girtin?",
+    "recordOffText": "Tiştek nû nayê tomarkirin. Yên tomarkirî dimînin."
   },
   "authentication": {
     "signIn": "Têkeve",
@@ -306,7 +316,10 @@
     "FILE_TYPE_NOT_SUPPORTED": "Ev cureyê pelan nayê qebûlkirin.",
     "FILE_NOT_USABLE": "Ev pel nayê bikaranîn.",
     "FILE_PENDING_LIMIT_REACHED": "Gelek pel hîn tên barkirin an kontrolkirin. Kêliyekê bisekine.",
-    "SUBSCRIPTION_ENDED": "Abonetiya rêxistina te qediya."
+    "SUBSCRIPTION_ENDED": "Abonetiya rêxistina te qediya.",
+    "SECOND_STEP_REQUIRED": "Li vir gaveke duyem pêwîst e.",
+    "SECOND_FACTOR_NEEDED": "Pêşî gava duyem a xwe veke.",
+    "FEATURE_NOT_IN_PLAN": "Plana te vê nagire nav xwe."
   },
   "invitation": {
     "title": "Tevlî {{organization}} bibe",
@@ -512,5 +525,49 @@
     "speed": "Leza lêdanê {{speed}}×",
     "unavailable": "Peyama dengî ne berdest e",
     "denied": "Destûra mîkrofonê nîne. Di geroka xwe de destûr bide."
+  },
+  "plan": {
+    "title": "Plan",
+    "description": "Rêxistina te dikare çi bi kar bîne, û heta kengî.",
+    "state": {
+      "TRIAL": "Ceribandin",
+      "PAID": "Hatiye dayîn",
+      "NOTICE": "Dema hişyariyê",
+      "READ_ONLY": "Tenê xwendin"
+    },
+    "cancelled": "Hat betalkirin",
+    "until": "Heta {{date}}",
+    "readOnlyFrom": "Bêyî dayîn ji {{date}} şûnve tenê xwendin",
+    "people": "Kes",
+    "storage": "Cihê tomarê",
+    "usedOf": "{{used}} ji {{limit}}",
+    "usedNoLimit": "{{used}}, bêsînor",
+    "recordingOn": "Tomarkirina bangan heye",
+    "recordingOff": "Tomarkirina bangan tune",
+    "contactTitle": "Bide an planê biguherîne",
+    "contactText": "Di sepanê de tiştek nayê dayîn. Bi me re têkeve têkiliyê.",
+    "noContact": "Di sepanê de tiştek nayê dayîn. Ji yê ku hesabê te çêkiriye bipirse.",
+    "otherPlans": "Planên din",
+    "perMonth": "Bi meh {{price}}",
+    "anyPeople": "Çend kes dixwazî",
+    "upToPeople_one": "Heta {{count}} kes",
+    "upToPeople_other": "Heta {{count}} kes",
+    "anyStorage": "Cihê tomarê bêsînor",
+    "someStorage": "{{size}} cihê tomarê",
+    "readOnlyNotice": "Plan qediya. Her tişt dikare were xwendin, lê tiştek nayê guhertin an şandin.",
+    "reminderNotice": "Dema dayînê di {{date}} de qediya. Ji {{until}} şûnve her tişt tenê tê xwendin.",
+    "storageNearlyFull": "Cihê tomarê ji % 80 zêdetir tije ye.",
+    "storageFull": "Cihê tomarê tije ye. Pelên nû nayên zêdekirin.",
+    "link": "Planê bibîne",
+    "readOnlyHint": "Nabe: plan qediya û her tişt tenê tê xwendin."
+  },
+  "secondStep": {
+    "title": "Gaveke duyem saz bike",
+    "text": "Rêxistina te di têketinê de ji her kesî gava duyem dixwaze. Ji bo berdewamkirinê saz bike.",
+    "againText": "Ev têketin bêyî gava te ya duyem hat kirin. Dîsa bi wê têkeve.",
+    "setUp": "Niha saz bike",
+    "signInAgain": "Dîsa têkeve",
+    "signOut": "Derkeve",
+    "workIn": "Di {{name}} de bixebite"
   }
 }

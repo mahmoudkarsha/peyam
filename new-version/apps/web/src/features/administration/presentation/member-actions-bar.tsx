@@ -3,6 +3,7 @@ import { Button } from "@peyam/ui/primitives/button";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Role } from "@/features/authentication";
+import { ReadOnlyHint, useIsReadOnly } from "@/features/plan";
 import { useSignEverybodyOut } from "../data/member-queries";
 import { AddMemberDialog } from "./add-member-dialog";
 import { InviteDialog } from "./invite-dialog";
@@ -11,6 +12,16 @@ import { useAttempt } from "./use-attempt";
 
 /** Adding people, and signing everybody else out. */
 export function MemberActionsBar({ caller }: { caller: Role }) {
+  const isReadOnly = useIsReadOnly();
+  return (
+    <>
+      {isReadOnly ? <ReadOnlyHint /> : <AddPeople caller={caller} />}
+      <SignEverybodyOut />
+    </>
+  );
+}
+
+function AddPeople({ caller }: { caller: Role }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<"invite" | "add">();
   const [added, setAdded] = useState<{ email: string; password: string }>();
@@ -34,7 +45,6 @@ export function MemberActionsBar({ caller }: { caller: Role }) {
       >
         {t("administration.addWithPassword")}
       </Button>
-      <SignEverybodyOut />
       {open === "invite" && <InviteDialog onClose={close} />}
       {open === "add" && (
         <AddMemberDialog
