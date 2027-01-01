@@ -6,6 +6,7 @@ import {
   formatDay,
   formatRelative,
   formatTime,
+  formatWeekday,
 } from "./date.ts";
 import { formatMoney, formatNumber } from "./number.ts";
 import { formatStorage } from "./storage.ts";
@@ -20,6 +21,8 @@ export function useFormat() {
     /** A day without a time, such as the end of a plan. */
     day: (day: string, style: DayStyle = "medium") =>
       formatDay(day, style, language),
+    /** The day in the week. */
+    weekday: (moment: string | Date) => formatWeekday(moment, { language }),
     time: (moment: string | Date) => formatTime(moment, { language }),
     dateTime: (moment: string | Date) => formatDateTime(moment, { language }),
     /** "5 minutes ago". */

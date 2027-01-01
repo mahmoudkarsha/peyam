@@ -23,6 +23,8 @@ something arrives.
 
 1. A phone shows the list or the open conversation, never both. The address says which one.
 2. A direct conversation is named after the other person.
+3. People are chosen from the contacts, which are filtered by name or handle.
+4. Who is online is asked for everybody who is loaded, 100 at a time.
 
 ## Data
 

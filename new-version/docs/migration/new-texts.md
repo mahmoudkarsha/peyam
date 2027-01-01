@@ -64,6 +64,9 @@ One line is a file and the first part of its keys, with the number of new texts 
 | `apps/web/src/locales/`                | `errors.*`            | 3   | 3   | 3   |         |
 | `apps/web/src/locales/`                | `plan.*`              | 31  | 31  | 35  |         |
 | `apps/web/src/locales/`                | `secondStep.*`        | 7   | 7   | 7   |         |
+| `apps/web/src/locales/`                | `account.*`           | 11  | 11  | 11  |         |
+| `apps/web/src/locales/`                | `groups.*`            | 2   | 2   | 2   |         |
+| `apps/web/src/locales/`                | `administration.*`    | 4   | 4   | 4   |         |
 | `apps/operations-console/src/locales/` | `deletion.*`          | 15  | 15  | 15  |         |
 | `apps/operations-console/src/locales/` | `errors.*`            | 16  | 16  | 16  |         |
 | `apps/operations-console/src/locales/` | `menu.subscriptions`  | 1   | 1   | 1   |         |

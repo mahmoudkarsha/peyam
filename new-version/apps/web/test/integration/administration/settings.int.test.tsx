@@ -84,6 +84,30 @@ describe("the settings of an organization", () => {
     );
   });
 
+  it("saves that a member may use only one device", async () => {
+    asUser();
+    let sent: unknown;
+    server.use(
+      http.patch("*/v1/organization-settings", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ ...SETTINGS, singleDevice: true });
+      }),
+    );
+    const { user } = openApp(ADDRESS);
+    const one = await screen.findByRole("switch", { name: "One device only" });
+    await user.click(one);
+    await user.click(
+      within(one.closest("form") as HTMLElement).getByRole("button", {
+        name: "Save",
+      }),
+    );
+    await screen.findByText("Settings saved");
+    expect(sent).toMatchObject({ singleDevice: true });
+    expect(
+      screen.getByRole("switch", { name: "One device only" }),
+    ).toBeChecked();
+  });
+
   it("shows the numbers and that the storage is nearly full", async () => {
     asUser();
     openApp("/administration");

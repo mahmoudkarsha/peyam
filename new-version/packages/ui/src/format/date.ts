@@ -3,6 +3,7 @@ import {
   type DayParts,
   kurmanjiDay,
   kurmanjiRelative,
+  kurmanjiWeekday,
   type RelativeUnit,
 } from "./kurmanji.ts";
 
@@ -56,6 +57,18 @@ export function formatDate(
   const date = new Date(moment);
   if (language === "ku") return kurmanjiDay(partsOf(date, timeZone), style);
   return formatOf(LOCALES[language], { ...STYLES[style], timeZone }).format(
+    date,
+  );
+}
+
+/** The name of the day in the week, for one of the last few days: "Wed". */
+export function formatWeekday(
+  moment: string | Date,
+  { language, timeZone }: DateOptions,
+): string {
+  const date = new Date(moment);
+  if (language === "ku") return kurmanjiWeekday(partsOf(date, timeZone));
+  return formatOf(LOCALES[language], { weekday: "short", timeZone }).format(
     date,
   );
 }

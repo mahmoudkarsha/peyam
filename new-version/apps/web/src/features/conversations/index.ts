@@ -14,7 +14,7 @@ export {
   useUnreadCount,
 } from "./data/conversation-queries";
 export { CONVERSATIONS_KEY, membersKey, PRESENCE_KEY } from "./data/keys";
-export { usePresences } from "./data/member-queries";
+export { forgetShownPeople, usePresences } from "./data/member-queries";
 export { contentUrl } from "./data/picture";
 export { withMessage, withReceipt } from "./domain/conversation";
 export { ConversationAvatar, PersonAvatar } from "./presentation/avatars";

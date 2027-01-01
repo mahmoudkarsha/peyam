@@ -226,6 +226,7 @@ function SidebarTrigger({
       data-slot="sidebar-trigger"
       variant="ghost"
       size="icon-sm"
+      aria-label={t("sidebar.toggle")}
       className={cn(className)}
       onClick={(event) => {
         onClick?.(event);

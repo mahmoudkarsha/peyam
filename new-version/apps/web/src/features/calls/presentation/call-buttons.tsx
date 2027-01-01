@@ -7,6 +7,7 @@ import {
 } from "@peyam/ui/primitives/dropdown-menu";
 import { PhoneIcon, VideoIcon, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useCallSettings } from "../data/call-queries";
 import type { CallTarget } from "../domain/call";
 import { useStarter } from "./use-starter";
 
@@ -23,6 +24,8 @@ export function CallButtons({
 }) {
   const { t } = useTranslation();
   const starter = useStarter(target);
+  const isRecorded = useCallSettings().data?.recordingEnabled === true;
+  const recorded = isRecorded ? t("calls.recordedTitle") : undefined;
   if (isChannel) return null;
   const { join, start, isBusy, hasVideo } = starter;
   if (join)
@@ -34,14 +37,15 @@ export function CallButtons({
       ? [{ label: t("calls.video"), icon: VideoIcon, video: true }]
       : []),
   ];
-  if (!hasVideo) return <KindButtons {...{ kinds, isBusy, start }} />;
+  const shared = { kinds, isBusy, start, recorded };
+  if (!hasVideo) return <KindButtons {...shared} />;
   return (
     <>
       <span className="flex gap-1 max-sm:hidden">
-        <KindButtons {...{ kinds, isBusy, start }} />
+        <KindButtons {...shared} />
       </span>
       <span className="sm:hidden">
-        <KindMenu {...{ kinds, isBusy, start }} />
+        <KindMenu {...shared} />
       </span>
     </>
   );
@@ -74,15 +78,23 @@ interface KindsProps {
   kinds: readonly { label: string; icon: LucideIcon; video: boolean }[];
   isBusy: boolean;
   start: (video: boolean) => void;
+  /** Says that calls are recorded. Missing when they aren't. */
+  recorded: string | undefined;
 }
 
-function KindButtons({ kinds, isBusy, start }: KindsProps) {
+/** What the tooltip of a button says: its name, and that the call is recorded. */
+const hintOf = (label: string, recorded: string | undefined) =>
+  recorded === undefined ? label : `${label} · ${recorded}`;
+
+function KindButtons({ kinds, isBusy, start, recorded }: KindsProps) {
   return kinds.map(({ label, icon: Icon, video }) => (
     <Button
       key={label}
       variant="ghost"
       size="icon"
       aria-label={label}
+      aria-description={recorded}
+      tooltip={hintOf(label, recorded)}
       disabled={isBusy}
       onClick={() => {
         start(video);
@@ -93,7 +105,7 @@ function KindButtons({ kinds, isBusy, start }: KindsProps) {
   ));
 }
 
-function KindMenu({ kinds, isBusy, start }: KindsProps) {
+function KindMenu({ kinds, isBusy, start, recorded }: KindsProps) {
   const { t } = useTranslation();
   return (
     <DropdownMenu>
@@ -103,6 +115,8 @@ function KindMenu({ kinds, isBusy, start }: KindsProps) {
             variant="ghost"
             size="icon"
             aria-label={t("calls.call")}
+            aria-description={recorded}
+            tooltip={hintOf(t("calls.call"), recorded)}
             disabled={isBusy}
           />
         }

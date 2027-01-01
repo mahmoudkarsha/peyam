@@ -28,8 +28,10 @@ import {
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
+import { contentUrl } from "@/shared/media/content-url";
 import { useChangeMe } from "../data/change-me";
 import { useLogOut, useUser } from "../data/user-queries";
+import { useOwnProfile } from "../data/own-profile";
 import type { User } from "../domain/user";
 
 /** The account at the foot of the menu: who is logged in, the own account, the language, the theme and logging out. */
@@ -78,9 +80,14 @@ function Menu({ user }: { user: User }) {
 }
 
 function Who({ user }: { user: User }) {
+  const picture = useOwnProfile().data?.pictureFileId;
   return (
     <>
-      <UserAvatar name={user.name} seed={user.id} />
+      <UserAvatar
+        name={user.name}
+        seed={user.id}
+        image={picture === undefined ? undefined : contentUrl(picture, "SMALL")}
+      />
       <span className="grid flex-1 text-start leading-tight">
         <span className="truncate font-medium">{user.name}</span>
         <span className="truncate text-xs text-muted-foreground">

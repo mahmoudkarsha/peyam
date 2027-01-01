@@ -67,6 +67,7 @@ function SheetContent({
                 variant="ghost"
                 className="absolute top-3 end-3"
                 size="icon-sm"
+                aria-label={t("overlay.close")}
               />
             }
           >

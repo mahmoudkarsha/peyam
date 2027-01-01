@@ -11,6 +11,7 @@ import {
   useSettings,
 } from "../data/organization-data-queries";
 import { CallSettingsForm } from "./call-settings-form";
+import { DeleteOrganizationCard } from "./delete-organization-card";
 import { ReadOnlySettings } from "./read-only-settings";
 import { RecordingForm } from "./recording-form";
 import { SecondStepCard } from "./second-step-card";
@@ -44,6 +45,9 @@ export function SettingsPage() {
         <div className="grid max-w-2xl gap-4">
           <Settings settings={settings.data} isOwner={isOwner} />
           {can(user, "organizationExport:read") && <ExportCard />}
+          {can(user, "organization:delete") && user?.activeOrganization && (
+            <DeleteOrganizationCard organization={user.activeOrganization} />
+          )}
         </div>
       )}
     </>

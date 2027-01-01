@@ -49,6 +49,11 @@ export interface DayParts {
   weekday: number;
 }
 
+/** "Çarşem". */
+export function kurmanjiWeekday({ weekday }: DayParts): string {
+  return WEEKDAYS[weekday] ?? "";
+}
+
 /** "Çarşem, 30 Îlon 2026", "30 Îlo 2026", or "30 Îlo" without the year. */
 export function kurmanjiDay(
   { day, month, year, weekday }: DayParts,

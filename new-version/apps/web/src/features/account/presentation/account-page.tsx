@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useUser } from "@/features/authentication";
 import { NotificationSetting } from "@/features/notifications";
 import { AppearanceCard } from "./appearance-card";
+import { MemberProfileCard } from "./member-profile-card";
 import { PasswordCard } from "./password-card";
 import { ProfileCard } from "./profile-card";
 import { SessionsCard } from "./sessions-card";
@@ -22,6 +23,9 @@ export function AccountPage() {
       />
       <div className="grid gap-6">
         <ProfileCard name={user.name} email={user.email} />
+        {user.activeOrganization && (
+          <MemberProfileCard organization={user.activeOrganization.name} />
+        )}
         <AppearanceCard />
         <SettingsCard title={t("notifications.title")}>
           <NotificationSetting />

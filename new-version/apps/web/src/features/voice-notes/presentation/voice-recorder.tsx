@@ -102,7 +102,8 @@ function MicButton({
       size="icon"
       className="touch-none select-none"
       aria-label={t("voiceNotes.record")}
-      title={t("voiceNotes.holdHint")}
+      aria-description={t("voiceNotes.holdHint")}
+      tooltip={t("voiceNotes.holdHint")}
       onPointerDown={onPointerDown}
       onContextMenu={(event) => {
         event.preventDefault();

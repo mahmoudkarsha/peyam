@@ -71,4 +71,4 @@ The secret of the second factor and its recovery codes, by Better Auth. The pass
 
 ## When a person asks
 
-An operator deletes an account with `delete-account` ([the commands](../apps/api/README.md#commands-for-an-operator)). The only owner of an organization has to hand it over or delete it first. There is no `export-person` (SEC-PII-06) yet, and nobody can delete their own account yet.
+An operator deletes an account with `delete-account` ([the commands](../apps/api/README.md#commands-for-an-operator)). The only owner of an organization has to hand it over or delete it first; an owner does that in the web app, under the settings of the organization. There is no `export-person` (SEC-PII-06) yet, and nobody can delete their own account yet.

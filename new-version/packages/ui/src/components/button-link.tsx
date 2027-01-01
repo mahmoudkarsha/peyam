@@ -1,7 +1,8 @@
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { Link, type LinkProps } from "react-router";
-import { buttonVariants } from "../primitives/button";
+import { buttonVariants, iconHint } from "../primitives/button";
+import { Hinted } from "../primitives/tooltip";
 
 /** Props of {@link ButtonLink}. */
 export type ButtonLinkProps = Omit<LinkProps, "className"> &
@@ -17,10 +18,12 @@ export function ButtonLink({
   isWide = false,
   ...link
 }: ButtonLinkProps) {
-  return (
+  const anchor = (
     <Link
       className={cn(buttonVariants({ variant, size }), isWide && "w-full")}
       {...link}
     />
   );
+  const hint = iconHint(size, link["aria-label"]);
+  return hint === undefined ? anchor : <Hinted text={hint}>{anchor}</Hinted>;
 }

@@ -1,8 +1,8 @@
 import type { Column } from "@peyam/ui/components/data-table";
-import { UserAvatar } from "@peyam/ui/components/user-avatar";
 import { useFormat } from "@peyam/ui/format/use-format";
 import { useTranslation } from "react-i18next";
 import type { Role } from "@/features/authentication";
+import { PersonAvatar } from "@/features/conversations";
 import type { Member } from "../data/member-queries";
 import { MemberRowActions } from "./member-actions";
 
@@ -57,10 +57,10 @@ export function useMemberColumns(
 
 function Person({ member, isSelf }: { member: Member; isSelf: boolean }) {
   const { t } = useTranslation();
-  const { name, email, handle, userId, online, role } = member;
+  const { name, email, handle, online, role } = member;
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <UserAvatar name={name} seed={userId} isOnline={online} />
+      <PersonAvatar person={member} isOnline={online} />
       <div className="min-w-0 whitespace-normal">
         <p className="font-medium break-words">
           <bdi>{name}</bdi>

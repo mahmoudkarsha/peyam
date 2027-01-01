@@ -48,6 +48,7 @@ import { AppLayout } from "./layouts/app-layout";
 import { FILLS_A_PHONE } from "./layouts/fills-a-phone";
 import { AuthLayout } from "./layouts/auth-layout";
 import { PageArea } from "./layouts/page-area";
+import { OLD_ADDRESSES } from "./old-addresses";
 
 /** The pages before the login. */
 const PUBLIC_PAGES: RouteObject[] = [
@@ -124,6 +125,7 @@ export const routes: RouteObject[] = [
     HydrateFallback: LoadingView,
     Component: ForgetsOtherPeople,
     children: [
+      ...OLD_ADDRESSES,
       {
         Component: AuthLayout,
         children: [

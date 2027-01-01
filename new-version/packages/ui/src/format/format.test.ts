@@ -8,6 +8,7 @@ import {
   formatDay,
   formatRelative,
   formatTime,
+  formatWeekday,
 } from "./date.ts";
 import { formatMoney, formatNumber } from "./number.ts";
 import { formatStorage } from "./storage.ts";
@@ -49,6 +50,18 @@ describe("a day", () => {
     expect(months[0]).toBe("Pêncşem, 1 Kanûna paşîn 2026");
     expect(months.join()).not.toContain("undefined");
     expect(new Set(months).size).toBe(12);
+  });
+});
+
+describe("a weekday", () => {
+  // Istanbul is three hours ahead, so the day has changed there.
+  it.each([
+    ["ku", "Pêncşem"],
+    ["tr", "Per"],
+    ["en", "Thu"],
+    ["ar", "الخميس"],
+  ] as const)("in %s", (language, weekday) => {
+    expect(formatWeekday(MOMENT, inZone(language))).toBe(weekday);
   });
 });
 

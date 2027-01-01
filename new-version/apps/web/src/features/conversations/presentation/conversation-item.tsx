@@ -78,10 +78,12 @@ function LastLine({
           : t("chats.userTyping", { name: first.name })}
       </span>
     );
-  const sender =
-    type !== "DIRECT" && lastMessage && lastMessage.sender.userId !== me
-      ? lastMessage.sender.name
-      : undefined;
+  // A call and a deleted message say enough without a name.
+  const isOwn = lastMessage?.sender.userId === me;
+  const says = lastMessage && !lastMessage.deletedAt && !lastMessage.call;
+  let sender: string | undefined;
+  if (says && isOwn) sender = t("chats.you");
+  else if (says && type !== "DIRECT") sender = lastMessage.sender.name;
   return (
     <span className="flex min-w-0 flex-1 items-center gap-1 text-sm text-muted-foreground">
       {hasFailed && (

@@ -4,6 +4,7 @@ import {
   getExportOrganizationUrl,
   getGetOrganizationSettingsQueryKey,
   getGetRecordingNoticeQueryKey,
+  useDeleteOrganization,
   useGetOrganizationOverview,
   useGetOrganizationSettings,
   useListAuditLogEntries,
@@ -36,6 +37,9 @@ export function useSaveSettings() {
     },
   });
 }
+
+/** Deletes the organization that the user works in. Only owners may. */
+export const useDelete = () => useDeleteOrganization();
 
 /** One page of who changed what, the newest first. */
 export function useAuditLog({

@@ -30,6 +30,20 @@ export function matching(
   );
 }
 
+/** Those whose name or handle has the words of the search, also with the `@` before it. */
+export function matchingPeople<
+  Somebody extends { name: string; handle?: string },
+>(people: readonly Somebody[], query: string): Somebody[] {
+  const wanted = query.trim().toLocaleLowerCase();
+  const handle = wanted.replace(/^@/, "");
+  if (wanted === "") return [...people];
+  return people.filter(
+    (person) =>
+      person.name.toLocaleLowerCase().includes(wanted) ||
+      (person.handle?.toLocaleLowerCase().includes(handle) ?? false),
+  );
+}
+
 /** Puts this one in the place of the one with its ID, or adds it. */
 export function withConversation(
   conversations: readonly Conversation[],
