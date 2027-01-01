@@ -139,3 +139,14 @@ Found while reading the old version. The first four are about security: the new 
 ## For the guide
 
 What the move showed about the guide itself. The owner decides there.
+
+Found with version 0.3.0, and worked around here:
+
+- No way to allow a published port that isn't HTTP, such as those of calls (DEP-SRV-02, DEP-COOLIFY-01)
+- The generated Coolify file has YAML anchors and `${BACKUP_DIR:?}`, which Coolify refuses. Required settings and memory limits are missing in it, and the console's `API_URL` is the address of the API
+- Open streams and live connections count for the limit of overload
+- `guide update` writes its block into `AGENTS.md` without empty lines around it
+- The local Compose project is called `<project>-dev`, like that of an old version, and `dev-down.sh` removes what it doesn't know
+- The restore runbook names a table without its schema, and a script that doesn't exist here
+- Errors of the files backup can put names of files into the log. The mask of Caddy's log covers only what is behind the `?`
+- Plans are only possible in a file of the code (PAY-PLAN-01), not in the console
