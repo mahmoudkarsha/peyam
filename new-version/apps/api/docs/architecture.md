@@ -154,14 +154,18 @@ erDiagram
 - A person is in the organizations of one customer only. That stands in no constraint, because `members` doesn't know the customer: every feature that makes a membership takes a lock on the person first ([customers](../src/contexts/organizations/features/customers/README.md)).
 - `platform_settings` (one row, with the switches; sign-up is off at first), `platform_limits` and `mail_settings` (at most one row) hold what super admins changed. Every process reads the last two every two seconds.
 
+- `chat.files` has the uploaded files, and `chat.file_pictures` the three sizes of each photo. A message, a conversation and the profile of a member keep the ID of their file without a foreign key, because files are another feature or area: `unused_since_at` says since when nothing uses a file. `chat.content_removals` lists what is still to be deleted from the storage.
+- `chat.storage_usages` (one row for an organization) is the sum of everything stored, and changes in the same transaction as each file. It is counted again every night.
+
 ### Who deletes what
 
 A deleted organization is switched off at once (`organizations.deleted_at`), and removed with its data 30 days later ([data-deletion](../src/contexts/organizations/features/data-deletion/README.md)). `organizations` can't ask the areas after it, so each area adds itself to `DataOwners` when the app starts. Every minute, a job asks all owners to remove some of what is left, until nobody finds anything.
 
-| Owner           | After a deletion                                        |
-| --------------- | ------------------------------------------------------- |
-| `organizations` | The profiles of the members, the settings, the standing |
-| `chat`          | When its people were seen last, in Redis                |
+| Owner           | After a deletion                                          |
+| --------------- | --------------------------------------------------------- |
+| `organizations` | The profiles of the members, the settings, the standing   |
+| `chat`          | When its people were seen last, in Redis                  |
+| `chat.files`    | The files, their contents in the storage, the sum of both |
 
 A new table with `organization_id` needs an owner, or a reason to stay: `everything.int.test.ts` fails without one.
 

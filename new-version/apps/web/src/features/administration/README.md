@@ -1,27 +1,32 @@
 # Administration
 
-The members, invitations and settings of an organization. Only an empty page stands.
+The members, invitations and settings of an organization, for its owners and admins.
 
 ## Responsibilities
 
-- The page `/administration`.
+- `/administration`: the numbers of the organization.
+- `/administration/members`: list, search, role, handle, right to make groups, sign out one or all, remove, add with a
+  temporary password or by invitation.
+- `/administration/invitations`: open invitations, send again, revoke.
+- `/administration/settings`: calls, video, group calls, screens, one device, largest upload, recording, export.
+- `/administration/audit-log`: who changed what.
 
 ## Public API
 
-| Name                     | Kind   | Purpose                  |
-| ------------------------ | ------ | ------------------------ |
-| `loadAdministrationPage` | loader | The page, for the router |
+The loaders of the pages, and of the tabs around them, for the router.
 
 ## Business rules
 
-1. Who sees it: Owners and admins. The router asks with `RequirePermission` where it isn't everybody.
+1. Only owners change an owner, make one, change the settings, switch recording on and export the data.
+2. A temporary password is made in the browser, shown once and kept nowhere.
+3. Switching recording on, and a shorter time of keeping, ask first. The second deletes recordings.
 
 ## Data
 
-None yet.
+`getOrganizationOverview` and `exportOrganization` are in the contract but not built in the API yet.
 
-Personal data: None.
+Personal data: names and email addresses of members, shown and never stored.
 
 ## Dependencies
 
-None yet.
+`authentication` for who is logged in and what they may do.

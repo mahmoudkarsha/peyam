@@ -7,6 +7,7 @@ export interface MemberProfileResponse {
   userId: string;
   name: string;
   handle?: string;
+  pictureFileId?: string;
   role: MemberRole;
   bio?: string;
   online: boolean;
@@ -16,13 +17,14 @@ export interface MemberProfileResponse {
 
 /** Without the email address, which only owners and admins see. */
 export function toProfileResponse(
-  { userId, name, handle, role, bio }: MemberProfile,
+  { userId, name, handle, pictureFileId, role, bio }: MemberProfile,
   presence: Presence = { isOnline: false },
 ): MemberProfileResponse {
   return {
     userId,
     name,
     ...(handle === undefined ? {} : { handle }),
+    ...(pictureFileId === undefined ? {} : { pictureFileId }),
     role,
     ...(bio === undefined ? {} : { bio }),
     online: presence.isOnline,

@@ -14,6 +14,7 @@ import {
   useNavigation,
 } from "react-router";
 import { UserMenu, useUser } from "@/features/authentication";
+import { RecordingNotice } from "@/features/organization";
 import { AppMenu } from "@/features/shell";
 import { FILLS_A_PHONE } from "./fills-a-phone";
 import { usePageFocus } from "./use-page-focus";
@@ -44,9 +45,16 @@ export function AppLayout() {
           <Outlet />
         </div>
       </SidebarInset>
+      <Notices />
       <ScrollRestoration />
     </SidebarProvider>
   );
+}
+
+/** What has to be told to every member, on whatever page they are. */
+function Notices() {
+  const { data: user } = useUser();
+  return <RecordingNotice organization={user?.activeOrganization?.name} />;
 }
 
 /** Stays at the top while the page scrolls. */

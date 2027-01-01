@@ -147,8 +147,9 @@
 		~^http(.*)$ "ws${1}"
 		default ""
 	}
-	# blob: is what the page made itself: the preview of a picture, and a voice message before it is sent.
-	import web-policy "{$API_ORIGIN} {live_api} {$FILES_ORIGIN} {$CALLS_ORIGIN} {live_calls}" "blob: {$FILES_ORIGIN}" "'self' blob: {$FILES_ORIGIN}"
+	# blob: is what the page made itself: the preview of a picture, and a voice message before it is sent. A picture or a sound of a
+	# message starts at the API, which answers with a link to the storage.
+	import web-policy "{$API_ORIGIN} {live_api} {$FILES_ORIGIN} {$CALLS_ORIGIN} {live_calls}" "blob: {$API_ORIGIN} {$FILES_ORIGIN}" "'self' blob: {$API_ORIGIN} {$FILES_ORIGIN}"
 	reverse_proxy web:8080 {
 		import until-ready
 	}

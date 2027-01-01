@@ -169,7 +169,7 @@ From `auth/access.ts`, `auth/org-context.ts`. The role in a conversation is anot
 ### members
 
 - Only owners and admins see the list with email addresses. Everybody else finds people by the whole handle or by ID (`orgs/members.controller.ts`).
-- Contacts are kept on the device, not here. A look-up by handle is all they need (`orgs/members.controller.ts`).
+- Contacts were kept on each device, and stayed after a logout. The new apps delete what they keep at the logout (a shared computer), so the contacts are at the server (`/v1/me/contacts`): they stay, and are the same on the phone and in the browser. `Me.createsGroups` says whether to offer a new group.
 - A handle is unique without regard to upper and lower case, in each organization (`orgs/member-profiles.service.ts`).
 - A new member gets a handle from the part of the email before `@`: at most 24 characters, with a number when it is taken (`orgs/member-profiles.service.ts`).
 - Only owners make owners, change them or remove them. The last one stays an owner (`orgs/members.controller.ts`).

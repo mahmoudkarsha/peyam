@@ -1,8 +1,10 @@
 import { Global, Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { Env } from "@/config/env.schema.js";
+import { DirectUploads } from "./direct-uploads.js";
 import { FileStorage } from "./file-storage.js";
 import type { S3Options } from "./s3/client.js";
+import { S3DirectUploads } from "./s3/s3-direct-uploads.js";
 import { S3FileStorage } from "./s3/s3-file-storage.js";
 
 function optionsOf(config: ConfigService<Env, true>): S3Options {
@@ -28,7 +30,13 @@ function optionsOf(config: ConfigService<Env, true>): S3Options {
       useFactory: (config: ConfigService<Env, true>) =>
         new S3FileStorage(optionsOf(config)),
     },
+    {
+      provide: DirectUploads,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) =>
+        new S3DirectUploads(optionsOf(config)),
+    },
   ],
-  exports: [FileStorage],
+  exports: [FileStorage, DirectUploads],
 })
 export class FileStorageModule {}

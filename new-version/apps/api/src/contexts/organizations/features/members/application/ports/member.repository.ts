@@ -11,6 +11,7 @@ export interface Member {
   readonly joinedAt: Date;
   readonly handle?: string | undefined;
   readonly bio?: string | undefined;
+  readonly pictureFileId?: string | undefined;
   /** Only what was said about this person: owners and admins always may. */
   readonly createsGroups: boolean;
 }
