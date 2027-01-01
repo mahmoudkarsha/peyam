@@ -60,6 +60,12 @@ errors:
     when: "An email has to be sent, and no mail server is set up."
     action: "A super admin sets one up in the operations console, and tries the failed job again."
     feature: operator-settings
+  SECOND_STEP_REQUIRED:
+    status: 403
+    title: "This needs a second step at the login"
+    when: "The organization, or the operations console, asks for a second step, and the person has none yet."
+    action: "Set up a second step."
+    feature: shared
   LOGIN_DISABLED:
     status: 403
     title: "Logging in is switched off"
@@ -180,6 +186,30 @@ errors:
     when: "A new link for an owner who has their own password."
     action: "They can reset their password."
     feature: customers
+  CUSTOMER_NAME_WRONG:
+    status: 409
+    title: "That isn't the name of the customer"
+    when: "Deleting a customer with a name that is not the customer's."
+    action: "Write the name as it is shown."
+    feature: customers
+  CUSTOMER_DELETED:
+    status: 409
+    title: "This customer is deleted"
+    when: "Changing a customer that was deleted."
+    action: "Bring it back first."
+    feature: customers
+  CUSTOMER_NOT_DELETED:
+    status: 409
+    title: "This customer isn't deleted"
+    when: "Bringing back a customer that was not deleted."
+    action: "Nothing needs to be done."
+    feature: customers
+  CUSTOMER_ERASED:
+    status: 409
+    title: "The data of this customer is being erased"
+    when: "The 30 days after the deletion are over."
+    action: "It can no longer come back."
+    feature: customers
   CUSTOMER_LIMIT_BELOW_ORGANIZATIONS:
     status: 409
     title: "The customer has more organizations than that"
@@ -233,7 +263,31 @@ errors:
     title: "Your plan has no room for this"
     when: "The plan of the organization allows no more. `planLimit` says which limit it is and how much it allows."
     action: "Delete something you no longer need, or ask an owner for a larger plan."
-    feature: plans
+    feature: subscriptions
+  SUBSCRIPTION_ENDED:
+    status: 403
+    title: "The plan of your organization has ended"
+    when: "A change, a message or a call in an organization whose plan ended and whose days after it are over."
+    action: "Everything can still be read. An owner contacts us to go on."
+    feature: subscriptions
+  CUSTOMER_ABOVE_PLAN:
+    status: 409
+    title: "The customer uses more than this plan allows"
+    when: "Changing to a plan, or to limits, that are below what is used. `planLimit` says which limit it is."
+    action: "Choose a larger plan, or wait until the customer removed something."
+    feature: subscriptions
+  PAYMENT_NOT_FOUND:
+    status: 404
+    title: "Payment not found"
+    when: "There is no payment with this ID."
+    action: "Check the ID."
+    feature: subscriptions
+  PAYMENT_NOT_NEWEST:
+    status: 409
+    title: "Only the newest payment can be taken back"
+    when: "A later payment of this customer exists, or this one was taken back already."
+    action: "Take back the newest one first."
+    feature: subscriptions
   MEMBER_NOT_FOUND:
     status: 404
     title: "Member not found"

@@ -313,6 +313,24 @@ What comes with a notification, for the phone and the service worker:
 - `RECORDING_FAILED` goes to the owners' devices, and they get an email (`worker/processors.ts`).
 - A daily job deletes what is older than `recordingRetentionDays`. A running one is never deleted (`worker/processors.ts`).
 
+### subscriptions
+
+All of it is new. The guide's pages are `docs/guide/choices/payments/`.
+
+- One plan for each customer, for all its organizations together. The plans are in one file of the code, and nothing asks for the name of a plan: only for a limit.
+- The number of organizations isn't part of a plan. A super admin sets it for each customer (`maxOrganizations`).
+- The date decides, on every request. No job switches anything off. Paid: 14 more days with a reminder for owners and admins, then read-only. Trial or cancelled: read-only at once.
+- Read-only refuses every change with `403 SUBSCRIPTION_ENDED`: everything that isn't `GET`, `MESSAGE_SEND` and `CALL_START`. These still work: logging in and out, one's own profile, password, sessions and second step, receipts, notifications, loading and playing what is there, the export, deleting, leaving, and switching recording off. A call that goes on isn't cut off.
+- Members are counted in the transaction that adds one. Open invitations don't count: who accepts one when it is full gets `PLAN_LIMIT_REACHED`.
+- Storage: nobody is stopped while there is room. From 100 % on, new files are refused, and calls are still recorded. Owners and super admins get an email at 80 % and at 100 %, once each time that the line is crossed.
+- Super admins get an email 30 and 7 days before the end, the owners 7 days before.
+- A payment is an amount in the smallest unit, with its currency. Nothing is worked out from it: `months` extends the time.
+
+### customers
+
+- Deleting closes all organizations at once and logs everybody out. For 30 days it can come back; then a job erases everything, and the recordings with it. Email addresses are free again only after that.
+- One that an owner deleted, or that was suspended, stays so when the customer comes back.
+
 ## 3. What was decided, and why
 
 | #   | Decision                                                                                                                                                  | Why                                                                                                                                                    |
@@ -335,9 +353,9 @@ What comes with a notification, for the phone and the service worker:
 
 ## 4. Open questions
 
-| #   | Question                                                                                                      | Suggestion                                                                                                                                                                     |
-| --- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | An owner can require a second step at the login (plan question 9). Where is the switch?                       | A field `secondStepRequired` in `OrganizationSettings`, added with the login's half. It isn't in the contract yet                                                              |
-| 2   | What does an app get while an organization is read-only, 14 days after the end of its plan (plan question 6)? | One code of the payments module, `403`, for everything here that isn't `GET`, for `MESSAGE_SEND` and for `CALL_START`. Receipts, logging out and the owners' export still work |
-| 3   | Must a new name or picture of a person be told to everybody at once?                                          | No: it comes with the next answer, as today                                                                                                                                    |
-| 4   | Should the export have the files too?                                                                         | Not now, as today: it names them. A customer who leaves may ask for them                                                                                                       |
+| #   | Question                                                                                                      | Suggestion                                                                                               |
+| --- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 1   | An owner can require a second step at the login (plan question 9). Where is the switch?                       | `secondStepRequired` in `OrganizationSettings`. In the contract since 2027-01-01                         |
+| 2   | What does an app get while an organization is read-only, 14 days after the end of its plan (plan question 6)? | `403 SUBSCRIPTION_ENDED`. What still works is in "subscriptions" above. In the contract since 2027-01-01 |
+| 3   | Must a new name or picture of a person be told to everybody at once?                                          | No: it comes with the next answer, as today                                                              |
+| 4   | Should the export have the files too?                                                                         | Not now, as today: it names them. A customer who leaves may ask for them                                 |

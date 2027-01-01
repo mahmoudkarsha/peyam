@@ -42,6 +42,14 @@ Customer:
     createdAt:
       type: string
       format: date-time
+    deletedAt:
+      type: string
+      format: date-time
+      description: Missing unless it was deleted.
+    erasedFrom:
+      type: string
+      format: date-time
+      description: "When a deleted customer is erased for good. Until then it can come back."
 CustomerSwitches:
   type: object
   required:
@@ -147,6 +155,13 @@ NewCustomer:
       minimum: 1
       maximum: 1000
       default: 1
+    plan:
+      $ref: subscriptions.yaml#/PlanName
+      description: "Missing: `STARTER`."
+    paidUntil:
+      type: string
+      format: date-time
+      description: "For a customer who has paid or has an agreement. Missing: a trial of 14 days."
   if:
     properties:
       access:

@@ -7,6 +7,18 @@ export const NOT_BUILT_YET: ReadonlySet<string> = new Set([
   "getOrganizationOverview",
   // organization-export
   "exportOrganization",
+  // subscriptions
+  "getSubscription",
+  "listPlans",
+  "listSubscriptions",
+  "getCustomerSubscription",
+  "updateCustomerSubscription",
+  "listPayments",
+  "recordPayment",
+  "cancelPayment",
+  // customers
+  "deleteCustomer",
+  "restoreCustomer",
   // conversations
   "listConversations",
   "createConversation",

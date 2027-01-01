@@ -12,6 +12,8 @@ OrganizationSettings:
     - recordingRetentionDays
     - groupCallsAvailable
     - recordingAvailable
+    - secondStepRequired
+    - isReadOnly
   properties:
     singleDevice:
       type: boolean
@@ -38,6 +40,12 @@ OrganizationSettings:
     recordingAvailable:
       type: boolean
       description: "The server can record. Without it `recordingEnabled` can't be switched on."
+    secondStepRequired:
+      type: boolean
+      description: "Everybody here needs a second step at the login. Who has none gets `SECOND_STEP_REQUIRED` until they set one up."
+    isReadOnly:
+      type: boolean
+      description: "The plan has ended: everything can be read, and changes are refused with `SUBSCRIPTION_ENDED`."
 OrganizationSettingsChanges:
   type: object
   additionalProperties: false
@@ -60,6 +68,9 @@ OrganizationSettingsChanges:
       minimum: 1
       maximum: 3650
       description: "`null` keeps recordings for ever."
+    secondStepRequired:
+      type: boolean
+      description: "Only who has a second step themselves can switch it on (`SECOND_FACTOR_NEEDED`)."
 RecordingNoticeStatus:
   type: string
   enum: [NONE, PENDING, CONFIRMED]
