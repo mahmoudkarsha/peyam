@@ -33,9 +33,10 @@ export class DbOrganizationRepository extends OrganizationRepository {
     const [row] = await this.uow.query<{
       name: string;
       is_member: boolean;
+      email_verified: boolean;
       owned: string[];
     }>(
-      `select u.name, exists (select 1 from members m where m.user_id = u.id) as is_member,
+      `select u.name, u.email_verified, exists (select 1 from members m where m.user_id = u.id) as is_member,
          array(select m.organization_id::text from members m where m.user_id = u.id and m.role = 'owner') as owned
        from users u where u.id = $1`,
       [userId],
@@ -44,6 +45,7 @@ export class DbOrganizationRepository extends OrganizationRepository {
       name: row?.name ?? "",
       ownedOrganizationIds: row?.owned ?? [],
       isMember: row?.is_member ?? false,
+      isVerified: row?.email_verified ?? false,
     };
   }
 

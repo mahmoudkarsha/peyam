@@ -11,10 +11,6 @@ Everything that people upload: attachments of messages, voice messages, and the 
 
 Not responsible for: recordings (`calls`), which only count here as a number of bytes; who sees a message (`messages`, by the port below); the limits themselves (the settings of the organization, later its plan).
 
-**Still missing:**
-
-- Plans. `UnlimitedStorage` says that there is no limit. The feature for plans replaces it.
-
 ## How a file becomes ready
 
 ```mermaid

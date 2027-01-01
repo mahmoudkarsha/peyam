@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { FileStorage } from "@/shared/file-storage/file-storage.js";
 import { startApp, type TestApp } from "../../../support/app.js";
+import { FakeStorage } from "../../../support/calls/fake-media-server.js";
 import { asOwner } from "../../../support/databases.js";
 import {
   deletedAgo,
@@ -25,7 +27,11 @@ const MADE_ANYWAY = ["public.members"];
 let test: TestApp;
 beforeAll(async () => {
   // Without a worker, so without the listeners of the event: the owners must find everything by themselves.
-  test = await startApp({ receives: false });
+  test = await startApp({
+    receives: false,
+    // A recording only goes when its file is gone, and tests have no storage.
+    fakes: [{ of: FileStorage, value: new FakeStorage() }],
+  });
 });
 afterAll(async () => {
   await test.app.close();

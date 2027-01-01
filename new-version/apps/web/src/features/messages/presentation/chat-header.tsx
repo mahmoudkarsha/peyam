@@ -3,6 +3,7 @@ import { Button } from "@peyam/ui/primitives/button";
 import { ArrowLeftIcon, BellRingIcon, InfoIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { CallButtons, targetOfConversation } from "@/features/calls";
 import {
   ConversationAvatar,
   usePresenceLabel,
@@ -45,6 +46,10 @@ export function ChatHeader({
         </h1>
         <StatusLine conversation={conversation} />
       </button>
+      <CallButtons
+        target={targetOfConversation(conversation, t("calls.unknown"))}
+        isChannel={conversation.type === "CHANNEL"}
+      />
       {conversation.type === "DIRECT" && (
         <PokeButton conversationId={conversation.id} />
       )}

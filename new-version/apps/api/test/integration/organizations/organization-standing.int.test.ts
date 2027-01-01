@@ -75,7 +75,7 @@ it("lifts a suspension, and undoes no deletion with it", async () => {
   const suspensions = test.app.get(OrganizationSuspensions);
   await change({ organizationId, reason: "Fraud" });
   const { suspendedReason } = await suspensions.get(organizationId);
-  expect(suspendedReason).toMatch(/^Fraud An owner deleted it\./);
+  expect(suspendedReason).toMatch(/^Fraud It was deleted\./);
 
   await change({ organizationId });
 

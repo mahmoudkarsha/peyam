@@ -94,6 +94,8 @@ export class LiveConnection implements LiveLogin {
     void this.socket.join([
       roomOf.organization(organizationId),
       roomOf.person(this),
+      roomOf.connection(organizationId, this.id),
+      roomOf.session(organizationId, this.sessionId),
       ...conversationIds.map((id) => roomOf.conversation(organizationId, id)),
     ]);
     this.isReady = true;

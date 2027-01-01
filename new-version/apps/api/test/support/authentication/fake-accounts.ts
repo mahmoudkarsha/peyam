@@ -40,6 +40,10 @@ export class FakeAccounts extends AccountRepository {
     return Promise.resolve(true);
   }
 
+  erase(): Promise<boolean> {
+    return Promise.resolve(false);
+  }
+
   removeUnconfirmed(id: string): Promise<void> {
     this.rows = this.rows.filter((row) => row.id !== id);
     return Promise.resolve();

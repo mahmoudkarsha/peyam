@@ -2,13 +2,20 @@ import { randomUUIDv7 } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { AuditLog } from "@/shared/audit/audit-log.js";
 import type { PersonCaller } from "@/shared/authentication/caller.js";
+import { SignUps } from "@/shared/authentication/sign-ups.js";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
+import { ForbiddenError } from "@/shared/errors/shared-errors.js";
 import { OrganizationSlugTakenError } from "../../../shared/organization.errors.js";
 import { OneCustomer } from "../../customers/index.js";
 import { MemberProfiles } from "../../member-profiles/index.js";
 import { OrganizationSuspensions } from "../../organization-standing/index.js";
+import { PeopleLimit, Subscriptions } from "../../subscriptions/index.js";
 import { assertMayCreateOrganization } from "../domain/further-organization.js";
-import { OrganizationLimitReachedError } from "../domain/organization-creation.errors.js";
+import {
+  OrganizationLimitReachedError,
+  OwnsSuspendedOrganizationError,
+  RegistrationDisabledError,
+} from "../domain/organization-creation.errors.js";
 import { CustomerPlaces } from "./ports/customer-places.js";
 import {
   type Maker,
@@ -32,6 +39,9 @@ export class OrganizationCreation {
     private readonly oneCustomer: OneCustomer,
     private readonly profiles: MemberProfiles,
     private readonly suspensions: OrganizationSuspensions,
+    private readonly subscriptions: Subscriptions,
+    private readonly people: PeopleLimit,
+    private readonly signUps: SignUps,
     private readonly audit: AuditLog,
     private readonly uow: UnitOfWork,
   ) {}
@@ -39,7 +49,9 @@ export class OrganizationCreation {
   /**
    * @throws ForbiddenError for a member of an organization who isn't its owner.
    * @throws AccountInOtherCustomerError when they joined one of another customer at the same moment.
-   * @throws OwnsSuspendedOrganizationError
+   * @throws OwnsSuspendedOrganizationError also when their customer is deleted.
+   * @throws RegistrationDisabledError when it would be a new customer, and nobody may become one now.
+   * @throws SubscriptionEndedError, PlanLimitReachedError
    * @throws OrganizationLimitReachedError when the customer has as many as they may.
    * @throws OrganizationSlugTakenError when another organization has the slug.
    */
@@ -61,8 +73,9 @@ export class OrganizationCreation {
       await this.organizations.lockMaker(caller.id);
       const before = await this.madeWith(caller.id, idempotencyKey);
       if (before !== undefined) return before;
-      const customerId = await this.customerFor(caller, maker);
+      const customerId = await this.customerFor(caller, maker, isSuperAdmin);
       await this.oneCustomer.enter(caller.id, customerId);
+      await this.people.takePlaceAt(customerId, caller.id);
       if (!(await this.customers.takePlace(customerId, isSuperAdmin)))
         throw new OrganizationLimitReachedError(
           await this.customers.nextRemovalDay(customerId),
@@ -120,15 +133,33 @@ export class OrganizationCreation {
   /** The one of the active organization; else their own, which somebody who has none gets now. */
   private async customerFor(
     { id: userId, organizationId }: PersonCaller,
-    { name }: Maker,
+    maker: Maker,
+    isSuperAdmin: boolean,
   ): Promise<string> {
     const known =
       organizationId === undefined
         ? await this.customers.idOfOwner(userId)
         : await this.customers.idOfOrganization(organizationId);
-    if (known !== undefined) return known;
+    if (known !== undefined) {
+      // One that we closed: a new organization would open it again.
+      if (await this.customers.isDeleted(known))
+        throw new OwnsSuspendedOrganizationError();
+      return known;
+    }
+    if (!isSuperAdmin) await this.refuseNewCustomer(userId, maker);
     const id = randomUUIDv7();
-    await this.customers.addForOwner(id, name, userId);
+    await this.customers.addForOwner(id, maker.name, userId);
+    await this.subscriptions.begin(id);
     return id;
+  }
+
+  /** An account alone isn't enough: somebody who was added to an organization and removed again has one too. */
+  private async refuseNewCustomer(
+    userId: string,
+    { isVerified }: Maker,
+  ): Promise<void> {
+    if (!(await this.signUps.mayBecomeCustomer(userId)))
+      throw new RegistrationDisabledError();
+    if (!isVerified) throw new ForbiddenError();
   }
 }

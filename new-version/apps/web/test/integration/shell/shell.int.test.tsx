@@ -40,13 +40,16 @@ describe("the menu", () => {
 
   it("leads from place to place, and moves the focus to the title", async () => {
     asUser();
+    server.use(
+      http.get("*/v1/recordings", () => HttpResponse.json({ items: [] })),
+    );
     const { user, address } = openApp("/");
     const recordings = await screen.findByRole("link", { name: "Recordings" });
     await user.click(recordings);
     const title = await screen.findByRole("heading", { name: "Recordings" });
     expect(address()).toBe("/recordings");
     expect(title).toHaveFocus();
-    expect(screen.getByText("No recordings yet")).toBeInTheDocument();
+    expect(await screen.findByText("No recordings yet")).toBeInTheDocument();
   });
 
   it("closes on a phone with its button", async () => {

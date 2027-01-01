@@ -6,6 +6,8 @@ export interface OrganizationRecord {
   readonly slug: string;
   /** Since when it is switched off. */
   readonly deletedAt?: Date | undefined;
+  /** Since when its customer is deleted. */
+  readonly customerDeletedAt?: Date | undefined;
 }
 
 /** One whose data waits for the removal. */
@@ -29,6 +31,10 @@ export abstract class OrganizationRecords {
   abstract switchOff(organizationId: string, at: Date): Promise<void>;
   /** Those that were switched off before this time, the oldest first. */
   abstract switchedOffBefore(before: Date): Promise<SwitchedOffOrganization[]>;
+  /** Its members who are in no other organization, in parts of at most 500, without super admins. */
+  abstract onlyHere(
+    organizationId: string,
+  ): Promise<readonly (readonly string[])[]>;
   /** With its members and invitations. Its customer may have one more again. */
   abstract remove(organizationId: string): Promise<void>;
   abstract exists(organizationId: string): Promise<boolean>;

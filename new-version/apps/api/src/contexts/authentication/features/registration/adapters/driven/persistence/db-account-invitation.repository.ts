@@ -120,6 +120,14 @@ export class DbAccountInvitationRepository extends AccountInvitationRepository {
     return rows.map(({ id }) => id);
   }
 
+  async hasAccepted(userId: string): Promise<boolean> {
+    const rows = await this.uow.query(
+      "select 1 from authentication.account_invitations where accepted_user_id = $1",
+      [userId],
+    );
+    return rows.length > 0;
+  }
+
   async deleteEndedBefore(time: Date): Promise<void> {
     // `least` leaves out what is null.
     await this.uow.query(

@@ -13,9 +13,12 @@ import { CurrentMember } from "@/shared/authentication/current-caller.js";
 import { Needs } from "@/shared/authorization/authorization.guard.js";
 import { mapPage, type Page } from "@/shared/http/page.js";
 import { IdParam } from "@/shared/http/request-values.js";
+import {
+  type MemberResponse,
+  toMemberResponse,
+} from "../../../application/member-response.js";
 import { MemberService } from "../../../application/member.service.js";
 import { MemberChangesRequest, MemberListQuery } from "./member.requests.js";
-import { type MemberResponse, toMemberResponse } from "./member.response.js";
 
 /** `/v1/members`: the people of the active organization, for those who manage them. */
 @Controller("v1/members")

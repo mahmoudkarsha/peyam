@@ -6,6 +6,11 @@ export {
 } from "./features/export/index.js";
 export { CallMessages, type EndedCall } from "./features/messages/index.js";
 export {
+  CallNotifications,
+  type NotifiedCall,
+  type RingingCall,
+} from "./features/notifications/index.js";
+export {
   ConversationDeleted,
   ConversationLeft,
 } from "./shared/integration-events.js";

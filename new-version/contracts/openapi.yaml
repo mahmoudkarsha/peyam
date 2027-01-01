@@ -31,6 +31,9 @@ tags:
   - name: customers
     description: "For super admins: who owns organizations, and what is switched off."
     x-internal: true
+  - name: subscriptions
+    description: "The plan of a customer, what it allows, and payments by hand."
+    x-internal: true
   - name: customer-organizations
     description: "For super admins: organizations and users."
     x-internal: true
@@ -111,8 +114,28 @@ paths:
     $ref: paths/customers.yaml#/operationsCustomer
   /v1/operations/customers/{customerId}/send-invitation:
     $ref: paths/customers.yaml#/operationsCustomerSendInvitation
+  /v1/operations/customers/{customerId}/restore:
+    $ref: paths/customers.yaml#/operationsCustomerRestore
   /v1/operations/platform-settings:
     $ref: paths/customers.yaml#/operationsPlatformSettings
+  # subscriptions
+  /v1/subscription: { $ref: "paths/subscriptions.yaml#/subscription" }
+  /v1/plans: { $ref: "paths/subscriptions.yaml#/plans" }
+  /v1/operations/plans: { $ref: "paths/subscriptions.yaml#/operationsPlans" }
+  /v1/operations/plans/{planId}:
+    { $ref: "paths/subscriptions.yaml#/operationsPlan" }
+  /v1/operations/plans/{planId}/retire:
+    { $ref: "paths/subscriptions.yaml#/operationsPlanRetire" }
+  /v1/operations/plans/{planId}/unretire:
+    { $ref: "paths/subscriptions.yaml#/operationsPlanUnretire" }
+  /v1/operations/subscriptions:
+    { $ref: "paths/subscriptions.yaml#/operationsSubscriptions" }
+  /v1/operations/customers/{customerId}/subscription:
+    { $ref: "paths/subscriptions.yaml#/operationsCustomerSubscription" }
+  /v1/operations/payments:
+    { $ref: "paths/subscriptions.yaml#/operationsPayments" }
+  /v1/operations/payments/{paymentId}/cancel:
+    { $ref: "paths/subscriptions.yaml#/operationsPaymentCancel" }
   # customer-organizations
   /v1/operations/overview:
     $ref: paths/customer-organizations.yaml#/operationsOverview
@@ -301,7 +324,7 @@ components:
           schema:
             $ref: "#/components/schemas/Problem"
     Forbidden:
-      description: "The permission is missing (`FORBIDDEN`), or the login can't be used now: `NO_ORGANIZATION`, `PASSWORD_CHANGE_REQUIRED`, `LOGIN_DISABLED` or `ORGANIZATION_SUSPENDED`."
+      description: "The permission is missing (`FORBIDDEN`), or the login can't be used now: `NO_ORGANIZATION`, `PASSWORD_CHANGE_REQUIRED`, `SECOND_STEP_REQUIRED`, `LOGIN_DISABLED` or `ORGANIZATION_SUSPENDED`. A change can be refused with `SUBSCRIPTION_ENDED`."
       content:
         application/problem+json:
           schema:

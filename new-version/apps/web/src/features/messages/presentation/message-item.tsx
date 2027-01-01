@@ -1,12 +1,12 @@
 import { cn } from "cn";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
+import { CallMessage, targetOfConversation } from "@/features/calls";
 import { PersonAvatar, usePreviewText } from "@/features/conversations";
 import type { Conversation, Message } from "../data/types";
 import { tickOf, type Row } from "../domain/timeline";
 import { Attachment } from "./attachment";
 import { Bubble } from "./bubble";
-import { CallLine } from "./call-line";
 import { DayLine } from "./day-line";
 import { MessageMenu, type MessageHandlers } from "./message-menu";
 import { MessageMeta } from "./message-meta";
@@ -22,7 +22,8 @@ export interface ItemProps extends MessageHandlers {
 
 /** One message of the history with its day. Only those on the screen are drawn. */
 export const MessageItem = memo(function MessageItem(props: ItemProps) {
-  const { row, me } = props;
+  const { t } = useTranslation();
+  const { row, me, conversation } = props;
   const { message, startsDay, isGrouped } = row;
   const isOwn = message.sender.userId === me;
   return (
@@ -36,7 +37,11 @@ export const MessageItem = memo(function MessageItem(props: ItemProps) {
     >
       {startsDay && <DayLine moment={message.createdAt} />}
       {message.type === "CALL" ? (
-        <CallLine message={message} isOwn={isOwn} />
+        <CallMessage
+          message={message}
+          isOwn={isOwn}
+          target={targetOfConversation(conversation, t("calls.unknown"))}
+        />
       ) : (
         <MessageRow {...props} isOwn={isOwn} />
       )}

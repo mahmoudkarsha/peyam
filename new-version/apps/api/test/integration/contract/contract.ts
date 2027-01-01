@@ -7,7 +7,6 @@ import {
   readChangeCursor,
   writeChangeCursor,
 } from "@/contexts/chat/shared/change-cursor.js";
-import { NOT_BUILT_YET } from "./not-built-yet.js";
 import type { Requests } from "../../support/requests.js";
 
 const METHODS = ["get", "post", "put", "patch", "delete"] as const;
@@ -36,6 +35,8 @@ export interface Operation {
   readonly logins: readonly string[];
   /** Undefined when the description doesn't say it in one of the usual sentences. */
   readonly need: Need | undefined;
+  /** For super admins, also when members have a permission of the same name. */
+  readonly ofConsole: boolean;
 }
 
 const read = (name: string) =>
@@ -46,12 +47,8 @@ const read = (name: string) =>
     ),
   ) as Record<string, unknown>;
 
-/** Every operation of the contract that is built. */
-export const operationsOfContract = (): Operation[] =>
-  writtenOperations().filter(({ id }) => !NOT_BUILT_YET.has(id));
-
-/** Every operation of the contract, built or not. */
-export function writtenOperations(): Operation[] {
+/** Every operation of the contract. */
+export function operationsOfContract(): Operation[] {
   const { paths, security } = read("openapi.yaml") as unknown as {
     paths: Record<string, { $ref: string }>;
     security: Record<string, unknown>[];
@@ -84,6 +81,7 @@ function toOperation(
     places: [...address.matchAll(/\{(\w+)\}/g)].map(([, name = ""]) => name),
     logins: (written.security ?? []).flatMap(Object.keys),
     need: needIn(written.description),
+    ofConsole: address.startsWith("/v1/operations/"),
   };
 }
 
@@ -102,6 +100,11 @@ const QUERIES: Readonly<Partial<Record<string, string>>> = {
   listPresences: `?userId=${NOTHING}`,
 };
 
+/** What a change needs in its address. */
+const WITH_CHANGES: Readonly<Partial<Record<string, string>>> = {
+  deleteCustomer: "?name=Nobody",
+};
+
 /** What an operation needs to look for the thing at all: with an empty body it only says what is missing. */
 const BODIES: Readonly<Partial<Record<string, object>>> = {
   createConversation: { type: "GROUP", name: "New", memberUserIds: [] },
@@ -109,6 +112,8 @@ const BODIES: Readonly<Partial<Record<string, object>>> = {
   updateConversationMember: { role: "MEMBER" },
   sendMessage: { clientMessageId: NOTHING, type: "LIKE" },
   updateMessage: { text: "New" },
+  muteParticipant: { userId: NOTHING, source: "MICROPHONE" },
+  createRecordingLink: { use: "PLAY" },
 };
 
 /** What a list needs that only a person knows: for the changes, a cursor of this database from before everything. */
@@ -135,7 +140,7 @@ export async function call(
   );
   return method === "get"
     ? who.get(`${whole}${await queryOf(who, id)}`)
-    : who[method](whole, BODIES[id] ?? {});
+    : who[method](`${whole}${WITH_CHANGES[id] ?? ""}`, BODIES[id] ?? {});
 }
 
 /** `get /v1/me/sessions/{}`: the same for the contract and for a route, whatever the place in the address is called. */

@@ -8,6 +8,16 @@ export class CustomerNotFoundError extends DomainError {
   }
 }
 
+/** Nothing about a deleted customer changes, except that it comes back. */
+export class CustomerDeletedError extends DomainError {
+  constructor() {
+    super(
+      ErrorCode.CUSTOMER_DELETED,
+      "This customer is deleted. Bring it back first.",
+    );
+  }
+}
+
 /** A customer keeps the organizations that they have. */
 export class CustomerLimitBelowOrganizationsError extends DomainError {
   constructor(count: number) {

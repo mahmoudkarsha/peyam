@@ -56,6 +56,10 @@ export class OrganizationSettingsRequest {
   @Min(1)
   @Max(3650)
   recordingRetentionDays?: number | null;
+
+  @IfGiven()
+  @IsBoolean()
+  secondStepRequired?: boolean;
 }
 
 /** Which notice somebody has read. */

@@ -141,12 +141,12 @@ describe("a conversation", () => {
 
     await user.type(await write(), "no{Enter}");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Only admins can write here.",
-    );
+    // The news of the calls are an alert too, and always there.
+    const refusal = await screen.findByText("Only admins can write here.");
+    expect(refusal).toHaveAttribute("role", "alert");
     await user.click(screen.getByRole("button", { name: "Discard" }));
     await waitFor(() => {
-      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(refusal).not.toBeInTheDocument();
     });
   });
 

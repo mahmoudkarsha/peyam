@@ -51,7 +51,10 @@ export function databaseRules(parts: DatabaseRuleParts): DatabaseHooks {
               ? undefined
               : { data: { ...session, activeOrganizationId } };
           }),
-        after: async ({ userId }) => rememberFirstLogin(pool, userId),
+        after: async ({ id, userId }, context) => {
+          await rememberFirstLogin(pool, userId);
+          await noteSecondStep(pool, { id, userId }, context);
+        },
       },
       ...tellingChanges(changes),
     },
@@ -92,6 +95,35 @@ async function rememberFirstLogin(pool: Pool, userId: string): Promise<void> {
     "update users set first_login_at = now() where id = $1 and first_login_at is null",
     [userId],
   );
+}
+
+/**
+ * Writes down that this login was made with a code. One that takes the place of another keeps what that one was. When the second step is
+ * switched on, every other login of the person ends: it was made without.
+ */
+async function noteSecondStep(
+  pool: Pool,
+  { id, userId }: { id: string; userId: string },
+  context: Context,
+): Promise<void> {
+  const { user, session } = context?.context.session ?? {};
+  const isLoggedIn = user?.id === userId;
+  if (context?.path?.startsWith("/two-factor/verify-") === true) {
+    await pool.query("update sessions set second_step = true where id = $1", [
+      id,
+    ]);
+    if (isLoggedIn)
+      await pool.query("delete from sessions where user_id = $1 and id <> $2", [
+        userId,
+        id,
+      ]);
+    return;
+  }
+  if (isLoggedIn && session !== undefined)
+    await pool.query(
+      "update sessions set second_step = true where id = $1 and exists (select 1 from sessions where id = $2 and second_step)",
+      [id, session.id],
+    );
 }
 
 /** The library replaces the session of somebody who changes the password or the second factor. They go on where they were. */

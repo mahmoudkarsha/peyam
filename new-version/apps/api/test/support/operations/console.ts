@@ -37,6 +37,12 @@ export const entriesAbout = async (targetId: string) =>
     targetId,
   ]);
 
+/** Those about a customer itself, without the ones about its subscription. */
+export const entriesAboutCustomer = async (customerId: string) =>
+  (await entriesAbout(customerId)).filter(({ action }) =>
+    action.startsWith("customer."),
+  );
+
 /** The same for what somebody did. */
 export const entriesBy = async (actorId: string) =>
   ask<AuditRow>("select * from audit_log where actor_id = $1 order by id", [

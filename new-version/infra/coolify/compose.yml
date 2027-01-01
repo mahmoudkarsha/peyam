@@ -165,6 +165,8 @@ services:
       PII_KEYS: ${PII_KEYS:?}
       PII_KEY_CURRENT: ${PII_KEY_CURRENT:?}
       PLATFORM_NAME: ${PLATFORM_NAME:?}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      CONTACT_PHONE: ${CONTACT_PHONE:-}
       PUBLIC_URL: ${API_ORIGIN:?}
       WEB_ORIGIN: ${WEB_ORIGIN:?}
       OPERATIONS_CONSOLE_ORIGIN: ${OPERATIONS_CONSOLE_ORIGIN:?}
@@ -176,8 +178,15 @@ services:
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
       LIVE_CONNECTIONS_PER_ORGANIZATION: ${LIVE_CONNECTIONS_PER_ORGANIZATION:-2000}
       RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      # From here on no call starts that must be recorded. The same limit as for the backups.
+      DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
       TURN_URLS: ${TURN_URLS:-}
       TURN_SECRET: ${TURN_SECRET:-}
+      # Notifications. Empty is off: without VAPID_… for browsers, and without FCM_SERVICE_ACCOUNT for phones.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}
       # The mail server is only in the operations console (ADR 0008). MAIL_CATCHER and ALLOW_PRIVATE_NETWORK are for a developer's
       # computer: the app doesn't start with them on a server.
     depends_on:
@@ -247,6 +256,8 @@ services:
       PII_KEYS: ${PII_KEYS:?}
       PII_KEY_CURRENT: ${PII_KEY_CURRENT:?}
       PLATFORM_NAME: ${PLATFORM_NAME:?}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      CONTACT_PHONE: ${CONTACT_PHONE:-}
       PUBLIC_URL: ${API_ORIGIN:?}
       WEB_ORIGIN: ${WEB_ORIGIN:?}
       OPERATIONS_CONSOLE_ORIGIN: ${OPERATIONS_CONSOLE_ORIGIN:?}
@@ -257,8 +268,15 @@ services:
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
       LIVE_CONNECTIONS_PER_ORGANIZATION: ${LIVE_CONNECTIONS_PER_ORGANIZATION:-2000}
       RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      # From here on no call starts that must be recorded. The same limit as for the backups.
+      DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
       TURN_URLS: ${TURN_URLS:-}
       TURN_SECRET: ${TURN_SECRET:-}
+      # Notifications. Empty is off: without VAPID_… for browsers, and without FCM_SERVICE_ACCOUNT for phones.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -326,6 +344,8 @@ services:
       PII_KEYS: ${PII_KEYS:?}
       PII_KEY_CURRENT: ${PII_KEY_CURRENT:?}
       PLATFORM_NAME: ${PLATFORM_NAME:?}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      CONTACT_PHONE: ${CONTACT_PHONE:-}
       PUBLIC_URL: ${API_ORIGIN:?}
       WEB_ORIGIN: ${WEB_ORIGIN:?}
       OPERATIONS_CONSOLE_ORIGIN: ${OPERATIONS_CONSOLE_ORIGIN:?}
@@ -336,8 +356,15 @@ services:
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
       LIVE_CONNECTIONS_PER_ORGANIZATION: ${LIVE_CONNECTIONS_PER_ORGANIZATION:-2000}
       RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      # From here on no call starts that must be recorded. The same limit as for the backups.
+      DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
       TURN_URLS: ${TURN_URLS:-}
       TURN_SECRET: ${TURN_SECRET:-}
+      # Notifications. Empty is off: without VAPID_… for browsers, and without FCM_SERVICE_ACCOUNT for phones.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}
     depends_on:
       migrate:
         condition: service_completed_successfully

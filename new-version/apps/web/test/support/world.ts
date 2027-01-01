@@ -74,6 +74,8 @@ export function asUser(situation: Situation = {}): void {
     http.get("*/v1/recording-notice", () =>
       HttpResponse.json({ status: "NONE", recordingEnabled: false }),
     ),
+    // No call goes on, unless the test says otherwise.
+    http.get("*/v1/calls", () => HttpResponse.json({ items: [] })),
     getListSessionsMockHandler({
       items: [
         {

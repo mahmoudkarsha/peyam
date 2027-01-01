@@ -5,7 +5,7 @@ import { startApp, type TestApp } from "../../support/app.js";
 import { OWNER_DATABASE } from "../../support/databases.js";
 import { ExampleAreaModule } from "../../support/example-area/index.js";
 import type { Member } from "../../support/people.js";
-import { UNPROTECTED } from "../../support/unprotected-tables.js";
+import { OF_CUSTOMERS, UNPROTECTED } from "../../support/unprotected-tables.js";
 
 const owner = new Client({ connectionString: OWNER_DATABASE });
 let test: TestApp;
@@ -46,9 +46,12 @@ const OF_NO_ORGANIZATION = [
   "authentication.erasures",
   // Accounts whose first password somebody else chose.
   "authentication.vouched_accounts",
+  // Browsers and phones of a login: a person in two organizations has one phone. Every query names the person.
+  "chat.push_registrations",
   // IDs of messages, and nothing in them.
   "public.inbox",
   "public.mikro_orm_migrations",
+  ...Object.keys(OF_CUSTOMERS),
 ];
 
 const TABLES = `from pg_class c join pg_namespace n on n.oid = c.relnamespace

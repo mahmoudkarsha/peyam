@@ -22,7 +22,7 @@ import {
   RequireLogin,
   RequirePermission,
 } from "@/features/authentication";
-import { loadCallsPage } from "@/features/calls";
+import { CallArea, loadCallsPage } from "@/features/calls";
 import {
   loadConversationsLayout,
   loadNoConversationPage,
@@ -32,7 +32,11 @@ import {
   ForgetsOtherPeople,
   loadConversationPage,
 } from "@/features/messages";
-import { loadRecordingsPage } from "@/features/recordings";
+import {
+  loadRecordingAccessesPage,
+  loadRecordingsLayout,
+  loadRecordingsPage,
+} from "@/features/recordings";
 import { loadOrganizationPage } from "@/features/organization";
 import {
   loadNoOrganizationPage,
@@ -94,7 +98,15 @@ const APP_PAGES: RouteObject[] = [
       {
         path: "recordings",
         element: <RequirePermission permission="recording:read" />,
-        children: [{ index: true, lazy: loadRecordingsPage }],
+        children: [
+          {
+            lazy: loadRecordingsLayout,
+            children: [
+              { index: true, lazy: loadRecordingsPage },
+              { path: "accesses", lazy: loadRecordingAccessesPage },
+            ],
+          },
+        ],
       },
       { path: "account", lazy: loadAccountPage },
       { path: "organization", lazy: loadOrganizationPage },
@@ -137,9 +149,15 @@ export const routes: RouteObject[] = [
                 Component: ChatSession,
                 children: [
                   {
-                    Component: AppLayout,
+                    // A call goes on while the user moves from page to page.
+                    Component: CallArea,
                     children: [
-                      { ErrorBoundary: ErrorView, children: APP_PAGES },
+                      {
+                        Component: AppLayout,
+                        children: [
+                          { ErrorBoundary: ErrorView, children: APP_PAGES },
+                        ],
+                      },
                     ],
                   },
                 ],

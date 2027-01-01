@@ -16,6 +16,7 @@ export const REFUSED = [
   "a normal user",
   "an owner of an organization",
   "a super admin who only gave the password",
+  "a super admin without a second step",
   "somebody who was a super admin when they logged in",
 ] as const;
 
@@ -24,7 +25,7 @@ export type Refused = (typeof REFUSED)[number];
 
 /** A super admin with a second factor, who logged in with the password only. */
 async function halfLoggedIn(test: TestApp): Promise<Requests> {
-  const admin = await test.people.superAdmin();
+  const admin = await test.people.person("super-admin");
   await addSecondFactor(admin);
   const answer = await test
     .stranger({ Origin: OPERATIONS })
@@ -56,6 +57,10 @@ export async function refusedCallers(
     "a normal user": [await test.people.person(), 403],
     "an owner of an organization": [await test.people.member("owner"), 403],
     "a super admin who only gave the password": [await halfLoggedIn(test), 401],
+    "a super admin without a second step": [
+      await test.people.person("super-admin"),
+      403,
+    ],
     "somebody who was a super admin when they logged in": [
       await formerAdmin(test),
       403,

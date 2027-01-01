@@ -1,7 +1,6 @@
 import { randomUUIDv7 } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
-import { roleFromDatabase } from "../../../../../shared/member-role.js";
 import {
   type MemberProfile,
   type NewProfile,
@@ -10,15 +9,11 @@ import {
   ProfileRepository,
 } from "../../../application/ports/profile.repository.js";
 import { keyOf } from "../../../domain/handle.js";
-
-interface Row {
-  user_id: string;
-  name: string;
-  role: string;
-  handle: string | null;
-  bio: string | null;
-  picture_file_id: string | null;
-}
+import {
+  PROFILE_COLUMNS,
+  type ProfileRow,
+  toProfile,
+} from "./member-profile.row.js";
 
 /** `organizations.member_profiles`, with the name and the role from the tables of the login. */
 @Injectable()
@@ -31,8 +26,8 @@ export class DbProfileRepository extends ProfileRepository {
     organizationId: string,
     { handleKey, userIds, limit, cursor }: ProfileQuery,
   ): Promise<MemberProfile[]> {
-    const rows = await this.uow.query<Row>(
-      `select m.user_id, u.name, m.role, p.handle, p.bio, p.picture_file_id from members m
+    const rows = await this.uow.query<ProfileRow>(
+      `select ${PROFILE_COLUMNS} from members m
        join users u on u.id = m.user_id
        left join organizations.member_profiles p on p.organization_id = m.organization_id and p.user_id = m.user_id
        where m.organization_id = $1 and ($2::text is null or p.handle_key = $2)
@@ -166,7 +161,7 @@ export class DbProfileRepository extends ProfileRepository {
     organizationId: string,
     userId: string,
   ): Promise<string | undefined> {
-    const [row] = await this.uow.query<Pick<Row, "picture_file_id">>(
+    const [row] = await this.uow.query<Pick<ProfileRow, "picture_file_id">>(
       `select picture_file_id from organizations.member_profiles
        where organization_id = $1 and user_id = $2 for update`,
       [organizationId, userId],
@@ -178,7 +173,7 @@ export class DbProfileRepository extends ProfileRepository {
     organizationId: string,
     userId: string,
   ): Promise<string | undefined> {
-    const [row] = await this.uow.query<Pick<Row, "picture_file_id">>(
+    const [row] = await this.uow.query<Pick<ProfileRow, "picture_file_id">>(
       `delete from organizations.member_profiles where organization_id = $1 and user_id = $2 returning picture_file_id`,
       [organizationId, userId],
     );
@@ -218,16 +213,4 @@ export class DbProfileRepository extends ProfileRepository {
     );
     return rows.length > 0;
   }
-}
-
-function toProfile(row: Row): MemberProfile {
-  const { user_id, role, handle, bio, name, picture_file_id } = row;
-  return {
-    userId: user_id,
-    name,
-    role: roleFromDatabase(role),
-    ...(handle === null ? {} : { handle }),
-    ...(bio === null ? {} : { bio }),
-    ...(picture_file_id === null ? {} : { pictureFileId: picture_file_id }),
-  };
 }

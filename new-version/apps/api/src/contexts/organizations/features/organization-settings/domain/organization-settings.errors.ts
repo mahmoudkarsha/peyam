@@ -20,3 +20,13 @@ export class NoRecorderError extends DomainError {
     );
   }
 }
+
+/** Recording can't be switched on: the plan doesn't have it. */
+export class FeatureNotInPlanError extends DomainError {
+  constructor() {
+    super(
+      ErrorCode.FEATURE_NOT_IN_PLAN,
+      "The plan doesn't include the recording of calls.",
+    );
+  }
+}

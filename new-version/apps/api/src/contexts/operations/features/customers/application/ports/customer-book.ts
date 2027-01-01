@@ -23,6 +23,9 @@ export interface CustomerRecord extends CustomerTerms {
   readonly id: string;
   readonly name: string;
   readonly createdAt: Date;
+  readonly deletedAt?: Date | undefined;
+  /** Until then it can come back. Missing unless it is deleted. */
+  readonly erasedFrom?: Date | undefined;
   /** Missing when the account is gone. */
   readonly owner?: OwnerRecord | undefined;
   readonly organizations: readonly OrganizationRecord[];
@@ -35,6 +38,10 @@ export interface CustomerOrder {
   readonly organizationName: string;
   readonly organizationSlug: string;
   readonly idempotencyKey?: string | undefined;
+  /** Missing: the default plan. */
+  readonly planId?: string | undefined;
+  /** Until then it is paid. Missing: a trial. */
+  readonly paidUntil?: Date | undefined;
 }
 
 /** Which part of the list. */
@@ -58,7 +65,7 @@ export abstract class CustomerBook {
   /**
    * Makes the customer, its organization and the membership of the owner whom `makeOwner` makes.
    *
-   * @throws DomainError with `ORGANIZATION_SLUG_TAKEN`
+   * @throws DomainError with `ORGANIZATION_SLUG_TAKEN`, `PLAN_NOT_FOUND` or `PLAN_RETIRED`
    */
   abstract make(
     order: CustomerOrder,

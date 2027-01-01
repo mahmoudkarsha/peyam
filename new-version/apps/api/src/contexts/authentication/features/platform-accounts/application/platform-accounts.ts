@@ -15,6 +15,8 @@ import {
   type SuperAdmin,
 } from "./ports/platform-account.repository.js";
 
+const PEOPLE_IN_AN_EVENT = 500;
+
 /**
  * The accounts of everybody, for the area `operations`. That a super admin asks, what they may do and the audit log are for that area. Each
  * call joins the transaction of the caller, so that a change and its entry are saved together.
@@ -82,6 +84,22 @@ export class PlatformAccounts {
           new Date().toISOString(),
         ),
       ]);
+    });
+  }
+
+  /** The same for everybody in a customer that is closed. */
+  async endSessionsOf(ids: readonly string[]): Promise<void> {
+    await this.uow.run(async () => {
+      const at = new Date().toISOString();
+      for (let from = 0; from < ids.length; from += PEOPLE_IN_AN_EVENT) {
+        const some = ids.slice(from, from + PEOPLE_IN_AN_EVENT);
+        // oxlint-disable-next-line no-await-in-loop -- one transaction has one connection
+        await this.accounts.endSessionsOf(some);
+        // oxlint-disable-next-line no-await-in-loop
+        await this.events.publishReliably([
+          new SessionsEnded(some, "SIGNED_OUT_BY_ADMIN", at),
+        ]);
+      }
     });
   }
 

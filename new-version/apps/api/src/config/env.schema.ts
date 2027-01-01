@@ -1,6 +1,7 @@
 import { plainToInstance, Transform, Type } from "class-transformer";
 import {
   IsBoolean,
+  IsEmail,
   IsBooleanString,
   IsIn,
   IsInt,
@@ -11,12 +12,15 @@ import {
   Max,
   Min,
   MinLength,
+  ValidateIf,
   validateSync,
 } from "class-validator";
 import {
   type EncryptionKeys,
   readEncryptionKeys,
 } from "@/shared/encryption/encryption-keys.js";
+import { readFirebaseAccount } from "@/shared/push-keys/firebase-account.js";
+import { isVapidPair } from "@/shared/push-keys/vapid-keys.js";
 
 const WEB_ADDRESS = {
   require_tld: false,
@@ -29,6 +33,10 @@ const EmptyIsMissing = () =>
   Transform(({ value }: { value: unknown }) =>
     value === "" ? undefined : value,
   );
+
+/** What belongs to the media server is only needed when it is on. */
+const hasMediaServer = ({ LIVEKIT_PUBLIC_URL }: Env): boolean =>
+  LIVEKIT_PUBLIC_URL !== undefined;
 
 /** The environment variables of this backend. The app doesn't start when one is missing or wrong (SEC-SECRET-05). */
 export class Env {
@@ -91,6 +99,17 @@ export class Env {
   @IsNotEmpty()
   PLATFORM_NAME!: string;
 
+  /** How a customer reaches us for a payment or a larger plan. Their owners and admins see both next to the plan. */
+  @EmptyIsMissing()
+  @IsOptional()
+  @IsEmail()
+  CONTACT_EMAIL?: string;
+
+  @EmptyIsMissing()
+  @IsOptional()
+  @Matches(/^\+?[\d ()/-]{4,30}$/)
+  CONTACT_PHONE?: string;
+
   /** Where the app reaches the file storage, and where browsers do: links are signed for that one (DEP-FILE-02). */
   @IsUrl(WEB_ADDRESS)
   S3_ENDPOINT!: string;
@@ -145,6 +164,67 @@ export class Env {
   )
   @IsBoolean()
   RECORDING_ENABLED = false;
+
+  /** What this server proves itself with to the push services of browsers: a pair of keys. Without them, browsers get no notifications. */
+  @EmptyIsMissing()
+  @IsOptional()
+  @IsNotEmpty()
+  VAPID_PUBLIC_KEY?: string;
+
+  @EmptyIsMissing()
+  @IsOptional()
+  @IsNotEmpty()
+  VAPID_PRIVATE_KEY?: string;
+
+  /** Where a push service reaches whoever runs this server: `mailto:…` or `https://…`. Needed with the two keys. */
+  @EmptyIsMissing()
+  @IsOptional()
+  @Matches(/^(mailto:[^\s@]+@[^\s@]+|https:\/\/\S+)$/)
+  VAPID_SUBJECT?: string;
+
+  /** The service account of Firebase: its JSON file, or the base64 of it. Without it, phones get no notifications. */
+  @EmptyIsMissing()
+  @IsOptional()
+  @IsNotEmpty()
+  FCM_SERVICE_ACCOUNT?: string;
+
+  /** Where the app reaches LiveKit, inside the network. Needed with `LIVEKIT_PUBLIC_URL`, like the two below. */
+  @EmptyIsMissing()
+  @ValidateIf(hasMediaServer)
+  @IsUrl(WEB_ADDRESS)
+  LIVEKIT_URL?: string;
+
+  /** What we sign the tokens of a call with, and LiveKit its events. */
+  @EmptyIsMissing()
+  @ValidateIf(hasMediaServer)
+  @IsNotEmpty()
+  LIVEKIT_API_KEY?: string;
+
+  @EmptyIsMissing()
+  @ValidateIf(hasMediaServer)
+  @MinLength(32)
+  LIVEKIT_API_SECRET?: string;
+
+  /** The relay for calls between two people: `turn:<host>:3478?transport=udp,turn:…`. Without it, there is none. */
+  @EmptyIsMissing()
+  @IsOptional()
+  @Matches(/^turns?:[^\s,]+(,turns?:[^\s,]+)*$/)
+  TURN_URLS?: string;
+
+  /** What the relay knows too: with it we make a login for each person. Needed with `TURN_URLS`. */
+  @EmptyIsMissing()
+  @ValidateIf(({ TURN_URLS }: Env) => TURN_URLS !== undefined)
+  @MinLength(32)
+  TURN_SECRET?: string;
+
+  /** From how many percent on the disk of the server counts as full, so that a call that must be recorded can't start (PROD-DISK-02d). */
+  @Transform(({ value }: { value: unknown }) =>
+    value === "" ? 90 : Number(value),
+  )
+  @IsInt()
+  @Min(1)
+  @Max(99)
+  DISK_URGENT_PERCENT = 90;
 
   /**
    * `<host>:<port>` of the mail catcher on a developer's computer and in tests, which gets every email while no mail server is stored. A
@@ -211,6 +291,25 @@ function onlyForLocal(env: Env): string[] {
   ];
 }
 
+/** The settings of notifications that don't belong together, or aren't what they should be. */
+function wrongPushKeys(env: Env): string[] {
+  const {
+    VAPID_PUBLIC_KEY: publicKey,
+    VAPID_PRIVATE_KEY: privateKey,
+    VAPID_SUBJECT: subject,
+    FCM_SERVICE_ACCOUNT: account,
+  } = env;
+  const wrong: string[] = [];
+  if (publicKey !== undefined || privateKey !== undefined) {
+    if (!isVapidPair(publicKey ?? "", privateKey ?? ""))
+      wrong.push("VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY");
+    if (subject === undefined) wrong.push("VAPID_SUBJECT");
+  }
+  if (account !== undefined && readFirebaseAccount(account) === undefined)
+    wrong.push("FCM_SERVICE_ACCOUNT");
+  return wrong;
+}
+
 /**
  * Checks the environment.
  *
@@ -221,6 +320,7 @@ export function validateEnv(environment: Record<string, unknown>): Env {
   const wrong = validateSync(env, { skipMissingProperties: false }).map(
     ({ property }) => property,
   );
+  wrong.push(...wrongPushKeys(env));
   const isOnServer = env.ENVIRONMENT !== "local";
   if (isOnServer) wrong.push(...onlyForLocal(env));
   const keys = readEncryptionKeys(environment, { isOnServer });

@@ -25,6 +25,7 @@ Not responsible for: signing up ([registration](../registration/README.md)), the
 4. An account that nobody confirmed is replaced when the address is added: its password was chosen by somebody unknown.
 5. The account has the language that whoever made it said, until the person chooses another one.
 6. Whoever comes with the link of an invitation read it in their mailbox: the address is proven, and the password is their own.
+7. When a customer is erased, the accounts of its people go (`PeopleLeftBehind`), as with the script `delete-account`. Whoever is in an organization by then keeps theirs, and so does a super admin.
 
 ## Data
 

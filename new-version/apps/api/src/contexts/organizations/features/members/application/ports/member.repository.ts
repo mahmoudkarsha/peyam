@@ -53,6 +53,22 @@ export abstract class MemberRepository {
     organizationId: string,
     userId: string,
   ): Promise<Member | undefined>;
+  /** In the order of the IDs of the people. */
+  abstract listAfter(
+    organizationId: string,
+    after: string | undefined,
+    limit: number,
+  ): Promise<Member[]>;
+  /** Only the IDs, in their order. */
+  abstract idsAfter(
+    organizationId: string,
+    after: string | undefined,
+    limit: number,
+  ): Promise<string[]>;
+  /** Undefined when it is gone. */
+  abstract nameOfOrganization(
+    organizationId: string,
+  ): Promise<string | undefined>;
   /** @param email - In small letters. */
   abstract hasAddress(organizationId: string, email: string): Promise<boolean>;
   abstract countOwners(organizationId: string): Promise<number>;

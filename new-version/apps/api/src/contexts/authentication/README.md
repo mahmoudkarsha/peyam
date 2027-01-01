@@ -21,4 +21,5 @@ Level 2: it asks only `organizations`. Everybody else hears from it by an event 
 - [added-members](features/added-members/README.md): adding people who get no email, with a temporary password.
 - [member-sessions](features/member-sessions/README.md): signing members out, and one device for each person.
 - [accounts](features/accounts/README.md): accounts that somebody else makes.
+- [open-logins](features/open-logins/README.md): which logins still count, for what belongs to a login.
 - [platform-accounts](features/platform-accounts/README.md): the accounts of everybody, for the operations console.
