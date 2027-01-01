@@ -4,7 +4,7 @@ Tests that say what the old version of the product does. The same files, unchang
 (ADR 0001, `docs/guide/choices/adopting/tests-first.md`). They use no browser. All of them take three to five minutes: about a minute of that is waiting for a ringing call
 (45 seconds) and for the old version to give up starting a recording (15 seconds each, four at a time).
 
-## Run them
+## Run them on the old version
 
 From the root of the repo, in Git Bash. Needs Node 22+, pnpm, Docker and openssl.
 
@@ -48,6 +48,7 @@ that recording can be switched on; starting it then fails, which is what one tes
 | `support/answers.ts`                                   | The shapes of the answers. Tests compare them whole                                      |
 | `support/fixtures.ts`                                  | Gives every test a `world`, with the driver named by `E2E_VERSION` (`old` if unset)      |
 | `support/old-version.ts`, `support/old/`               | The driver of the old version. Deleted with it                                           |
+| `support/new-version.ts`, `support/new/`               | The driver of the new version                                                            |
 | `support/mailpit.ts`, `livekit.ts`, `push-receiver.ts` | Stand-ins for the outside. Both versions use them                                        |
 
 A test reads like this: `const device = await member.connect()`, `await owner.createGroup("Team", [member.id])`,
@@ -59,27 +60,74 @@ A test reads like this: `const device = await member.connect()`, `await owner.cr
   when something is there.
 - Live messages without an answer (typing, receipts, hang up) resolve after a short pause.
 
-## Write the second driver
+## The driver of the new version
 
-1. Write `support/new-version.ts` with `export const newVersion = (): World`, and add it to `DRIVERS` in
-   `support/fixtures.ts`. Run with `E2E_VERSION=new`.
-2. Only rename and rearrange. Never compute a value, fill in a missing one or sort away a difference. The old driver
-   sorts only lists whose order means nothing (the people of a call).
-3. Translate every error code into a word of `Why`. A new code that fits none is a difference to decide, not to hide.
-4. `world.organization()` returns an owner who is signed in, `world.member()` an invited and registered member.
-5. `Operator`, `MediaServer`, `PushReceiver`, `daysPassFor` and `email` are part of the driver too. For the recorder,
-   the old driver learns from the database where the video belongs and puts it there (`old/backstage.ts`); it also
-   makes a recording older there and starts the daily job. The new driver does the same with the new version.
-6. Secrets and addresses of the new stack come from its own `.env`, never a real one.
+`E2E_VERSION=new` chooses it. Its rules are those of the old one:
 
-Things that the old driver does and a new one must think about:
+1. It only renames and rearranges. It never computes a value, fills in a missing one or sorts away a difference. What
+   the new version doesn't say is `undefined` (`notSaid`), so that the test sees it. Both drivers sort only lists whose
+   order means nothing (the people of a call).
+2. Every error code becomes a word of `Why` (`new/refusals.ts`). A code that fits none is an error that names the code:
+   a difference to decide, not to hide.
+3. **What was decided to be different is in one list, [`support/new/decided.ts`](support/new/decided.ts)**: the test, the
+   error that it must fail with, why, and where that was decided. Such a test counts as passed while it fails with exactly
+   this error. With another error it fails, and when it passes it fails too, because it doesn't belong in the list any
+   more. The run prints it with the reason, also where the runner puts an `x` before it: its count at the end is right. A
+   test ends at its first difference, so what it compares after that isn't compared for the new version.
+4. Where the new version has another way to the same thing, the driver takes that way: see "Other ways" in the same file.
 
-- People are spread over the two copies of the API, so live messages cross them. `start.sh` of the new version needs
-  two copies too.
-- Every person sends an address of their own as `x-forwarded-for`, as their computer behind a proxy would. The old
-  version allows 30 looks at invitations a minute from one address, and all tests run on one computer. The new one
-  doesn't trust that header from anybody: its test stack then needs another way (a proxy that it trusts).
-- The push receiver speaks HTTPS with a certificate of its own, so the new worker must get `NODE_EXTRA_CA_CERTS` too.
+| File in `support/new/`                          | What it has                                                                                                 |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `decided.ts`                                    | The decided differences, and the other ways                                                                 |
+| `http.ts`, `refusals.ts`, `shapes.ts`           | Requests, the ways of saying no, and the names of the fields                                                |
+| `account.ts`, `chat.ts`, `files.ts`, `calls.ts` | What a signed-in person does                                                                                |
+| `device.ts`, `events.ts`                        | The live connection                                                                                         |
+| `operator.ts`, `second-step.ts`                 | What we do, with the second step at the login                                                               |
+| `media-server.ts`                               | The media server and the recorder, as the tests play them                                                   |
+| `backstage.ts`                                  | The recorder's file in the storage, and days that pass: an older recording, and the daily job of the worker |
+
+Both drivers use the packages of `e2e/package.json`. Only `mongodb` still comes from the old version, and goes with it.
+
+### Its stack
+
+```bash
+export MSYS_NO_PATHCONV=1
+cd new-version
+CI=true pnpm install --ignore-scripts
+bash scripts/generate.sh && pnpm exec turbo run build --filter=api
+bash e2e/same-as-before/new-stack/start.sh
+(cd e2e && E2E_VERSION=new PLAYWRIGHT_SKIP_BROWSER_GC=1 pnpm exec playwright test -c same-as-before/playwright.config.ts)
+bash e2e/same-as-before/new-stack/stop.sh
+```
+
+`start.sh` is safe to run again. The first time it writes `new-stack/.env` from `new-version/.env.example`, with random
+secrets and only addresses of this computer, and makes the operator with their second step. `stop.sh --remove` deletes
+the containers, the volumes and that file too. After a new build, stop and start it: the three processes run what was built.
+Logs are in `.run/new-*.log`.
+
+| What                                               | Port on this computer |
+| -------------------------------------------------- | --------------------- |
+| `api`, `api-realtime`, `api-worker`                | 3410, 3411, 3412      |
+| The stand-in for the recorder, in front of LiveKit | 3413                  |
+| PostgreSQL, Redis, S3                              | 5532, 6579, 8533      |
+| Mailpit: mail, web                                 | 1425, 8425            |
+| LiveKit                                            | 6780                  |
+
+What is not as on a server:
+
+- **No ClamAV.** It needs more than 1 GB of memory. `FILE_SCAN=test` is the API's own stand-in: it goes through the same
+  jobs and states, and finds only the EICAR test text. How the API speaks with ClamAV is tested in `apps/api/src/shared/file-scan/`.
+- **One Redis** for the cache and the store.
+- **The recorder is played** (`new-stack/recorder.ts`): the new version starts a call that must be recorded only when the
+  recorder says yes. The old one went on without. The stand-in takes every order, and the driver says later what became of
+  it: a call with video is recorded, one without fails, because the one test about a recorder that fails calls without.
+- **`LIVEKIT_PUBLIC_URL`** is the same as in the old stack. It is a name that is handed to browsers, and nobody here uses it.
+- **No gateway.** The tests stand where it does: the API believes `x-forwarded-for` from an address of the same network, so
+  each person has an address of their own there (from 198.18.0.0/15, which is kept for tests: a private one would count as
+  one more proxy). Both roles get both kinds of work, and each names the other as its public address. So everybody's live
+  connection is at another copy than their requests, and live messages cross them.
+- **Push receivers** speak HTTPS with a certificate of their own, which API and worker trust by `NODE_EXTRA_CA_CERTS`.
+  `ALLOW_PRIVATE_NETWORK=true` lets the worker reach them on this computer.
 
 ## Left out on purpose
 
