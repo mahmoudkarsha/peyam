@@ -27,13 +27,13 @@ One line is a file and the first part of its keys, with the number of new texts 
 | `apps/web/src/locales/`                | `administration.*` | 74  | 82  | 87  |         |
 | `apps/web/src/locales/`                | `authentication.*` | 30  | 31  | 30  |         |
 | `apps/web/src/locales/`                | `brand.*`          | 5   | 5   | 5   |         |
-| `apps/web/src/locales/`                | `calls.*`          | 3   | 3   | 3   |         |
+| `apps/web/src/locales/`                | `calls.*`          | 67  | 68  | 67  |         |
 | `apps/web/src/locales/`                | `chats.*`          | 4   | 4   | 5   |         |
-| `apps/web/src/locales/`                | `errors.*`         | 34  | 34  | 34  |         |
+| `apps/web/src/locales/`                | `errors.*`         | 55  | 55  | 55  |         |
 | `apps/web/src/locales/`                | `invitation.*`     | 15  | 14  | 15  |         |
 | `apps/web/src/locales/`                | `menu.*`           | 5   | 5   | 5   |         |
 | `apps/web/src/locales/`                | `organization.*`   | 8   | 9   | 9   |         |
-| `apps/web/src/locales/`                | `recordings.*`     | 3   | 3   | 3   |         |
+| `apps/web/src/locales/`                | `recordings.*`     | 26  | 25  | 26  |         |
 | `apps/web/src/locales/`                | `twoFactor.*`      | 25  | 24  | 25  |         |
 | `apps/web/src/locales/`                | `recordingNotice.*` | 2   | 2   | 4   |         |
 | `apps/operations-console/src/locales/` | `account.*`        | 5   | 5   | 5   |         |

@@ -55,7 +55,7 @@ A place in the menu is a line of `features/shell/domain/navigation.ts`, with its
 
 ## Not there yet
 
-The chats, calls and recordings are empty pages. The overview and the export of the administration call addresses that the
+The chats are an empty page, so nothing opens the live connection that a call needs yet. The overview and the export of the administration call addresses that the
 API doesn't have yet. The service worker, notifications and working without a
 connection come with a feature `notifications`; until then nothing is kept in the browser but the language and the theme.
 

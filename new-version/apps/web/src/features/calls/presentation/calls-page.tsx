@@ -1,9 +1,19 @@
 import { EmptyState } from "@peyam/ui/components/empty-state";
+import { LoadError } from "@peyam/ui/components/load-error";
 import { PageHeader } from "@peyam/ui/components/page-header";
+import { Label } from "@peyam/ui/primitives/label";
+import { Skeleton } from "@peyam/ui/primitives/skeleton";
+import { Switch } from "@peyam/ui/primitives/switch";
 import { PhoneIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
+import { useCallHistory } from "../data/call-queries";
+import { useMe } from "../data/use-call";
+import { sortCalls } from "../domain/history";
+import { OngoingCalls } from "./ongoing-calls";
+import { PastCallRow } from "./past-call-row";
 
-/** `/calls`: the place of the calls of the organization's conversations. */
+/** `/calls`: what goes on now, and the calls that are over. */
 export function CallsPage() {
   const { t } = useTranslation();
   return (
@@ -12,11 +22,77 @@ export function CallsPage() {
         title={t("calls.title")}
         description={t("calls.description")}
       />
-      <EmptyState
-        icon={PhoneIcon}
-        title={t("calls.empty")}
-        description={t("calls.emptyText")}
-      />
+      <OngoingCalls />
+      <PastCalls />
+    </>
+  );
+}
+
+function PastCalls() {
+  const { t } = useTranslation();
+  const [address, setAddress] = useSearchParams();
+  const onlyMissed = address.get("missed") === "true";
+  return (
+    <section aria-labelledby="past-calls">
+      <h2 id="past-calls" className="font-medium tracking-tight">
+        {t("calls.past")}
+      </h2>
+      <p className="mb-3 text-sm text-muted-foreground">
+        {t("calls.pastText")}
+      </p>
+      <div className="mb-2 flex min-h-11 items-center gap-2">
+        <Switch
+          id="only-missed"
+          checked={onlyMissed}
+          onCheckedChange={(isOn) => {
+            setAddress(isOn ? { missed: "true" } : {}, { replace: true });
+          }}
+        />
+        <Label htmlFor="only-missed">{t("calls.onlyMissed")}</Label>
+      </div>
+      <PastCallList onlyMissed={onlyMissed} />
+    </section>
+  );
+}
+
+function PastCallList({ onlyMissed }: { onlyMissed: boolean }) {
+  const { t } = useTranslation();
+  const me = useMe();
+  const history = useCallHistory(me?.userId ?? "", t("calls.unknown"));
+  if (history.isError && history.data === undefined)
+    return (
+      <LoadError error={history.error} onRetry={() => void history.refetch()} />
+    );
+  const calls = history.data && sortCalls(history.data, onlyMissed);
+  return (
+    <>
+      <p role="status" className="sr-only">
+        {calls && t("list.rows", { count: calls.length })}
+      </p>
+      {!calls && (
+        <div aria-busy className="grid gap-2">
+          <Skeleton className="h-14" />
+          <Skeleton className="h-14" />
+          <Skeleton className="h-14" />
+        </div>
+      )}
+      {calls?.length === 0 &&
+        (onlyMissed ? (
+          <EmptyState icon={PhoneIcon} title={t("calls.noneMissed")} />
+        ) : (
+          <EmptyState
+            icon={PhoneIcon}
+            title={t("calls.empty")}
+            description={t("calls.emptyText")}
+          />
+        ))}
+      {calls && calls.length > 0 && (
+        <ul className="divide-y">
+          {calls.map((call) => (
+            <PastCallRow key={call.id} call={call} />
+          ))}
+        </ul>
+      )}
     </>
   );
 }
