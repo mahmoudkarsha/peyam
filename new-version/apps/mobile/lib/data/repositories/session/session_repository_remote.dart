@@ -19,11 +19,15 @@ class SessionRepositoryRemote implements SessionRepository {
     required this._phone,
     required this._store,
     required Stream<SessionEvent> events,
+    this._beforeSignOut,
   }) {
     _events = events.listen(_onEvent);
   }
 
   final AccountApi _api;
+
+  /// What still needs the login, such as the registration for notifications.
+  final Future<void> Function()? _beforeSignOut;
   final ProfileApi _profile;
 
   /// Who was signed in last, to open the app without a connection. It is
@@ -90,6 +94,7 @@ class SessionRepositoryRemote implements SessionRepository {
       email: answer.user.email,
       name: answer.user.name,
       activeOrganizationId: answer.activeOrganizationId,
+      createsGroups: answer.createsGroups == true,
       organizations: [
         for (final entry in answer.organizations)
           Organization(
@@ -116,6 +121,7 @@ class SessionRepositoryRemote implements SessionRepository {
         'email': me.email,
         'name': me.name,
         'activeOrganizationId': me.activeOrganizationId,
+        'createsGroups': me.createsGroups,
         'organizations': [
           for (final o in me.organizations)
             {'id': o.id, 'name': o.name, 'role': o.role.name},
@@ -135,6 +141,7 @@ class SessionRepositoryRemote implements SessionRepository {
         email: json['email'] as String,
         name: json['name'] as String,
         activeOrganizationId: json['activeOrganizationId'] as String?,
+        createsGroups: json['createsGroups'] == true,
         organizations: [
           for (final o
               in (json['organizations'] as List).cast<Map<String, dynamic>>())
@@ -190,7 +197,10 @@ class SessionRepositoryRemote implements SessionRepository {
   @override
   Future<void> signOut() async {
     try {
-      if (await _store.read() != null) await _api.signOut();
+      if (await _store.read() != null) {
+        await _beforeSignOut?.call();
+        await _api.signOut();
+      }
     } on ApiError {
       // The phone forgets the login in any case.
     }

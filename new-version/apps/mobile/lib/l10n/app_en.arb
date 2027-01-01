@@ -284,7 +284,7 @@
   "channelReadOnly": "Only channel admins can post here.",
   "connecting": "Connecting…",
   "contactAdded": "Added to contacts",
-  "contactsHint": "Contacts are saved on this phone and deleted when you sign out.",
+  "contactsHint": "Contacts are saved with your account, the same on the phone and in the browser.",
   "conversationInfo": "Conversation info",
   "conversationStart": "This is the beginning of the conversation",
   "copied": "Copied",
@@ -485,5 +485,141 @@
   "errorJobNotFailed": "The job has not failed.",
   "errorAccountInOtherCustomer": "This person belongs to another customer.",
   "errorInvitationNotPending": "This invitation can't be used any more.",
-  "errorInvitationOtherAddress": "This invitation is for another email address."
+  "errorInvitationOtherAddress": "This invitation is for another email address.",
+  "jumpToNewest": "Jump to the newest message",
+  "emojiButton": "Emoji",
+  "errorContactsFull": "Your contact list is full.",
+  "callIncomingVoice": "Incoming voice call",
+  "callIncomingVideo": "Incoming video call",
+  "callGroupVoice": "Group voice call",
+  "callGroupVideo": "Group video call",
+  "callRinging": "Ringing…",
+  "callReconnecting": "Reconnecting…",
+  "callAccept": "Accept",
+  "callDecline": "Decline",
+  "callHangUp": "Hang up",
+  "callLeave": "Leave call",
+  "callMute": "Mute",
+  "callUnmute": "Unmute",
+  "callCamera": "Camera",
+  "callSwitchCamera": "Switch camera",
+  "callSpeaker": "Speaker",
+  "callShareScreen": "Share screen",
+  "callStopShare": "Stop sharing",
+  "callYouShare": "You are sharing your screen. Everyone in the call can see it.",
+  "callSharesScreen": "{name} is sharing their screen",
+  "@callSharesScreen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callMinimise": "Minimize",
+  "callReturn": "Return to the call",
+  "callPeople": "Participants",
+  "callYou": "You",
+  "callMicOn": "Microphone on",
+  "callMicOff": "Microphone off",
+  "callCameraPicture": "Video of {name}",
+  "@callCameraPicture": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callScreenPicture": "Screen of {name}",
+  "@callScreenPicture": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callPersonActions": "Options for {name}",
+  "@callPersonActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callMutePerson": "Mute {name}",
+  "@callMutePerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callStopCamera": "Turn off the camera of {name}",
+  "@callStopCamera": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callStopScreen": "Stop the screen share of {name}",
+  "@callStopScreen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callRemovePerson": "Remove {name} from the call",
+  "@callRemovePerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callRemoveConfirm": "Remove {name} from the call?",
+  "@callRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callEndForAll": "End call for everyone",
+  "callEndForAllConfirm": "End the call for everyone?",
+  "callRecordingActive": "Recording",
+  "callRecordedNotice": "This call is recorded. Only the owners of the organization can access recordings.",
+  "callRecordedTitle": "This call is recorded",
+  "callContinue": "Join call",
+  "callRunning": "Call in progress",
+  "callJoin": "Join",
+  "callOverEnded": "Call ended",
+  "callOverRejected": "Call declined",
+  "callOverNoAnswer": "No answer",
+  "callOverElsewhere": "Answered on another device",
+  "callOverFailed": "Call dropped",
+  "callOverModerator": "The call was ended for everyone",
+  "callOverRemoved": "You were removed from the call",
+  "callNoAnswerVoice": "Voice call, no answer",
+  "callNoAnswerVideo": "Video call, no answer",
+  "callStartAgain": "Call {name} again",
+  "@callStartAgain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callOngoingNotification": "Call in progress",
+  "callChannel": "Calls",
+  "messagesChannel": "Messages",
+  "pushTitle": "Notifications",
+  "pushAskTitle": "Turn on notifications?",
+  "pushAskBody": "Then you learn of new messages and calls while the app is closed. They are delivered through the notification service of Google or Apple.",
+  "pushAllow": "Turn on",
+  "pushLater": "Not now",
+  "pushSwitchHint": "New messages and calls while the app is closed",
+  "pushUnavailable": "Notifications aren't set up for this app.",
+  "pushDenied": "The phone blocks notifications of this app. Allow them in the phone's settings.",
+  "pushFailed": "Notifications could not be turned on. Try again later."
 }

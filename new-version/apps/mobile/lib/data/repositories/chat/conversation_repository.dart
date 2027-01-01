@@ -53,7 +53,8 @@ abstract interface class ConversationRepository {
   /// The person with this handle, or null.
   Future<Person?> findByHandle(String handle);
 
-  /// The people that the person saved, on this phone only.
+  /// The people that the person saved, by name. Kept at the API, and copied
+  /// to the phone for use without a connection.
   Future<List<Person>> contacts();
 
   /// Saves somebody.

@@ -23,6 +23,7 @@ Not responsible for:
 1. An organization switcher shows only for people in two or more.
 2. The handle is changed by the organization, not here.
 3. Language and theme are kept on the phone.
+4. The switch for notifications shows only where the app and the server have them.
 
 ## Data
 
@@ -32,4 +33,4 @@ Personal data: Name, email, handle, bio and the logins, in memory only (SEC-PII-
 
 ## Dependencies
 
-`data/repositories/account` and `session`.
+`data/repositories/account`, `session` and `notifications`.

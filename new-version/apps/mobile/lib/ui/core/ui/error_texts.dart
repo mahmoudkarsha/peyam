@@ -118,6 +118,7 @@ String codeText(
     ErrorCode.liveOriginNotAllowed => l10n.errorLiveOriginNotAllowed,
     ErrorCode.liveConnectionLimitReached =>
       l10n.errorLiveConnectionLimitReached,
+    ErrorCode.contactsFull => l10n.errorContactsFull,
     ErrorCode.callNotFound => l10n.errorCallNotFound,
     ErrorCode.callNotSupported => l10n.errorCallNotSupported,
     ErrorCode.callDisabled => l10n.errorCallDisabled,

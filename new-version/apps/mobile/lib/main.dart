@@ -1,18 +1,28 @@
 import 'dart:async';
 
+import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/data/repositories/session/session_repository.dart';
 import 'package:mobile/data/repositories/media/media_repository.dart';
+import 'package:mobile/data/services/call_media.dart';
+import 'package:mobile/data/services/call_texts.dart';
+import 'package:mobile/data/services/push_messaging.dart';
 import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/routing/call_wiring.dart';
 import 'package:mobile/routing/chat_wiring.dart';
+import 'package:mobile/routing/push_background.dart';
 import 'package:mobile/routing/router.dart';
 import 'package:mobile/shared/config/env.dart';
 import 'package:mobile/shared/errors/error_reporting_observer.dart';
 import 'package:mobile/shared/http/retry_failed_load.dart';
 import 'package:mobile/shared/i18n/locale_controller.dart';
 import 'package:mobile/shared/settings/settings_store.dart';
+import 'package:mobile/ui/calls/widgets/call_entry.dart';
+import 'package:mobile/ui/calls/widgets/call_overlay.dart';
 import 'package:mobile/ui/core/themes/app_theme.dart';
+import 'package:mobile/ui/core/ui/call_scope.dart';
+import 'package:mobile/ui/core/ui/video_scope.dart';
 import 'package:mobile/ui/core/themes/theme_mode_controller.dart';
 import 'package:mobile/ui/core/ui/kurdish_localizations.dart';
 import 'package:mobile/ui/core/ui/picture_scope.dart';
@@ -37,11 +47,27 @@ Future<void> main() async {
 Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
   final settings = await openSettingsStore();
+  try {
+    await FlutterCallkitIncoming.onBackgroundMessage(
+      handleCallEventInBackground,
+    );
+  } on Exception {
+    // Without it, a rejected call rings on at the caller until it times out.
+  }
   runApp(
     ProviderScope(
       retry: retryFailedLoad,
       observers: const [ErrorReportingObserver()],
-      overrides: [settingsStoreProvider.overrideWithValue(settings)],
+      overrides: [
+        settingsStoreProvider.overrideWithValue(settings),
+        callTextsProvider.overrideWith(
+          (ref) =>
+              () => callTextsOf(ref.read(localeProvider)),
+        ),
+        pushMessagingProvider.overrideWithValue(
+          FirebasePushMessaging(background: handlePushInBackground),
+        ),
+      ],
       child: const App(),
     ),
   );
@@ -67,13 +93,21 @@ class _AppState extends ConsumerState<App> {
     ref.listenManual(
       sessionProvider,
       (_, session) => scheduleMicrotask(() {
-        if (mounted) ref.read(chatWiringProvider).follow(session);
+        if (!mounted) return;
+        ref.read(chatWiringProvider).follow(session);
+        ref.read(callWiringProvider).follow(session);
       }),
       fireImmediately: true,
     );
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.read(chatWiringProvider).resume(),
-      onHide: () => ref.read(chatWiringProvider).pause(),
+      onResume: () {
+        ref.read(chatWiringProvider).resume();
+        ref.read(callWiringProvider).resume();
+      },
+      onHide: () {
+        ref.read(chatWiringProvider).pause();
+        ref.read(callWiringProvider).pause();
+      },
     );
   }
 
@@ -87,6 +121,7 @@ class _AppState extends ConsumerState<App> {
   Widget build(BuildContext context) {
     final locale = ref.watch(localeProvider);
     final isArabic = locale.languageCode == 'ar';
+    final router = ref.watch(routerProvider);
     return MaterialApp.router(
       onGenerateTitle: (_) => ref.read(envProvider).platformName,
       theme: appTheme(Brightness.light, isArabic: isArabic),
@@ -100,7 +135,7 @@ class _AppState extends ConsumerState<App> {
         ...kurdishDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
-      routerConfig: ref.watch(routerProvider),
+      routerConfig: router,
       builder: (context, child) => PictureScope(
         load: (fileId, {required isSmall}) =>
             ref.read(mediaRepositoryProvider).picture(fileId, isSmall: isSmall),
@@ -109,7 +144,20 @@ class _AppState extends ConsumerState<App> {
               VoiceNote(messageId: messageId, fileId: fileId, color: color),
           composer: ({required input, required canRecord, required onSend}) =>
               VoiceComposer(input: input, canRecord: canRecord, onSend: onSend),
-          child: child!,
+          child: VideoScope(
+            view: (feed, {required mirror, required contain}) => ref
+                .read(callMediaProvider)
+                .view(feed, mirror: mirror, contain: contain),
+            child: CallScope(
+              buttons: (conversation) =>
+                  CallButtons(conversation: conversation),
+              banner: (conversation) => CallBanner(conversation: conversation),
+              child: CallOverlay(
+                backButtons: router.backButtonDispatcher,
+                child: child!,
+              ),
+            ),
+          ),
         ),
       ),
     );

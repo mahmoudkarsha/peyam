@@ -33,6 +33,7 @@ Me _$MeFromJson(Map<String, dynamic> json) => $checkedCreate('Me', json, (
       'activeOrganizationId',
       (v) => v as String?,
     ),
+    createsGroups: $checkedConvert('createsGroups', (v) => v as bool?),
     superAdmin: $checkedConvert('superAdmin', (v) => v as bool),
     twoFactorEnabled: $checkedConvert('twoFactorEnabled', (v) => v as bool),
   );
@@ -43,6 +44,7 @@ Map<String, dynamic> _$MeToJson(Me instance) => <String, dynamic>{
   'user': instance.user.toJson(),
   'organizations': instance.organizations.map((e) => e.toJson()).toList(),
   'activeOrganizationId': ?instance.activeOrganizationId,
+  'createsGroups': ?instance.createsGroups,
   'superAdmin': instance.superAdmin,
   'twoFactorEnabled': instance.twoFactorEnabled,
 };

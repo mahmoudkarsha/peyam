@@ -736,7 +736,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get contactsHint =>
-      'Kişiler bu telefonda kaydedilir ve çıkış yaptığınızda silinir.';
+      'Kişiler hesabınla birlikte kaydedilir; telefonda ve tarayıcıda aynıdır.';
 
   @override
   String get conversationInfo => 'Sohbet bilgileri';
@@ -1136,4 +1136,226 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get errorInvitationOtherAddress =>
       'Bu davet başka bir e-posta adresi için.';
+
+  @override
+  String get jumpToNewest => 'En yeniye git';
+
+  @override
+  String get emojiButton => 'Emoji';
+
+  @override
+  String get errorContactsFull => 'Kişi listen dolu.';
+
+  @override
+  String get callIncomingVoice => 'Gelen sesli arama';
+
+  @override
+  String get callIncomingVideo => 'Gelen görüntülü arama';
+
+  @override
+  String get callGroupVoice => 'Grup sesli araması';
+
+  @override
+  String get callGroupVideo => 'Grup görüntülü araması';
+
+  @override
+  String get callRinging => 'Çalıyor…';
+
+  @override
+  String get callReconnecting => 'Yeniden bağlanıyor…';
+
+  @override
+  String get callAccept => 'Kabul et';
+
+  @override
+  String get callDecline => 'Reddet';
+
+  @override
+  String get callHangUp => 'Kapat';
+
+  @override
+  String get callLeave => 'Aramadan ayrıl';
+
+  @override
+  String get callMute => 'Sessize al';
+
+  @override
+  String get callUnmute => 'Sesi aç';
+
+  @override
+  String get callCamera => 'Kamera';
+
+  @override
+  String get callSwitchCamera => 'Kamerayı değiştir';
+
+  @override
+  String get callSpeaker => 'Hoparlör';
+
+  @override
+  String get callShareScreen => 'Ekranı paylaş';
+
+  @override
+  String get callStopShare => 'Paylaşımı durdur';
+
+  @override
+  String get callYouShare =>
+      'Ekranını paylaşıyorsun. Aramadaki herkes görebilir.';
+
+  @override
+  String callSharesScreen(String name) {
+    return '$name ekranını paylaşıyor';
+  }
+
+  @override
+  String get callMinimise => 'Küçült';
+
+  @override
+  String get callReturn => 'Aramaya dön';
+
+  @override
+  String get callPeople => 'Katılımcılar';
+
+  @override
+  String get callYou => 'Sen';
+
+  @override
+  String get callMicOn => 'Mikrofon açık';
+
+  @override
+  String get callMicOff => 'Mikrofon kapalı';
+
+  @override
+  String callCameraPicture(String name) {
+    return '$name videosu';
+  }
+
+  @override
+  String callScreenPicture(String name) {
+    return '$name ekranı';
+  }
+
+  @override
+  String callPersonActions(String name) {
+    return '$name için seçenekler';
+  }
+
+  @override
+  String callMutePerson(String name) {
+    return '$name adlı kişiyi sessize al';
+  }
+
+  @override
+  String callStopCamera(String name) {
+    return '$name adlı kişinin kamerasını kapat';
+  }
+
+  @override
+  String callStopScreen(String name) {
+    return '$name adlı kişinin ekran paylaşımını durdur';
+  }
+
+  @override
+  String callRemovePerson(String name) {
+    return '$name adlı kişiyi aramadan çıkar';
+  }
+
+  @override
+  String callRemoveConfirm(String name) {
+    return '$name aramadan çıkarılsın mı?';
+  }
+
+  @override
+  String get callEndForAll => 'Aramayı herkes için bitir';
+
+  @override
+  String get callEndForAllConfirm => 'Arama herkes için bitirilsin mi?';
+
+  @override
+  String get callRecordingActive => 'Kayıt';
+
+  @override
+  String get callRecordedNotice =>
+      'Bu arama kaydediliyor. Kayıtlara yalnızca kuruluş sahipleri erişebilir.';
+
+  @override
+  String get callRecordedTitle => 'Bu arama kaydediliyor';
+
+  @override
+  String get callContinue => 'Aramaya katıl';
+
+  @override
+  String get callRunning => 'Devam eden arama';
+
+  @override
+  String get callJoin => 'Katıl';
+
+  @override
+  String get callOverEnded => 'Arama sona erdi';
+
+  @override
+  String get callOverRejected => 'Arama reddedildi';
+
+  @override
+  String get callOverNoAnswer => 'Yanıt yok';
+
+  @override
+  String get callOverElsewhere => 'Başka bir cihazda yanıtlandı';
+
+  @override
+  String get callOverFailed => 'Arama kesildi';
+
+  @override
+  String get callOverModerator => 'Arama herkes için sonlandırıldı';
+
+  @override
+  String get callOverRemoved => 'Aramadan çıkarıldın';
+
+  @override
+  String get callNoAnswerVoice => 'Sesli arama, yanıt yok';
+
+  @override
+  String get callNoAnswerVideo => 'Görüntülü arama, yanıt yok';
+
+  @override
+  String callStartAgain(String name) {
+    return '$name kişisini tekrar ara';
+  }
+
+  @override
+  String get callOngoingNotification => 'Devam eden arama';
+
+  @override
+  String get callChannel => 'Aramalar';
+
+  @override
+  String get messagesChannel => 'Mesajlar';
+
+  @override
+  String get pushTitle => 'Bildirimler';
+
+  @override
+  String get pushAskTitle => 'Bildirimler açılsın mı?';
+
+  @override
+  String get pushAskBody =>
+      'Böylece uygulama kapalıyken de yeni mesaj ve aramalardan haberin olur. Bunlar Google veya Apple bildirim hizmetiyle iletilir.';
+
+  @override
+  String get pushAllow => 'Aç';
+
+  @override
+  String get pushLater => 'Şimdi değil';
+
+  @override
+  String get pushSwitchHint => 'Uygulama kapalıyken yeni mesaj ve aramalar';
+
+  @override
+  String get pushUnavailable => 'Bu uygulama için bildirimler kurulu değil.';
+
+  @override
+  String get pushDenied =>
+      'Telefon bu uygulamanın bildirimlerini engelliyor. Telefon ayarlarından izin ver.';
+
+  @override
+  String get pushFailed => 'Bildirimler açılamadı. Daha sonra tekrar dene.';
 }

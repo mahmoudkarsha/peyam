@@ -43,6 +43,7 @@ class Member {
   @JsonKey(name: r'userId', required: true, includeIfNull: false)
   final String userId;
 
+  /// Empty when the account was erased: the app shows its own text.
   @JsonKey(name: r'name', required: true, includeIfNull: false)
   final String name;
 

@@ -735,7 +735,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contactsHint =>
-      'تُحفظ جهات الاتصال على هذا الهاتف وتُحذف عند تسجيل الخروج.';
+      'تُحفظ جهات الاتصال مع حسابك، وهي نفسها على الهاتف وفي المتصفح.';
 
   @override
   String get conversationInfo => 'معلومات المحادثة';
@@ -1138,4 +1138,225 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorInvitationOtherAddress => 'هذه الدعوة لعنوان بريد آخر.';
+
+  @override
+  String get jumpToNewest => 'الانتقال إلى الأحدث';
+
+  @override
+  String get emojiButton => 'رموز تعبيرية';
+
+  @override
+  String get errorContactsFull => 'قائمة جهات الاتصال ممتلئة.';
+
+  @override
+  String get callIncomingVoice => 'مكالمة صوتية واردة';
+
+  @override
+  String get callIncomingVideo => 'مكالمة فيديو واردة';
+
+  @override
+  String get callGroupVoice => 'مكالمة صوتية جماعية';
+
+  @override
+  String get callGroupVideo => 'مكالمة فيديو جماعية';
+
+  @override
+  String get callRinging => 'يرن…';
+
+  @override
+  String get callReconnecting => 'جارٍ إعادة الاتصال…';
+
+  @override
+  String get callAccept => 'قبول';
+
+  @override
+  String get callDecline => 'رفض';
+
+  @override
+  String get callHangUp => 'إنهاء';
+
+  @override
+  String get callLeave => 'مغادرة المكالمة';
+
+  @override
+  String get callMute => 'كتم';
+
+  @override
+  String get callUnmute => 'إلغاء الكتم';
+
+  @override
+  String get callCamera => 'الكاميرا';
+
+  @override
+  String get callSwitchCamera => 'تبديل الكاميرا';
+
+  @override
+  String get callSpeaker => 'مكبر الصوت';
+
+  @override
+  String get callShareScreen => 'مشاركة الشاشة';
+
+  @override
+  String get callStopShare => 'إيقاف المشاركة';
+
+  @override
+  String get callYouShare => 'أنت تشارك شاشتك. يمكن لكل من في المكالمة رؤيتها.';
+
+  @override
+  String callSharesScreen(String name) {
+    return '$name يشارك شاشته';
+  }
+
+  @override
+  String get callMinimise => 'تصغير';
+
+  @override
+  String get callReturn => 'العودة إلى المكالمة';
+
+  @override
+  String get callPeople => 'المشاركون';
+
+  @override
+  String get callYou => 'أنت';
+
+  @override
+  String get callMicOn => 'الميكروفون مفعّل';
+
+  @override
+  String get callMicOff => 'الميكروفون مكتوم';
+
+  @override
+  String callCameraPicture(String name) {
+    return 'فيديو $name';
+  }
+
+  @override
+  String callScreenPicture(String name) {
+    return 'شاشة $name';
+  }
+
+  @override
+  String callPersonActions(String name) {
+    return 'خيارات $name';
+  }
+
+  @override
+  String callMutePerson(String name) {
+    return 'كتم صوت $name';
+  }
+
+  @override
+  String callStopCamera(String name) {
+    return 'إيقاف كاميرا $name';
+  }
+
+  @override
+  String callStopScreen(String name) {
+    return 'إيقاف مشاركة شاشة $name';
+  }
+
+  @override
+  String callRemovePerson(String name) {
+    return 'إزالة $name من المكالمة';
+  }
+
+  @override
+  String callRemoveConfirm(String name) {
+    return 'إزالة $name من المكالمة؟';
+  }
+
+  @override
+  String get callEndForAll => 'إنهاء المكالمة للجميع';
+
+  @override
+  String get callEndForAllConfirm => 'إنهاء المكالمة للجميع؟';
+
+  @override
+  String get callRecordingActive => 'تسجيل';
+
+  @override
+  String get callRecordedNotice =>
+      'هذه المكالمة مسجّلة. لا يمكن الوصول إلى التسجيلات إلا لمالكي المؤسسة.';
+
+  @override
+  String get callRecordedTitle => 'هذه المكالمة مسجّلة';
+
+  @override
+  String get callContinue => 'انضم إلى المكالمة';
+
+  @override
+  String get callRunning => 'مكالمة جارية';
+
+  @override
+  String get callJoin => 'انضمام';
+
+  @override
+  String get callOverEnded => 'انتهت المكالمة';
+
+  @override
+  String get callOverRejected => 'تم رفض المكالمة';
+
+  @override
+  String get callOverNoAnswer => 'لا يوجد رد';
+
+  @override
+  String get callOverElsewhere => 'تم الرد على جهاز آخر';
+
+  @override
+  String get callOverFailed => 'انقطعت المكالمة';
+
+  @override
+  String get callOverModerator => 'تم إنهاء المكالمة للجميع';
+
+  @override
+  String get callOverRemoved => 'تمت إزالتك من المكالمة';
+
+  @override
+  String get callNoAnswerVoice => 'مكالمة صوتية، لا يوجد رد';
+
+  @override
+  String get callNoAnswerVideo => 'مكالمة فيديو، لا يوجد رد';
+
+  @override
+  String callStartAgain(String name) {
+    return 'الاتصال بـ $name مجددًا';
+  }
+
+  @override
+  String get callOngoingNotification => 'مكالمة جارية';
+
+  @override
+  String get callChannel => 'المكالمات';
+
+  @override
+  String get messagesChannel => 'الرسائل';
+
+  @override
+  String get pushTitle => 'الإشعارات';
+
+  @override
+  String get pushAskTitle => 'تفعيل الإشعارات؟';
+
+  @override
+  String get pushAskBody =>
+      'عندها تعرف بالرسائل والمكالمات الجديدة حتى والتطبيق مغلق. تصل عبر خدمة إشعارات Google أو Apple.';
+
+  @override
+  String get pushAllow => 'تفعيل';
+
+  @override
+  String get pushLater => 'ليس الآن';
+
+  @override
+  String get pushSwitchHint => 'الرسائل والمكالمات الجديدة والتطبيق مغلق';
+
+  @override
+  String get pushUnavailable => 'الإشعارات غير مُعدّة لهذا التطبيق.';
+
+  @override
+  String get pushDenied =>
+      'الهاتف يحظر إشعارات هذا التطبيق. اسمح بها من إعدادات الهاتف.';
+
+  @override
+  String get pushFailed => 'تعذّر تفعيل الإشعارات. حاول لاحقًا.';
 }

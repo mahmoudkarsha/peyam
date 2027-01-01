@@ -1,6 +1,6 @@
 # Contacts
 
-The people that somebody saved, on this phone only.
+The people that somebody saved, with their account.
 
 ## Responsibilities
 
@@ -19,11 +19,12 @@ Not responsible for:
 ## Business rules
 
 1. A person is found only by the whole handle.
-2. The list is deleted at the logout.
+2. The list is the account's: the same on every phone and in the browser. The phone keeps a copy for when there
+   is no connection, and deletes the copy at the logout.
 
 ## Data
 
-The saved people, encrypted on the phone.
+A copy of the saved people, encrypted on the phone.
 
 Personal data: Names, handles and pictures of members (SEC-PII-02).
 

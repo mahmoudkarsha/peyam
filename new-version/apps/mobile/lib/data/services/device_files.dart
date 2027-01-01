@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:mobile/shared/files/attachment_source.dart';
 
@@ -18,6 +19,12 @@ class DeviceFiles {
     try {
       switch (source) {
         case AttachmentSource.camera:
+          // The app declares the camera for video calls, so Android refuses the
+          // system's camera until the person allowed it to the app.
+          if (Platform.isAndroid &&
+              !(await Permission.camera.request()).isGranted) {
+            throw const PermissionRefused();
+          }
           final photo = await picker.pickImage(
             source: ImageSource.camera,
             imageQuality: 85,

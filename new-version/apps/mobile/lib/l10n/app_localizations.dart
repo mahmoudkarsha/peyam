@@ -1413,7 +1413,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsHint.
   ///
   /// In en, this message translates to:
-  /// **'Contacts are saved on this phone and deleted when you sign out.'**
+  /// **'Contacts are saved with your account, the same on the phone and in the browser.'**
   String get contactsHint;
 
   /// No description provided for @conversationInfo.
@@ -2117,6 +2117,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This invitation is for another email address.'**
   String get errorInvitationOtherAddress;
+
+  /// No description provided for @jumpToNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to the newest message'**
+  String get jumpToNewest;
+
+  /// No description provided for @emojiButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get emojiButton;
+
+  /// No description provided for @errorContactsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contact list is full.'**
+  String get errorContactsFull;
+
+  /// No description provided for @callIncomingVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming voice call'**
+  String get callIncomingVoice;
+
+  /// No description provided for @callIncomingVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming video call'**
+  String get callIncomingVideo;
+
+  /// No description provided for @callGroupVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Group voice call'**
+  String get callGroupVoice;
+
+  /// No description provided for @callGroupVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Group video call'**
+  String get callGroupVideo;
+
+  /// No description provided for @callRinging.
+  ///
+  /// In en, this message translates to:
+  /// **'Ringing…'**
+  String get callRinging;
+
+  /// No description provided for @callReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get callReconnecting;
+
+  /// No description provided for @callAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get callAccept;
+
+  /// No description provided for @callDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get callDecline;
+
+  /// No description provided for @callHangUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Hang up'**
+  String get callHangUp;
+
+  /// No description provided for @callLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave call'**
+  String get callLeave;
+
+  /// No description provided for @callMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get callMute;
+
+  /// No description provided for @callUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get callUnmute;
+
+  /// No description provided for @callCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get callCamera;
+
+  /// No description provided for @callSwitchCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch camera'**
+  String get callSwitchCamera;
+
+  /// No description provided for @callSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get callSpeaker;
+
+  /// No description provided for @callShareScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Share screen'**
+  String get callShareScreen;
+
+  /// No description provided for @callStopShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get callStopShare;
+
+  /// No description provided for @callYouShare.
+  ///
+  /// In en, this message translates to:
+  /// **'You are sharing your screen. Everyone in the call can see it.'**
+  String get callYouShare;
+
+  /// No description provided for @callSharesScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is sharing their screen'**
+  String callSharesScreen(String name);
+
+  /// No description provided for @callMinimise.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get callMinimise;
+
+  /// No description provided for @callReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to the call'**
+  String get callReturn;
+
+  /// No description provided for @callPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Participants'**
+  String get callPeople;
+
+  /// No description provided for @callYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get callYou;
+
+  /// No description provided for @callMicOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone on'**
+  String get callMicOn;
+
+  /// No description provided for @callMicOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone off'**
+  String get callMicOff;
+
+  /// No description provided for @callCameraPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Video of {name}'**
+  String callCameraPicture(String name);
+
+  /// No description provided for @callScreenPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen of {name}'**
+  String callScreenPicture(String name);
+
+  /// No description provided for @callPersonActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String callPersonActions(String name);
+
+  /// No description provided for @callMutePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute {name}'**
+  String callMutePerson(String name);
+
+  /// No description provided for @callStopCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the camera of {name}'**
+  String callStopCamera(String name);
+
+  /// No description provided for @callStopScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the screen share of {name}'**
+  String callStopScreen(String name);
+
+  /// No description provided for @callRemovePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the call'**
+  String callRemovePerson(String name);
+
+  /// No description provided for @callRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the call?'**
+  String callRemoveConfirm(String name);
+
+  /// No description provided for @callEndForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'End call for everyone'**
+  String get callEndForAll;
+
+  /// No description provided for @callEndForAllConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'End the call for everyone?'**
+  String get callEndForAllConfirm;
+
+  /// No description provided for @callRecordingActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get callRecordingActive;
+
+  /// No description provided for @callRecordedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This call is recorded. Only the owners of the organization can access recordings.'**
+  String get callRecordedNotice;
+
+  /// No description provided for @callRecordedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This call is recorded'**
+  String get callRecordedTitle;
+
+  /// No description provided for @callContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Join call'**
+  String get callContinue;
+
+  /// No description provided for @callRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Call in progress'**
+  String get callRunning;
+
+  /// No description provided for @callJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get callJoin;
+
+  /// No description provided for @callOverEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Call ended'**
+  String get callOverEnded;
+
+  /// No description provided for @callOverRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Call declined'**
+  String get callOverRejected;
+
+  /// No description provided for @callOverNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get callOverNoAnswer;
+
+  /// No description provided for @callOverElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered on another device'**
+  String get callOverElsewhere;
+
+  /// No description provided for @callOverFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Call dropped'**
+  String get callOverFailed;
+
+  /// No description provided for @callOverModerator.
+  ///
+  /// In en, this message translates to:
+  /// **'The call was ended for everyone'**
+  String get callOverModerator;
+
+  /// No description provided for @callOverRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'You were removed from the call'**
+  String get callOverRemoved;
+
+  /// No description provided for @callNoAnswerVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice call, no answer'**
+  String get callNoAnswerVoice;
+
+  /// No description provided for @callNoAnswerVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video call, no answer'**
+  String get callNoAnswerVideo;
+
+  /// No description provided for @callStartAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name} again'**
+  String callStartAgain(String name);
+
+  /// No description provided for @callOngoingNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Call in progress'**
+  String get callOngoingNotification;
+
+  /// No description provided for @callChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls'**
+  String get callChannel;
+
+  /// No description provided for @messagesChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messagesChannel;
+
+  /// No description provided for @pushTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get pushTitle;
+
+  /// No description provided for @pushAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications?'**
+  String get pushAskTitle;
+
+  /// No description provided for @pushAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Then you learn of new messages and calls while the app is closed. They are delivered through the notification service of Google or Apple.'**
+  String get pushAskBody;
+
+  /// No description provided for @pushAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get pushAllow;
+
+  /// No description provided for @pushLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get pushLater;
+
+  /// No description provided for @pushSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New messages and calls while the app is closed'**
+  String get pushSwitchHint;
+
+  /// No description provided for @pushUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications aren\'t set up for this app.'**
+  String get pushUnavailable;
+
+  /// No description provided for @pushDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone blocks notifications of this app. Allow them in the phone\'s settings.'**
+  String get pushDenied;
+
+  /// No description provided for @pushFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications could not be turned on. Try again later.'**
+  String get pushFailed;
 }
 
 class _AppLocalizationsDelegate

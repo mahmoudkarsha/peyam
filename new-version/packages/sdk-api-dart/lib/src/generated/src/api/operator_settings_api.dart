@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:sdk_api/src/generated/src/deserialize.dart';
 import 'package:dio/dio.dart';
+import 'package:sdk_api/src/unreadable.dart';
 
 import 'package:sdk_api/src/generated/src/model/confirmed.dart';
 import 'package:sdk_api/src/generated/src/model/mail_settings.dart';
@@ -83,7 +84,7 @@ class OperatorSettingsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -164,7 +165,7 @@ class OperatorSettingsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -233,7 +234,7 @@ class OperatorSettingsApi {
     try {
       _bodyData = jsonEncode(newMailSettings);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -262,7 +263,7 @@ class OperatorSettingsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -331,7 +332,7 @@ class OperatorSettingsApi {
     try {
       _bodyData = jsonEncode(confirmed);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -360,7 +361,7 @@ class OperatorSettingsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -429,7 +430,7 @@ class OperatorSettingsApi {
     try {
       _bodyData = jsonEncode(newMailSettings);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -497,7 +498,7 @@ class OperatorSettingsApi {
     try {
       _bodyData = jsonEncode(platformLimitChanges);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -526,7 +527,7 @@ class OperatorSettingsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,

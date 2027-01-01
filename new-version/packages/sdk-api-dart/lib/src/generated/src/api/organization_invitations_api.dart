@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:sdk_api/src/generated/src/deserialize.dart';
 import 'package:dio/dio.dart';
+import 'package:sdk_api/src/unreadable.dart';
 
 import 'package:sdk_api/src/generated/src/model/inspected_organization_invitation.dart';
 import 'package:sdk_api/src/generated/src/model/joined_organization.dart';
@@ -72,7 +73,7 @@ class OrganizationInvitationsApi {
     try {
       _bodyData = jsonEncode(organizationInvitationToken);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -101,7 +102,7 @@ class OrganizationInvitationsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -175,7 +176,7 @@ class OrganizationInvitationsApi {
     try {
       _bodyData = jsonEncode(newOrganizationInvitation);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -204,7 +205,7 @@ class OrganizationInvitationsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -263,7 +264,7 @@ class OrganizationInvitationsApi {
     try {
       _bodyData = jsonEncode(organizationInvitationToken);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -291,7 +292,7 @@ class OrganizationInvitationsApi {
               InspectedOrganizationInvitation
             >(rawData, 'InspectedOrganizationInvitation', growable: true);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -440,7 +441,7 @@ class OrganizationInvitationsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -529,7 +530,7 @@ class OrganizationInvitationsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -646,7 +647,7 @@ class OrganizationInvitationsApi {
     try {
       _bodyData = jsonEncode(organizationInvitationSignUp);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -675,7 +676,7 @@ class OrganizationInvitationsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,

@@ -24,6 +24,8 @@ class Me {
 
     this.activeOrganizationId,
 
+    this.createsGroups,
+
     required this.superAdmin,
 
     required this.twoFactorEnabled,
@@ -40,6 +42,10 @@ class Me {
   @JsonKey(name: r'activeOrganizationId', required: false, includeIfNull: false)
   final String? activeOrganizationId;
 
+  /// Whether the user may make groups and channels in the active organization. Missing while none is chosen.
+  @JsonKey(name: r'createsGroups', required: false, includeIfNull: false)
+  final bool? createsGroups;
+
   /// Whether the user may use the operations console.
   @JsonKey(name: r'superAdmin', required: true, includeIfNull: false)
   final bool superAdmin;
@@ -55,6 +61,7 @@ class Me {
           other.user == user &&
           other.organizations == organizations &&
           other.activeOrganizationId == activeOrganizationId &&
+          other.createsGroups == createsGroups &&
           other.superAdmin == superAdmin &&
           other.twoFactorEnabled == twoFactorEnabled;
 
@@ -63,6 +70,7 @@ class Me {
       user.hashCode +
       organizations.hashCode +
       activeOrganizationId.hashCode +
+      createsGroups.hashCode +
       superAdmin.hashCode +
       twoFactorEnabled.hashCode;
 

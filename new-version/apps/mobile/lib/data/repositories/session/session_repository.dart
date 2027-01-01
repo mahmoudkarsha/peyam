@@ -3,6 +3,7 @@ import 'package:mobile/data/repositories/session/session_repository_remote.dart'
 import 'package:mobile/data/services/account_api.dart';
 import 'package:mobile/data/services/api_client.dart';
 import 'package:mobile/data/services/chat_store.dart';
+import 'package:mobile/data/services/push_registration.dart';
 import 'package:mobile/data/services/session_store.dart';
 import 'package:mobile/domain/models/session.dart';
 
@@ -41,6 +42,8 @@ final sessionRepositoryProvider = Provider<SessionRepository>((ref) {
     phone: ref.watch(chatStoreProvider),
     store: ref.watch(sessionStoreProvider),
     events: ref.watch(apiClientProvider).sessionEvents,
+    // Read only then: nothing of notifications is made before.
+    beforeSignOut: () => ref.read(pushRegistrationProvider).unregister(),
   );
   ref.onDispose(repository.dispose);
   return repository;

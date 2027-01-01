@@ -11,6 +11,12 @@ import 'package:mobile/ui/core/ui/voice_scope.dart';
 import 'package:mobile/ui/messages/view_models/chat_view_model.dart';
 import 'package:mobile/shared/files/attachment_source.dart';
 
+/// The same choice as the web app's.
+const _emojis =
+    '😀 😁 😂 🤣 😊 😍 😘 😎 🤩 🙂 😉 😇 🤗 🤔 😐 😴 😢 😭 😡 😱 🥳 🤝 👍 👎 👏 '
+    '🙏 💪 👌 ✌️ 🤞 👋 🙌 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 🔥 ⭐ ✨ 🎉 🎁 ☕ 🌹 🌸 🌙 ☀️ '
+    '⚡ ✅ ❌ ❓ ❗ 💯 📌 📎 📷 🎤 🎵 📅 ⏰ 🚗 ✈️ 🏠';
+
 /// The row under the messages: writing, attaching and recording.
 class Composer extends ConsumerStatefulWidget {
   /// Of the conversation with this ID.
@@ -26,6 +32,30 @@ class Composer extends ConsumerStatefulWidget {
 class _ComposerState extends ConsumerState<Composer> {
   final _text = TextEditingController();
   final _focus = FocusNode();
+  bool _emoji = false;
+
+  void _toggleEmoji() {
+    setState(() => _emoji = !_emoji);
+    if (_emoji) {
+      _focus.unfocus();
+    } else {
+      _focus.requestFocus();
+    }
+  }
+
+  void _insert(String emoji) {
+    final value = _text.value;
+    final selection = value.selection.isValid
+        ? value.selection
+        : TextSelection.collapsed(offset: value.text.length);
+    _text.value = TextEditingValue(
+      text: value.text.replaceRange(selection.start, selection.end, emoji),
+      selection: TextSelection.collapsed(
+        offset: selection.start + emoji.length,
+      ),
+    );
+    setState(() {});
+  }
 
   ChatViewModel get _actions =>
       ref.read(chatViewModelProvider(widget.conversationId).notifier);
@@ -173,6 +203,9 @@ class _ComposerState extends ConsumerState<Composer> {
               counterText: '',
               isDense: true,
             ),
+            onTap: () {
+              if (_emoji) setState(() => _emoji = false);
+            },
             onChanged: (value) {
               if (editing == null) {
                 _actions.typing(isTyping: value.isNotEmpty);
@@ -180,6 +213,13 @@ class _ComposerState extends ConsumerState<Composer> {
               setState(() {});
             },
           ),
+        ),
+        IconButton(
+          tooltip: l10n.emojiButton,
+          icon: Icon(
+            _emoji ? Icons.keyboard_outlined : Icons.emoji_emotions_outlined,
+          ),
+          onPressed: _toggleEmoji,
         ),
         if (hasText || editing != null)
           IconButton.filled(
@@ -237,6 +277,25 @@ class _ComposerState extends ConsumerState<Composer> {
                   onSend: (recording) =>
                       unawaited(_actions.sendVoice(recording)),
                 ),
+          if (_emoji)
+            SizedBox(
+              height: 232,
+              child: GridView.extent(
+                maxCrossAxisExtent: 56,
+                children: [
+                  for (final emoji in _emojis.split(' '))
+                    InkWell(
+                      onTap: () => _insert(emoji),
+                      child: Center(
+                        child: Text(
+                          emoji,
+                          style: const TextStyle(fontSize: 24),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );

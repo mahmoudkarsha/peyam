@@ -746,7 +746,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactsHint =>
-      'Contacts are saved on this phone and deleted when you sign out.';
+      'Contacts are saved with your account, the same on the phone and in the browser.';
 
   @override
   String get conversationInfo => 'Conversation info';
@@ -1149,4 +1149,227 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorInvitationOtherAddress =>
       'This invitation is for another email address.';
+
+  @override
+  String get jumpToNewest => 'Jump to the newest message';
+
+  @override
+  String get emojiButton => 'Emoji';
+
+  @override
+  String get errorContactsFull => 'Your contact list is full.';
+
+  @override
+  String get callIncomingVoice => 'Incoming voice call';
+
+  @override
+  String get callIncomingVideo => 'Incoming video call';
+
+  @override
+  String get callGroupVoice => 'Group voice call';
+
+  @override
+  String get callGroupVideo => 'Group video call';
+
+  @override
+  String get callRinging => 'Ringing…';
+
+  @override
+  String get callReconnecting => 'Reconnecting…';
+
+  @override
+  String get callAccept => 'Accept';
+
+  @override
+  String get callDecline => 'Decline';
+
+  @override
+  String get callHangUp => 'Hang up';
+
+  @override
+  String get callLeave => 'Leave call';
+
+  @override
+  String get callMute => 'Mute';
+
+  @override
+  String get callUnmute => 'Unmute';
+
+  @override
+  String get callCamera => 'Camera';
+
+  @override
+  String get callSwitchCamera => 'Switch camera';
+
+  @override
+  String get callSpeaker => 'Speaker';
+
+  @override
+  String get callShareScreen => 'Share screen';
+
+  @override
+  String get callStopShare => 'Stop sharing';
+
+  @override
+  String get callYouShare =>
+      'You are sharing your screen. Everyone in the call can see it.';
+
+  @override
+  String callSharesScreen(String name) {
+    return '$name is sharing their screen';
+  }
+
+  @override
+  String get callMinimise => 'Minimize';
+
+  @override
+  String get callReturn => 'Return to the call';
+
+  @override
+  String get callPeople => 'Participants';
+
+  @override
+  String get callYou => 'You';
+
+  @override
+  String get callMicOn => 'Microphone on';
+
+  @override
+  String get callMicOff => 'Microphone off';
+
+  @override
+  String callCameraPicture(String name) {
+    return 'Video of $name';
+  }
+
+  @override
+  String callScreenPicture(String name) {
+    return 'Screen of $name';
+  }
+
+  @override
+  String callPersonActions(String name) {
+    return 'Options for $name';
+  }
+
+  @override
+  String callMutePerson(String name) {
+    return 'Mute $name';
+  }
+
+  @override
+  String callStopCamera(String name) {
+    return 'Turn off the camera of $name';
+  }
+
+  @override
+  String callStopScreen(String name) {
+    return 'Stop the screen share of $name';
+  }
+
+  @override
+  String callRemovePerson(String name) {
+    return 'Remove $name from the call';
+  }
+
+  @override
+  String callRemoveConfirm(String name) {
+    return 'Remove $name from the call?';
+  }
+
+  @override
+  String get callEndForAll => 'End call for everyone';
+
+  @override
+  String get callEndForAllConfirm => 'End the call for everyone?';
+
+  @override
+  String get callRecordingActive => 'Recording';
+
+  @override
+  String get callRecordedNotice =>
+      'This call is recorded. Only the owners of the organization can access recordings.';
+
+  @override
+  String get callRecordedTitle => 'This call is recorded';
+
+  @override
+  String get callContinue => 'Join call';
+
+  @override
+  String get callRunning => 'Call in progress';
+
+  @override
+  String get callJoin => 'Join';
+
+  @override
+  String get callOverEnded => 'Call ended';
+
+  @override
+  String get callOverRejected => 'Call declined';
+
+  @override
+  String get callOverNoAnswer => 'No answer';
+
+  @override
+  String get callOverElsewhere => 'Answered on another device';
+
+  @override
+  String get callOverFailed => 'Call dropped';
+
+  @override
+  String get callOverModerator => 'The call was ended for everyone';
+
+  @override
+  String get callOverRemoved => 'You were removed from the call';
+
+  @override
+  String get callNoAnswerVoice => 'Voice call, no answer';
+
+  @override
+  String get callNoAnswerVideo => 'Video call, no answer';
+
+  @override
+  String callStartAgain(String name) {
+    return 'Call $name again';
+  }
+
+  @override
+  String get callOngoingNotification => 'Call in progress';
+
+  @override
+  String get callChannel => 'Calls';
+
+  @override
+  String get messagesChannel => 'Messages';
+
+  @override
+  String get pushTitle => 'Notifications';
+
+  @override
+  String get pushAskTitle => 'Turn on notifications?';
+
+  @override
+  String get pushAskBody =>
+      'Then you learn of new messages and calls while the app is closed. They are delivered through the notification service of Google or Apple.';
+
+  @override
+  String get pushAllow => 'Turn on';
+
+  @override
+  String get pushLater => 'Not now';
+
+  @override
+  String get pushSwitchHint => 'New messages and calls while the app is closed';
+
+  @override
+  String get pushUnavailable => 'Notifications aren\'t set up for this app.';
+
+  @override
+  String get pushDenied =>
+      'The phone blocks notifications of this app. Allow them in the phone\'s settings.';
+
+  @override
+  String get pushFailed =>
+      'Notifications could not be turned on. Try again later.';
 }

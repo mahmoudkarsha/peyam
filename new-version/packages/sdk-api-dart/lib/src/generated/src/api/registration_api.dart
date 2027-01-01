@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:sdk_api/src/generated/src/deserialize.dart';
 import 'package:dio/dio.dart';
+import 'package:sdk_api/src/unreadable.dart';
 
 import 'package:sdk_api/src/generated/src/model/account_invitation.dart';
 import 'package:sdk_api/src/generated/src/model/account_invitation_list.dart';
@@ -75,7 +76,7 @@ class RegistrationApi {
     try {
       _bodyData = jsonEncode(newAccountInvitation);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -104,7 +105,7 @@ class RegistrationApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -181,7 +182,7 @@ class RegistrationApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -272,7 +273,7 @@ class RegistrationApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -361,7 +362,7 @@ class RegistrationApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,

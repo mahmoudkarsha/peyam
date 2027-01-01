@@ -44,6 +44,9 @@ find lib/src/generated -name '*.dart' -exec sed -i \
   's|package:sdk_api/|package:sdk_api/src/generated/|g
    /copy_with_extension/d
    /^@CopyWith()$/d' {} +
+# An answer that can't be read fails after dio's interceptors: lib/src/unreadable.dart makes the failure in one place.
+sed -i 's|throw DioException(|throw unreadableAnswer(|
+  s|^import \(.\)package:dio/dio.dart\(.\);|&\nimport \x27package:sdk_api/src/unreadable.dart\x27;|' lib/src/generated/src/api/*.dart
 mv lib/src/generated/sdk_api.dart lib/src/generated/index.dart
 sed -i "s|export 'package:sdk_api/src/generated/src/|export 'src/|" lib/src/generated/index.dart
 

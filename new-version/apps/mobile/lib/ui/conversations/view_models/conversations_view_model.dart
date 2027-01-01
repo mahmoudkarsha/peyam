@@ -2,12 +2,21 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/data/repositories/chat/chat_repository.dart';
+import 'package:mobile/data/repositories/session/session_repository.dart';
+import 'package:mobile/domain/models/session.dart';
 import 'package:mobile/domain/models/chat.dart';
 
 /// The list of conversations and what was searched.
 class ConversationsState {
   /// Made from the chat's state.
-  const ConversationsState({required this.chat, this.query = ''});
+  const ConversationsState({
+    required this.chat,
+    this.query = '',
+    this.createsGroups = false,
+  });
+
+  /// Whether the person may make groups and channels.
+  final bool createsGroups;
 
   /// Everything of the chats.
   final ChatSnapshot chat;
@@ -38,13 +47,22 @@ class ConversationsViewModel extends Notifier<ConversationsState> {
   ConversationsState build() {
     // Another person or organization: the search goes too.
     ref.listen(chatRepositoryProvider, (_, _) => _query = '');
-    return ConversationsState(chat: ref.watch(chatProvider), query: _query);
+    final session = ref.watch(sessionProvider);
+    return ConversationsState(
+      chat: ref.watch(chatProvider),
+      query: _query,
+      createsGroups: session is SignedIn && session.me.createsGroups,
+    );
   }
 
   /// Filters by name.
   void search(String query) {
     _query = query;
-    state = ConversationsState(chat: state.chat, query: query);
+    state = ConversationsState(
+      chat: state.chat,
+      query: query,
+      createsGroups: state.createsGroups,
+    );
   }
 
   /// Loads again.

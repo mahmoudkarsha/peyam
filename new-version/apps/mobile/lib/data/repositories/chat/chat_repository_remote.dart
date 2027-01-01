@@ -790,6 +790,8 @@ class ChatRepositoryRemote implements ChatRepository {
       return true;
     } on ApiError catch (error) {
       if (!_waits(now)) return true;
+      // The upload may have got further than `now` knows.
+      now = _latest(now);
       final code = error.rawCode;
       if (code == 'FILE_NOT_READY') {
         _update(now.copyWith(state: OutgoingState.checking));
@@ -809,6 +811,11 @@ class ChatRepositoryRemote implements ChatRepository {
       return false;
     }
   }
+
+  Outgoing _latest(Outgoing item) => _current.outbox.firstWhere(
+    (o) => o.clientMessageId == item.clientMessageId,
+    orElse: () => item,
+  );
 
   /// Over the live connection, or over HTTP without one.
   Future<Message> _deliver(String conversationId, Json message) async {
@@ -845,6 +852,7 @@ class ChatRepositoryRemote implements ChatRepository {
     if (!File(file.path).existsSync()) {
       throw const FileSystemException('Gone');
     }
+    var now = item;
     final String fileId;
     var status = 'PENDING';
     try {
@@ -852,21 +860,12 @@ class ChatRepositoryRemote implements ChatRepository {
         final stored = (await _files.createFile(
           purpose: api.FilePurpose.MESSAGE,
           file: await MultipartFile.fromFile(file.path, filename: file.name),
-          idempotencyKey: item.clientMessageId,
+          idempotencyKey: now.clientMessageId,
         )).data!;
         fileId = stored.id;
         status = stored.status.value;
       } else {
-        final upload = (await _files.createFileUpload(
-          newFileUpload: api.NewFileUpload(
-            name: file.name,
-            contentType: file.contentType,
-            sizeBytes: file.sizeBytes,
-          ),
-        )).data!;
-        fileId = upload.file.id;
-        await _transfer.put(upload.uploadUrl, file.path, file.contentType);
-        await _files.completeFileUpload(fileId: fileId);
+        (now, fileId) = await _uploadLarge(now, file);
       }
     } on ApiError {
       rethrow;
@@ -874,10 +873,58 @@ class ChatRepositoryRemote implements ChatRepository {
       throw ApiError.from(error);
     }
     return switch (status) {
-      'READY' => item.copyWith(state: OutgoingState.sending, fileId: fileId),
-      'REJECTED' => _refused(item),
-      _ => item.copyWith(state: OutgoingState.checking, fileId: fileId),
+      'READY' => now.copyWith(state: OutgoingState.sending, fileId: fileId),
+      'REJECTED' => _refused(now),
+      _ => now.copyWith(state: OutgoingState.checking, fileId: fileId),
     };
+  }
+
+  /// A large file goes to a link of its own. A try after a failed one goes on
+  /// with the upload that was made, or deletes it first: there is never a
+  /// second one beside it.
+  Future<(Outgoing, String)> _uploadLarge(
+    Outgoing item,
+    Attachment file,
+  ) async {
+    var now = item;
+    if (now.uploadId case final id?) {
+      try {
+        if (now.isUploaded) {
+          await _files.completeFileUpload(fileId: id);
+          return (now, id);
+        }
+        // Its link is only for a few minutes, so it starts again.
+        await _files.deleteFile(fileId: id);
+      } on ApiError catch (error) {
+        if (!error.isNotFound) rethrow;
+      }
+      now = now.withUpload();
+      _update(now);
+    }
+    // Kept before it is used: when the answer is lost, the same key gives the
+    // same upload again.
+    final key = now.uploadKey ?? await IdempotencyKey().use((k) async => k);
+    now = now.withUpload(key: key);
+    _update(now);
+    await _persist();
+    final upload = (await _files.createFileUpload(
+      newFileUpload: api.NewFileUpload(
+        name: file.name,
+        contentType: file.contentType,
+        sizeBytes: file.sizeBytes,
+      ),
+      idempotencyKey: key,
+    )).data!;
+    final id = upload.file.id;
+    now = now.withUpload(key: key, id: id);
+    _update(now);
+    await _persist();
+    await _transfer.put(upload.uploadUrl, file.path, file.contentType);
+    now = now.withUpload(key: key, id: id, isUploaded: true);
+    _update(now);
+    await _persist();
+    await _files.completeFileUpload(fileId: id);
+    return (now, id);
   }
 
   Outgoing _refused(Outgoing item) {
@@ -941,7 +988,17 @@ class ChatRepositoryRemote implements ChatRepository {
   @override
   Future<void> discard(String clientMessageId) async {
     for (final item in _current.outbox) {
-      if (item.clientMessageId == clientMessageId) _deleteCopy(item);
+      if (item.clientMessageId != clientMessageId) continue;
+      _deleteCopy(item);
+      // An upload that was begun isn't left at the API.
+      if (item.uploadId case final id?) {
+        unawaited(
+          _files
+              .deleteFile(fileId: id)
+              .then<void>((_) {})
+              .catchError((Object _) {}),
+        );
+      }
     }
     _emit(
       _current.copyWith(

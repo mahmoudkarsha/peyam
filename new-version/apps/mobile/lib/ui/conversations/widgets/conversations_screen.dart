@@ -17,7 +17,7 @@ class ConversationsScreen extends ConsumerWidget {
   /// A part of the app's bar.
   const ConversationsScreen({super.key});
 
-  Future<void> _new(BuildContext context) async {
+  Future<void> _new(BuildContext context, {required bool createsGroups}) async {
     final l10n = AppLocalizations.of(context);
     final to = await showModalBottomSheet<String>(
       context: context,
@@ -29,12 +29,14 @@ class ConversationsScreen extends ConsumerWidget {
             children: [
               for (final (icon, label, path) in [
                 (Icons.person_outline, l10n.newChat, Routes.contacts),
-                (Icons.group_outlined, l10n.newGroup, Routes.newGroup),
-                (
-                  Icons.campaign_outlined,
-                  l10n.newChannel,
-                  '${Routes.newGroup}?type=channel',
-                ),
+                if (createsGroups) ...[
+                  (Icons.group_outlined, l10n.newGroup, Routes.newGroup),
+                  (
+                    Icons.campaign_outlined,
+                    l10n.newChannel,
+                    '${Routes.newGroup}?type=channel',
+                  ),
+                ],
               ])
                 ListTile(
                   leading: Icon(icon),
@@ -64,7 +66,7 @@ class ConversationsScreen extends ConsumerWidget {
         IconButton(
           tooltip: l10n.newConversation,
           icon: const Icon(Icons.edit_square),
-          onPressed: () => _new(context),
+          onPressed: () => _new(context, createsGroups: state.createsGroups),
         ),
       ],
       body: Column(

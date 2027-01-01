@@ -41,7 +41,35 @@ in the app's cache. Android backs nothing of the app up (`allowBackup="false"`).
 The live connection (`data/services/live_connection.dart`) asks for a ticket of its own for every connection.
 `routing/chat_wiring.dart` joins it and the chats to the login and to the app coming to the front.
 
-The app asks for the microphone at the first recording. The camera and the photo picker are the system's own.
+The app asks for the microphone at the first recording or call, and for the camera at the first photo or video call.
+
+## Calls
+
+`lib/data/repositories/calls` holds the own call and those that go on. A direct call uses WebRTC, a call of a group or a
+recorded call the media server (LiveKit); the server says which (`data/services/call_media.dart`). On Android a
+foreground service keeps the call alive (`CallService.kt`), and `CallChannel.kt` keeps the screen on and switches it off
+at the ear. `routing/call_wiring.dart` joins calls and notifications to the login.
+
+The API has no history of calls: the list is read from the messages of calls that are on the phone.
+
+## Notifications
+
+The app runs without them. They come on when the owner adds the files of their own Firebase project; nothing of them is
+in git.
+
+1. Create a project in the Firebase console, with an Android app `com.peyam.app` and an iOS app with the bundle ID of
+   `ios/Runner.xcodeproj`.
+2. Put `google-services.json` into `android/app/`.
+3. Put `GoogleService-Info.plist` into `ios/Runner/` and add it to the Runner target in Xcode.
+4. For iPhone: upload an APNs key to the Firebase project, and in Xcode switch the capability "Push Notifications" on for
+   the Runner target.
+5. Give the server the service account of the same Firebase project, and set `phonePushEnabled` there.
+
+The app asks the person before it registers the phone, takes the registration back before a logout, and logs nothing of
+a notification.
+
+Not there yet: an iPhone that has the app closed does not ring. It needs a VoIP push sent by the server to Apple, with a
+token that the API does not take yet. `ios/Runner/AppDelegate.swift` is ready to receive it.
 
 ## Configuration
 
@@ -54,6 +82,8 @@ Settings are built into the app from `config/<environment>.json` (DEP-APK-03). N
 | `PLATFORM_NAME` | yes | `App` | What the platform and the launcher icon are called |
 | `ENVIRONMENT` | no | empty | For the error reports |
 | `GLITCHTIP_DSN` | no | empty | Where errors are reported; empty reports nothing |
+
+The files of Firebase (see [Notifications](#notifications)) are the only other settings.
 
 ## Contributing
 

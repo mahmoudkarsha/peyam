@@ -10,6 +10,7 @@ import 'package:mobile/routing/routes.dart';
 import 'package:mobile/ui/core/themes/app_sizes.dart';
 import 'package:mobile/ui/core/themes/app_theme.dart';
 import 'package:mobile/ui/core/ui/avatar.dart';
+import 'package:mobile/ui/core/ui/call_scope.dart';
 import 'package:mobile/ui/core/ui/chat_texts.dart';
 import 'package:mobile/ui/core/ui/dates.dart';
 import 'package:mobile/ui/core/ui/error_texts.dart';
@@ -33,6 +34,7 @@ class ChatScreen extends ConsumerStatefulWidget {
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _scroll = ScrollController();
+  bool _away = false;
 
   ChatViewModel get _actions =>
       ref.read(chatViewModelProvider(widget.conversationId).notifier);
@@ -42,6 +44,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     super.initState();
     _scroll.addListener(() {
       if (_scroll.position.extentAfter < 400) unawaited(_actions.loadOlder());
+      // The list is reversed: the newest message is at offset 0.
+      final away = _scroll.position.pixels > 300;
+      if (away != _away) setState(() => _away = away);
     });
   }
 
@@ -221,6 +226,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         ),
         actions: [
+          ?CallScope.of(context)?.buttons(conversation),
           if (isDirect)
             IconButton(
               tooltip: l10n.poke,
@@ -243,7 +249,33 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         top: false,
         child: Column(
           children: [
-            Expanded(child: _messages(context, state, conversation)),
+            ?CallScope.of(context)?.banner(conversation),
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: _messages(context, state, conversation),
+                  ),
+                  if (_away)
+                    PositionedDirectional(
+                      end: Space.m,
+                      bottom: Space.s,
+                      child: FloatingActionButton.small(
+                        heroTag: null,
+                        tooltip: l10n.jumpToNewest,
+                        onPressed: () => unawaited(
+                          _scroll.animateTo(
+                            0,
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeOutCubic,
+                          ),
+                        ),
+                        child: const Icon(Icons.arrow_downward),
+                      ),
+                    ),
+                ],
+              ),
+            ),
             Composer(conversationId: widget.conversationId),
           ],
         ),

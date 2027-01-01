@@ -192,6 +192,9 @@ Outgoing outgoingFrom(Json json) {
     replyToId: json['replyToId'] as String?,
     fileId: json['fileId'] as String?,
     errorCode: json['errorCode'] as String?,
+    uploadKey: json['uploadKey'] as String?,
+    uploadId: json['uploadId'] as String?,
+    isUploaded: json['isUploaded'] == true,
   );
 }
 
@@ -213,4 +216,7 @@ Json outgoingJson(Outgoing item) => {
   'replyToId': ?item.replyToId,
   'fileId': ?item.fileId,
   'errorCode': ?item.errorCode,
+  'uploadKey': ?item.uploadKey,
+  'uploadId': ?item.uploadId,
+  if (item.isUploaded) 'isUploaded': true,
 };

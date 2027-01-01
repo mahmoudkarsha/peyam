@@ -29,6 +29,8 @@ void main() {
     account = AccountRepositoryRemote(
       own: client.sdk.getProfileApi(),
       members: client.sdk.getMembersApi(),
+      files: client.sdk.getFilesApi(),
+      dio: client.dio,
     );
     registration = RegistrationRepositoryRemote(
       api: accountApi,
@@ -56,7 +58,7 @@ void main() {
 
     expect(result.handle, 'sara');
     expect(result.bio, 'Hello');
-    expect(jsonDecode(api.requests.last.data as String), {'bio': 'Hi'});
+    expect(api.requests.last.data, {'bio': 'Hi'});
   });
 
   test('name and language are a merge patch', () async {

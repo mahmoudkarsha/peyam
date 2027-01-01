@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:sdk_api/src/generated/src/deserialize.dart';
 import 'package:dio/dio.dart';
+import 'package:sdk_api/src/unreadable.dart';
 
 import 'package:sdk_api/src/generated/src/model/me.dart';
 import 'package:sdk_api/src/generated/src/model/me_changes.dart';
@@ -76,7 +77,7 @@ class ProfileApi {
           ? null
           : deserialize<Me, Me>(rawData, 'Me', growable: true);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -157,7 +158,7 @@ class ProfileApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -335,7 +336,7 @@ class ProfileApi {
     try {
       _bodyData = jsonEncode(meChanges);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -360,7 +361,7 @@ class ProfileApi {
           ? null
           : deserialize<Me, Me>(rawData, 'Me', growable: true);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,

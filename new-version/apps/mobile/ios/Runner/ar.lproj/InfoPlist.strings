@@ -1,3 +1,3 @@
-"NSCameraUsageDescription" = "لالتقاط صورة أو فيديو وإرساله في المحادثة.";
-"NSMicrophoneUsageDescription" = "لتسجيل رسالة صوتية أو فيديو.";
+"NSCameraUsageDescription" = "لمكالمات الفيديو، ولالتقاط صورة أو فيديو وإرساله في محادثة.";
+"NSMicrophoneUsageDescription" = "للمكالمات، ولتسجيل رسالة صوتية أو فيديو.";
 "NSPhotoLibraryUsageDescription" = "لإرسال الصور ومقاطع الفيديو التي تختارها.";

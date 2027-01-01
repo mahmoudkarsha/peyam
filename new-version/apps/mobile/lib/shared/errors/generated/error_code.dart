@@ -40,6 +40,7 @@ enum ErrorCode {
   jobNotFailed('JOB_NOT_FAILED', 409),
   planLimitReached('PLAN_LIMIT_REACHED', 403),
   memberNotFound('MEMBER_NOT_FOUND', 404),
+  contactsFull('CONTACTS_FULL', 409),
   memberExists('MEMBER_EXISTS', 409),
   memberIsSelf('MEMBER_IS_SELF', 422),
   memberHandleTaken('MEMBER_HANDLE_TAKEN', 409),

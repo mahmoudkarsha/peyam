@@ -2,6 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/data/repositories/account/account_repository.dart';
+import 'package:mobile/data/repositories/calls/call_repository.dart';
+import 'package:mobile/data/repositories/notifications/notification_repository.dart';
+import 'package:mobile/data/services/call_device.dart';
+import 'package:mobile/data/services/call_media.dart';
+import 'package:mobile/data/services/system_calls.dart';
 import 'package:mobile/data/repositories/chat/chat_repository.dart';
 import 'package:mobile/data/repositories/chat/conversation_repository.dart';
 import 'package:mobile/data/repositories/media/media_repository.dart';
@@ -23,6 +28,11 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'fakes/account_repository_fake.dart';
+import 'fakes/call_device_fake.dart';
+import 'fakes/call_media_fake.dart';
+import 'fakes/call_repository_fake.dart';
+import 'fakes/notification_repository_fake.dart';
+import 'fakes/system_calls_fake.dart';
 import 'fakes/chat_repository_fake.dart';
 import 'fakes/chat_store_fake.dart';
 import 'fakes/conversation_repository_fake.dart';
@@ -75,6 +85,18 @@ class TestApp {
   /// The live connection.
   final live = LiveConnectionFake();
 
+  /// The calls.
+  final calls = CallRepositoryFake();
+
+  /// Notifications.
+  final notifications = NotificationRepositoryFake();
+
+  /// The phone's call screen.
+  final system = SystemCallsFake();
+
+  /// What a call needs of the phone.
+  final device = CallDeviceFake();
+
   /// What is on the phone.
   final phone = ChatStoreFake();
 
@@ -117,6 +139,11 @@ class TestApp {
         mediaRepositoryProvider.overrideWithValue(media),
         voiceRepositoryProvider.overrideWithValue(voice),
         noticeRepositoryProvider.overrideWithValue(notices),
+        callRepositoryProvider.overrideWithValue(calls),
+        notificationRepositoryProvider.overrideWithValue(notifications),
+        systemCallsProvider.overrideWithValue(system),
+        callDeviceProvider.overrideWithValue(device),
+        callMediaProvider.overrideWithValue(CallMediaFake()),
       ],
     );
     addTearDown(container.dispose);

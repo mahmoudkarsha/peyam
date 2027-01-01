@@ -104,6 +104,13 @@ class ApiClient {
          ),
        ) {
     if (adapter != null) dio.httpClientAdapter = adapter;
+    // An answer that can't be read fails after the interceptors: this makes it
+    // an [ApiError] like every other failure.
+    onUnreadableAnswer = (failure) {
+      final error = ApiError.from(failure);
+      report(error);
+      return error;
+    };
     sdk = SdkApi(
       dio: dio,
       interceptors: [

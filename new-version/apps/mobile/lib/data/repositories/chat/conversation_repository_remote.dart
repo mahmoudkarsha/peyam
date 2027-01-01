@@ -3,6 +3,8 @@ import 'package:mobile/data/repositories/chat/chat_json.dart';
 import 'package:mobile/data/repositories/chat/chat_repository.dart';
 import 'package:mobile/data/repositories/chat/conversation_repository.dart';
 import 'package:mobile/data/services/chat_store.dart';
+import 'package:mobile/data/services/merge_patch.dart';
+import 'package:mobile/shared/errors/api_error.dart';
 import 'package:mobile/domain/models/chat.dart';
 import 'package:sdk_api/sdk_api.dart' as api;
 
@@ -23,7 +25,7 @@ class ConversationRepositoryRemote implements ConversationRepository {
   /// Who is signed in.
   final String userId;
 
-  /// The name of the document with the contacts.
+  /// The name of the document with the copy of the contacts.
   final String contactsName;
 
   final ChatRepository _chat;
@@ -31,7 +33,7 @@ class ConversationRepositoryRemote implements ConversationRepository {
   final api.MembersApi _members;
   final api.FilesApi _files;
 
-  /// Only for removing the picture: the generated client can't send `null`.
+  /// For merge patches that remove a value.
   final Dio _dio;
   final ChatStore _store;
 
@@ -86,12 +88,12 @@ class ConversationRepositoryRemote implements ConversationRepository {
 
   @override
   Future<void> removePicture(String conversationId) async {
-    final response = await _dio.patch<Map<String, dynamic>>(
+    final changed = await mergePatch(
+      _dio,
       '/v1/conversations/${Uri.encodeComponent(conversationId)}',
-      data: {'pictureFileId': null},
-      options: Options(contentType: 'application/merge-patch+json'),
+      {'pictureFileId': null},
     );
-    _chat.upsert(conversationFrom(response.data!));
+    _chat.upsert(conversationFrom(changed));
   }
 
   @override
@@ -176,11 +178,34 @@ class ConversationRepositoryRemote implements ConversationRepository {
 
   @override
   Future<List<Person>> contacts() async {
+    final all = <Person>[];
+    try {
+      String? cursor;
+      do {
+        final page = (await _members.listContacts(
+          limit: 100,
+          cursor: cursor,
+        )).data!;
+        cursor = page.nextCursor;
+        all.addAll(page.items.map((p) => personFrom(p.toJson())));
+      } while (cursor != null);
+    } on ApiError catch (error) {
+      // Without a connection the copy on the phone is shown.
+      final copy = error.hasNoAnswer ? await _copy() : null;
+      if (copy == null) rethrow;
+      return copy;
+    }
+    await _save(all);
+    return all;
+  }
+
+  Future<List<Person>?> _copy() async {
     final document = await _store.read(contactsName);
+    if (document == null) return null;
     return [
-      for (final person in document?['people'] as List? ?? <Object>[])
+      for (final person in document['people'] as List? ?? <Object>[])
         personFrom((person as Map).cast()),
-    ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    ];
   }
 
   Future<void> _save(List<Person> people) => _store.write(contactsName, {
@@ -188,15 +213,12 @@ class ConversationRepositoryRemote implements ConversationRepository {
   });
 
   @override
-  Future<void> addContact(Person person) async => _save([
-    for (final other in await contacts())
-      if (other.userId != person.userId) other,
-    person,
-  ]);
+  Future<void> addContact(Person person) async {
+    await _members.addContact(userId: person.userId);
+  }
 
   @override
-  Future<void> removeContact(String userId) async => _save([
-    for (final other in await contacts())
-      if (other.userId != userId) other,
-  ]);
+  Future<void> removeContact(String userId) async {
+    await _members.removeContact(userId: userId);
+  }
 }

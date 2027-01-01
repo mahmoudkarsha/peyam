@@ -59,6 +59,16 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     }
   }
 
+  Future<void> _remove(Person person) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(contactsViewModelProvider.notifier).remove(person.userId);
+    } on Exception catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(failureText(l10n, error))));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -112,9 +122,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                 trailing: IconButton(
                   tooltip: l10n.removeContact(person.name),
                   icon: const Icon(Icons.close),
-                  onPressed: () => ref
-                      .read(contactsViewModelProvider.notifier)
-                      .remove(person.userId),
+                  onPressed: () => _remove(person),
                 ),
                 onTap: () => _open(person),
               ),

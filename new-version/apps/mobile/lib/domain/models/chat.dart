@@ -371,7 +371,37 @@ class Outgoing {
     this.replyToId,
     this.fileId,
     this.errorCode,
+    this.uploadKey,
+    this.uploadId,
+    this.isUploaded = false,
   });
+
+  /// The `Idempotency-Key` of the upload of a large file.
+  final String? uploadKey;
+
+  /// The upload of a large file that was begun.
+  final String? uploadId;
+
+  /// The content of that upload was sent.
+  final bool isUploaded;
+
+  /// A copy with another upload; without arguments, with none.
+  Outgoing withUpload({String? key, String? id, bool isUploaded = false}) =>
+      Outgoing(
+        clientMessageId: clientMessageId,
+        conversationId: conversationId,
+        type: type,
+        createdAt: createdAt,
+        state: state,
+        text: text,
+        file: file,
+        replyToId: replyToId,
+        fileId: fileId,
+        errorCode: errorCode,
+        uploadKey: key,
+        uploadId: id,
+        isUploaded: isUploaded,
+      );
 
   /// The same for every try, so the API stores it once.
   final String clientMessageId;
@@ -420,6 +450,9 @@ class Outgoing {
     replyToId: replyToId,
     fileId: fileId ?? this.fileId,
     errorCode: errorCode,
+    uploadKey: uploadKey,
+    uploadId: uploadId,
+    isUploaded: isUploaded,
   );
 }
 

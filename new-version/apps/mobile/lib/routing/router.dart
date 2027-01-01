@@ -22,6 +22,7 @@ import 'package:mobile/ui/conversations/widgets/conversations_screen.dart';
 import 'package:mobile/ui/conversations/widgets/new_group_screen.dart';
 import 'package:mobile/ui/contacts/widgets/contacts_screen.dart';
 import 'package:mobile/ui/core/ui/not_found_screen.dart';
+import 'package:mobile/ui/notifications/widgets/notification_prompt.dart';
 import 'package:mobile/ui/messages/widgets/chat_screen.dart';
 import 'package:mobile/ui/organization_chooser/widgets/organization_chooser_screen.dart';
 import 'package:mobile/ui/recording_notice/widgets/recording_notice_gate.dart';
@@ -99,11 +100,13 @@ GoRouter createRouter({
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => RecordingNoticeGate(
           child: ChatNoticeListener(
-            child: Consumer(
-              builder: (context, ref, _) => AppLayout(
-                shell: shell,
-                unread: ref.watch(
-                  chatProvider.select((chat) => chat.unreadCount),
+            child: NotificationPrompt(
+              child: Consumer(
+                builder: (context, ref, _) => AppLayout(
+                  shell: shell,
+                  unread: ref.watch(
+                    chatProvider.select((chat) => chat.unreadCount),
+                  ),
                 ),
               ),
             ),

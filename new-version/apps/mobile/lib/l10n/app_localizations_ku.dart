@@ -746,7 +746,7 @@ class AppLocalizationsKu extends AppLocalizations {
 
   @override
   String get contactsHint =>
-      'Têkilî li ser vê telefonê têne tomarkirin û dema tu derdikevî têne jêbirin.';
+      'Têkilî bi hesabê te re tên tomarkirin, li telefonê û di gerokê de eynî ne.';
 
   @override
   String get conversationInfo => 'Agahiyên axaftinê';
@@ -1146,4 +1146,226 @@ class AppLocalizationsKu extends AppLocalizations {
   @override
   String get errorInvitationOtherAddress =>
       'Ev vexwendin ji bo navnîşaneke din a e-nameyê ye.';
+
+  @override
+  String get jumpToNewest => 'Here ya herî nû';
+
+  @override
+  String get emojiButton => 'Emojî';
+
+  @override
+  String get errorContactsFull => 'Lîsteya têkiliyên te tijî ye.';
+
+  @override
+  String get callIncomingVoice => 'Banga dengî tê';
+
+  @override
+  String get callIncomingVideo => 'Banga vîdyoyî tê';
+
+  @override
+  String get callGroupVoice => 'Banga dengî ya komê';
+
+  @override
+  String get callGroupVideo => 'Banga vîdyoyî ya komê';
+
+  @override
+  String get callRinging => 'Lê dixe…';
+
+  @override
+  String get callReconnecting => 'Girêdan ji nû ve tê çêkirin…';
+
+  @override
+  String get callAccept => 'Qebûl bike';
+
+  @override
+  String get callDecline => 'Red bike';
+
+  @override
+  String get callHangUp => 'Biqedîne';
+
+  @override
+  String get callLeave => 'Ji bangê derkeve';
+
+  @override
+  String get callMute => 'Bêdeng bike';
+
+  @override
+  String get callUnmute => 'Deng veke';
+
+  @override
+  String get callCamera => 'Kamera';
+
+  @override
+  String get callSwitchCamera => 'Kamerayê biguherîne';
+
+  @override
+  String get callSpeaker => 'Bilindgo';
+
+  @override
+  String get callShareScreen => 'Ekranê parve bike';
+
+  @override
+  String get callStopShare => 'Parvekirinê rawestîne';
+
+  @override
+  String get callYouShare =>
+      'Tu ekrana xwe parve dikî. Her kesê di bangê de dikare wê bibîne.';
+
+  @override
+  String callSharesScreen(String name) {
+    return '$name ekrana xwe parve dike';
+  }
+
+  @override
+  String get callMinimise => 'Biçûk bike';
+
+  @override
+  String get callReturn => 'Vegere bangê';
+
+  @override
+  String get callPeople => 'Beşdar';
+
+  @override
+  String get callYou => 'Tu';
+
+  @override
+  String get callMicOn => 'Mîkrofon vekirî ye';
+
+  @override
+  String get callMicOff => 'Mîkrofon girtî ye';
+
+  @override
+  String callCameraPicture(String name) {
+    return 'Vîdyoya $name';
+  }
+
+  @override
+  String callScreenPicture(String name) {
+    return 'Ekrana $name';
+  }
+
+  @override
+  String callPersonActions(String name) {
+    return 'Vebijêrkên $name';
+  }
+
+  @override
+  String callMutePerson(String name) {
+    return '$name bêdeng bike';
+  }
+
+  @override
+  String callStopCamera(String name) {
+    return 'Kameraya $name bigire';
+  }
+
+  @override
+  String callStopScreen(String name) {
+    return 'Parvekirina ekranê ya $name rawestîne';
+  }
+
+  @override
+  String callRemovePerson(String name) {
+    return '$name ji bangê derxe';
+  }
+
+  @override
+  String callRemoveConfirm(String name) {
+    return '$name ji bangê were derxistin?';
+  }
+
+  @override
+  String get callEndForAll => 'Bangê ji bo her kesî biqedîne';
+
+  @override
+  String get callEndForAllConfirm => 'Bang ji bo her kesî bi dawî bibe?';
+
+  @override
+  String get callRecordingActive => 'Tê tomarkirin';
+
+  @override
+  String get callRecordedNotice =>
+      'Ev bang tê tomarkirin. Tenê xwediyên rêxistinê dikarin tomaran bibînin.';
+
+  @override
+  String get callRecordedTitle => 'Ev bang tê tomarkirin';
+
+  @override
+  String get callContinue => 'Tevlî bangê bibe';
+
+  @override
+  String get callRunning => 'Bang berdewam e';
+
+  @override
+  String get callJoin => 'Tevlî bibe';
+
+  @override
+  String get callOverEnded => 'Bang bi dawî bû';
+
+  @override
+  String get callOverRejected => 'Bang hat redkirin';
+
+  @override
+  String get callOverNoAnswer => 'Bersiv tune';
+
+  @override
+  String get callOverElsewhere => 'Li ser amûreke din hat bersivandin';
+
+  @override
+  String get callOverFailed => 'Bang qut bû';
+
+  @override
+  String get callOverModerator => 'Bang ji bo her kesî hat qedandin';
+
+  @override
+  String get callOverRemoved => 'Tu ji bangê hatî derxistin';
+
+  @override
+  String get callNoAnswerVoice => 'Banga dengî, bersiv tune';
+
+  @override
+  String get callNoAnswerVideo => 'Banga vîdyoyî, bersiv tune';
+
+  @override
+  String callStartAgain(String name) {
+    return 'Dîsa li $name bigere';
+  }
+
+  @override
+  String get callOngoingNotification => 'Bang berdewam e';
+
+  @override
+  String get callChannel => 'Bang';
+
+  @override
+  String get messagesChannel => 'Peyam';
+
+  @override
+  String get pushTitle => 'Agahdarî';
+
+  @override
+  String get pushAskTitle => 'Agahdarî bên vekirin?';
+
+  @override
+  String get pushAskBody =>
+      'Wê demê dema sepan girtî be jî tu ji peyam û bangên nû agahdar dibî. Ew bi rêya xizmeta agahdariyê ya Google an Apple tên.';
+
+  @override
+  String get pushAllow => 'Veke';
+
+  @override
+  String get pushLater => 'Ne niha';
+
+  @override
+  String get pushSwitchHint => 'Peyam û bangên nû dema sepan girtî be';
+
+  @override
+  String get pushUnavailable => 'Agahdarî ji bo vê sepanê nehatine sazkirin.';
+
+  @override
+  String get pushDenied =>
+      'Telefon agahdariyên vê sepanê asteng dike. Di mîhengên telefonê de destûrê bide.';
+
+  @override
+  String get pushFailed => 'Agahdarî nehatin vekirin. Paşê dîsa biceribîne.';
 }

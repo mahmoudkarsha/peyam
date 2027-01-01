@@ -1,5 +1,6 @@
 import 'package:mobile/data/repositories/account/account_repository.dart';
 import 'package:mobile/domain/models/account.dart';
+import 'package:mobile/domain/models/chat.dart';
 
 /// An account in memory.
 class AccountRepositoryFake implements AccountRepository {
@@ -39,6 +40,15 @@ class AccountRepositoryFake implements AccountRepository {
 
   @override
   Future<void> describe(String bio) => _call('describe $bio');
+
+  @override
+  Future<String> setPicture(Attachment picture) async {
+    await _call('picture ${picture.name}');
+    return 'picture-1';
+  }
+
+  @override
+  Future<void> removePicture() => _call('noPicture');
 
   @override
   Future<void> setLanguage(String code) => _call('language $code');
