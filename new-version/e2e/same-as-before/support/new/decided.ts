@@ -46,6 +46,12 @@ const NO_SETTINGS = {
   where: 'contract-rules.md, part 2, "customers"',
 };
 
+const NO_WAY = {
+  differs: /Expected: "(?:direct|server)"\nReceived: undefined/,
+  why: "What is said of a call that is over leaves out which way it took",
+  where: 'contract-rules.md, part 2, "calls"',
+};
+
 const conversations: OfFile = {
   "the owner creates a group, and its members hear of it": {
     differs: /400 VALIDATION_FAILED .*"memberUserIds"/,
@@ -181,6 +187,8 @@ const directCalls: OfFile = {
     why: "The caller sees the call, and hears that it doesn't ring for them. For everybody outside it doesn't exist",
     where: "contracts/errors.yaml, CALL_NOT_RINGING",
   },
+  "a call that is hung up is logged with its length": NO_WAY,
+  "a rejected call is logged as missed": NO_WAY,
   "there are no calls in channels, to groups from one device, or for outsiders":
     {
       differs: reason("invalid", "must-go-through-server"),
@@ -189,7 +197,7 @@ const directCalls: OfFile = {
     },
 };
 
-const groupCalls: OfFile = {
+const runningGroupCalls: OfFile = {
   "the media server says who is in the call, and repeats are ignored": {
     differs: /Expected: "already-known"\nReceived: "taken"/,
     why: "An event that comes again does nothing, and gets the same answer",
@@ -200,6 +208,7 @@ const groupCalls: OfFile = {
     why: "Who may moderate, but isn't in the call, hears that they have to join it first",
     where: "contracts/paths/calls.yaml, muteParticipant",
   },
+  "a moderator ends the call for everybody": NO_WAY,
   "a call ends when the media server closes it": {
     differs: /-\s+"reason": "ended",\n\s*\+\s+"reason": "failed",/,
     why: "Nobody hung up: whoever was in the call lost it, and the app says so",
@@ -222,9 +231,22 @@ const notifications: OfFile = {
 
 const recordings: OfFile = {
   "the owner plays and downloads a recording, and both are written down": {
-    differs: /-\s+"as": "owner",[^]*\+\s+"as": undefined,/,
+    differs:
+      /-\s+"owner",\n-\s+"owner",\n\s*\+\s+undefined,\n\s*\+\s+undefined,/,
     why: "Only owners reach a recording, so the list doesn't say as what",
     where: "ADR 0006",
+  },
+  "the owner finds a finished recording in the list": NO_WAY,
+  "the list is filtered by conversation and person, and read in pages": {
+    differs: /Expected: StringMatching \/[^]*\nReceived: "[\w-]+"/,
+    why: "The next page has a cursor that says nothing, not a time",
+    where: "contracts/openapi.yaml, the parameter Cursor",
+  },
+  "a call that only its host was in keeps its recording": {
+    differs:
+      /^Error: the recording after the call\n[^]*Expected: "ready"\nReceived: undefined/,
+    why: "A call that nobody answered leaves no recording",
+    where: 'contract-rules.md, part 2, "recordings"',
   },
 };
 
@@ -239,7 +261,7 @@ export const DECIDED: Readonly<Record<string, OfFile>> = {
   organization,
   platform,
   "direct-calls": directCalls,
-  "group-calls": groupCalls,
+  "running-group-calls": runningGroupCalls,
   notifications,
   recordings,
 };

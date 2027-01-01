@@ -1,3 +1,4 @@
+import { wayApart } from "./support/expected.ts";
 import { expect, test } from "./support/fixtures.ts";
 import type { Device, World } from "./support/world.ts";
 
@@ -181,27 +182,23 @@ test("a call that is hung up is logged with its length", async ({ world }) => {
     call,
     reason: "ended",
   });
-  const log = {
-    call,
-    way: "direct",
-    video: false,
-    status: "ended",
-    seconds: expect.any(Number),
-    recorded: false,
-  };
   const { message } = await callee.hears(
     "message",
     (h) => h.message.kind === "call",
   );
-  expect(message).toMatchObject({
-    from: owner.id,
-    text: null,
-    number: 1,
-    call: log,
+  expect(message).toMatchObject({ from: owner.id, text: null, number: 1 });
+  const { way, rest } = wayApart(message.call);
+  expect(rest).toEqual({
+    call,
+    video: false,
+    status: "ended",
+    seconds: expect.any(Number),
+    recorded: false,
   });
   expect((await member.messages(conversation)).map((m) => m.kind)).toEqual([
     "call",
   ]);
+  expect(way).toBe("direct");
 });
 
 test("a rejected call is logged as missed", async ({ world }) => {
@@ -217,14 +214,15 @@ test("a rejected call is logged as missed", async ({ world }) => {
     reason: "rejected",
   });
   const { message } = await caller.hears("message");
-  expect(message.call).toEqual({
+  const { way, rest } = wayApart(message.call);
+  expect(rest).toEqual({
     call,
-    way: "direct",
     video: true,
     status: "missed",
     seconds: 0,
     recorded: false,
   });
+  expect(way).toBe("direct");
 });
 
 test("a person has one call at a time", async ({ world }) => {
