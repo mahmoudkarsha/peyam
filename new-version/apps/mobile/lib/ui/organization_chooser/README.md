@@ -9,8 +9,8 @@ Chooses the organization to work in, for people in more than one.
 
 ## Public API
 
-| Name | Kind | Purpose |
-|---|---|---|
+| Name                        | Kind   | Purpose            |
+| --------------------------- | ------ | ------------------ |
 | `OrganizationChooserScreen` | screen | Used by the router |
 
 ## Business rules

@@ -14,8 +14,8 @@ Not responsible for:
 
 ## Public API
 
-| Name | Kind | Purpose |
-|---|---|---|
+| Name                                                       | Kind    | Purpose            |
+| ---------------------------------------------------------- | ------- | ------------------ |
 | `SignUpScreen`, `InvitationScreen`, `InvitationLinkScreen` | screens | Used by the router |
 
 ## Business rules

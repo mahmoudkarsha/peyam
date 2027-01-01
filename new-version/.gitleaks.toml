@@ -6,7 +6,13 @@ useDefault = true
 
 [[allowlists]]
 description = "The guide's own pages and checksums: examples that look like keys"
-paths = ['''^docs/guide/''']
+paths = ['''^(new-version/)?docs/guide/''']
+
+[[allowlists]]
+description = "A comment that names two settings, in one commit of the move"
+condition = "AND"
+commits = ["6804c49d8c333da38f9a0c727424c9b6050a3702"]
+paths = ['''^new-version/infra/docker/seaweedfs/entrypoint\.sh$''']
 
 # Something in one file that looks like a key, while real keys in that file are still found: `targetRules` is needed.
 # Without it, gitleaks passes over the whole file, whatever `condition` says.

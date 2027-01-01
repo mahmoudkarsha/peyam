@@ -13,11 +13,11 @@ Not responsible for:
 
 ## Public API
 
-| Name | Kind | Purpose |
-|---|---|---|
-| `appTheme` | function | The look, in light and dark |
-| `AppScreen`, `AsyncView`, `MessageView` | widgets | The frame and the states of a screen |
-| `AppForm`, `AppTextField` | widgets | Every form |
+| Name                                    | Kind     | Purpose                              |
+| --------------------------------------- | -------- | ------------------------------------ |
+| `appTheme`                              | function | The look, in light and dark          |
+| `AppScreen`, `AsyncView`, `MessageView` | widgets  | The frame and the states of a screen |
+| `AppForm`, `AppTextField`               | widgets  | Every form                           |
 
 ## Business rules
 
