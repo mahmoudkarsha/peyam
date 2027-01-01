@@ -2,7 +2,7 @@ import type { MemberPermission } from "@peyam/authorization";
 
 /** One place in the menu. The label is a key of the texts below `menu`. */
 export interface MenuEntry {
-  label: "chats" | "calls" | "administration" | "recordings";
+  label: "chats" | "calls" | "administration" | "recordings" | "organization";
   path: `/${string}`;
   /** Who sees it: the same permission that opens the page in the router. */
   permission: MemberPermission;
@@ -17,6 +17,11 @@ export const MENU: readonly MenuEntry[] = [
     label: "administration",
     path: "/administration",
     permission: "member:update",
+  },
+  {
+    label: "organization",
+    path: "/organization",
+    permission: "memberProfile:read",
   },
 ];
 

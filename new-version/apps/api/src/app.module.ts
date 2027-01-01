@@ -19,6 +19,7 @@ import { EncryptionModule } from "./shared/encryption/encryption.module.js";
 import { ProblemDetailsFilter } from "./shared/errors/problem-details.filter.js";
 import { validationPipe } from "./shared/errors/validation.js";
 import { EventsModule } from "./shared/events/events.module.js";
+import { FileScanModule } from "./shared/file-scan/file-scan.module.js";
 import { FileStorageModule } from "./shared/file-storage/file-storage.module.js";
 import { HealthModule } from "./shared/health/health.module.js";
 import { JobsModule } from "./shared/jobs/jobs.module.js";
@@ -42,6 +43,7 @@ const SHARED = [
   EventsModule,
   EncryptionModule,
   FileStorageModule,
+  FileScanModule,
   OperatorSettingsModule,
   AuthenticationModule,
   AuthorizationModule,

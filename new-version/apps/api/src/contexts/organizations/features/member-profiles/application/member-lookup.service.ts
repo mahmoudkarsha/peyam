@@ -8,7 +8,6 @@ import {
 } from "@/shared/errors/shared-errors.js";
 import { type Page, pageOf } from "@/shared/http/page.js";
 import { keyOf } from "../domain/handle.js";
-import { PictureNotUsableError } from "../domain/member-profile.errors.js";
 import { MemberProfiles } from "./member-profiles.js";
 import {
   type MemberProfile,
@@ -79,7 +78,7 @@ export class MemberLookupService {
 
   /**
    * @throws ValidationFailedError when nothing is sent.
-   * @throws PictureNotUsableError for every picture, until there are files: README.md, "Still missing".
+   * @throws DomainError with `FILE_NOT_USABLE` or `FILE_NOT_READY` for a picture that can't be used.
    */
   async changeOwn(
     caller: MemberCaller,
@@ -87,17 +86,25 @@ export class MemberLookupService {
   ): Promise<MemberProfile> {
     if (bio === undefined && pictureFileId === undefined)
       throw new ValidationFailedError([{ field: "body", code: "REQUIRED" }]);
-    if (typeof pictureFileId === "string") throw new PictureNotUsableError();
     return this.uow.runFor(caller.organizationId, async () => {
       await this.own(caller);
-      if (bio !== undefined) {
+      if (pictureFileId !== undefined)
+        await this.changes.changePicture(
+          caller.organizationId,
+          caller.id,
+          pictureFileId,
+        );
+      if (bio !== undefined)
         await this.changes.change(caller.organizationId, caller.id, { bio });
-        await this.audit.record({
-          action: "member-profile.changed",
-          target: { type: "user", id: caller.id },
-          metadata: { fields: ["bio"] },
-        });
-      }
+      const fields = [
+        ...(bio === undefined ? [] : ["bio"]),
+        ...(pictureFileId === undefined ? [] : ["pictureFileId"]),
+      ];
+      await this.audit.record({
+        action: "member-profile.changed",
+        target: { type: "user", id: caller.id },
+        metadata: { fields },
+      });
       return this.own(caller);
     });
   }

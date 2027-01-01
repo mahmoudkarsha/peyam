@@ -26,6 +26,7 @@ import { SubscriptionsModule } from "./features/subscriptions/index.js";
     AuditLogModule,
     OrganizationStandingModule,
     CustomersModule,
+    MemberProfilesModule,
     MembersModule,
     OrganizationSettingsModule,
     DataDeletionModule,

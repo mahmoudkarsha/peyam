@@ -4,6 +4,11 @@ export {
   OrganizationsOfPlatform,
 } from "./features/customers/index.js";
 export { CustomerDeletion } from "./features/data-deletion/index.js";
+export {
+  MemberPictures,
+  People,
+  type Person,
+} from "./features/member-profiles/index.js";
 export { Memberships } from "./features/members/index.js";
 export { OrganizationPolicies } from "./features/organization-settings/index.js";
 export { OrganizationSuspensions } from "./features/organization-standing/index.js";

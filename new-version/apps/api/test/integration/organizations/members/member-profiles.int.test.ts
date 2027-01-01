@@ -93,7 +93,7 @@ describe("the own profile", () => {
     expect(answer.body).not.toHaveProperty("bio");
   });
 
-  it("takes no picture yet, but says so, and `null` is right: there is none", async () => {
+  it("takes no picture that isn't a file of the person, and `null` is right when there is none", async () => {
     const answer = await mia.patch(MINE, { pictureFileId: randomUUID() });
 
     expect(outcomeOf(answer)).toBe("422 FILE_NOT_USABLE");

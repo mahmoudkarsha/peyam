@@ -20,11 +20,15 @@ export function InvitationAnswer({ token, invitation }: InvitationAnswerProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const accept = useAcceptInvitation(token);
-  const { organizationName, email, role } = invitation;
+  const { organizationName, email, role, invitedByName } = invitation;
   return (
     <AuthCard
       title={t("invitation.title", { organization: organizationName })}
-      description={t("invitation.text", { email, role: t(`roles.${role}`) })}
+      description={t("invitation.text", {
+        email,
+        role: t(`roles.${role}`),
+        inviter: invitedByName,
+      })}
     >
       <div className="grid gap-4">
         {accept.isError && (

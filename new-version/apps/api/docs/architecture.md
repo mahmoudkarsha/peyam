@@ -63,6 +63,8 @@ erDiagram
   users ||--o{ accounts : "has a password in"
   users ||--o| two_factors : "confirms with"
   users ||--o{ invitations : invites
+  conversations ||--o{ conversation_members : "has in it"
+  conversations ||--o{ messages : has
   users ||--o| vouched_accounts : "is vouched for in"
   organizations |o--o{ vouched_accounts : "vouches for"
   users |o--o{ account_invitations : sends
@@ -139,6 +141,31 @@ erDiagram
     text token_hash UK
     text locale
   }
+    conversations {
+    uuid id PK
+    uuid organization_id
+    text direct_key UK
+    int last_number
+    xid8 change_xid
+  }
+  conversation_members {
+    uuid id PK
+    uuid conversation_id FK
+    uuid user_id
+    int joined_number
+  }
+  conversation_removals {
+    uuid id PK
+    uuid conversation_id
+    uuid user_id
+  }
+  messages {
+    uuid id PK
+    uuid conversation_id FK
+    int number UK
+    uuid client_message_id UK
+    uuid sender_user_id
+  }
   platform_settings {
     boolean id PK
     boolean login_enabled
@@ -176,16 +203,21 @@ erDiagram
 - A person is in the organizations of one customer only. That stands in no constraint, because `members` doesn't know the customer: every feature that makes a membership takes a lock on the person first ([customers](../src/contexts/organizations/features/customers/README.md)).
 - `organizations.plans`, `subscriptions` and `payments` belong to customers, who are above the organizations, so they have no `organization_id` and no row-level security. `organizations.storage_usages` has one number for each organization, and is added up over all of a customer. [Subscriptions](../src/contexts/organizations/features/subscriptions/README.md) is the only feature that reads and writes them. No constraint ties a subscription or a payment to `customers`, because payments stay when the customer is erased.
 - `sessions.second_step` says that the login was made with the code of the second step, `organizations.second_step_required` that the owner asks for it.
+- `chat.conversations` holds the newest number, and `chat.messages` the messages, each with its number once in a conversation. `chat.conversation_members` says who is in it and from which number on, and `chat.conversation_removals` who isn't any more. Every one of these rows says which transaction changed it last, so that an app gets all that it missed ([changes](../src/contexts/chat/features/changes/README.md)).
 - `platform_settings` (one row, with the switches; sign-up is off at first), `platform_limits` and `mail_settings` (at most one row) hold what super admins changed. Every process reads the last two every two seconds.
+
+- `chat.files` has the uploaded files, and `chat.file_pictures` the three sizes of each photo. A message, a conversation and the profile of a member keep the ID of their file without a foreign key, because files are another feature or area: `unused_since_at` says since when nothing uses a file. `chat.content_removals` lists what is still to be deleted from the storage.
+- `chat.storage_usages` (one row for an organization) is the sum of everything stored, and changes in the same transaction as each file. It is counted again every night.
 
 ### Who deletes what
 
 A deleted organization is switched off at once (`organizations.deleted_at`), and removed with its data 30 days later ([data-deletion](../src/contexts/organizations/features/data-deletion/README.md)). `organizations` can't ask the areas after it, so each area adds itself to `DataOwners` when the app starts. Every minute, a job asks all owners to remove some of what is left, until nobody finds anything.
 
-| Owner           | After a deletion                                                             |
-| --------------- | ---------------------------------------------------------------------------- |
-| `organizations` | The profiles of the members, the settings, the standing, how much was stored |
-| `chat`          | When its people were seen last, in Redis                                     |
+| Owner           | After a deletion                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------- |
+| `organizations` | The profiles of the members, the settings, the standing, how much was stored                         |
+| `chat`          | The messages, who was in which conversation, the conversations; in Redis, when people were seen last |
+| `chat.files`    | The files, their contents in the storage, the sum of both                                            |
 
 A deleted customer works the same way, with all of its organizations. When the last one is removed, the customer goes with its subscription, and `authentication` erases the accounts of its people. Its payments stay without anybody's name but the customer's.
 
@@ -193,14 +225,14 @@ A new table with `organization_id` needs an owner, or a reason to stay: `everyth
 
 ## Context map
 
-Five areas, in this order: `organizations`, `authentication`, `chat`, `calls`, `operations`. `calls` isn't there yet, and `chat` has only presence.
+Five areas, in this order: `organizations`, `authentication`, `chat`, `calls`, `operations`. `calls` isn't there yet.
 
 An arrow means "asks". An area asks only the areas before it, through what their `index.ts` exports. The other way round it goes by an event: the earlier area announces, and whoever has data of it listens. The linter checks it ([oxlint.config.ts](../oxlint.config.ts)). `operations` may ask all of them, and none of them knows it.
 
 ```mermaid
 flowchart BT
   authentication --> organizations
-  chat -.->|"may ask"| authentication
+  chat --> authentication
   chat --> organizations
   calls["calls (to come)"] -.-> chat
   operations -->|"may ask all"| authentication

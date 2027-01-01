@@ -59,14 +59,14 @@ scripts/down.sh
 
 First the databases start. `migrate` then brings PostgreSQL up to date and `storage-init` makes the bucket, and both stop. After them come the apps. One image, `api`, runs four times: as `migrate`, `api`, `api-realtime` and `api-worker`. Only `api-worker` does the jobs (`RUNS_RECEIVERS`). Caddy sends the live connection (`/v1/live`) of the API's address to `api-realtime`, as a WebSocket or as normal requests.
 
-| App                | Address                                         |
-| ------------------ | ----------------------------------------------- |
-| API                | [localhost:8101](http://localhost:8101)         |
-| Web                | [localhost:8102](http://localhost:8102)         |
+| App                | Address                                                          |
+| ------------------ | ---------------------------------------------------------------- |
+| API                | [localhost:8101](http://localhost:8101)                          |
+| Web                | [localhost:8102](http://localhost:8102)                          |
 | Operations console | [localhost:8103](http://localhost:8103), and its part of the API |
-| Files              | [localhost:8100](http://localhost:8100)         |
-| Joining a call     | `localhost:8104`, only with `scripts/up.sh calls` |
-| Emails             | [localhost:8125](http://localhost:8125)         |
+| Files              | [localhost:8100](http://localhost:8100)                          |
+| Joining a call     | `localhost:8104`, only with `scripts/up.sh calls`                |
+| Emails             | [localhost:8125](http://localhost:8125)                          |
 
 ClamAV gets its signatures first. Until then it isn't healthy, for up to ten minutes the first time, and uploaded files wait.
 
@@ -78,13 +78,13 @@ Coolify takes `infra/coolify/compose.yml` and gives each address to `caddy`. It 
 
 ### Ports that are open to the internet
 
-| Port              | For                      | Why it can't be closed                                                                                         | With     |
-| ----------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- | -------- |
-| 80, 443 TCP       | Coolify's proxy, `caddy` | Everything else: pages, API, files, joining a call                                                              | always   |
-| 7882 UDP          | `livekit`                | Sound and picture of group calls. No web server passes UDP on                                                  | `calls`  |
-| 7881 TCP          | `livekit`                | The same, for networks that block UDP                                                                           | `calls`  |
-| 3478 UDP and TCP  | `coturn`                 | Asking for the relay, with a login of the API that is valid for an hour                                         | `relay`  |
-| 49160–49200 UDP   | `coturn`                 | What the relay passes on: one port for each connection, about ten calls at the same time                        | `relay`  |
+| Port             | For                      | Why it can't be closed                                                                   | With    |
+| ---------------- | ------------------------ | ---------------------------------------------------------------------------------------- | ------- |
+| 80, 443 TCP      | Coolify's proxy, `caddy` | Everything else: pages, API, files, joining a call                                       | always  |
+| 7882 UDP         | `livekit`                | Sound and picture of group calls. No web server passes UDP on                            | `calls` |
+| 7881 TCP         | `livekit`                | The same, for networks that block UDP                                                    | `calls` |
+| 3478 UDP and TCP | `coturn`                 | Asking for the relay, with a login of the API that is valid for an hour                  | `relay` |
+| 49160–49200 UDP  | `coturn`                 | What the relay passes on: one port for each connection, about ten calls at the same time | `relay` |
 
 - **These ports pass UFW.** Docker opens published ports past it. That is wanted here, and the reason why nothing else may publish one. The firewall of the server's provider comes before Docker: there they have to be opened by hand, UDP and TCP one by one.
 - **Everything else is closed**: the media server's own address (7880, which can also make rooms and start recordings), the databases, the storage, and the API without the gateway.
@@ -94,11 +94,11 @@ Coolify takes `infra/coolify/compose.yml` and gives each address to `caddy`. It 
 
 All are off when nothing is set. Without them everything else runs, and the apps don't offer what is missing.
 
-| Switch      | What it adds                                                 | In `COMPOSE_PROFILES` | What it also needs                                                                                               |
-| ----------- | ------------------------------------------------------------ | --------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| The relay   | Calls between two people where a network blocks the direct way | `relay`               | `SERVER_PUBLIC_IP`, `TURN_URLS`, `TURN_SECRET`                                                                     |
-| Group calls | Calls with more than two people                              | `calls`               | `SERVER_PUBLIC_IP`, `CALLS_HOST`, `CALLS_ORIGIN`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`                         |
-| Recording   | Records calls. Needs `calls` too                             | `recording`           | `RECORDING_ENABLED=true`, `RECORDING_S3_ACCESS_KEY`, `RECORDING_S3_SECRET_KEY`, `LIVEKIT_REDIS_PASSWORD`            |
+| Switch      | What it adds                                                   | In `COMPOSE_PROFILES` | What it also needs                                                                                       |
+| ----------- | -------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------- |
+| The relay   | Calls between two people where a network blocks the direct way | `relay`               | `SERVER_PUBLIC_IP`, `TURN_URLS`, `TURN_SECRET`                                                           |
+| Group calls | Calls with more than two people                                | `calls`               | `SERVER_PUBLIC_IP`, `CALLS_HOST`, `CALLS_ORIGIN`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`                |
+| Recording   | Records calls. Needs `calls` too                               | `recording`           | `RECORDING_ENABLED=true`, `RECORDING_S3_ACCESS_KEY`, `RECORDING_S3_SECRET_KEY`, `LIVEKIT_REDIS_PASSWORD` |
 
 An example with all three. The secrets are made with `openssl rand -hex 32`:
 
@@ -119,11 +119,11 @@ RECORDING_ENABLED=true
 
 These sizes are a judgement. They come from the limits below and from what was measured at rest on a computer, not from a server with people.
 
-| What runs on it                              | Processors | Memory | Disk                                                                                        |
-| -------------------------------------------- | ---------- | ------ | ------------------------------------------------------------------------------------------- |
-| Everything without calls, or with the relay  | 2          | 8 GB   | 40 GB, and what people upload, **twice**: `BACKUP_DIR` holds a copy                          |
-| With group calls                             | 4          | 8 GB   | The same                                                                                    |
-| With recording too                           | 8          | 16 GB  | The same, and about 1 to 2 GB for an hour that is recorded (an estimate), **twice**           |
+| What runs on it                             | Processors | Memory | Disk                                                                                |
+| ------------------------------------------- | ---------- | ------ | ----------------------------------------------------------------------------------- |
+| Everything without calls, or with the relay | 2          | 8 GB   | 40 GB, and what people upload, **twice**: `BACKUP_DIR` holds a copy                 |
+| With group calls                            | 4          | 8 GB   | The same                                                                            |
+| With recording too                          | 8          | 16 GB  | The same, and about 1 to 2 GB for an hour that is recorded (an estimate), **twice** |
 
 Instead of eight processors for everything, recording can have a server of its own. That isn't built yet.
 
@@ -131,24 +131,24 @@ At rest, without people and right after the start, on a computer with Docker Des
 
 The limits that count, added up. Not everything needs its limit at the same time, and the backups run at night:
 
-| What runs on it                                   | Without the backups | With the three backups |
-| ------------------------------------------------- | ------------------- | ---------------------- |
-| Everything without calls                          | 7.3 GB              | 8.8 GB                 |
-| With the relay                                    | 7.6 GB              | 9.1 GB                 |
-| With the relay and group calls                    | 8.6 GB              | 10.1 GB                |
-| With recording too                                | 12.7 GB             | 14.2 GB                |
+| What runs on it                | Without the backups | With the three backups |
+| ------------------------------ | ------------------- | ---------------------- |
+| Everything without calls       | 7.3 GB              | 8.8 GB                 |
+| With the relay                 | 7.6 GB              | 9.1 GB                 |
+| With the relay and group calls | 8.6 GB              | 10.1 GB                |
+| With recording too             | 12.7 GB             | 14.2 GB                |
 
-| Service                                     | Limit                    |
-| ------------------------------------------- | ------------------------ |
-| `clamav`                                    | 3 GB                     |
-| `egress`                                    | 4 GB, 4 processors       |
-| `postgres`                                  | 1 GB                     |
-| `livekit`                                   | 1 GB, 2 processors       |
-| `api`, `api-realtime`, `api-worker`         | 512 MB each              |
-| `redis-cache`, `redis-store`, `seaweedfs`   | 512 MB each              |
-| The three backups                           | 512 MB each, used only at night |
-| `coturn`                                    | 256 MB, 1 processor      |
-| `caddy`, `web`, `operations-console`, `livekit-redis` | 160, 96, 96 and 128 MB |
+| Service                                               | Limit                           |
+| ----------------------------------------------------- | ------------------------------- |
+| `clamav`                                              | 3 GB                            |
+| `egress`                                              | 4 GB, 4 processors              |
+| `postgres`                                            | 1 GB                            |
+| `livekit`                                             | 1 GB, 2 processors              |
+| `api`, `api-realtime`, `api-worker`                   | 512 MB each                     |
+| `redis-cache`, `redis-store`, `seaweedfs`             | 512 MB each                     |
+| The three backups                                     | 512 MB each, used only at night |
+| `coturn`                                              | 256 MB, 1 processor             |
+| `caddy`, `web`, `operations-console`, `livekit-redis` | 160, 96, 96 and 128 MB          |
 
 **What the limits of Egress do.** It has 4 processors and 4 GB. It counts three processors for one recording and takes at most 80 % of what it has, so it does **one recording at a time**, and refuses a second one. With a limit below 3.75 processors it refuses every recording. On a server with fewer than 4 processors Docker doesn't start it at all. While it records, everything else on the server gets what is left. The file is written into the container first, and goes to the storage when the call ends: about 1 to 2 GB for an hour of video (an estimate), which the disk needs twice for a moment.
 
@@ -168,27 +168,28 @@ Everything below was only read or tried on a computer.
 
 ## Environment variables
 
-| Variable                                                                          | Default                    | Used by                                                                                                                                         |
-| --------------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `IMAGE_PREFIX`, `IMAGE_TAG`                                                       | `local/peyam/`, the commit | Every service                                                                                                                                   |
-| `COMPOSE_PROFILES`                                                                | none                       | Docker Compose: which [switches](#switches) are on. Not with `scripts/up.sh`, which takes their names                                            |
-| `PLATFORM_NAME`                                                                   |                            | The API, web and the operations console: what the platform is called                                                                            |
-| `DB_NAME`                                                                         | `peyam`                    | PostgreSQL, its logins, its backup                                                                                                              |
-| `POSTGRES_PASSWORD`, `DB_OWNER_PASSWORD`, `DB_APP_PASSWORD`, `DB_BACKUP_PASSWORD` |                            | PostgreSQL. `migrate` is the owner                                                                                                              |
-| `POSTGRES_SLOW_QUERY_MS`                                                          | `-1`: off                  | PostgreSQL: queries that take longer are logged                                                                                                 |
-| `MEMORY_API_PASSWORD`, `MEMORY_ADMIN_PASSWORD`, `MEMORY_BACKUP_PASSWORD`          |                            | Both Redis services                                                                                                                             |
-| `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`                                     |                            | SeaweedFS, the apps, the backup of files                                                                                                        |
-| `<APP>_HOST`, `<APP>_ORIGIN`                                                      |                            | Caddy: the domain of `API`, `WEB`, `OPERATIONS_CONSOLE`, `FILES` and `CALLS`                                                                    |
-| `SERVER_PUBLIC_IP`                                                                | locally `127.0.0.1`        | `livekit` and `coturn`: where browsers send their media                                                                                         |
-| `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`                                           |                            | The apps, `livekit`, `egress`. The secret has at least 32 characters                                                                            |
-| `LIVEKIT_URL`                                                                     | `http://livekit:7880`      | The apps: only for a media server on another server                                                                                             |
-| `TURN_URLS`, `TURN_SECRET`                                                        |                            | The apps, and `coturn` only the secret. At least 32 characters                                                                                  |
-| `RECORDING_ENABLED`                                                               | `false`                    | The apps and `livekit`                                                                                                                          |
-| `RECORDING_S3_ACCESS_KEY`, `RECORDING_S3_SECRET_KEY`                              |                            | `egress`, and `seaweedfs`, which makes this login                                                                                               |
-| `LIVEKIT_REDIS_PASSWORD`                                                          |                            | `livekit`, `egress`, `livekit-redis`                                                                                                            |
-| `BACKUP_DIR`, `BACKUP_ENCRYPTION_PASSWORD`, `BACKUP_S3_…`                         |                            | The backups                                                                                                                                     |
-| `REMOTE_BACKUP_OFF`                                                               | locally `true`             | The backups: `true` leaves out the copy in the bucket, and `BACKUP_S3_…` isn't needed                                                           |
-| `MONITORING_OFF`                                                                  |                            | Every app and the backups: `true` sends nothing to Grafana and GlitchTip, and their addresses aren't needed                                     |
+| Variable                                                                          | Default                    | Used by                                                                                                     |
+| --------------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `IMAGE_PREFIX`, `IMAGE_TAG`                                                       | `local/peyam/`, the commit | Every service                                                                                               |
+| `COMPOSE_PROFILES`                                                                | none                       | Docker Compose: which [switches](#switches) are on. Not with `scripts/up.sh`, which takes their names       |
+| `PLATFORM_NAME`                                                                   |                            | The API, web and the operations console: what the platform is called                                        |
+| `CONTACT_EMAIL`, `CONTACT_PHONE`                                                  | none                       | The API: whom a customer asks for another plan, shown on the page of the own plan                           |
+| `DB_NAME`                                                                         | `peyam`                    | PostgreSQL, its logins, its backup                                                                          |
+| `POSTGRES_PASSWORD`, `DB_OWNER_PASSWORD`, `DB_APP_PASSWORD`, `DB_BACKUP_PASSWORD` |                            | PostgreSQL. `migrate` is the owner                                                                          |
+| `POSTGRES_SLOW_QUERY_MS`                                                          | `-1`: off                  | PostgreSQL: queries that take longer are logged                                                             |
+| `MEMORY_API_PASSWORD`, `MEMORY_ADMIN_PASSWORD`, `MEMORY_BACKUP_PASSWORD`          |                            | Both Redis services                                                                                         |
+| `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`                                     |                            | SeaweedFS, the apps, the backup of files                                                                    |
+| `<APP>_HOST`, `<APP>_ORIGIN`                                                      |                            | Caddy: the domain of `API`, `WEB`, `OPERATIONS_CONSOLE`, `FILES` and `CALLS`                                |
+| `SERVER_PUBLIC_IP`                                                                | locally `127.0.0.1`        | `livekit` and `coturn`: where browsers send their media                                                     |
+| `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`                                           |                            | The apps, `livekit`, `egress`. The secret has at least 32 characters                                        |
+| `LIVEKIT_URL`                                                                     | `http://livekit:7880`      | The apps: only for a media server on another server                                                         |
+| `TURN_URLS`, `TURN_SECRET`                                                        |                            | The apps, and `coturn` only the secret. At least 32 characters                                              |
+| `RECORDING_ENABLED`                                                               | `false`                    | The apps and `livekit`                                                                                      |
+| `RECORDING_S3_ACCESS_KEY`, `RECORDING_S3_SECRET_KEY`                              |                            | `egress`, and `seaweedfs`, which makes this login                                                           |
+| `LIVEKIT_REDIS_PASSWORD`                                                          |                            | `livekit`, `egress`, `livekit-redis`                                                                        |
+| `BACKUP_DIR`, `BACKUP_ENCRYPTION_PASSWORD`, `BACKUP_S3_…`                         |                            | The backups                                                                                                 |
+| `REMOTE_BACKUP_OFF`                                                               | locally `true`             | The backups: `true` leaves out the copy in the bucket, and `BACKUP_S3_…` isn't needed                       |
+| `MONITORING_OFF`                                                                  |                            | Every app and the backups: `true` sends nothing to Grafana and GlitchTip, and their addresses aren't needed |
 
 What the API reads is in [its README](../apps/api/README.md#configuration). The mail server isn't a variable: a super admin stores it in the operations console ([ADR 0008](../docs/adr/0008-the-mail-server-is-set-in-the-console.md)). Locally every email goes to the mail catcher (`MAIL_CATCHER`), until one is stored.
 
@@ -213,10 +214,10 @@ How to restore: [PostgreSQL](../docs/runbooks/postgres-restore.md), [Redis](../d
 
 In the product only the owners of the organization ([ADR 0006](../docs/adr/0006-recordings-belong-to-the-organization.md)). Recordings are files below `recordings/` in the storage, and they are in the backup of the files like every other file. There they aren't listed one by one, and no log names them. But they aren't encrypted for the customer. So these can read them, outside of the product:
 
-| Who                                                                            | Why                                                                   |
-| ------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| Whoever can log in to the server, or to Coolify                                | The storage, its keys and `BACKUP_DIR` are there                      |
-| Whoever has the key of the backup bucket **and** `BACKUP_ENCRYPTION_PASSWORD` | The copies outside the server                                         |
+| Who                                                                           | Why                                              |
+| ----------------------------------------------------------------------------- | ------------------------------------------------ |
+| Whoever can log in to the server, or to Coolify                               | The storage, its keys and `BACKUP_DIR` are there |
+| Whoever has the key of the backup bucket **and** `BACKUP_ENCRYPTION_PASSWORD` | The copies outside the server                    |
 
 Super admins of the platform don't belong to them, unless they are one of these people too. `egress` can write and delete recordings, and can't read them. Keep the list of these people short, and tell the customers that it exists.
 

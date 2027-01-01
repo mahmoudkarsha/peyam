@@ -120,7 +120,7 @@ operations:
     security: [{ $ref: "#/components/securitySchemes/ticket" }]
     channel: { $ref: "#/channels/liveConnection" }
     summary: "Says that the person writes, or stopped."
-    description: "At most 40 in 10 seconds. Send `true` again at most every 3 seconds while they write. The others hide it by themselves after 6 seconds. Refused with `CONVERSATION_NOT_FOUND`."
+    description: "At most 40 in 10 seconds. Send `true` again at most every 3 seconds while they write. The others hide it by themselves after 6 seconds. In a channel, nothing happens for members who can't write. Refused with `CONVERSATION_NOT_FOUND`."
     messages:
       - { $ref: "#/channels/liveConnection/messages/typingSend" }
     reply:

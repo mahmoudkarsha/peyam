@@ -124,12 +124,26 @@ export class Env {
   @IsNotEmpty()
   S3_SECRET_KEY!: string;
 
-  /** The largest file that somebody can upload, in MiB: what the virus check takes. An organization can only choose less. */
+  /** The largest file that somebody can upload, in MiB: what the virus check takes. An organization can only choose less. ClamAV looks at no more than 400 MiB (`MaxScanSize` in the Compose files). */
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(2048)
+  @Max(400)
   MAX_UPLOAD_MIB = 100;
+
+  /** What looks for viruses in uploaded files. `test` finds only a harmless test text, and a server refuses it (DEP-SCAN-05). */
+  @IsIn(["clamav", "test"])
+  FILE_SCAN: "clamav" | "test" = "clamav";
+
+  /** Where ClamAV is. The app starts without it, and files wait until it answers (DEP-SCAN-03c). */
+  @IsNotEmpty()
+  CLAMAV_HOST = "clamav";
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(65_535)
+  CLAMAV_PORT = 3310;
 
   /** Where browsers and phones reach LiveKit, the media server. Without it there are only calls between two people. */
   @EmptyIsMissing()
@@ -205,6 +219,7 @@ function onlyForLocal(env: Env): string[] {
     ...published,
     ...(env.ALLOW_PRIVATE_NETWORK ? ["ALLOW_PRIVATE_NETWORK"] : []),
     ...(env.MAIL_CATCHER === undefined ? [] : ["MAIL_CATCHER"]),
+    ...(env.FILE_SCAN === "test" ? ["FILE_SCAN"] : []),
   ];
 }
 

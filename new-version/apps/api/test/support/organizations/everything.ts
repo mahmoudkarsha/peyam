@@ -59,6 +59,8 @@ export async function addRows(
 
 /** A row for every table of the areas that has something of an organization. A new table gets its row here. */
 export function rowsOfAreas(): readonly WantedRow[] {
+  const [conversationId, userId] = [randomUUID(), randomUUID()];
+  const fileId = randomUUID();
   return [
     ["organizations.organization_standings", {}],
     ["organizations.organization_settings", {}],
@@ -70,6 +72,48 @@ export function rowsOfAreas(): readonly WantedRow[] {
       "organizations.storage_usages",
       { customerId: randomUUID(), usedBytes: 5 },
     ],
+    [
+      "chat.conversations",
+      {
+        id: conversationId,
+        type: "GROUP",
+        name: "Everybody",
+        createdByUserId: userId,
+        memberCount: 1,
+        lastNumber: 1,
+      },
+    ],
+    ["chat.conversation_members", { conversationId, userId, role: "ADMIN" }],
+    ["chat.conversation_removals", { conversationId, userId }],
+    [
+      "chat.messages",
+      {
+        conversationId,
+        number: 1,
+        clientMessageId: randomUUID(),
+        senderUserId: userId,
+        type: "TEXT",
+        text: "Hi",
+      },
+    ],
+    [
+      "chat.files",
+      {
+        id: fileId,
+        uploadedBy: randomUUID(),
+        purpose: "MESSAGE",
+        name: "a.webp",
+        contentType: "image/webp",
+        sizeBytes: 2,
+        storedBytes: 4,
+      },
+    ],
+    [
+      "chat.file_pictures",
+      { fileId, size: "SMALL", fileKey: randomUUID(), sizeBytes: 2 },
+    ],
+    ["chat.content_removals", { fileKey: randomUUID() }],
+    ["chat.storage_usages", { fileBytes: 4 }],
   ];
 }
 

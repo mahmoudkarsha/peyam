@@ -20,6 +20,7 @@ class SessionsEnded {
   ) {}
 }
 class MemberLeft {
+  readonly leftAt = new Date().toISOString();
   constructor(
     readonly organizationId: string,
     readonly userId: string,

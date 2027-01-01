@@ -135,7 +135,7 @@ errors:
   REGISTRATION_DISABLED:
     status: 403
     title: "Registration is closed"
-    when: "Signing up, or creating the first organization, while registration is off."
+    when: "Signing up, or creating the first organization, while registration is off. Not for somebody whom a super admin invited."
     action: "Ask for an invitation."
     feature: registration
   IDEMPOTENCY_KEY_REUSED:
@@ -329,6 +329,12 @@ errors:
     title: "Member not found"
     when: "There is no such person in this organization."
     action: "Check the ID."
+    feature: members
+  CONTACTS_FULL:
+    status: 409
+    title: "Your contacts are full"
+    when: "Somebody has 1,000 people in their contacts."
+    action: "Remove somebody first."
     feature: members
   MEMBER_EXISTS:
     status: 409

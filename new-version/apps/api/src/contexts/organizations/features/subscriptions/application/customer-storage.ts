@@ -22,7 +22,9 @@ export class CustomerStorage {
    * moment never go over the limit together.
    */
   async limitFor(organizationId: string): Promise<number | undefined> {
-    const customerId = await this.customerOf(organizationId);
+    const customerId = await this.subscriptions.customerOf(organizationId);
+    if (customerId === undefined)
+      throw new Error(`Organization ${organizationId} has no customer`);
     await this.subscriptions.hold(customerId);
     const { storageBytes } = limitsOf(
       await this.keeper.get(customerId, new Date()),
@@ -42,16 +44,11 @@ export class CustomerStorage {
    * @param usedBytes - What the organization has stored now, all together.
    */
   async note(organizationId: string, usedBytes: number): Promise<void> {
-    const customerId = await this.customerOf(organizationId);
+    const customerId = await this.subscriptions.customerOf(organizationId);
+    // The organization is removed already, and now what it stored: nobody counts that any more.
+    if (customerId === undefined) return;
     await this.subscriptions.hold(customerId);
     await this.subscriptions.noteStorage(customerId, organizationId, usedBytes);
     await this.keeper.note(await this.keeper.get(customerId, new Date()));
-  }
-
-  private async customerOf(organizationId: string): Promise<string> {
-    const id = await this.subscriptions.customerOf(organizationId);
-    if (id === undefined)
-      throw new Error(`Organization ${organizationId} has no customer`);
-    return id;
   }
 }
