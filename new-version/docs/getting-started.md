@@ -39,11 +39,19 @@ The example data has the users `super-admin@example.test`, `owner@example.test`,
 
 ```bash
 scripts/with-env.sh api pnpm --dir apps/api dev
+pnpm --dir apps/web dev
+pnpm --dir apps/operations-console dev
 ```
 
 | App | URL                                                  | Own commands                                |
 | --- | ---------------------------------------------------- | ------------------------------------------- |
 | api | [localhost:3000](http://localhost:3000/health/ready) | [apps/api/README.md](../apps/api/README.md) |
+| web | [localhost:5173](http://localhost:5173) | [apps/web/README.md](../apps/web/README.md) |
+| operations-console | [localhost:5174](http://localhost:5174) | [apps/operations-console/README.md](../apps/operations-console/README.md) |
+
+### Calls
+
+The media server, the relay and recording are off. `.env` says how to switch each on, and `scripts/dev-up.sh` then starts it ([more](../infra/README.md#switches)).
 
 ### The first super admin
 
