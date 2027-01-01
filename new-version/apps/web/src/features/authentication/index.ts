@@ -1,5 +1,6 @@
 export { authClient } from "./data/auth-client";
 export { useChangeMe } from "./data/change-me";
+export { useFirstPassword } from "./data/first-password";
 export { USER_KEY, useLogOut, useUser } from "./data/user-queries";
 export type { Membership, Role, User } from "./domain/user";
 export { nextPage, signInAddress } from "./domain/next-page";

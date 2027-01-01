@@ -62,12 +62,11 @@ function useColumns(): Column<AuditLogEntry>[] {
     {
       title: t("administration.who"),
       className: "whitespace-normal break-all",
-      cell: ({ actorEmail, actorType }) =>
-        actorType === "SYSTEM" ? (
-          t("administration.system")
-        ) : (
-          <bdi>{actorEmail ?? t("administration.unknownActor")}</bdi>
-        ),
+      cell: ({ actorEmail, actorType }) => {
+        if (actorType === "SYSTEM") return t("administration.system");
+        if (actorType === "PLATFORM") return t("administration.platform");
+        return <bdi>{actorEmail ?? t("administration.unknownActor")}</bdi>;
+      },
     },
     {
       title: t("administration.what"),

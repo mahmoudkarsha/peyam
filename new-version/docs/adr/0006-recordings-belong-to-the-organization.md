@@ -28,6 +28,12 @@ Chosen option: "No way at all".
 - Good, because a customer can be told the truth: "we can't watch your calls"
 - Bad, because we can't help with a recording that doesn't play. The owner has to send it to us
 - Whoever has the server itself has the disk. That is access to the server, not a function of the product, and `docs/personal-data.md` says so
+- **A risk that remains:** the first owner of a customer can be made with a temporary password, and the super admin who made it knows it. Until that owner chooses a password of their own, this super admin could log in as them, choose one in their place, and see what an owner sees. The owner of the product wants this way. What stands against it:
+  - Before the password is changed, the account can do nothing else. If somebody else changed it, the real owner can't log in with the temporary one, and notices
+  - Every other owner gets an email when somebody is added as an owner or becomes one
+  - An owner who has just replaced a temporary password is told who else is an owner
+  - Adding people, every role and every recording that somebody opens are written down for the owners
+  - An invitation by email has no such risk, because nobody but the owner ever knows the password. Take it wherever it is possible
 
 ### Confirmation
 

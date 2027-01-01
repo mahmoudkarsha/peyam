@@ -314,7 +314,7 @@ relayCredentials:
     tags: [calls]
     x-internal: true
     summary: Get credentials for the relay
-    description: "For calls between two people, where a network blocks the direct way. Valid for one hour, and never stored by a cache. Needs `call:create` (every member)."
+    description: "For calls between two people, where a network blocks the direct way. Ask when a call begins: whoever connects within two minutes keeps the relay for the whole call. Never stored by a cache. Needs `call:create` (every member)."
     responses:
       "200":
         description: "The credentials."

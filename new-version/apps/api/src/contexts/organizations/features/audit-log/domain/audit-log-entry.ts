@@ -21,6 +21,20 @@ export interface PlatformEntry extends AuditLogEntry {
   readonly inConsole: boolean;
 }
 
+/** The entry as the people of its organization see it. */
+export type OrganizationEntry = Omit<AuditLogEntry, "actorType"> & {
+  readonly actorType: AuditLogEntry["actorType"] | "PLATFORM";
+};
+
+/** What was done in the operations console was done by the platform: who it was there, and from where, is no business of a customer. */
+export function asSeenByTheOrganization(
+  entry: PlatformEntry,
+): OrganizationEntry {
+  if (!entry.inConsole) return entry;
+  const { actorId: _, actorEmail: __, ip: ___, ...rest } = entry;
+  return { ...rest, actorType: "PLATFORM" };
+}
+
 /**
  * The entry as a super admin sees it: what a customer's entry says in detail is the customer's own, so only the entries of the
  * operations console keep their details (OPS-03).

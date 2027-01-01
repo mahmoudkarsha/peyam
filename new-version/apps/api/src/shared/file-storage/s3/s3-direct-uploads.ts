@@ -37,7 +37,7 @@ export class S3DirectUploads extends DirectUploads {
       ContentLength: sizeBytes,
     });
     return getSignedUrl(this.signer, command, {
-      expiresIn: LINK_SECONDS,
+      expiresIn: LINK_SECONDS.UPLOAD,
       // Left out of the signature otherwise, and then any type and size would be accepted.
       signableHeaders: new Set(["content-type", "content-length"]),
     });

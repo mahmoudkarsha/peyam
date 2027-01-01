@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { contentUrl } from "@/features/conversations";
 import { VoicePlayer } from "@/features/voice-notes";
 import { errorText } from "@/shared/errors/error-text";
+import { goOnWithNewLink, noteStart } from "@/shared/media/expired-link";
 import type { Message, MessageFile } from "../data/types";
 import { loadSound, useDownload } from "../data/message-actions";
 
@@ -31,6 +32,12 @@ export function Attachment({ message }: { message: Message }) {
         preload="metadata"
         aria-label={file.name}
         className="max-h-80 w-full max-w-sm rounded-lg"
+        onLoadedMetadata={(event) => {
+          noteStart(event.currentTarget);
+        }}
+        onError={(event) => {
+          goOnWithNewLink(event.currentTarget);
+        }}
       />
     );
   return <FileCard file={file} />;

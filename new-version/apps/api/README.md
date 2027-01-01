@@ -116,6 +116,8 @@ The values for a developer's computer are in [`.env.example`](../../.env.example
 | `STOP_TIMEOUT_SECONDS`                                                   | no            | 20           | How long open requests may take when it stops                                                                                            |
 | `HEAVY_JOB_SECONDS`, `HEAVY_RESULT_ROWS`                                 | no            | 60, 5000     | Above these a job or a query is logged                                                                                                   |
 
+**Guessing a password from many addresses.** After 30 wrong passwords for one account in an hour, the log has the warning `security.account_guessed` (again at 60, 120 and so on), and every address that the account doesn't know has 3 tries in 15 minutes instead of 5 in a minute. An address that one of the person's logins has, and a browser where they are logged in, have no such limit. Nobody is locked out ([login-guesses.ts](src/shared/authentication/login-guesses.ts)).
+
 ## Contributing
 
 See [Contributing](../../README.md#contributing) in the root README. How a feature is built: [new-feature.md](docs/new-feature.md).

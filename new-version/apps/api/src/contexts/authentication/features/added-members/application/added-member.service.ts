@@ -4,6 +4,7 @@ import type { MemberCaller } from "@/shared/authentication/caller.js";
 import { OrganizationDoor } from "@/shared/authentication/organization-door.js";
 import type { Locale } from "@/shared/languages/locale.js";
 import { RateLimiter } from "@/shared/rate-limits/rate-limiter.js";
+import { AddressRefusals } from "../../../shared/address-refusals.js";
 import { AccountDirectory } from "../../accounts/index.js";
 import {
   type AddedMember,
@@ -42,6 +43,7 @@ export class AddedMemberService {
     private readonly accounts: AccountDirectory,
     private readonly door: OrganizationDoor,
     private readonly limiter: RateLimiter,
+    private readonly refusals: AddressRefusals,
     private readonly audit: AuditLog,
   ) {}
 
@@ -52,7 +54,7 @@ export class AddedMemberService {
    * @throws AccountExistsError when the address has an account: nobody joins without their own yes.
    * @throws DomainError with `MEMBER_EXISTS`, `ACCOUNT_IN_OTHER_CUSTOMER`, `MEMBER_HANDLE_TAKEN` or `REGISTRATION_DISABLED`
    * @throws AddedKeyReusedError when the key added somebody else.
-   * @throws RateLimitedError when the organization adds too many in a minute.
+   * @throws RateLimitedError when the organization adds too many in a minute, or too many addresses were refused.
    */
   async add(
     caller: MemberCaller,
@@ -63,6 +65,17 @@ export class AddedMemberService {
     await this.people.refuseRole(caller, person.role);
     await this.door.refuseNewPeople(organizationId);
     await this.limiter.takeOne(`added-members:${organizationId}`, PER_MINUTE);
+    return this.refusals.watch(caller, async () =>
+      this.addNow(caller, person, { locale, idempotencyKey }),
+    );
+  }
+
+  private async addNow(
+    caller: MemberCaller,
+    person: PersonToMake,
+    { locale, idempotencyKey }: AddingOptions,
+  ): Promise<AddedMember> {
+    const { organizationId } = caller;
     const passwordHash = await this.accounts.hashPassword(
       person.temporaryPassword,
     );

@@ -18,6 +18,7 @@ What changed in each version, for the people who use it. The newest version is a
 - Every file is checked for viruses before anybody gets it.
 - Owners get an email when the storage of their plan is nearly full, and when it is full.
 - The phone app for iPhone.
+- Owners get an email when somebody else becomes an owner.
 - An operations console of its own for the platform: customers, plans, payments, users, settings, the mail server, jobs and a log of what was changed.
 - People can sign up on their own, when the platform allows it. It is off at first.
 

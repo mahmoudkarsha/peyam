@@ -3,14 +3,16 @@ import { type LoginFacts, verdictOf } from "./connection-check.js";
 
 const ACME = "acme";
 const FINE: LoginFacts = {
-  role: "user",
   emailVerified: true,
-  isBanned: false,
-  hasSession: true,
+  isBlocked: false,
+  isDeleted: false,
+  isNoMember: false,
+  isSignedOut: false,
+  isSuperAdmin: false,
   activeOrganizationId: ACME,
   memberRole: "member",
   mustChangePassword: false,
-  loginIsOn: true,
+  isLoginOff: false,
   isSuspended: false,
   lacksSecondStep: false,
 };
@@ -33,15 +35,19 @@ it("lets somebody stay, with the permissions of their role now", () => {
 });
 
 it.each<[Partial<LoginFacts>, string]>([
-  [{ isBanned: true, hasSession: false }, "ACCOUNT_BLOCKED"],
+  [{ isBlocked: true, isSignedOut: true }, "ACCOUNT_BLOCKED"],
   [{ isSuspended: true }, "ORGANIZATION_SUSPENDED"],
-  [{ memberRole: null, hasSession: false }, "MEMBERSHIP_ENDED"],
-  [{ hasSession: false, activeOrganizationId: null }, "SIGNED_OUT"],
-  [{ role: "super-admin" }, "SIGNED_OUT"],
+  [{ isDeleted: true }, "ORGANIZATION_SUSPENDED"],
+  [
+    { isNoMember: true, memberRole: null, isSignedOut: true },
+    "MEMBERSHIP_ENDED",
+  ],
+  [{ isSignedOut: true, activeOrganizationId: null }, "SIGNED_OUT"],
+  [{ isSuperAdmin: true }, "SIGNED_OUT"],
   [{ activeOrganizationId: "other" }, "ORGANIZATION_CHANGED"],
   [{ activeOrganizationId: null }, "ORGANIZATION_CHANGED"],
   [{ mustChangePassword: true }, "SIGNED_OUT_BY_ADMIN"],
-  [{ loginIsOn: false }, "SIGNED_OUT_BY_ADMIN"],
+  [{ isLoginOff: true }, "SIGNED_OUT_BY_ADMIN"],
   [{ lacksSecondStep: true }, "SECOND_STEP_REQUIRED"],
 ])("with %j it ends: %s", (facts, ends) => {
   expect(verdictOf(ACME, { ...FINE, ...facts })).toEqual({ ends });

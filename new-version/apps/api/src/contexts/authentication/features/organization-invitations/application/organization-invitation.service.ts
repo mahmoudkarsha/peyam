@@ -8,6 +8,7 @@ import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { RateLimitedError } from "@/shared/errors/shared-errors.js";
 import { type Page, pageOf } from "@/shared/http/page.js";
 import { RateLimiter } from "@/shared/rate-limits/rate-limiter.js";
+import { AddressRefusals } from "../../../shared/address-refusals.js";
 import { InvitationNotFoundError } from "../domain/organization-invitation.errors.js";
 import {
   endOf,
@@ -34,6 +35,7 @@ export class OrganizationInvitationService {
     private readonly members: OrganizationMembers,
     private readonly mail: OrganizationInvitationMail,
     private readonly limiter: RateLimiter,
+    private readonly refusals: AddressRefusals,
     private readonly door: OrganizationDoor,
     private readonly audit: AuditLog,
     private readonly uow: UnitOfWork,
@@ -55,7 +57,7 @@ export class OrganizationInvitationService {
    * Invites an address, which ends its earlier invitation to this organization, and emails the link.
    *
    * @throws DomainError with `MEMBER_EXISTS`, `ACCOUNT_IN_OTHER_CUSTOMER` or `REGISTRATION_DISABLED`
-   * @throws RateLimitedError when the organization sent too many.
+   * @throws RateLimitedError when the organization sent too many, or too many addresses were refused.
    * @throws InvitationKeyReusedError when the key made an invitation for somebody else.
    */
   async invite(
@@ -65,7 +67,7 @@ export class OrganizationInvitationService {
   ): Promise<OrganizationInvitation> {
     const { organizationId } = caller;
     await this.refuseMore(organizationId);
-    return this.members.change(organizationId, async () => {
+    return this.changeWatched(caller, async () => {
       await this.members.refuseWhoMayNotInvite(caller);
       const made = await this.madeWith(organizationId, idempotencyKey);
       if (made !== undefined) {
@@ -94,7 +96,7 @@ export class OrganizationInvitationService {
       this.findOpen(organizationId, id),
     );
     await this.refuseMore(organizationId);
-    return this.members.change(organizationId, async () => {
+    return this.changeWatched(caller, async () => {
       await this.members.refuseWhoMayNotInvite(caller);
       const before = await this.findOpen(organizationId, id);
       await this.members.refuseNewcomer(organizationId, before.email);
@@ -125,6 +127,16 @@ export class OrganizationInvitationService {
   async deleteOld(now: Date): Promise<void> {
     await this.uow.run(async () =>
       this.invitations.deleteEndedBefore(keptSince(now)),
+    );
+  }
+
+  /** In one transaction, and counted when the address is refused because of an account. */
+  private async changeWatched<Result>(
+    caller: MemberCaller,
+    work: () => Promise<Result>,
+  ): Promise<Result> {
+    return this.refusals.watch(caller, async () =>
+      this.members.change(caller.organizationId, work),
     );
   }
 

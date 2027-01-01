@@ -23,6 +23,30 @@ export const photo = async (width = 900, height = 600): Promise<Buffer> =>
     .jpeg()
     .toBuffer();
 
+/** A moment of silence, as a sound. */
+export function sound(): Buffer {
+  const samples = randomBytes(64);
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + samples.length, 4);
+  header.write("WAVEfmt ", 8);
+  header.writeUInt32LE(16, 16);
+  // PCM, one channel, 8 kHz, 8 bits
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(8000, 24);
+  header.writeUInt32LE(8000, 28);
+  header.writeUInt16LE(1, 32);
+  header.writeUInt16LE(8, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(samples.length, 40);
+  return Buffer.concat([header, samples]);
+}
+
+/** For how many seconds a signed link works. */
+export const lifetimeOf = (link = ""): number =>
+  Number(new URL(link).searchParams.get("X-Amz-Expires"));
+
 /** What every scanner takes for a virus, in two parts so that none takes this file for one. */
 export const EICAR = Buffer.from(
   [

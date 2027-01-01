@@ -100,7 +100,7 @@ recordingLinks:
     tags: [recordings]
     x-internal: true
     summary: Play or download a recording
-    description: "Makes a link that is valid for 5 minutes, and writes down who asked for it and why. Needs `recording:read` (owners)."
+    description: "Makes a link that is valid for 5 minutes to play and for one to download, and writes down who asked for it and why. Needs `recording:read` (owners)."
     requestBody:
       required: true
       content:

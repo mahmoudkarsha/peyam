@@ -13,13 +13,14 @@ The members, invitations and settings of an organization, for its owners and adm
 
 ## Public API
 
-The loaders of the pages, and of the tabs around them, for the router.
+The loaders of the pages, and of the tabs around them, for the router. `OtherOwnersNotice`, for the frame of every page.
 
 ## Business rules
 
 1. Only owners change an owner, make one, change the settings, switch recording on and export the data.
 2. A temporary password is made in the browser, shown once and kept nowhere.
 3. Switching recording on, and a shorter time of keeping, ask first. The second deletes recordings.
+4. An owner who just replaced a password that somebody else made is told who is an owner too, once. Nothing is shown when they are the only one.
 
 ## Data
 

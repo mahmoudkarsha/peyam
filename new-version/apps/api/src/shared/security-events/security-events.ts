@@ -5,6 +5,7 @@ import type { NextFunction, Request, Response } from "express";
 
 const EVENTS = {
   login_failed: ["log", "login failed"],
+  account_guessed: ["warn", "somebody guesses the password of an account"],
   confirmation_failed: ["warn", "a confirmation with password and code failed"],
   rate_limited: ["log", "too many requests"],
   access_denied: ["warn", "access denied"],

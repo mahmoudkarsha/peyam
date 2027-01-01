@@ -14,6 +14,7 @@ import type { Request, Response } from "express";
 import type { MemberCaller } from "@/shared/authentication/caller.js";
 import { CurrentMember } from "@/shared/authentication/current-caller.js";
 import { Needs } from "@/shared/authorization/authorization.guard.js";
+import { LINK_SECONDS } from "@/shared/file-storage/file-storage.js";
 import { LocationOf } from "@/shared/http/location-of.js";
 import { IdempotencyKey, IdParam } from "@/shared/http/request-values.js";
 import { FileDeletion } from "../../../application/file-deletion.js";
@@ -29,8 +30,8 @@ import {
 } from "../../../application/file-message.js";
 import { OneFileInterceptor, uploadedFile } from "./one-file.interceptor.js";
 
-/** A browser keeps the address of a content for this long. Its link is valid for a minute more. */
-const KEPT_SECONDS = 240;
+/** A browser keeps the address of a content for this long. Its link is valid for a bit more, and the one for a player much longer. */
+const KEPT_SECONDS = LINK_SECONDS.OPEN - 15;
 
 /** Who asks, in which organization. */
 export const personOf = ({ id, organizationId }: MemberCaller): FilePerson => ({

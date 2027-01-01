@@ -28,6 +28,7 @@ None.
 11. The same `Idempotency-Key` gives the same invitation for 24 hours.
 12. Every night a job (`delete-old-organization-invitations`) deletes those that ended 30 days ago.
 13. Nothing that the inviter wrote is in the subject of the email. The names in its text can hold no link.
+14. After 10 refusals because of an account in an hour for a person, or 20 for an organization, adding and inviting wait (`RATE_LIMITED`), for every address: otherwise somebody could find out who uses this platform ([address-refusals.ts](../../shared/address-refusals.ts)).
 
 ## Lifecycle
 
