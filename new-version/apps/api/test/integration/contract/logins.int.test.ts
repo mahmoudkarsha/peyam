@@ -20,7 +20,9 @@ const ROLES = Object.keys(memberRoles) as Role[];
 /** These tests ask every operation there is, one after the other, and more with each new feature. */
 const WALK = { timeout: 60_000 };
 
-const operations = operationsOfContract();
+/** The media server signs what it sends, and never logs in: test/integration/calls has its tests. */
+const isSigned = ({ logins }: Operation) => logins.join() === "mediaServer";
+const operations = operationsOfContract().filter((each) => !isSigned(each));
 const closed = operations.filter(({ logins }) => logins.length > 0);
 const open = operations.filter(({ logins }) => logins.length === 0);
 

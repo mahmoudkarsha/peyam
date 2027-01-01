@@ -42,21 +42,4 @@ export const NOT_BUILT_YET: ReadonlySet<string> = new Set([
   "deletePushDevice",
   // live-tickets
   "createLiveTicket",
-  // calls
-  "listCalls",
-  "startCall",
-  "getCall",
-  "joinCall",
-  "rejectCall",
-  "muteParticipant",
-  "removeParticipant",
-  "endCall",
-  "getRelayCredentials",
-  "receiveMediaServerEvent",
-  // recordings
-  "listRecordings",
-  "getRecording",
-  "deleteRecording",
-  "createRecordingLink",
-  "listRecordingAccesses",
 ]);

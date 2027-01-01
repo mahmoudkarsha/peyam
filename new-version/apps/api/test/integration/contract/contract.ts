@@ -97,6 +97,12 @@ const QUERIES: Readonly<Partial<Record<string, string>>> = {
   listMemberProfiles: "?handle=nobody",
 };
 
+/** What an operation has to be sent before it looks for the thing in its address. */
+const BODIES: Readonly<Partial<Record<string, object>>> = {
+  muteParticipant: { userId: NOTHING, source: "MICROPHONE" },
+  createRecordingLink: { use: "PLAY" },
+};
+
 /** Calls an operation with these IDs in its address. What isn't given gets an ID that nothing has. */
 export async function call(
   who: Requests,
@@ -109,7 +115,7 @@ export async function call(
   );
   return method === "get"
     ? who.get(`${whole}${QUERIES[id] ?? ""}`)
-    : who[method](whole, {});
+    : who[method](whole, BODIES[id] ?? {});
 }
 
 /** `get /v1/me/sessions/{}`: the same for the contract and for a route, whatever the place in the address is called. */

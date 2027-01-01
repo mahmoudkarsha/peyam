@@ -1,6 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { permissionsOfMember } from "@peyam/authorization";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { startApp, type TestApp } from "../../support/app.js";
+import { addRows, rowsOfCall } from "../../support/organizations/everything.js";
 import type { Member } from "../../support/people.js";
 import { call, type Operation, operationsOfContract } from "./contract.js";
 
@@ -22,11 +24,22 @@ const thingsOf = async (owner: Member): Promise<Record<string, string>> => {
     })
     .expect(201);
   return {
+    ...(await callOf(owner)),
     organizationId: owner.organizationId,
     sessionId: items[0].id,
     userId: owner.id,
     invitationId: (invited.body as { id: string }).id,
   };
+};
+
+/** A call that the owner is in, with its recording. */
+const callOf = async ({ id, organizationId }: Member) => {
+  const [callId, recordingId] = [randomUUID(), randomUUID()];
+  await addRows(
+    organizationId,
+    rowsOfCall({ callId, recordingId, userId: id }),
+  );
+  return { callId, recordingId };
 };
 
 let test: TestApp;

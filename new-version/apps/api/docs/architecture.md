@@ -147,6 +147,8 @@ erDiagram
 - A trigger on `members` refuses the change that would leave an organization without an owner, unless it is deleted.
 - `invitations` is a table of the login library, but only [organization-invitations](../src/contexts/authentication/features/organization-invitations/README.md) writes it. The library's own addresses for it stay closed.
 - `organizations.member_profiles` (one row for each membership: the handle, the text, the right to make groups) and `organizations.organization_settings` (at most one row for an organization) refer to nothing: they are removed with the membership, and with the organization.
+- The tables of `calls`: `calls.calls` has `calls.call_participants`, and both are deleted a day after the call. `calls.media_server_events` holds for a day which events of the media server were worked on. `calls.recordings` (one row for each recorded call) and `calls.recording_accesses` (who played, downloaded or deleted one) refer to nothing, so the list stays when a recording is deleted. Only owners get to see either ([recordings](../src/contexts/calls/features/recordings/README.md)).
+- Two unique indexes decide about calls: one call for a conversation, and one call for a person over all their organizations.
 - A person is in the organizations of one customer only. That stands in no constraint, because `members` doesn't know the customer: every feature that makes a membership takes a lock on the person first ([customers](../src/contexts/organizations/features/customers/README.md)).
 - `platform_settings` (one row, with the switches; sign-up is off at first), `platform_limits` and `mail_settings` (at most one row) hold what super admins changed. Every process reads the last two every two seconds.
 
@@ -157,12 +159,14 @@ A deleted organization is switched off at once (`organizations.deleted_at`), and
 | Owner           | After a deletion                                        |
 | --------------- | ------------------------------------------------------- |
 | `organizations` | The profiles of the members, the settings, the standing |
+| `recordings`    | The recordings, each with its file                      |
+| `calls`         | The calls, and who opened a recording                   |
 
 A new table with `organization_id` needs an owner, or a reason to stay: `everything.int.test.ts` fails without one.
 
 ## Context map
 
-Five areas, in this order: `organizations`, `authentication`, `chat`, `calls`, `operations`. `chat` and `calls` aren't there yet.
+Five areas, in this order: `organizations`, `authentication`, `chat`, `calls`, `operations`. `chat` isn't there yet: until then `calls` has stand-ins for it, and no call can start ([neighbours](../src/contexts/calls/features/neighbours/README.md)).
 
 An arrow means "asks". An area asks only the areas before it, through what their `index.ts` exports. The other way round it goes by an event: the earlier area announces, and whoever has data of it listens. The linter checks it ([oxlint.config.ts](../oxlint.config.ts)). `operations` may ask all of them, and none of them knows it.
 
@@ -170,7 +174,9 @@ An arrow means "asks". An area asks only the areas before it, through what their
 flowchart BT
   authentication --> organizations
   chat["chat (to come)"] -.-> authentication
-  calls["calls (to come)"] -.-> chat
+  calls -.-> chat
+  calls --> authentication
+  calls --> organizations
   operations -->|"may ask all"| authentication
   operations --> organizations
 ```

@@ -11,6 +11,7 @@ import {
   Max,
   Min,
   MinLength,
+  ValidateIf,
   validateSync,
 } from "class-validator";
 import {
@@ -29,6 +30,10 @@ const EmptyIsMissing = () =>
   Transform(({ value }: { value: unknown }) =>
     value === "" ? undefined : value,
   );
+
+/** What belongs to the media server is only needed when it is on. */
+const hasMediaServer = ({ LIVEKIT_PUBLIC_URL }: Env): boolean =>
+  LIVEKIT_PUBLIC_URL !== undefined;
 
 /** The environment variables of this backend. The app doesn't start when one is missing or wrong (SEC-SECRET-05). */
 export class Env {
@@ -131,6 +136,44 @@ export class Env {
   )
   @IsBoolean()
   RECORDING_ENABLED = false;
+
+  /** Where the app reaches LiveKit, inside the network. Needed with `LIVEKIT_PUBLIC_URL`, like the two below. */
+  @EmptyIsMissing()
+  @ValidateIf(hasMediaServer)
+  @IsUrl(WEB_ADDRESS)
+  LIVEKIT_URL?: string;
+
+  /** What we sign the tokens of a call with, and LiveKit its events. */
+  @EmptyIsMissing()
+  @ValidateIf(hasMediaServer)
+  @IsNotEmpty()
+  LIVEKIT_API_KEY?: string;
+
+  @EmptyIsMissing()
+  @ValidateIf(hasMediaServer)
+  @MinLength(32)
+  LIVEKIT_API_SECRET?: string;
+
+  /** The relay for calls between two people: `turn:<host>:3478?transport=udp,turn:…`. Without it, there is none. */
+  @EmptyIsMissing()
+  @IsOptional()
+  @Matches(/^turns?:[^\s,]+(,turns?:[^\s,]+)*$/)
+  TURN_URLS?: string;
+
+  /** What the relay knows too: with it we make a login for each person. Needed with `TURN_URLS`. */
+  @EmptyIsMissing()
+  @ValidateIf(({ TURN_URLS }: Env) => TURN_URLS !== undefined)
+  @MinLength(32)
+  TURN_SECRET?: string;
+
+  /** From how many percent on the disk of the server counts as full, so that a call that must be recorded can't start (PROD-DISK-02d). */
+  @Transform(({ value }: { value: unknown }) =>
+    value === "" ? 90 : Number(value),
+  )
+  @IsInt()
+  @Min(1)
+  @Max(99)
+  DISK_URGENT_PERCENT = 90;
 
   /**
    * `<host>:<port>` of the mail catcher on a developer's computer and in tests, which gets every email while no mail server is stored. A
