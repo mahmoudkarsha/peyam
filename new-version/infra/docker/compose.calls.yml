@@ -1,0 +1,55 @@
+# Adds the media server for group calls and recorded calls (ADR 0005). Start it with:
+#   scripts/up.sh calls
+# It works only on this computer: the browser sends its media to 127.0.0.1.
+
+x-with-media-server: &with-media-server
+  networks: [default, calls]
+  environment:
+    LIVEKIT_URL: http://livekit:7880
+    LIVEKIT_PUBLIC_URL: http://localhost:8104
+    LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?}
+    LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?}
+
+services:
+  livekit:
+    logging: { driver: local }
+    image: ${IMAGE_PREFIX}livekit:${IMAGE_TAG}
+    networks: [calls]
+    mem_limit: 1g
+    cpus: 2
+    # It takes packets from strangers, so it can do as little as possible (ACCESS-05).
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7880/"]
+      interval: 10s
+      timeout: 3s
+      start_period: 15s
+      retries: 3
+    ports:
+      - "127.0.0.1:7881:7881"
+      - "127.0.0.1:7882:7882/udp"
+    environment:
+      SERVER_PUBLIC_IP: 127.0.0.1
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?}
+      LIVEKIT_WEBHOOK_URL: http://api:3000/v1/media-server-events
+
+  # The browser connects to it through the gateway, like to everything else.
+  caddy:
+    networks: [default, calls]
+    ports:
+      - "127.0.0.1:8104:8104"
+    environment:
+      CALLS_HOST: http://localhost:8104
+      CALLS_ORIGIN: http://localhost:8104
+
+  api: *with-media-server
+  api-realtime: *with-media-server
+  api-worker: *with-media-server
+
+networks:
+  default:
+  calls:

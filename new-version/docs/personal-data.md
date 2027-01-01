@@ -18,6 +18,12 @@ So far. Every feature that stores something about people adds its row.
 
 An organization that is deleted is switched off at once, and removed 30 days later, so that a deletion can be undone ([TENANT-07b](guide/choices/multitenancy/index.md)). Nobody can use it in that time.
 
+**Calls** ([ADR 0005](adr/0005-calls-with-livekit-and-coturn.md)). The media server and the relay store nothing. They see the client addresses of the people in a call while it lasts, and write
+none of them into a log. A browser asks only our own server for its address, never one of Google or somebody else.
+
+**Recordings** belong to the organization, and the product gives nobody of the platform a way to them ([ADR 0006](adr/0006-recordings-belong-to-the-organization.md)). They are files in the storage, not encrypted, below `recordings/`. So whoever has the server
+itself, or its backups with their password, has the recordings too. Who that is stands in [infra/README.md](../infra/README.md#who-can-read-recordings), and the privacy page has to say it.
+
 ## Third parties
 
 | Service         | Receives               | Why                 | Stored in (region)             | How to erase a person          |

@@ -6,10 +6,12 @@
 		# Takes the address that the proxy in front saw, not one that a visitor wrote into the header (DEP-GW-07c).
 		trusted_proxies_strict
 	}
-	# When an app dies in the middle of an answer, Caddy logs the request. A token can be in its address or its headers (DEP-GW-07g).
+	# When an app dies in the middle of an answer, Caddy logs the request. A token can be in its address or its headers
+	# (DEP-GW-07g): the links of invitations and new passwords, live connections, calls and files have it behind the "?".
+	# The link of a new password has it in the path too. And no recording is named: its address and its file end here (ADR 0006).
 	log {
 		format filter {
-			request>uri regexp `\?.*` "?..."
+			request>uri regexp `(?i)(/reset-password/|/recordings/|\?).*` "$1..."
 			request>headers delete
 		}
 	}
@@ -69,14 +71,10 @@
 	}
 }
 
-# The policy of a website. The argument is what else its pages may connect to.
+# The policy of a website. The arguments are what else its pages may connect to, where images may come from, and where audio
+# and video may.
 (web-policy) {
-	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: {$FILES_ORIGIN}; connect-src 'self' {$API_ORIGIN} {$FILES_ORIGIN} {$GLITCHTIP_ORIGIN} {args[0]}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
-}
-
-(web-headers) {
-	import security-headers
-	import web-policy ""
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: {args[1]}; media-src {args[2]}; connect-src 'self' {$GLITCHTIP_ORIGIN} {args[0]}; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 }
 
 # What a visitor sees when a website gives no answer (PROD-LOAD-04c)
@@ -111,9 +109,23 @@
 	handle /health/* {
 		respond 404
 	}
+	# The media server calls it inside the network, and nobody else (ADR 0005)
+	@internal path_regexp (?i)^/v[0-9]+/(media-server-events|internal)(/|$)
+	handle @internal {
+		respond 404
+	}
 	@operations path /v1/operations /v1/operations/*
 	handle @operations {
 		respond 404
+	}
+	# Live connections are held by their own process (ADR 0004), so that a release of the API doesn't cut them off. By the
+	# address, not by the header of a WebSocket: a network that blocks those gets normal requests (long polling), and they
+	# must reach the process that knows the connection.
+	@live path /v1/live /v1/live/*
+	handle @live {
+		reverse_proxy api-realtime:3000 {
+			import until-ready
+		}
 	}
 	handle {
 		reverse_proxy api:3000 {
@@ -123,14 +135,20 @@
 }
 
 {$WEB_HOST} {
-	# From browser-features in project.yml. With the > this value wins over the one for all websites.
-	header >Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=()"
+	# From browser-features in project.yml, and the screen and the sound of a call. With the > this value wins over the one for
+	# all websites.
+	header >Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), autoplay=(self), geolocation=(), payment=()"
 	import security-headers
-	# The address of its WebSockets: with ws or wss instead of http or https
+	# The addresses of the live connection and of the calls: with ws or wss instead of http or https
 	map {$API_ORIGIN} {live_api} {
 		~^http(.*)$ "ws${1}"
 	}
-	import web-policy "{live_api}"
+	map "{$CALLS_ORIGIN}" {live_calls} {
+		~^http(.*)$ "ws${1}"
+		default ""
+	}
+	# blob: is what the page made itself: the preview of a picture, and a voice message before it is sent.
+	import web-policy "{$API_ORIGIN} {live_api} {$FILES_ORIGIN} {$CALLS_ORIGIN} {live_calls}" "blob: {$FILES_ORIGIN}" "'self' blob: {$FILES_ORIGIN}"
 	reverse_proxy web:8080 {
 		import until-ready
 	}
@@ -138,7 +156,9 @@
 }
 
 {$OPERATIONS_CONSOLE_HOST} {
-	import web-headers
+	import security-headers
+	# It talks only to its own address, and never to the storage (ADR 0006).
+	import web-policy "" "" "'none'"
 	import busy-page
 	@backend path /api/auth/* /v1/operations /v1/operations/*
 	handle @backend {
@@ -174,6 +194,20 @@
 	}
 	handle @upload {
 		reverse_proxy seaweedfs:8333
+	}
+	handle {
+		respond 404
+	}
+}
+
+# The media server for group calls, where one is (ADR 0005). Browsers join a call here and then send their media to its own
+# ports. The token of a call is checked there. Its other addresses make and end rooms and start recordings: they are only
+# for the API, inside the network.
+{$CALLS_HOST:http://calls.invalid} {
+	import api-headers
+	@join path /rtc /rtc/*
+	handle @join {
+		reverse_proxy livekit:7880
 	}
 	handle {
 		respond 404

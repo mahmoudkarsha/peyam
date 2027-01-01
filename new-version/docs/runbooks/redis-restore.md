@@ -30,6 +30,7 @@ The commands that start with `docker` run on the server, and `guide` on your com
 ```bash
 app=paste-the-coolify-id-here
 in_app() { docker ps -aq --filter "label=com.docker.compose.project=$app" --filter "label=com.docker.compose.service=$1"; }
+apps() { for part in api api-realtime api-worker; do in_app $part; done; }
 ```
 
 1. Find out **when** it began: the time of a release, of a script, or of the first complaint. You need a backup from before it.
@@ -44,7 +45,7 @@ in_app() { docker ps -aq --filter "label=com.docker.compose.project=$app" --filt
 1. Stop the apps, so nobody writes any more:
 
    ```bash
-   docker stop $(in_app api) $(in_app api-worker)
+   docker stop $(apps)
    ```
 2. Keep what is there now, damaged or not. It is the way back when the restore was a mistake. It fails when the database is broken: then go on.
 

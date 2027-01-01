@@ -48,6 +48,20 @@ If the server is gone tomorrow, these are what you build a new one from ([PROD-L
 - [ ] **The runbook was read.** You tried the commands of [production-down.md](runbooks/production-down.md) on staging, corrected what was wrong in it, and
   set `last-reviewed` at its top.
 
+## Calls work
+
+Leave out what this server has switched off ([infra/README.md](../infra/README.md#switches)), and write here that it is off.
+
+- [ ] **Only the right ports are open.** From outside, `nmap` or a page that checks ports finds 80, 443, 7881, 3478 and nothing else. Not 7880, 3000, 5432, 6379,
+  8333 ([the list](../infra/README.md#ports-that-are-open-to-the-internet)).
+- [ ] **Two people hear and see each other**, each on a phone without Wi-Fi and with another provider. Then the relay is used, and `docker stats` shows traffic
+  at `coturn`.
+- [ ] **Three people hear and see each other**, in three networks. One of them is in an office with a strict network.
+- [ ] **A recording can be played** by the owner of the organization, and the whole server stayed quick while it was recorded.
+- [ ] **No trace of a recording on our side.** After that recording, nothing in the operations console, in Grafana and in the logs of `caddy`, `api`, `livekit`
+  and `egress` names the call or the file ([ADR 0006](adr/0006-recordings-belong-to-the-organization.md)).
+- [ ] **A redeploy was tried during a call**, so that you know what people notice, and when you do it from now on.
+
 ## The addresses work
 
 - [ ] **Every address opens** on a phone without Wi-Fi. `http://` leads to `https://`, and the browser shows no warning
@@ -65,6 +79,9 @@ If the server is gone tomorrow, these are what you build a new one from ([PROD-L
   ([SEC-SECRET-07](guide/rules/security/secrets.md)).
 - [ ] **The first admin exists.** You made it with `create-super-admin`, and logged in to the operations console with two-factor
   ([OPS-SETUP-01](guide/choices/operations-console/setup.md)).
+- [ ] **The platform is set up.** A super admin stored the mail server in the operations console and looked at the limits ([ADR 0008](adr/0008-the-mail-server-is-set-in-the-console.md)).
+  Without a mail server nobody gets an email.
+- [ ] **Every super admin has a second factor.** Without one, who has the password can switch it on, and then change the mail server.
 - [ ] **Emails arrive.** You signed up with an address at a big provider, and the email was in the inbox, not in spam. SPF, DKIM and DMARC are set
   ([DES-MAIL-07](guide/rules/design/email.md)).
 - [ ] **Guessing passwords is stopped.** Enter a wrong one 20 times in a row: at some point the answer is `429`
@@ -94,7 +111,8 @@ If the server is gone tomorrow, these are what you build a new one from ([PROD-L
 
 ## People
 
-- [ ] **The privacy page is there**, and everybody can open it without a login. It names the same data and companies as `docs/personal-data.md`
+- [ ] **The privacy page is there**, and everybody can open it without a login. It names the same data and companies as `docs/personal-data.md`,
+  and says who can reach a recording
   ([SEC-PII-01](guide/rules/security/personal-data.md)).
 - [ ] **Old data is deleted by itself.** The daily job runs in production, and its log line says how much it deleted
   ([SEC-PII-04](guide/rules/security/personal-data.md)).
