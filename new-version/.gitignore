@@ -30,6 +30,8 @@ lib/shared/http/generated/
 test-results/
 playwright-report/
 .turbo/
+.vitest/
+*.log
 .*_cache/
 
 # Backups of the local stack (scripts/up.sh)

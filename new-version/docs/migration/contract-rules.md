@@ -317,6 +317,7 @@ What comes with a notification, for the phone and the service worker. A browser 
 - One screen at a time. A new one takes the place of the old one, and the whole conversation is told of both (`calls/sfu-calls.service.ts`). In a direct call only the other side is told (`calls/p2p-calls.service.ts`).
 - The token of the media server is for one person and one call, and lives 10 minutes. Who loses the login loses their place (`calls/livekit/livekit.service.ts`).
 - At the end there is one `CALL` message, `MISSED` when nobody answered (`calls/calls.service.ts`).
+- The old `mode` of a call that is over is left out, in its message and in the list of recordings: no app showed it (lead, comparison of 2027-01-01).
 - **A recorded call with no room on the server** isn't started: `RECORDING_SPACE_FULL`, over HTTP and live. A call that isn't recorded starts. A running one goes on. The answer has no numbers, and the log and the console have them. A full **plan** never stops a call: it is recorded all the same (plan question 18). New.
 - Whether there is room is asked when a call starts, never while somebody joins.
 - Relay credentials are made for one person. They end after two minutes instead of an hour, and a call that began before goes on (`calls/calls.service.ts`). One person has at most 4 connections through the relay.
@@ -328,6 +329,7 @@ What comes with a notification, for the phone and the service worker. A browser 
 - Nothing in the other half may show, name or list one. The console has two numbers for each organization: how many, and how many bytes.
 - Every link is written down with the person and the use. The same person playing the same recording again within 10 minutes is written down once; downloads and deleting always (`calls/recordings.service.ts`).
 - A link for playing works for 5 minutes, and one for a download for 1 minute, enough to begin it. The exception under "files" counts here too. New.
+- A call that nobody answered leaves no recording: whoever waited alone isn't kept. The old version kept it. New (lead, comparison of 2027-01-01).
 - The list of accesses stays when a recording is deleted (`calls/recordings.service.ts`).
 - Deleted for good: the file goes, the message of the call stays, with `recorded` as it was (`calls/recordings.service.ts`).
 - Links and names of files of recordings are never logged. The key in the storage says nothing about the organization's people.

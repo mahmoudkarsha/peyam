@@ -242,7 +242,8 @@ function findingOf(
       const names = {
         conversation: "conversationId",
         person: "userId",
-        before: "startedBefore",
+        // What `more` said: here it is a cursor.
+        before: "cursor",
         limit: "limit",
       } as const;
       const said = await list(

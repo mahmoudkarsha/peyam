@@ -54,3 +54,12 @@ export const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
   "base64",
 );
+
+/** Takes the way of a call off what is said of it, so that a test compares it by itself, at its end. */
+export function wayApart<T extends { way: unknown }>(
+  said: T | null | undefined,
+): { way: T["way"]; rest: Omit<T, "way"> } {
+  if (said === null || said === undefined) throw new Error("no call is there");
+  const { way, ...rest } = said;
+  return { way, rest };
+}
