@@ -38,6 +38,8 @@ class Me {
     required this.name,
     required this.organizations,
     this.activeOrganizationId,
+    this.createsGroups = false,
+    this.hasSecondStep = false,
   });
 
   /// The person's ID.
@@ -54,6 +56,12 @@ class Me {
 
   /// The organization that everything happens in; null while none is chosen.
   final String? activeOrganizationId;
+
+  /// Whether they may make groups and channels in the chosen organization.
+  final bool createsGroups;
+
+  /// Whether their second step is on.
+  final bool hasSecondStep;
 
   /// The chosen organization.
   Organization? get activeOrganization => organizations

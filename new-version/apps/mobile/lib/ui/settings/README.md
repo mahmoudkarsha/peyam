@@ -6,6 +6,7 @@ The own account and how the app looks and speaks.
 
 - Name and bio; the handle is shown
 - Where the person is signed in
+- The way to the second step (`ui/second_step`)
 - Language, theme, sign-out
 
 Not responsible for:
@@ -23,6 +24,8 @@ Not responsible for:
 1. An organization switcher shows only for people in two or more.
 2. The handle is changed by the organization, not here.
 3. Language and theme are kept on the phone.
+4. The switch for notifications shows only where the app and the server have them.
+5. While the organization is read-only, name and bio can still be changed and the picture removed, but not replaced.
 
 ## Data
 
@@ -32,4 +35,4 @@ Personal data: Name, email, handle, bio and the logins, in memory only (SEC-PII-
 
 ## Dependencies
 
-`data/repositories/account` and `session`.
+`data/repositories/account`, `session` and `notifications`.

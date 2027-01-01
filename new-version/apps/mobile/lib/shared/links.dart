@@ -25,3 +25,35 @@ String? routeOfLink(String link) {
   }
   return null;
 }
+
+/// The links that a text of a person may open.
+final _textLink = RegExp(
+  r'(https?://[^\s<>"]+|mailto:[^\s<>"]+)',
+  caseSensitive: false,
+);
+
+/// A part of a text; `link` is set when it may be opened.
+typedef TextPart = ({String text, Uri? link});
+
+/// Cuts a text at its links. Only `http`, `https` and `mailto` ever open.
+List<TextPart> linkParts(String text) {
+  final parts = <TextPart>[];
+  var last = 0;
+  for (final match in _textLink.allMatches(text)) {
+    final link = match.group(0)!.replaceFirst(RegExp(r'[.,;:!?)\]]+$'), '');
+    final uri = Uri.tryParse(link);
+    if (uri == null ||
+        !const {'http', 'https', 'mailto'}.contains(uri.scheme)) {
+      continue;
+    }
+    if (match.start > last) {
+      parts.add((text: text.substring(last, match.start), link: null));
+    }
+    parts.add((text: link, link: uri));
+    last = match.start + link.length;
+  }
+  if (last < text.length) {
+    parts.add((text: text.substring(last), link: null));
+  }
+  return parts;
+}

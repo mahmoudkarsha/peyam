@@ -690,4 +690,828 @@ class AppLocalizationsKu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get addButton => 'Lê zêde bike';
+
+  @override
+  String get addByHandle => 'Bi navê bikarhêner lê zêde bike, mînak @sara';
+
+  @override
+  String get addContact => 'Têkiliyê lê zêde bike';
+
+  @override
+  String get addMembers => 'Endaman lê zêde bike';
+
+  @override
+  String get admin => 'Rêveber';
+
+  @override
+  String get attachFile => 'Pelan pêve bike';
+
+  @override
+  String get callMissed => 'Banga bêbersiv';
+
+  @override
+  String get callRecorded => 'Hat tomarkirin';
+
+  @override
+  String get callTitle => 'Bang';
+
+  @override
+  String get callVideo => 'Banga vîdyoyî';
+
+  @override
+  String get callVoice => 'Banga dengî';
+
+  @override
+  String get changePicture => 'Wêneyî biguherîne';
+
+  @override
+  String get channel => 'Kanal';
+
+  @override
+  String get channelHint =>
+      'Di kanalê de tenê rêveber dikarin binivîsin; endam dixwînin.';
+
+  @override
+  String get channelReadOnly =>
+      'Tenê rêveberên kanalê dikarin li vir binivîsin.';
+
+  @override
+  String get connecting => 'Tê girêdan…';
+
+  @override
+  String get contactAdded => 'Li têkiliyan hat zêdekirin';
+
+  @override
+  String get contactsHint =>
+      'Têkilî bi hesabê te re tên tomarkirin, li telefonê û di gerokê de eynî ne.';
+
+  @override
+  String get conversationInfo => 'Agahiyên axaftinê';
+
+  @override
+  String get conversationStart => 'Ev destpêka axaftinê ye';
+
+  @override
+  String get copied => 'Hat kopîkirin';
+
+  @override
+  String get copyText => 'Nivîsê kopî bike';
+
+  @override
+  String get createButton => 'Biafirîne';
+
+  @override
+  String get deleteButton => 'Jê bibe';
+
+  @override
+  String get deleteChannel => 'Kanalê jê bibe';
+
+  @override
+  String get deleteConversationConfirm =>
+      'Ev axaftin bê jêbirin? Hemû peyam ji bo hemû endaman tên jêbirin. Ev nayê vegerandin.';
+
+  @override
+  String get deleteGroup => 'Komê jê bibe';
+
+  @override
+  String get deleteMessageConfirm => 'Ev peyam ji bo her kesî bê jêbirin?';
+
+  @override
+  String get discardMessage => 'Biavêje';
+
+  @override
+  String get discardRecording => 'Tomarê jê bibe';
+
+  @override
+  String get editMessage => 'Biguherîne';
+
+  @override
+  String get editingMessage => 'Peyam tê guhertin';
+
+  @override
+  String fileActions(String name) {
+    return 'Çalakiyên $name';
+  }
+
+  @override
+  String get fileRefused => 'Pel hat redkirin û nehat şandin.';
+
+  @override
+  String get fileSaved => 'Pel hat tomarkirin';
+
+  @override
+  String fileTooLargeFor(String limit) {
+    return 'Ev pel pir mezin e. Sînor $limit e.';
+  }
+
+  @override
+  String get fromCamera => 'Kamera';
+
+  @override
+  String get fromFiles => 'Pel';
+
+  @override
+  String get fromGallery => 'Wêne û vîdyo';
+
+  @override
+  String get group => 'Kom';
+
+  @override
+  String get groupHint => 'Her kesê di komê de dikare binivîse.';
+
+  @override
+  String get groupName => 'Nav';
+
+  @override
+  String get handleNotFound => 'Kes bi vî navî tune.';
+
+  @override
+  String lastSeen(String time) {
+    return 'dawî car $time hat dîtin';
+  }
+
+  @override
+  String get leaveButton => 'Derkeve';
+
+  @override
+  String get leaveChannel => 'Ji kanalê derkeve';
+
+  @override
+  String get leaveConfirm => 'Ji vê axaftinê derkevî?';
+
+  @override
+  String get leaveGroup => 'Ji komê derkeve';
+
+  @override
+  String get likeButton => 'Ecibandinekê bişîne';
+
+  @override
+  String get linkNotOpened => 'Girêdan venebû.';
+
+  @override
+  String get loadOlder => 'Peyamên kevntir bar bike';
+
+  @override
+  String get makeAdmin => 'Bike rêveber';
+
+  @override
+  String memberActions(String name) {
+    return 'Çalakiyên $name';
+  }
+
+  @override
+  String memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count endam',
+      one: '1 endam',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messageDeleted => 'Ev peyam hat jêbirin';
+
+  @override
+  String get messageEdited => 'hat guhertin';
+
+  @override
+  String get messageFile => 'Pel';
+
+  @override
+  String get messagePhoto => 'Wêne';
+
+  @override
+  String get messageUnknown =>
+      'Ji bo vê peyamê guhertoyeke nûtir a sepanê divê.';
+
+  @override
+  String get messageVideo => 'Vîdyo';
+
+  @override
+  String get messageVoice => 'Peyama dengî';
+
+  @override
+  String get microphoneRefused =>
+      'Bêyî mîkrofonê peyama dengî nayê tomarkirin. Tu dikarî di mîhengên telefonê de destûrê bidî.';
+
+  @override
+  String get newChannel => 'Kanala nû';
+
+  @override
+  String get newChat => 'Axaftina nû';
+
+  @override
+  String get newConversation => 'Axaftina nû';
+
+  @override
+  String get newGroup => 'Koma nû';
+
+  @override
+  String get noMessages => 'Hîn peyam tune';
+
+  @override
+  String get offline => 'derhêl';
+
+  @override
+  String get online => 'serhêl';
+
+  @override
+  String get pauseButton => 'Rawestîne';
+
+  @override
+  String get pauseRecording => 'Tomarkirinê rawestîne';
+
+  @override
+  String get permissionRefused =>
+      'Destûra sepanê ji bo vê tune. Tu dikarî di mîhengên telefonê de destûrê bidî.';
+
+  @override
+  String get playButton => 'Lê bide';
+
+  @override
+  String playbackSpeed(String speed) {
+    return 'Leza lêdanê $speed×';
+  }
+
+  @override
+  String get poke => 'Dehf bide';
+
+  @override
+  String get pokeSent => 'Dehf hat şandin';
+
+  @override
+  String pokedBy(String name) {
+    return '$name dehf da te';
+  }
+
+  @override
+  String get quoteUnavailable => 'Peyam ne berdest e';
+
+  @override
+  String get recordVoice => 'Peyameke dengî tomar bike';
+
+  @override
+  String get recording => 'Tê tomarkirin';
+
+  @override
+  String get recordingConfirm => 'Min fêm kir';
+
+  @override
+  String get recordingOffBody =>
+      'Bang êdî nayên tomarkirin. Tomarên berê li gorî siyaseta rêxistinê tên parastin.';
+
+  @override
+  String get recordingOffTitle => 'Bang êdî nayên tomarkirin';
+
+  @override
+  String get recordingOnBody =>
+      'Bangên vê rêxistinê êdî tên tomarkirin. Tenê xwediyên rêxistinê dikarin tomaran bibînin.';
+
+  @override
+  String get recordingOnTitle => 'Bang êdî tên tomarkirin';
+
+  @override
+  String get removeAdmin => 'Ji rêveberiyê derxe';
+
+  @override
+  String get removeButton => 'Rake';
+
+  @override
+  String removeContact(String name) {
+    return '$name ji têkiliyan rake';
+  }
+
+  @override
+  String removeMemberConfirm(String name) {
+    return '$name bê rakirin?';
+  }
+
+  @override
+  String get removePicture => 'Wêneyî rake';
+
+  @override
+  String get renameButton => 'Nav biguherîne';
+
+  @override
+  String get reply => 'Bersiv bide';
+
+  @override
+  String replyingTo(String name) {
+    return 'Bersiva $name tê dayîn';
+  }
+
+  @override
+  String get resumeRecording => 'Tomarkirinê bidomîne';
+
+  @override
+  String get reviewRecording => 'Rawestîne û guhdarî bike';
+
+  @override
+  String get saveFile => 'Tomar bike';
+
+  @override
+  String get searchHint => 'Bigere';
+
+  @override
+  String get searchNothing => 'Encam tune';
+
+  @override
+  String get sendButton => 'Bişîne';
+
+  @override
+  String get shareFile => 'Parve bike';
+
+  @override
+  String get slideToCancel => 'Ji bo betalkirinê bikişîne';
+
+  @override
+  String get statusChecking => 'Li vîrusan tê kontrolkirin';
+
+  @override
+  String get statusDelivered => 'Gihîşt';
+
+  @override
+  String get statusRead => 'Hate xwendin';
+
+  @override
+  String get statusSending => 'Tê şandin';
+
+  @override
+  String get statusSent => 'Hate şandin';
+
+  @override
+  String get statusWaiting => 'Li benda girêdanê ye';
+
+  @override
+  String get typing => 'dinivîse…';
+
+  @override
+  String typingOne(String name) {
+    return '$name dinivîse…';
+  }
+
+  @override
+  String unreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count peyamên nexwendî',
+      one: '1 peyama nexwendî',
+      zero: 'Peyamên nexwendî tune',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoFailed => 'Vîdyo nayê lêdan.';
+
+  @override
+  String get voiceHoldHint => 'Ji bo tomarkirinê bigire, ji bo şandinê berde';
+
+  @override
+  String get voicePosition => 'Cihê di peyama dengî de';
+
+  @override
+  String get writeMessage => 'Peyamekê binivîse…';
+
+  @override
+  String get errorPasswordNeeded => 'Bi şîfreya xwe têkeve.';
+
+  @override
+  String get errorSecondFactorNeeded => 'Ji bo vê gava duyem a têketinê divê.';
+
+  @override
+  String get errorConfirmationFailed => 'Şîfre an kod şaş e.';
+
+  @override
+  String get errorMailServerMissing => 'Niha e-name nayên şandin.';
+
+  @override
+  String get errorFileStorageUnavailable =>
+      'Niha pel nayên tomarkirin an xwendin.';
+
+  @override
+  String get errorIdempotencyKeyReused =>
+      'Ev berê bi naverokeke din hatibû şandin.';
+
+  @override
+  String get errorOrganizationLimitReached => 'Rêxistineke din nabe.';
+
+  @override
+  String get errorOrganizationSlugTaken => 'Ev navê kurt yê rêxistineke din e.';
+
+  @override
+  String get errorCustomerNotFound => 'Mişterî nehat dîtin.';
+
+  @override
+  String get errorCustomerOwnerActive => 'Xwedî jixwe ketiye.';
+
+  @override
+  String get errorCustomerLimitBelowOrganizations =>
+      'Mişterî ji vê bêtir rêxistin hene.';
+
+  @override
+  String get errorPlatformUserNotFound => 'Bikarhêner nehat dîtin.';
+
+  @override
+  String get errorPlatformUserSelfBan => 'Tu nikarî xwe asteng bikî.';
+
+  @override
+  String get errorMailHostNotAllowed => 'Ev servera e-nameyê nayê bikaranîn.';
+
+  @override
+  String get errorMailPasswordRequired =>
+      'Ji bo servera e-nameyê şîfreya wê divê.';
+
+  @override
+  String get errorMailTestFailed => 'E-nameya ceribandinê nehat şandin.';
+
+  @override
+  String get errorJobNotFound => 'Kar nehat dîtin.';
+
+  @override
+  String get errorJobNotFailed => 'Kar têk neçûye.';
+
+  @override
+  String get errorAccountInOtherCustomer => 'Ev kes yê mişteriyekî din e.';
+
+  @override
+  String get errorInvitationNotPending => 'Ev vexwendin êdî nayê bikaranîn.';
+
+  @override
+  String get errorInvitationOtherAddress =>
+      'Ev vexwendin ji bo navnîşaneke din a e-nameyê ye.';
+
+  @override
+  String get jumpToNewest => 'Here ya herî nû';
+
+  @override
+  String get emojiButton => 'Emojî';
+
+  @override
+  String get errorContactsFull => 'Lîsteya têkiliyên te tijî ye.';
+
+  @override
+  String get callIncomingVoice => 'Banga dengî tê';
+
+  @override
+  String get callIncomingVideo => 'Banga vîdyoyî tê';
+
+  @override
+  String get callGroupVoice => 'Banga dengî ya komê';
+
+  @override
+  String get callGroupVideo => 'Banga vîdyoyî ya komê';
+
+  @override
+  String get callRinging => 'Lê dixe…';
+
+  @override
+  String get callReconnecting => 'Girêdan ji nû ve tê çêkirin…';
+
+  @override
+  String get callAccept => 'Qebûl bike';
+
+  @override
+  String get callDecline => 'Red bike';
+
+  @override
+  String get callHangUp => 'Biqedîne';
+
+  @override
+  String get callLeave => 'Ji bangê derkeve';
+
+  @override
+  String get callMute => 'Bêdeng bike';
+
+  @override
+  String get callUnmute => 'Deng veke';
+
+  @override
+  String get callCamera => 'Kamera';
+
+  @override
+  String get callSwitchCamera => 'Kamerayê biguherîne';
+
+  @override
+  String get callSpeaker => 'Bilindgo';
+
+  @override
+  String get callShareScreen => 'Ekranê parve bike';
+
+  @override
+  String get callStopShare => 'Parvekirinê rawestîne';
+
+  @override
+  String get callYouShare =>
+      'Tu ekrana xwe parve dikî. Her kesê di bangê de dikare wê bibîne.';
+
+  @override
+  String callSharesScreen(String name) {
+    return '$name ekrana xwe parve dike';
+  }
+
+  @override
+  String get callMinimise => 'Biçûk bike';
+
+  @override
+  String get callReturn => 'Vegere bangê';
+
+  @override
+  String get callPeople => 'Beşdar';
+
+  @override
+  String get callYou => 'Tu';
+
+  @override
+  String get callMicOn => 'Mîkrofon vekirî ye';
+
+  @override
+  String get callMicOff => 'Mîkrofon girtî ye';
+
+  @override
+  String callCameraPicture(String name) {
+    return 'Vîdyoya $name';
+  }
+
+  @override
+  String callScreenPicture(String name) {
+    return 'Ekrana $name';
+  }
+
+  @override
+  String callPersonActions(String name) {
+    return 'Vebijêrkên $name';
+  }
+
+  @override
+  String callMutePerson(String name) {
+    return '$name bêdeng bike';
+  }
+
+  @override
+  String callStopCamera(String name) {
+    return 'Kameraya $name bigire';
+  }
+
+  @override
+  String callStopScreen(String name) {
+    return 'Parvekirina ekranê ya $name rawestîne';
+  }
+
+  @override
+  String callRemovePerson(String name) {
+    return '$name ji bangê derxe';
+  }
+
+  @override
+  String callRemoveConfirm(String name) {
+    return '$name ji bangê were derxistin?';
+  }
+
+  @override
+  String get callEndForAll => 'Bangê ji bo her kesî biqedîne';
+
+  @override
+  String get callEndForAllConfirm => 'Bang ji bo her kesî bi dawî bibe?';
+
+  @override
+  String get callRecordingActive => 'Tê tomarkirin';
+
+  @override
+  String get callRecordedNotice =>
+      'Ev bang tê tomarkirin. Tenê xwediyên rêxistinê dikarin tomaran bibînin.';
+
+  @override
+  String get callRecordedTitle => 'Ev bang tê tomarkirin';
+
+  @override
+  String get callContinue => 'Tevlî bangê bibe';
+
+  @override
+  String get callRunning => 'Bang berdewam e';
+
+  @override
+  String get callJoin => 'Tevlî bibe';
+
+  @override
+  String get callOverEnded => 'Bang bi dawî bû';
+
+  @override
+  String get callOverRejected => 'Bang hat redkirin';
+
+  @override
+  String get callOverNoAnswer => 'Bersiv tune';
+
+  @override
+  String get callOverElsewhere => 'Li ser amûreke din hat bersivandin';
+
+  @override
+  String get callOverFailed => 'Bang qut bû';
+
+  @override
+  String get callOverModerator => 'Bang ji bo her kesî hat qedandin';
+
+  @override
+  String get callOverRemoved => 'Tu ji bangê hatî derxistin';
+
+  @override
+  String get callNoAnswerVoice => 'Banga dengî, bersiv tune';
+
+  @override
+  String get callNoAnswerVideo => 'Banga vîdyoyî, bersiv tune';
+
+  @override
+  String callStartAgain(String name) {
+    return 'Dîsa li $name bigere';
+  }
+
+  @override
+  String get callOngoingNotification => 'Bang berdewam e';
+
+  @override
+  String get callChannel => 'Bang';
+
+  @override
+  String get messagesChannel => 'Peyam';
+
+  @override
+  String get pushTitle => 'Agahdarî';
+
+  @override
+  String get pushAskTitle => 'Agahdarî bên vekirin?';
+
+  @override
+  String get pushAskBody =>
+      'Wê demê dema sepan girtî be jî tu ji peyam û bangên nû agahdar dibî. Ew bi rêya xizmeta agahdariyê ya Google an Apple tên.';
+
+  @override
+  String get pushAllow => 'Veke';
+
+  @override
+  String get pushLater => 'Ne niha';
+
+  @override
+  String get pushSwitchHint => 'Peyam û bangên nû dema sepan girtî be';
+
+  @override
+  String get pushUnavailable => 'Agahdarî ji bo vê sepanê nehatine sazkirin.';
+
+  @override
+  String get pushDenied =>
+      'Telefon agahdariyên vê sepanê asteng dike. Di mîhengên telefonê de destûrê bide.';
+
+  @override
+  String get pushFailed => 'Agahdarî nehatin vekirin. Paşê dîsa biceribîne.';
+
+  @override
+  String get errorSecondStepRequired => 'Li vir gaveke duyem pêwîst e.';
+
+  @override
+  String get errorCustomerNameWrong => 'Nav li xerîdar nayê.';
+
+  @override
+  String get errorCustomerDeleted => 'Ev xerîdar hatiye jêbirin.';
+
+  @override
+  String get errorCustomerNotDeleted => 'Ev xerîdar nehatiye jêbirin.';
+
+  @override
+  String get errorCustomerErased => 'Ev xerîdar bi temamî hatiye rakirin.';
+
+  @override
+  String get errorSubscriptionEnded => 'Abonetiya rêxistina te qediya.';
+
+  @override
+  String get errorFeatureNotInPlan => 'Plana te vê nagire nav xwe.';
+
+  @override
+  String get errorPlanNotFound => 'Ev plan tune.';
+
+  @override
+  String get errorPlanNameTaken => 'Planeke bi vî navî jixwe heye.';
+
+  @override
+  String get errorPlanInUse => 'Ev plan tê bikaranîn.';
+
+  @override
+  String get errorPlanIsDefault => 'Ev plana standard e.';
+
+  @override
+  String get errorPlanRetired => 'Ev plan êdî nayê pêşkêşkirin.';
+
+  @override
+  String get errorCustomerAbovePlan =>
+      'Xerîdar ji ya ku ev plan destûrê dide zêdetir bi kar tîne.';
+
+  @override
+  String get errorPaymentNotFound => 'Ev dayîn tune.';
+
+  @override
+  String get errorPaymentNotNewest =>
+      'Tenê dayîna herî nû dikare were rakirin.';
+
+  @override
+  String get secondStepSetupTitle => 'Gaveke duyem saz bike';
+
+  @override
+  String get secondStepSetupText =>
+      'Rêxistina te di têketinê de ji her kesî gava duyem dixwaze. Şîfreya xwe piştrast bike, paşê ji bo berdewamkirinê saz bike.';
+
+  @override
+  String get secondStepAgainText =>
+      'Ev têketin bêyî gava te ya duyem hat kirin. Dîsa bi wê têkeve.';
+
+  @override
+  String get secondStepSignInAgain => 'Dîsa têkeve';
+
+  @override
+  String secondStepWorkIn(String name) {
+    return 'Di $name de bixebite';
+  }
+
+  @override
+  String get secondStepCardTitle => 'Têketina bi gava duyem';
+
+  @override
+  String get secondStepEnableText =>
+      'Şîfreya xwe piştrast bike. Paşê sepana xwe ya piştrastkirinê girê bide.';
+
+  @override
+  String get secondStepIsOn => 'Gava duyem vekirî ye.';
+
+  @override
+  String get secondStepIsOff => 'Gava duyem girtî ye.';
+
+  @override
+  String get secondStepTurnOn => 'Veke';
+
+  @override
+  String get secondStepTurnOff => 'Bigire';
+
+  @override
+  String get secondStepTurnOffText =>
+      'Hingê ji bo têketinê tenê şîfreya te bes e.';
+
+  @override
+  String get secondStepNewCodes => 'Kodên vegerandinê yên nû';
+
+  @override
+  String get secondStepNewCodesText => 'Kodên te yên kevn êdî naxebitin.';
+
+  @override
+  String get secondStepKeyText =>
+      'Vê mifteyê li sepana xwe ya piştrastkirinê zêde bike. Paşê 6 reqemên ku ew nîşan dide têxe.';
+
+  @override
+  String get secondStepCopyKey => 'Mifteyê kopî bike';
+
+  @override
+  String get secondStepOpenApp => 'Sepana piştrastkirinê veke';
+
+  @override
+  String get secondStepNoApp =>
+      'Sepaneke piştrastkirinê nehat dîtin. Yekê saz bike, paşê mifteyê zêde bike.';
+
+  @override
+  String get secondStepCodesTitle => 'Kodên xwe yên vegerandinê biparêze';
+
+  @override
+  String get secondStepCodesText =>
+      'Bi yek ji wan tu dikarî bêyî sepana piştrastkirinê têkevî. Tenê niha têne nîşandan.';
+
+  @override
+  String get secondStepCodesSaved => 'Min ew tomar kirin';
+
+  @override
+  String get unknownPerson => 'Bikarhênerê nenas';
+
+  @override
+  String get callsAll => 'Hemû';
+
+  @override
+  String get callsMissed => 'Bersivnedayî';
+
+  @override
+  String get callsNoneMissed => 'Bangên bersivnedayî tune';
+
+  @override
+  String get readOnlyNotice =>
+      'Plan qediya. Her tişt dikare were xwendin, lê tiştek nayê guhertin an şandin.';
+
+  @override
+  String get readOnlyHint => 'Nabe: plan qediya û her tişt tenê tê xwendin.';
+
+  @override
+  String planReminder(String date, String until) {
+    return 'Dema dayînê di $date de qediya. Ji $until şûnve her tişt tenê tê xwendin.';
+  }
+
+  @override
+  String get chatExport => 'Axaftinê derxe';
 }

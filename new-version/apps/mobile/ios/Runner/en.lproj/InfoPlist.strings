@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "For video calls, and to take a photo or video and send it in a chat.";
+"NSMicrophoneUsageDescription" = "For calls, and to record a voice message or a video.";
+"NSPhotoLibraryUsageDescription" = "To send photos and videos that you choose.";

@@ -143,7 +143,7 @@ void main() {
     expect(c.read(signedInEmailProvider), 'sara@example.com');
     await model.signOut();
 
-    expect(session.calls, ['restore', 'restore', 'signOut']);
+    expect(session.calls, ['signIn sara@example.com pw', 'restore', 'signOut']);
   });
 
   test('a pasted link leads to its screen', () async {

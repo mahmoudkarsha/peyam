@@ -39,6 +39,10 @@ class OrganizationSettings {
     required this.groupCallsAvailable,
 
     required this.recordingAvailable,
+
+    required this.secondStepRequired,
+
+    required this.isReadOnly,
   });
 
   /// A new login ends the other logins of the same person.
@@ -79,9 +83,17 @@ class OrganizationSettings {
   @JsonKey(name: r'groupCallsAvailable', required: true, includeIfNull: false)
   final bool groupCallsAvailable;
 
-  /// The server can record. Without it `recordingEnabled` can't be switched on.
+  /// The server can record, and the plan has it. Without both `recordingEnabled` is `false` and can't be switched on.
   @JsonKey(name: r'recordingAvailable', required: true, includeIfNull: false)
   final bool recordingAvailable;
+
+  /// Everybody here needs a second step at the login. Who has none gets `SECOND_STEP_REQUIRED` until they set one up.
+  @JsonKey(name: r'secondStepRequired', required: true, includeIfNull: false)
+  final bool secondStepRequired;
+
+  /// The plan has ended: everything can be read, and changes are refused with `SUBSCRIPTION_ENDED`.
+  @JsonKey(name: r'isReadOnly', required: true, includeIfNull: false)
+  final bool isReadOnly;
 
   @override
   bool operator ==(Object other) =>
@@ -98,7 +110,9 @@ class OrganizationSettings {
           other.recordingChangedAt == recordingChangedAt &&
           other.recordingRetentionDays == recordingRetentionDays &&
           other.groupCallsAvailable == groupCallsAvailable &&
-          other.recordingAvailable == recordingAvailable;
+          other.recordingAvailable == recordingAvailable &&
+          other.secondStepRequired == secondStepRequired &&
+          other.isReadOnly == isReadOnly;
 
   @override
   int get hashCode =>
@@ -113,7 +127,9 @@ class OrganizationSettings {
       recordingChangedAt.hashCode +
       (recordingRetentionDays == null ? 0 : recordingRetentionDays.hashCode) +
       groupCallsAvailable.hashCode +
-      recordingAvailable.hashCode;
+      recordingAvailable.hashCode +
+      secondStepRequired.hashCode +
+      isReadOnly.hashCode;
 
   factory OrganizationSettings.fromJson(Map<String, dynamic> json) =>
       _$OrganizationSettingsFromJson(json);
