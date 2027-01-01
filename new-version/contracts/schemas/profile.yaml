@@ -54,6 +54,9 @@ Me:
       type: string
       format: uuid
       description: The organization every other request works in. Missing while none is chosen.
+    createsGroups:
+      type: boolean
+      description: Whether the user may make groups and channels in the active organization. Missing while none is chosen.
     superAdmin:
       type: boolean
       description: Whether the user may use the operations console.

@@ -270,3 +270,64 @@ myMemberProfile:
           application/problem+json:
             schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
       "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+contacts:
+  x-internal: true
+
+  get:
+    operationId: listContacts
+    tags: [members]
+    x-internal: true
+    summary: List your contacts
+    description: "The people that you added to your contacts in this organization, by name. Only you see the list. Who is no longer a member isn't in it. Needs `memberProfile:read` (every member)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/Limit" }
+      - { $ref: "../openapi.yaml#/components/parameters/Cursor" }
+    responses:
+      "200":
+        description: "Your contacts."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/members.yaml#/MemberProfileList" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+contact:
+  x-internal: true
+  parameters:
+    - name: userId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  put:
+    operationId: addContact
+    tags: [members]
+    x-internal: true
+    summary: Add somebody to your contacts
+    description: "Again, it changes nothing. At most 1,000 people. Needs `memberProfile:read` (every member)."
+    responses:
+      "204": { description: "They are in your contacts." }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "`CONTACTS_FULL`: 1,000 people are in it already."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  delete:
+    operationId: removeContact
+    tags: [members]
+    x-internal: true
+    summary: Remove somebody from your contacts
+    description: "Also when they weren't in it. They don't hear of it. Needs `memberProfile:read` (every member)."
+    responses:
+      "204": { description: "They aren't in your contacts." }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
