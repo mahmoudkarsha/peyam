@@ -23,13 +23,14 @@ interface Row {
   created_at: Date | string;
   handle: string | null;
   bio: string | null;
+  picture_file_id: string | null;
   creates_groups: boolean | null;
   place: string;
 }
 
 /** Only the start of the name: the whole of a long one would make a cursor that is too long. */
 const PLACE = "left(lower(u.name), 40)";
-const SELECT = `select m.id, m.user_id, u.name, u.email, m.role, m.created_at, p.handle, p.bio, p.creates_groups, ${PLACE} as place
+const SELECT = `select m.id, m.user_id, u.name, u.email, m.role, m.created_at, p.handle, p.bio, p.picture_file_id, p.creates_groups, ${PLACE} as place
   from members m join users u on u.id = m.user_id
   left join organizations.member_profiles p on p.organization_id = m.organization_id and p.user_id = m.user_id
   where m.organization_id = $1`;
@@ -153,6 +154,9 @@ function toMember(row: Row): Member {
     joinedAt: new Date(row.created_at),
     ...(row.handle === null ? {} : { handle: row.handle }),
     ...(row.bio === null ? {} : { bio: row.bio }),
+    ...(row.picture_file_id === null
+      ? {}
+      : { pictureFileId: row.picture_file_id }),
     createsGroups: row.creates_groups ?? false,
   };
 }

@@ -33,6 +33,13 @@ const thingsOf = async (owner: Member): Promise<Record<string, string>> => {
       type: "LIKE",
     })
     .expect(201);
+  const upload = await owner
+    .post("/v1/file-uploads", {
+      name: "a.pdf",
+      contentType: "application/pdf",
+      sizeBytes: 1,
+    })
+    .expect(201);
   return {
     organizationId: owner.organizationId,
     conversationId,
@@ -40,6 +47,7 @@ const thingsOf = async (owner: Member): Promise<Record<string, string>> => {
     sessionId: items[0].id,
     userId: owner.id,
     invitationId: (invited.body as { id: string }).id,
+    fileId: (upload.body as { file: { id: string } }).file.id,
   };
 };
 

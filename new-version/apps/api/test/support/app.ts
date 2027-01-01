@@ -4,9 +4,11 @@ import { Test } from "@nestjs/testing";
 import { AppModule } from "@/app.module.js";
 import { APP_OPTIONS, configureApp } from "@/configure-app.js";
 import { EmailSender } from "@/shared/email/email-sender.js";
+import { FileStorage } from "@/shared/file-storage/file-storage.js";
 import { RECEIVES_JOBS } from "@/shared/jobs/jobs.module.js";
 import { Schedules } from "@/shared/jobs/schedules.js";
 import { FakeEmailSender } from "./fake-email-sender.js";
+import { FakeFileStorage } from "./fakes/fake-file-storage.js";
 import { People } from "./people.js";
 import { type Requests, requestsWith } from "./requests.js";
 
@@ -41,7 +43,7 @@ export interface TestApp {
 }
 
 /**
- * The app as it runs in production, with a fake for the emails. Start one for each test file, and call `app.close()` after the tests:
+ * The app as it runs in production, with a fake for the emails and one for the file storage. Start one for each test file, and call `app.close()` after the tests:
  * the connection to the jobs belongs to the file, and ends with its app.
  */
 export async function startApp({
@@ -56,6 +58,8 @@ export async function startApp({
   })
     .overrideProvider(EmailSender)
     .useValue(emails)
+    .overrideProvider(FileStorage)
+    .useValue(new FakeFileStorage())
     .overrideProvider(RECEIVES_JOBS)
     .useValue(receives);
   if (!schedules)

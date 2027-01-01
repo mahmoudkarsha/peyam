@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { EventPublisher } from "@/shared/events/event-publisher.js";
 import type { Page } from "@/shared/http/page.js";
-import { AccountBlocked } from "../../../shared/integration-events.js";
+import {
+  AccountBlocked,
+  SessionsEnded,
+} from "../../../shared/integration-events.js";
 import type { Ban } from "../domain/ban.js";
 import { AccountMail } from "./ports/account-mail.js";
 import {
@@ -70,7 +73,16 @@ export class PlatformAccounts {
 
   /** Signs them out everywhere. Also once more after a ban: a login that ran at the same moment can have made a session after it looked. */
   async endSessions(id: string): Promise<void> {
-    await this.uow.run(async () => this.accounts.endSessions(id));
+    await this.uow.run(async () => {
+      await this.accounts.endSessions(id);
+      await this.events.publishReliably([
+        new SessionsEnded(
+          [id],
+          "SIGNED_OUT_BY_ADMIN",
+          new Date().toISOString(),
+        ),
+      ]);
+    });
   }
 
   /** Emails the owner of this organization a link with which they choose their first password. The earlier ones end. */

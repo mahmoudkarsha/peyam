@@ -26,6 +26,7 @@ For the ones that start with `docker`, log in to the server. Paste this first, w
 ```bash
 app=paste-the-coolify-id-here
 in_app() { docker ps -aq --filter "label=com.docker.compose.project=$app" --filter "label=com.docker.compose.service=$1"; }
+apps() { for part in api api-realtime api-worker; do in_app $part; done; }
 ```
 
 ## 1. Look
@@ -77,6 +78,8 @@ Take the first line that fits:
 | All apps run, but everything is slow, or people get "We are very busy" | [Too much load](#too-much-load) |
 | The app is there, but many things end in an error | [Requests fail](#requests-fail) |
 | Strange requests, very many failed logins, or somebody sees what isn't theirs | [Somebody attacks](#somebody-attacks) |
+| Everything works except calls, or nobody hears anything in them | [Calls don't work](#calls-dont-work) |
+| Messages come only after the page is loaded again | [An app is down](#an-app-is-down), with `api-realtime` |
 | Only one thing fails: paying, emails, logging in with another company | [Something outside doesn't answer](#something-outside-doesnt-answer) |
 
 ### It began after a deploy
@@ -137,7 +140,10 @@ Alert: `HighErrorRate`
 2. Find the error that comes most often:
 
    ```bash
-   guide coolify logs peyam/production/peyam --part api --lines 2000 | grep '"level":"ERROR"' | tail -n 20
+   for part in api api-realtime api-worker; do
+     echo "== $part"
+     guide coolify logs peyam/production/peyam --part $part --lines 2000 | grep '"level":"ERROR"' | tail -n 20
+   done
    ```
 
 3. Is it about the database? Look whether [it runs](#the-database-is-broken).
@@ -155,14 +161,17 @@ heavy. "We are very busy" also comes when an app doesn't run at all. Then go to 
 1. See what was running when it began. The line `app.overloaded` lists it under `runningTasks`, the oldest first:
 
    ```bash
-   guide coolify logs peyam/production/peyam --part api --lines 5000 | grep app.overloaded | tail -n 3
+   for part in api api-realtime api-worker; do
+     echo "== $part"
+     guide coolify logs peyam/production/peyam --part $part --lines 5000 | grep app.overloaded | tail -n 3
+   done
    ```
 
 2. **One heavy task**, such as an export? Ask the person who started it to wait. [Start the app again](#an-app-is-down) to end it.
 3. **A program that sends far too much?** Switch **API** off for that customer in the operations console
    ([OPS-SWITCH-01](../guide/choices/operations-console/switches.md)).
 4. **The load is gone, but the memory stays full?** That is a mistake in the code. The app starts itself again, and that helps until it is repaired.
-5. **Simply many people?** Give the app more memory: `limits` in `project.yml`, `guide update`, and deploy. Is the server itself full? Then it needs to
+5. **Simply many people?** Give the app more memory: `mem_limit` in `infra/coolify/compose.yml`, and deploy. Is the server itself full? Then it needs to
    be a bigger one.
 
 How to find heavy tasks: [PROD-HEAVY](../guide/rules/production/heavy-tasks.md).
@@ -210,7 +219,7 @@ anything in a hurry**. Delete only what belongs to peyam: other projects may be 
 2. **Data is wrong or missing?** Stop the apps, so that it doesn't get worse:
 
    ```bash
-   docker stop $(in_app api) $(in_app api-worker)
+   docker stop $(apps)
    ```
 
 3. **The owner decides about a restore**, nobody else. It takes everything back to the time of the backup, and what came after it is lost.
@@ -219,7 +228,7 @@ anything in a hurry**. Delete only what belongs to peyam: other projects may be 
 5. Start the apps again, and go to [step 4](#4-check-that-it-works):
 
    ```bash
-   docker start $(in_app api) $(in_app api-worker)
+   docker start $(apps)
    ```
 
 ### Somebody attacks
@@ -233,12 +242,10 @@ many failed logins, or when one user asks for many things that aren't theirs.
    read it:
 
    ```bash
-   for part in caddy api; do
+   for part in caddy api api-realtime api-worker; do
      guide coolify logs peyam/production/peyam --part $part --lines 50000
    done > ~/attack-$(date +%F).log
    ```
-
-   Add the names of the other apps after `api`.
 
 2. Open the dashboard *Security* in Grafana. It shows when it began, and what they tried.
 3. See the single lines:
@@ -256,7 +263,8 @@ many failed logins, or when one user asks for many things that aren't theirs.
 4. See who it was: search for the same `clientAddress`, `userId` or `account` in the other lines. After many failed logins: did one work in the end?
 5. **An account was taken over, or is misused?** Block it, and end its sessions. Tell its owner, and set a new password.
 6. **Something worked?** Close the hole, or take that part offline until it is closed. Going back a version helps only when the hole is new.
-7. Then change every secret that this app can read: passwords, API keys, signing keys. If the login's secret is one of them, end all sessions.
+7. Then change every secret that this app can read: passwords, API keys, signing keys ([secret-rotation.md](secret-rotation.md)). If the login's secret is one of them, end all sessions too: a new
+   secret alone doesn't.
 8. **Data was changed or deleted?** [The database is broken](#the-database-is-broken) says how to go on. Use a backup from before the attack.
 9. **Data got out, or nobody can rule it out?** Tell the owner now. The authority must know within 72 hours
    ([SEC-PII-09](../guide/rules/security/personal-data.md)).
@@ -265,6 +273,34 @@ many failed logins, or when one user asks for many things that aren't theirs.
 add a test that repeats the attack.
 
 **Did they get into the server itself?** Then none of this is enough: [server-lost.md](server-lost.md#somebody-broke-in).
+
+### Calls don't work
+
+Messages still work, so it is a **SEV2**. First find out which calls: with two people, with more, or only recording?
+
+1. See whether the parts run. What is switched off doesn't appear ([the switches](../../infra/README.md#switches)):
+
+   ```bash
+   docker ps -a --filter "label=com.docker.compose.project=$app" --format '{{.Label "com.docker.compose.service"}} {{.Status}}' | grep -E 'livekit|coturn|egress'
+   ```
+
+2. Then take the line that fits:
+
+   | What people say | Then |
+   |---|---|
+   | Calls with two people never connect, but only in some networks | The relay. `docker logs --tail 50 $(in_app coturn)`. Is port 3478 open, for UDP too? |
+   | A call with more people can't be joined at all | The media server or its address. `https://<the calls' address>/rtc/validate` answers `401` when the way to it works, and `502` when it is down |
+   | They join, but nobody hears or sees anybody | The ports of the media. 7882 (UDP) and 7881 (TCP) must be open in the firewall of the provider too, and `SERVER_PUBLIC_IP` must be the address of **this** server |
+   | Only recording doesn't start | `egress`. It does one at a time and refuses a second one. It isn't there on a server with fewer than four processors |
+
+3. Start the one that is broken again: `docker restart $(in_app livekit)`. **That ends every call that goes through it.** A restart of `egress` ends the
+   recording that runs.
+4. The whole server is slow while a call is recorded? Then recording takes the processors. Take `recording` out of `COMPOSE_PROFILES`, set
+   `RECORDING_ENABLED` to `false`, and redeploy. Calls go on without recording. Afterwards, `egress` gets a server of its own
+   ([ADR 0005](../adr/0005-calls-with-livekit-and-coturn.md)).
+
+**Don't** open a recording of a customer to see whether it works. Nobody of the platform does that ([ADR 0006](../adr/0006-recordings-belong-to-the-organization.md)): record a call of
+your own.
 
 ### Something outside doesn't answer
 

@@ -96,6 +96,7 @@ function needIn(description: string): Need | undefined {
 /** What a list needs to answer at all. */
 const QUERIES: Readonly<Partial<Record<string, string>>> = {
   listMemberProfiles: "?handle=nobody",
+  listPresences: `?userId=${NOTHING}`,
   listChanges: `?cursor=${writeChangeCursor({
     issuedAt: new Date(),
     since: { xmin: 3n, xmax: 3n, inProgress: [] },

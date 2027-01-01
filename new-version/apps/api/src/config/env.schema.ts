@@ -112,25 +112,39 @@ export class Env {
   @IsNotEmpty()
   S3_SECRET_KEY!: string;
 
-  /** The largest file that somebody can upload, in MiB: what the virus check takes. An organization can only choose less. */
+  /** The largest file that somebody can upload, in MiB: what the virus check takes. An organization can only choose less. ClamAV looks at no more than 400 MiB (`MaxScanSize` in the Compose files). */
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(2048)
+  @Max(400)
   MAX_UPLOAD_MIB = 100;
+
+  /** What looks for viruses in uploaded files. `test` finds only a harmless test text, and a server refuses it (DEP-SCAN-05). */
+  @IsIn(["clamav", "test"])
+  FILE_SCAN: "clamav" | "test" = "clamav";
+
+  /** Where ClamAV is. The app starts without it, and files wait until it answers (DEP-SCAN-03c). */
+  @IsNotEmpty()
+  CLAMAV_HOST = "clamav";
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(65_535)
+  CLAMAV_PORT = 3310;
 
   /** Where browsers and phones reach LiveKit, the media server. Without it there are only calls between two people. */
   @EmptyIsMissing()
   @IsOptional()
-  @IsUrl({ ...WEB_ADDRESS, protocols: ["ws", "wss"] })
-  LIVEKIT_URL?: string;
+  @IsUrl({ ...WEB_ADDRESS, protocols: ["http", "https"] })
+  LIVEKIT_PUBLIC_URL?: string;
 
   /** Whether LiveKit has its recorder, Egress. Without it, no organization can switch recording on. */
   @Transform(
     ({ value }: { value: unknown }) => value === true || value === "true",
   )
   @IsBoolean()
-  EGRESS_ENABLED = false;
+  RECORDING_ENABLED = false;
 
   /**
    * `<host>:<port>` of the mail catcher on a developer's computer and in tests, which gets every email while no mail server is stored. A
@@ -158,6 +172,12 @@ export class Env {
   /** Whether this process does the jobs too. `false` when another container does them (ASYNC-RUN-01b). */
   @IsBooleanString()
   RUNS_RECEIVERS = "true";
+
+  /** The most live connections of one organization at once, over all copies of the app (API-LIVE-03). */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  LIVE_CONNECTIONS_PER_ORGANIZATION = 2000;
 
   @IsNotEmpty()
   OTEL_SERVICE_NAME = "api";
@@ -187,6 +207,7 @@ function onlyForLocal(env: Env): string[] {
     ...published,
     ...(env.ALLOW_PRIVATE_NETWORK ? ["ALLOW_PRIVATE_NETWORK"] : []),
     ...(env.MAIL_CATCHER === undefined ? [] : ["MAIL_CATCHER"]),
+    ...(env.FILE_SCAN === "test" ? ["FILE_SCAN"] : []),
   ];
 }
 

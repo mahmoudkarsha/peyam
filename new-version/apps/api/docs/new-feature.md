@@ -44,6 +44,7 @@ apps/api/
 │       ├── adapters/driving/web/                 controller, requests, responses
 │       ├── adapters/driving/events/              listeners
 │       ├── adapters/driving/messaging/           jobs
+│       ├── adapters/driving/live/                messages of connected clients
 │       ├── adapters/driven/persistence/          repository, row, mapper
 │       └── adapters/driven/<system>/             other areas and outside systems
 └── test/integration/<area>/<feature>.int.test.ts
@@ -90,13 +91,14 @@ One public method is one use case, and one transaction: [note.service.ts](../tes
 
 The login library is used only in `shared/authentication`. A feature adds its rules there in its `onModuleInit`, with plain values:
 
-| What                                            | How                                                                                                                                         | Without the feature                        |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Whether an organization is suspended            | [`OrganizationStandings.findWith()`](../src/shared/authentication/organization-standings.ts), asked for every request: read it from a cache | Not suspended                              |
-| Who may sign up while that is switched off      | [`SignUps.letInWith()`](../src/shared/authentication/sign-ups.ts)                                                                           | Nobody                                     |
-| What happens after a sign-up                    | `SignUps.whenCreated()`. The account stays when it fails                                                                                    | Nothing                                    |
-| A rule or a limit for an address of the library | [`LoginPaths.before()`](../src/shared/authentication/login-paths.ts): throw a `DomainError`, or send the browser elsewhere                  | Only the checks of `shared/authentication` |
-| What follows from the library's answer          | `LoginPaths.after()`                                                                                                                        | Nothing                                    |
+| What                                            | How                                                                                                                                                     | Without the feature                        |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Whether an organization is suspended            | [`OrganizationStandings.findWith()`](../src/shared/authentication/organization-standings.ts), asked for every request: read it from a cache             | Not suspended                              |
+| Who may sign up while that is switched off      | [`SignUps.letInWith()`](../src/shared/authentication/sign-ups.ts)                                                                                       | Nobody                                     |
+| What happens after a sign-up                    | `SignUps.whenCreated()`. The account stays when it fails                                                                                                | Nothing                                    |
+| A rule or a limit for an address of the library | [`LoginPaths.before()`](../src/shared/authentication/login-paths.ts): throw a `DomainError`, or send the browser elsewhere                              | Only the checks of `shared/authentication` |
+| What follows when a login ends or changes       | [`LoginChanges.whenChanged()`](../src/shared/authentication/login-changes.ts): at once, after it is saved. Not for what an admin ends: that is an event | Nothing                                    |
+| What follows from the library's answer          | `LoginPaths.after()`                                                                                                                                    | Nothing                                    |
 
 An address of the library that is in neither [open-paths.ts](../src/shared/authentication/open-paths.ts) nor `closed-paths.ts` fails a test: decide there who may use it.
 
@@ -127,6 +129,32 @@ For an area above yours, and for everything that others must do after your chang
 4. The listener: [note-shared.listener.ts](../test/support/example-area/features/notes/adapters/driving/events/note-shared.listener.ts). All listeners of an event share one transaction, so a listener only writes a little or starts a job.
 
 An event can arrive twice or late. The class name of an event is its address: it must be unique in the whole API, and stays.
+
+## A live message
+
+For what connected clients hear at once, and the small things that they send: [shared/live](../src/shared/live/README.md). `LiveModule` is there everywhere, without an import.
+
+**Sending.** The use case calls [`LiveSender`](../src/shared/live/live-sender.ts) after its transaction, as [note-reading.service.ts](../test/support/example-area/features/notes/application/note-reading.service.ts) does. Inside one it throws.
+
+```ts
+await this.live.toConversation(organizationId, conversationId, {
+  type: "MESSAGE_CHANGED",
+  body: { message: toMessageResponse(message) },
+});
+```
+
+- There is also `toPeople` and `toOrganization`, and `exceptUserId` for who did it. It reaches the clients of every copy, and it works in a job too.
+- It never fails. What it tells must also be saved, and in the answer of an HTTP operation: a client that was away asks there.
+
+**Who is in a conversation.** The feature that keeps the members says it for a new connection in its `onModuleInit`, with [`LiveConversations.findWith()`](../src/shared/live/live-conversations.ts), and calls `enter`, `leave` and `close` after each change.
+
+**Receiving.** A driving adapter in `adapters/driving/live/` registers each type with its permission, its class with the rules, and its limit: [note-reading.handler.ts](../test/support/example-area/features/notes/adapters/driving/live/note-reading.handler.ts).
+
+- Type, form and limit are those of `contracts/asyncapi.yaml`. When the same can be done over HTTP, both take from one limit: the controller calls [`LiveLimits.take()`](../src/shared/live/messages/live-limits.ts) with it.
+- What the handler gives back is the answer next to `ok: true`. To refuse, it throws a `DomainError`, as a controller does.
+- `connectionId` is for what belongs to one connection, such as a call. [`LiveConnections.whenEnded()`](../src/shared/live/connections/live-connections.ts) tells when it is gone, except when the whole copy died.
+
+Tests connect with [`live-client.ts`](../test/support/live/live-client.ts), and [`second-copy.ts`](../test/support/live/second-copy.ts) starts another copy of the API.
 
 ## The audit log
 

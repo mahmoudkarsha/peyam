@@ -9,3 +9,4 @@ export {
   ConversationDeleted,
   ConversationLeft,
 } from "./shared/integration-events.js";
+export { StorageRoom, StorageUsage } from "./features/files/index.js";

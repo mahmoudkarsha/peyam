@@ -15,17 +15,18 @@ and everything else that logs in. When none is left, it refuses the next one, wh
 
 One process therefore needs at most `DATABASE_POOL_SIZE + 2 × LOGIN_POOL_SIZE` = **20**, whatever it does:
 
-| Container    | Copies | Most connections |
-| ------------ | ------ | ---------------- |
-| `api`        | 1      | 20               |
-| `api-worker` | 1      | 20               |
-| Together     | 2      | 40               |
+| Container      | Copies | Most connections |
+| -------------- | ------ | ---------------- |
+| `api`          | 1      | 20               |
+| `api-worker`   | 1      | 20               |
+| `api-realtime` | 1      | 20               |
+| Together       | 3      | 60               |
 
 A pool opens a connection only when it needs one and closes it when it is idle, so the usual number is far lower. The sum counts
 all the same: it is reached when there is the most to do.
 
 **How many copies fit.** Keep about 10 connections free for `migrate`, the backup and a person who looks at the data. That leaves 87,
-so **4 processes** fit with the sizes above, two more than today. During an update, old and new copies can run side by side: count both.
+so **4 processes** fit with the sizes above, one more than today. During an update, old and new copies can run side by side: count both.
 
 For more copies, do one of these:
 

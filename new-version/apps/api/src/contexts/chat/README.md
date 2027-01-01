@@ -6,14 +6,18 @@ Level 3: it may ask `organizations` and `authentication`. `calls` and `operation
 
 ## Glossary
 
-| Word         | What it means here                                                                                                    |
-| ------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Conversation | Where messages are written: a direct one between two people, a group, or a channel, in which only admins write        |
-| Number       | The place of a message in its conversation: 1, 2, 3, without a gap. A deleted message keeps its number                |
-| Joined       | The number of the newest message when somebody came into a conversation. Nothing up to it ever reaches them           |
-| Receipt      | Up to which number somebody's devices have the messages (delivered), and up to which number they have read them       |
-| Change       | Anything in a conversation that an app must know to show it as it is now: a new or changed message, a receipt, a name |
-| Removal      | The note that somebody is no longer in a conversation, for their devices that were offline                            |
+| Word         | What it means here                                                                                                                        |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Conversation | Where messages are written: a direct one between two people, a group, or a channel, in which only admins write                            |
+| Number       | The place of a message in its conversation: 1, 2, 3, without a gap. A deleted message keeps its number                                    |
+| Joined       | The number of the newest message when somebody came into a conversation. Nothing up to it ever reaches them                               |
+| Receipt      | Up to which number somebody's devices have the messages (delivered), and up to which number they have read them                           |
+| Change       | Anything in a conversation that an app must know to show it as it is now: a new or changed message, a receipt, a name                     |
+| Removal      | The note that somebody is no longer in a conversation, for their devices that were offline                                                |
+| File         | Something that a person uploaded: for a message, or as a picture. A recording of a call is never a file                                   |
+| Room         | How much an organization can still store                                                                                                  |
+| Online       | Somebody has the app open on at least one device: from the first live connection until the last one ends, or a minute after it went quiet |
+| Last seen    | When the last connection of somebody ended                                                                                                |
 
 ## Features
 
@@ -22,6 +26,8 @@ Level 3: it may ask `organizations` and `authentication`. `calls` and `operation
 - [changes](features/changes/README.md): what an app missed while it was away.
 - [file-access](features/file-access/README.md): who may see a file because of the chat.
 - [export](features/export/README.md): everything of an organization, for its owner.
+- [files](features/files/README.md): uploads, the check for viruses, who may see a file, and how much an organization stores.
+- [presence](features/presence/README.md): who is online, and who was here when.
 
 ## What other modules give and take
 

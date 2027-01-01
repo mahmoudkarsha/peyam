@@ -6,7 +6,9 @@ import {
   ForbiddenError,
   ValidationFailedError,
 } from "@/shared/errors/shared-errors.js";
+import { EventPublisher } from "@/shared/events/event-publisher.js";
 import { cursorOf, type Page, readCursor } from "@/shared/http/page.js";
+import { MemberRoleChanged } from "../../../shared/integration-events.js";
 import { isManager, type MemberRole } from "../../../shared/member-role.js";
 import { OrganizationNotFoundError } from "../../../shared/organization.errors.js";
 import { MemberProfiles } from "../../member-profiles/index.js";
@@ -42,6 +44,7 @@ export class MemberService {
     private readonly memberships: Memberships,
     private readonly profiles: MemberProfiles,
     private readonly audit: AuditLog,
+    private readonly events: EventPublisher,
     private readonly uow: UnitOfWork,
   ) {}
 
@@ -157,6 +160,9 @@ export class MemberService {
       metadata: { userId, role },
       before: { role: before },
     });
+    await this.events.publishReliably([
+      new MemberRoleChanged(organizationId, userId, new Date().toISOString()),
+    ]);
   }
 
   private async keepAnOwner(

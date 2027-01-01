@@ -73,7 +73,7 @@ export interface AuthSettings {
 /** Better Auth: who the people are, their organizations and their sessions. Only with an email address and a password. */
 export function createAuth(settings: AuthSettings) {
   const { pool, mail, features } = settings;
-  const { signUps, paths, proofs } = features;
+  const { signUps, paths, proofs, changes } = features;
   const findLogin = async (headers: Headers): Promise<Login | null> =>
     auth.api.getSession({ headers });
   const guard = new PathGuard(pool, findLogin);
@@ -113,7 +113,7 @@ export function createAuth(settings: AuthSettings) {
     logger: { log: logMessage },
     onAPIError: { throw: true }, // `loginAnswer` answers what the library has no answer for
     plugins: [...plugins(settings.platformName)],
-    databaseHooks: databaseRules({ pool, door, signUps }),
+    databaseHooks: databaseRules({ pool, door, signUps, changes }),
     hooks: loginHooks({ guard, door, paths, securityEventsKey }),
   });
   return auth;

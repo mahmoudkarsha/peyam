@@ -19,6 +19,7 @@ These are never only on the server ([PROD-LOST-01](../guide/rules/production/los
 | The code | In git, with the tag of the release |
 | The settings and secrets of production | In the password manager |
 | The backups | At another provider. The password that opens them, `BACKUP_ENCRYPTION_PASSWORD`, is in the password manager |
+| The keys of the calls | With the settings. Nothing about calls is only on the server: LiveKit, Egress and the relay store nothing |
 | The images | In the registry. Is it gone too? [Build them again](#when-the-registry-is-gone-too) |
 | The logins of the server's provider, the DNS and the email | In the password manager |
 
@@ -61,7 +62,8 @@ In Coolify, make the project `peyam` with the environment `production`, and in i
 
 Take all of them from the password manager, with the **same `IMAGE_TAG`** as before. Never a newer version today: one change at a time.
 
-They go into the app's **Environment Variables**.
+They go into the app's **Environment Variables**. **One is different on every server:** `SERVER_PUBLIC_IP`. With the address of the old one, calls connect and
+stay silent. Does the new server have a firewall? Open the same ports as before ([infra/README.md](../../infra/README.md#ports-that-are-open-to-the-internet)).
 
 ### 4. Only the data, without the apps
 
@@ -71,7 +73,8 @@ again. `guide coolify peyam/production/peyam` shows the *Coolify ID*:
 ```bash
 app=paste-the-coolify-id-here
 in_app() { docker ps -aq --filter "label=com.docker.compose.project=$app" --filter "label=com.docker.compose.service=$1"; }
-docker stop $(in_app api) $(in_app api-worker)
+apps() { for part in api api-realtime api-worker; do in_app $part; done; }
+docker stop $(apps)
 ```
 
 ### 5. The databases
@@ -101,8 +104,8 @@ docker exec -it $(in_app files-backup) backup list --from s3
 docker exec -it $(in_app files-backup) backup restore latest --from s3 --confirm files
 ```
 
-Public files are not in the backup. Publish them again with `publish-files`, when the apps run
-([DEP-FILE-15e](../guide/choices/storage/serving.md)).
+The recordings of the customers come back with them ([who can read them](../../infra/README.md#who-can-read-recordings)): don't open one to check. Take a
+file of your own.
 
 ### 7. The apps
 
@@ -110,7 +113,7 @@ Public files are not in the backup. Publish them again with `publish-files`, whe
 guide coolify redeploy peyam/production/peyam
 ```
 
-People who asked to be deleted after the day of the backup are back. Delete them again
+People who asked to be deleted after the day of the backup are back. Delete them again, as in step 6 of [postgres-restore.md](postgres-restore.md#mitigation)
 ([SEC-PII-05g](../guide/rules/security/personal-data.md)).
 
 ### 8. Check, before anybody comes
@@ -127,7 +130,8 @@ Is the data there? The tables have a size, not all of them 8 kB:
 docker exec -it $(in_app postgres) psql -U postgres -d peyam -c "select schemaname, relname, pg_size_pretty(pg_total_relation_size(relid)) from pg_stat_user_tables order by pg_total_relation_size(relid) desc limit 10"
 ```
 
-Open an old file in the app, and upload a new one. `healthy` doesn't say whether that works.
+Open an old file in the app, and upload a new one. `healthy` doesn't say whether that works. Then call somebody in another network, once alone and once with
+a third person: `healthy` doesn't say either whether the ports of the calls are open.
 
 ### 9. DNS, last
 
@@ -183,6 +187,7 @@ practice, so some settings must be different, or real clients would notice:
 |---|---|
 | The hosts, such as `API_HOST` | A test address, such as `practice.example.com` |
 | `ENVIRONMENT` | `practice`, so that nobody gets an alert |
+| `SERVER_PUBLIC_IP` | The address of the temporary server |
 | The key of the backups | One that can **only read**, so that the real backups can't be touched |
 | Keys for emails, payments and other companies | The ones of staging, so that nothing is really sent or paid |
 

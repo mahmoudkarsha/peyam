@@ -5,15 +5,10 @@ What an organization keeps of each member, and what colleagues see of each other
 ## Responsibilities
 
 - The handle of each member, and finding a colleague by it.
-- The text that somebody writes about themselves.
+- The text that somebody writes about themselves, and which file is their picture.
 - Which notice about recording somebody has confirmed ([organization-settings](../organization-settings/README.md) asks for it).
 
 Not responsible for: the name and the language (`authentication`, they are the same everywhere), roles ([members](../members/README.md)).
-
-**Still missing:**
-
-- The picture. `pictureFileId` is in the contract, but there are no files yet: any ID is refused with `FILE_NOT_USABLE`, and `null` is accepted, because there is none. The feature for files adds the column, checks that the file is a picture of this person in this organization, and returns `pictureUrl`.
-- Who is online. `online` is always `false` and `lastSeenAt` is missing, until the feature for presence answers it.
 
 ## Public API
 
@@ -32,13 +27,14 @@ Not responsible for: the name and the language (`authentication`, they are the s
 4. Colleagues never see an address.
 5. A profile belongs to one organization. Somebody who is in two has two, and leaving deletes one.
 6. The owner of a new customer gets the profile from a job (`give-member-profile`), because that transaction belongs to no organization. Whoever is faster than the job gets it at their first look.
+7. A picture is a `READY` file that the person uploaded as `MEMBER_PICTURE`. Everybody in the organization sees it. The file before it is deleted, and the last one goes with the membership.
 
 ## Data
 
-`organizations.member_profiles`. A change by the person is in the audit log as `member-profile.changed`, with the names of the fields only.
+`organizations.member_profiles`. `picture_file_id` is a file of the area `chat`, without a foreign key. A change by the person is in the audit log as `member-profile.changed`, with the names of the fields only.
 
-Personal data: handle, text, and which notice they confirmed; kept until they leave.
+Personal data: handle, text, picture, and which notice they confirmed; kept until they leave.
 
 ## Dependencies
 
-None.
+None. The area `chat` keeps the files and comes later, so it answers `MemberPictures` when the app starts.

@@ -1,0 +1,44 @@
+# Adds the relay for calls between two people (ADR 0005). Start it with:
+#   scripts/up.sh relay
+# On this computer it shows that the logins work. A real call through it needs a browser that is told to use only the relay
+# (iceTransportPolicy: "relay"), because it refuses every private address, and this computer's are private.
+
+x-with-relay: &with-relay
+  environment:
+    TURN_URLS: turn:127.0.0.1:3478?transport=udp,turn:127.0.0.1:3478?transport=tcp
+    TURN_SECRET: ${TURN_SECRET:?}
+
+services:
+  coturn:
+    logging: { driver: local }
+    image: ${IMAGE_PREFIX}coturn:${IMAGE_TAG}
+    networks: [relay]
+    mem_limit: 256m
+    cpus: 1
+    # It takes packets from strangers, so it can do as little as possible (ACCESS-05).
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    healthcheck:
+      # Asks it for its address, as a browser does.
+      test: ["CMD-SHELL", "turnutils_stunclient $$(sed -n 's/^listening-ip=//p' /tmp/turnserver.conf) | grep -q 'reflexive addr'"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    ports:
+      - "127.0.0.1:3478:3478"
+      - "127.0.0.1:3478:3478/udp"
+      - "127.0.0.1:49160-49200:49160-49200/udp"
+    environment:
+      SERVER_PUBLIC_IP: 127.0.0.1
+      TURN_SECRET: ${TURN_SECRET:?}
+
+  api: *with-relay
+  api-realtime: *with-relay
+  api-worker: *with-relay
+
+networks:
+  relay:

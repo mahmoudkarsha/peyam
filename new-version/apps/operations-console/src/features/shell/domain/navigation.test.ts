@@ -6,7 +6,9 @@ describe("the menu", () => {
     const labels = builtMenu().flatMap(({ entries }) =>
       entries.map(({ label }) => label),
     );
-    expect(labels).toEqual(["overview"]);
+    expect(labels).not.toContain("plans");
+    expect(labels).not.toContain("payments");
+    expect(labels).toContain("accountInvitations");
     expect(builtMenu([])).toEqual([]);
   });
 

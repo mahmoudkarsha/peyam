@@ -1,6 +1,10 @@
 # What the apps need on this computer while you work on them (DEP-LOCAL-01). The apps run outside Docker.
 # scripts/dev-up.sh starts it. The settings are in .env.
-name: peyam-dev
+#
+# The media server, the relay and recording are off (ADR 0005). COMPOSE_PROFILES in .env starts them: calls,relay,recording
+#
+# Not "peyam-dev": the old version of this project uses that name on some computers, and scripts/dev-down.sh would take it down.
+name: peyam-v2-dev
 
 x-service: &service
   logging: { driver: local }
@@ -25,6 +29,7 @@ services:
       start_period: 30s
       retries: 5
     build: ./postgres
+    mem_limit: 1g
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -91,6 +96,8 @@ services:
       start_period: 30s
       retries: 5
     build: ./seaweedfs
+    mem_limit: 512m
+    networks: [default, recording]
     ports:
       - "127.0.0.1:8333:8333"
     volumes:
@@ -99,6 +106,9 @@ services:
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
       S3_SECRET_KEY: ${S3_SECRET_KEY:?}
       S3_PUBLIC_BUCKET: ${S3_BUCKET:?}-public
+      RECORDING_S3_ACCESS_KEY: ${RECORDING_S3_ACCESS_KEY:-}
+      RECORDING_S3_SECRET_KEY: ${RECORDING_S3_SECRET_KEY:-}
+      RECORDING_S3_PATH: ${S3_BUCKET:?}/recordings
 
   # Creates the bucket, and stops (DEP-FILE-04).
   storage-init:
@@ -177,6 +187,125 @@ services:
     depends_on:
       redis-cache: { condition: service_healthy }
       redis-store: { condition: service_healthy }
+
+  # Group calls and recorded calls (ADR 0005)
+  livekit:
+    <<: *service
+    profiles: [calls]
+    image: ${IMAGE_PREFIX}livekit:${IMAGE_TAG}
+    build: ./livekit
+    networks: [calls, recording]
+    extra_hosts: ["host.docker.internal:host-gateway"]   # Linux doesn't have this name by itself
+    mem_limit: 1g
+    cpus: 2
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7880/"]
+      interval: 10s
+      timeout: 3s
+      start_period: 15s
+      retries: 3
+    ports:
+      - "127.0.0.1:7880:7880"
+      - "127.0.0.1:7881:7881"
+      - "127.0.0.1:7882:7882/udp"
+    environment:
+      SERVER_PUBLIC_IP: 127.0.0.1
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      LIVEKIT_WEBHOOK_URL: http://host.docker.internal:3000/v1/media-server-events   # the API runs outside Docker
+      RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      LIVEKIT_REDIS_PASSWORD: ${LIVEKIT_REDIS_PASSWORD:-}
+
+  # The relay for calls between two people (ADR 0005)
+  coturn:
+    <<: *service
+    profiles: [relay]
+    image: ${IMAGE_PREFIX}coturn:${IMAGE_TAG}
+    build: ./coturn
+    networks: [relay]
+    mem_limit: 256m
+    cpus: 1
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD-SHELL", "turnutils_stunclient $$(sed -n 's/^listening-ip=//p' /tmp/turnserver.conf) | grep -q 'reflexive addr'"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    ports:
+      - "127.0.0.1:3478:3478"
+      - "127.0.0.1:3478:3478/udp"
+      - "127.0.0.1:49160-49200:49160-49200/udp"
+    environment:
+      SERVER_PUBLIC_IP: 127.0.0.1
+      TURN_SECRET: ${TURN_SECRET:-}
+
+  # Recording, which needs "calls" too (ADR 0005, 0006). The image has 1.3 GB to download.
+  egress:
+    <<: *service
+    profiles: [recording]
+    image: livekit/egress:v1.16.0
+    networks: [recording]
+    mem_limit: 4g
+    cpus: 4
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 1024
+    stop_grace_period: 2m       # it finishes and stores the recording that runs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 3
+    environment:
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      LIVEKIT_WS_URL: ws://livekit:7880
+      AWS_ACCESS_KEY_ID: ${RECORDING_S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${RECORDING_S3_SECRET_KEY:-}
+      EGRESS_CONFIG_BODY: >-
+        {"insecure": true, "health_port": 8080, "logging": {"level": "error", "json": true},
+        "redis": {"address": "livekit-redis:6379", "password": "${LIVEKIT_REDIS_PASSWORD:-}"},
+        "storage": {"s3": {"endpoint": "http://seaweedfs:8333", "region": "us-east-1", "bucket": "${S3_BUCKET:?}", "force_path_style": true}},
+        "session_limits": {"file_output_max_duration": "12h"}}
+    depends_on:
+      livekit-redis: { condition: service_healthy }
+      storage-init: { condition: service_completed_successfully }
+
+  livekit-redis:
+    <<: *service
+    profiles: [recording]
+    image: ${IMAGE_PREFIX}livekit-redis:${IMAGE_TAG}
+    build: ./livekit-redis
+    networks: [recording]
+    mem_limit: 128m
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --user health --pass any --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      start_period: 10s
+      retries: 5
+    environment:
+      LIVEKIT_REDIS_PASSWORD: ${LIVEKIT_REDIS_PASSWORD:-}
+
+networks:
+  default:
+  calls:
+  relay:
+  recording:
 
 volumes:
   postgres-data:

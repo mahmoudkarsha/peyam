@@ -1,3 +1,4 @@
+export { MemberPictures } from "./application/member-pictures.js";
 export {
   MemberProfiles,
   type WantedProfile,

@@ -1,4 +1,5 @@
 import { beforeEach, expect, it } from "vitest";
+import { LoginChanges } from "@/shared/authentication/login-changes.js";
 import { FakeUnitOfWork } from "../../../../../../test/support/fakes/fake-unit-of-work.js";
 import { SessionNotFoundError } from "../domain/session.errors.js";
 import {
@@ -51,7 +52,11 @@ let sessions: FakeSessions;
 let service: SessionService;
 beforeEach(() => {
   sessions = new FakeSessions();
-  service = new SessionService(sessions, new FakeUnitOfWork());
+  service = new SessionService(
+    sessions,
+    new FakeUnitOfWork(),
+    new LoginChanges(),
+  );
 });
 
 it("lists the session that asks first", async () => {
