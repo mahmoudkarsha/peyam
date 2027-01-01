@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { AccountsModule } from "./features/accounts/index.js";
 import { AddedMembersModule } from "./features/added-members/index.js";
 import { MemberSessionsModule } from "./features/member-sessions/index.js";
+import { OpenLoginsModule } from "./features/open-logins/index.js";
 import { OrganizationInvitationsModule } from "./features/organization-invitations/index.js";
 import { PlatformAccountsModule } from "./features/platform-accounts/index.js";
 import { ProfileModule } from "./features/profile/index.js";
@@ -17,7 +18,8 @@ import { RegistrationModule } from "./features/registration/index.js";
     OrganizationInvitationsModule,
     MemberSessionsModule,
     AddedMembersModule,
+    OpenLoginsModule,
   ],
-  exports: [AccountsModule, PlatformAccountsModule],
+  exports: [AccountsModule, PlatformAccountsModule, OpenLoginsModule],
 })
 export class AuthenticationAreaModule {}

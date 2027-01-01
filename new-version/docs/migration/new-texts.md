@@ -73,6 +73,18 @@ One line is a file and the first part of its keys, with the number of new texts 
 | Email: invitation into an organization        | `ORGANIZATION_INVITATION.subject`     | Tu bo rêxistinekê li ser {platform} hatî vexwendin                                                                                               | {platform} üzerinde bir kuruluşa davet edildiniz                                                                                                                       | تمت دعوتك للانضمام إلى مؤسسة على {platform}                                                                                   |         |
 | Email: invitation into an organization        | `ORGANIZATION_INVITATION.text`        | "{inviter}" tu vexwendî ku tevlî "{org}" bibî li ser {platform}. Girêdan heta {date} derbasdar e. Heke tu wan nas nakî, vê e-nameyê paşguh bike. | "{inviter}" sizi {platform} üzerinde "{org}" kuruluşuna katılmaya davet etti. Bağlantı {date} tarihine kadar geçerlidir. Onları tanımıyorsanız bu e-postayı yok sayın. | قام "{inviter}" بدعوتك للانضمام إلى "{org}" على {platform}. الرابط صالح حتى {date}. إذا كنت لا تعرفهم، فتجاهل هذه الرسالة.    |         |
 
+## Notifications
+
+| Where | Key | ku | tr | ar | Read by |
+| --- | --- | --- | --- | --- | --- |
+| Notification | `RECORDING_ON` | Bangên di "{org}" de êdî tên tomarkirin. Tenê xwediyên rêxistinê dikarin tomaran vekin. | "{org}" kuruluşundaki aramalar artık kaydediliyor. Kayıtları yalnızca kuruluşun sahipleri açabilir. | يتم الآن تسجيل المكالمات في "{org}". لا يمكن فتح التسجيلات إلا لمالكي المؤسسة. | |
+| Notification | `RECORDING_OFF` | Bangên di "{org}" de êdî nayên tomarkirin. | "{org}" kuruluşundaki aramalar artık kaydedilmiyor. | لم تعد المكالمات في "{org}" تُسجَّل. | |
+| Notification | `ATTACHMENTS.FILE` | Pel | Dosya | ملف | |
+| Notification | `ATTACHMENTS.IMAGE` | Wêne | Fotoğraf | صورة | |
+| Notification | `ATTACHMENTS.AUDIO` | Pela dengî | Ses dosyası | ملف صوتي | |
+| Notification | `ATTACHMENTS.VOICE` | Peyama dengî | Sesli mesaj | رسالة صوتية | |
+| Notification | `ATTACHMENTS.VIDEO` | Vîdyo | Video | فيديو | |
+
 ## Phone app
 
 | Where                                     | Key                                                                                                                                                                                                                                                                               | ku           | tr           | ar           | Read by |

@@ -14,9 +14,14 @@ import {
   type Account,
   AccountProfiles,
 } from "../../../application/ports/account-profiles.js";
+import { GroupMakers } from "../../../application/ports/group-makers.js";
 
 /** An account, as the contract describes it. */
-type MeResponse = Account & { activeOrganizationId?: string };
+type MeResponse = Account & {
+  activeOrganizationId?: string;
+  /** Missing while no organization is chosen. */
+  createsGroups?: boolean;
+};
 
 /** What somebody changes about their account. */
 export class ChangeMeRequest {
@@ -34,6 +39,7 @@ export class ChangeMeRequest {
 export class MeController {
   constructor(
     private readonly accounts: AccountProfiles,
+    private readonly groupMakers: GroupMakers,
     private readonly uow: UnitOfWork,
   ) {}
 
@@ -41,7 +47,7 @@ export class MeController {
   @AllowWhenSuspended()
   @Get()
   async me(@CurrentUser() caller: PersonCaller): Promise<MeResponse> {
-    return this.uow.run(async () => this.describe(caller));
+    return this.describe(caller);
   }
 
   @AnyUser()
@@ -51,19 +57,20 @@ export class MeController {
     @CurrentUser() caller: PersonCaller,
     @Body() { name, locale }: ChangeMeRequest,
   ): Promise<MeResponse> {
-    return this.uow.run(async () => {
-      await this.accounts.change(caller.id, { name, locale });
-      return this.describe(caller);
-    });
+    await this.uow.run(async () =>
+      this.accounts.change(caller.id, { name, locale }),
+    );
+    return this.describe(caller);
   }
 
   private async describe({
     id,
     organizationId,
   }: PersonCaller): Promise<MeResponse> {
-    const account = await this.accounts.describe(id);
-    return organizationId === undefined
-      ? account
-      : { ...account, activeOrganizationId: organizationId };
+    const account = await this.uow.run(async () => this.accounts.describe(id));
+    if (organizationId === undefined) return account;
+    // A transaction of its own: this one is for the organization.
+    const createsGroups = await this.groupMakers.includes(organizationId, id);
+    return { ...account, activeOrganizationId: organizationId, createsGroups };
   }
 }

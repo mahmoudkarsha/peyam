@@ -17,6 +17,8 @@ import {
   type EncryptionKeys,
   readEncryptionKeys,
 } from "@/shared/encryption/encryption-keys.js";
+import { readFirebaseAccount } from "@/shared/push-keys/firebase-account.js";
+import { isVapidPair } from "@/shared/push-keys/vapid-keys.js";
 
 const WEB_ADDRESS = {
   require_tld: false,
@@ -146,6 +148,29 @@ export class Env {
   @IsBoolean()
   RECORDING_ENABLED = false;
 
+  /** What this server proves itself with to the push services of browsers: a pair of keys. Without them, browsers get no notifications. */
+  @EmptyIsMissing()
+  @IsOptional()
+  @IsNotEmpty()
+  VAPID_PUBLIC_KEY?: string;
+
+  @EmptyIsMissing()
+  @IsOptional()
+  @IsNotEmpty()
+  VAPID_PRIVATE_KEY?: string;
+
+  /** Where a push service reaches whoever runs this server: `mailto:…` or `https://…`. Needed with the two keys. */
+  @EmptyIsMissing()
+  @IsOptional()
+  @Matches(/^(mailto:[^\s@]+@[^\s@]+|https:\/\/\S+)$/)
+  VAPID_SUBJECT?: string;
+
+  /** The service account of Firebase: its JSON file, or the base64 of it. Without it, phones get no notifications. */
+  @EmptyIsMissing()
+  @IsOptional()
+  @IsNotEmpty()
+  FCM_SERVICE_ACCOUNT?: string;
+
   /**
    * `<host>:<port>` of the mail catcher on a developer's computer and in tests, which gets every email while no mail server is stored. A
    * server refuses it: there the mail server is only in the operations console.
@@ -211,6 +236,25 @@ function onlyForLocal(env: Env): string[] {
   ];
 }
 
+/** The settings of notifications that don't belong together, or aren't what they should be. */
+function wrongPushKeys(env: Env): string[] {
+  const {
+    VAPID_PUBLIC_KEY: publicKey,
+    VAPID_PRIVATE_KEY: privateKey,
+    VAPID_SUBJECT: subject,
+    FCM_SERVICE_ACCOUNT: account,
+  } = env;
+  const wrong: string[] = [];
+  if (publicKey !== undefined || privateKey !== undefined) {
+    if (!isVapidPair(publicKey ?? "", privateKey ?? ""))
+      wrong.push("VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY");
+    if (subject === undefined) wrong.push("VAPID_SUBJECT");
+  }
+  if (account !== undefined && readFirebaseAccount(account) === undefined)
+    wrong.push("FCM_SERVICE_ACCOUNT");
+  return wrong;
+}
+
 /**
  * Checks the environment.
  *
@@ -221,6 +265,7 @@ export function validateEnv(environment: Record<string, unknown>): Env {
   const wrong = validateSync(env, { skipMissingProperties: false }).map(
     ({ property }) => property,
   );
+  wrong.push(...wrongPushKeys(env));
   const isOnServer = env.ENVIRONMENT !== "local";
   if (isOnServer) wrong.push(...onlyForLocal(env));
   const keys = readEncryptionKeys(environment, { isOnServer });

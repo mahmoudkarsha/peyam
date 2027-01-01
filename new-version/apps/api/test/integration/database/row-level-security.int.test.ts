@@ -46,6 +46,8 @@ const OF_NO_ORGANIZATION = [
   "authentication.erasures",
   // Accounts whose first password somebody else chose.
   "authentication.vouched_accounts",
+  // Browsers and phones of a login: a person in two organizations has one phone. Every query names the person.
+  "chat.push_registrations",
   // IDs of messages, and nothing in them.
   "public.inbox",
   "public.mikro_orm_migrations",

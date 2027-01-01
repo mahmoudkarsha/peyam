@@ -20,6 +20,7 @@ C4Component
   ContainerDb(postgres, "postgres", "PostgreSQL")
   ContainerDb(store, "redis-store", "Redis")
   System_Ext(server, "Mail server", "SMTP")
+  System_Ext(push, "Push services", "Of browsers, and Firebase")
   Rel(apps, login, "Calls, with a cookie or a token", "HTTPS")
   Rel(login, areas, "Lets in", "call")
   Rel(areas, uow, "Reads and writes in", "call")
@@ -33,6 +34,7 @@ C4Component
   Rel(jobs, postgres, "Keeps waiting messages", "SQL")
   Rel(jobs, store, "Sends and takes jobs", "RESP")
   Rel(mail, server, "Sends", "SMTP")
+  Rel(areas, push, "Sends notifications to", "HTTPS")
 ```
 
 One image has three roles, which differ only in their settings: `api` answers requests, `api-realtime` is the same for [live connections](../src/shared/live/README.md), and `api-worker` does jobs and schedules (`RUNS_RECEIVERS`). Each of them can hold live connections, and the gateway decides who gets them: everything under `/v1/live`, always the same copy for one client. So a release of `api` ends no connection. Each of them sends what waits in the outbox, at once or at the time that a message names.
@@ -178,6 +180,7 @@ erDiagram
 - A trigger on `members` refuses the change that would leave an organization without an owner, unless it is deleted.
 - `invitations` is a table of the login library, but only [organization-invitations](../src/contexts/authentication/features/organization-invitations/README.md) writes it. The library's own addresses for it stay closed.
 - `organizations.member_profiles` (one row for each membership: the handle, the text, the right to make groups) and `organizations.organization_settings` (at most one row for an organization) refer to nothing: they are removed with the membership, and with the organization.
+- `organizations.contacts` (whom a member wants to have at hand) is removed with either of the two memberships. Only its person sees it.
 - A person is in the organizations of one customer only. That stands in no constraint, because `members` doesn't know the customer: every feature that makes a membership takes a lock on the person first ([customers](../src/contexts/organizations/features/customers/README.md)).
 - `chat.conversations` holds the newest number, and `chat.messages` the messages, each with its number once in a conversation. `chat.conversation_members` says who is in it and from which number on, and `chat.conversation_removals` who isn't any more. Every one of these rows says which transaction changed it last, so that an app gets all that it missed ([changes](../src/contexts/chat/features/changes/README.md)).
 - `platform_settings` (one row, with the switches; sign-up is off at first), `platform_limits` and `mail_settings` (at most one row) hold what super admins changed. Every process reads the last two every two seconds.
@@ -185,13 +188,15 @@ erDiagram
 - `chat.files` has the uploaded files, and `chat.file_pictures` the three sizes of each photo. A message, a conversation and the profile of a member keep the ID of their file without a foreign key, because files are another feature or area: `unused_since_at` says since when nothing uses a file. `chat.content_removals` lists what is still to be deleted from the storage.
 - `chat.storage_usages` (one row for an organization) is the sum of everything stored, and changes in the same transaction as each file. It is counted again every night.
 
+- `chat.push_registrations` has the browsers and phones that get notifications. They belong to a login and to no organization, so the table has no row-level security: every question names the person. There is no foreign key to `sessions`, which another area has: nothing is sent without that login ([notifications](../src/contexts/chat/features/notifications/README.md)).
+
 ### Who deletes what
 
 A deleted organization is switched off at once (`organizations.deleted_at`), and removed with its data 30 days later ([data-deletion](../src/contexts/organizations/features/data-deletion/README.md)). `organizations` can't ask the areas after it, so each area adds itself to `DataOwners` when the app starts. Every minute, a job asks all owners to remove some of what is left, until nobody finds anything.
 
 | Owner           | After a deletion                                                                                     |
 | --------------- | ---------------------------------------------------------------------------------------------------- |
-| `organizations` | The profiles of the members, the settings, the standing                                              |
+| `organizations` | The profiles and contacts of the members, the settings, the standing |
 | `chat`          | The messages, who was in which conversation, the conversations; in Redis, when people were seen last |
 | `chat.files`    | The files, their contents in the storage, the sum of both                                            |
 
@@ -234,4 +239,21 @@ sequenceDiagram
   q->>w: next job
   w->>b: the event, to every listener
   b->>db: what all of them change, and "done", in one transaction
+```
+
+### A notification about a message
+
+```mermaid
+sequenceDiagram
+  participant w as worker
+  participant db as postgres
+  participant r as redis-store
+  participant p as Push services
+  w->>db: MessageSent: plan a job with the ID of the message
+  w->>db: the job: who may read it and hasn't yet?
+  w->>r: who of them is connected?
+  w->>db: which of their browsers and phones have a login that counts now?
+  w->>p: one for each, in the language of the person
+  p-->>w: taken, gone, or not now
+  w->>db: forget those that are gone, plan another try for the others
 ```

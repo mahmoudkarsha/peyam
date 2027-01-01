@@ -13,13 +13,14 @@ Not responsible for: what colleagues see of each other ([member-profiles](../mem
 
 ## Public API
 
-| Name                                       | Kind    | Purpose                                                         |
-| ------------------------------------------ | ------- | --------------------------------------------------------------- |
-| `Memberships.change`                       | Service | One change of the members, while nobody else changes them       |
-| `Memberships.join`, `end`                  | Service | Begins and ends a membership, with its profile. Inside `change` |
-| `Memberships.refuseNewcomer`, `hasAddress` | Service | Whether an address may be asked to come                         |
-| `Memberships.roleOfCaller`, `findManaged`  | Service | What the caller is now, and somebody whom they may manage       |
-| `MemberLeft`                               | Event   | Somebody is no longer in the organization                       |
+| Name                                       | Kind    | Purpose                                                                                                   |
+| ------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------- |
+| `Memberships.change`                       | Service | One change of the members, while nobody else changes them                                                 |
+| `Memberships.join`, `end`                  | Service | Begins and ends a membership, with its profile. Inside `change`                                           |
+| `Memberships.refuseNewcomer`, `hasAddress` | Service | Whether an address may be asked to come                                                                   |
+| `Memberships.roleOfCaller`, `findManaged`  | Service | What the caller is now, and somebody whom they may manage                                                 |
+| `MemberDirectory`                          | Service | All members, part by part, and the name of the organization: for an export or a notification to everybody |
+| `MemberLeft`                               | Event   | Somebody is no longer in the organization                                                                 |
 
 ## Business rules
 

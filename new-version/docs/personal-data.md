@@ -13,6 +13,8 @@ So far. Every feature that stores something about people adds its row.
 | Account invitations            | Email, language, and who invited                                       | `authentication/registration`             | To let somebody create an account                            | Until somebody deletes them by hand                           | `authentication.account_invitations` |
 | Invitations to an organization | Email, language, role, and who invited                                 | `authentication/organization-invitations` | To let somebody join                                         | 30 days after it was accepted, revoked or ended               | `invitations`                        |
 | Member profiles                | Handle, text about oneself, which notice about recording was confirmed | `organizations/member-profiles`           | So that colleagues find each other, and to know who was told | Until they leave, or the organization is removed              | `organizations.member_profiles`      |
+| Contacts | User IDs: whose contact, and who it is | `organizations/member-profiles` | So that people find those they often write to | Until one of the two leaves, or the organization is removed | `organizations.contacts` |
+| Browsers and phones with notifications | User ID, login, the address that the push service gave, the keys of the browser | `chat/notifications` | To tell somebody who isn't looking | Until the login ends, the person switches them off, or the push service says that it is gone | `chat.push_registrations` |
 | Owner of a customer            | User ID                                                                | `organizations/customers`                 | To know who a customer is                                    | Until the account is deleted                                  | `customers`                          |
 | Deleted accounts               | User ID, date                                                          | The script `delete-account`               | To delete them again after a backup is brought back          | Without end                                                   | `authentication.erasures`            |
 | What was changed               | User ID, address (IP), and the change                                  | `shared/audit`                            | To answer who did something                                  | Without end                                                   | `audit_log`                          |
@@ -31,6 +33,10 @@ itself, or its backups with their password, has the recordings too. Who that is 
 | Service         | Receives               | Why                 | Stored in (region)             | How to erase a person          |
 | --------------- | ---------------------- | ------------------- | ------------------------------ | ------------------------------ |
 | The mail server | Email address, message | Emails of the login | Written down before going live | Written down before going live |
+| The push service of a browser (Google, Mozilla, Apple, Microsoft: the browser chooses) | The address of the browser, when a notification comes and how large it is. It can't read it: only the browser can (RFC 8291) | To tell somebody whose browser is closed | Where the browser's maker has it | It keeps a notification for an hour at most. Logging out deletes the address here |
+| Firebase (Google), and Apple for iPhones | The token of the phone, and the notification **readable**: who wrote, in which conversation, up to 140 characters of the text; for a call who calls and whether it is recorded; IDs | To tell somebody whose app is closed, and to let the phone ring | Google and Apple, also outside of the EU | They keep a notification for an hour at most. Logging out deletes the token here |
+
+Nobody gets notifications before they allow them in their browser or on their phone, and without the keys of a push service in the settings of the server there are none at all. The privacy page has to say what Firebase can read.
 
 ## When data leaks
 
@@ -43,6 +49,8 @@ The secret of the second factor and its recovery codes, by Better Auth. The pass
 ## Retention jobs
 
 `delete-old-messages`, every hour: messages that were sent or received ([message-cleaner.ts](../apps/api/src/shared/jobs/message-cleaner.ts)). `purge-deleted-data`, every minute: organizations that were deleted 30 days ago, and what is left of them ([data-deletion](../apps/api/src/contexts/organizations/features/data-deletion/README.md)).
+
+`forget-ended-push-logins`, every hour: browsers and phones whose login is over ([notifications](../apps/api/src/contexts/chat/features/notifications/README.md)).
 
 ## When a person asks
 

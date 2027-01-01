@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
+import { isManager } from "../../../shared/member-role.js";
 import { PeopleRepository, type Person } from "./ports/people.repository.js";
 
 /**
@@ -56,5 +57,20 @@ export class People {
     return this.uow.runFor(organizationId, async () =>
       this.people.createsGroups(organizationId, userId),
     );
+  }
+
+  /** Whether somebody may make groups: owners and admins always, and a member whom an admin allowed it. */
+  async mayMakeGroups(
+    organizationId: string,
+    userId: string,
+  ): Promise<boolean> {
+    return this.uow.runFor(organizationId, async () => {
+      const role = await this.people.roleOf(organizationId, userId);
+      if (role === undefined) return false;
+      return (
+        isManager(role) ||
+        (await this.people.createsGroups(organizationId, userId))
+      );
+    });
   }
 }

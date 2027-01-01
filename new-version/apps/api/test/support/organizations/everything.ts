@@ -69,6 +69,10 @@ export function rowsOfAreas(): readonly WantedRow[] {
       { userId: randomUUID(), handle: "mia", handleKey: "mia" },
     ],
     [
+      "organizations.contacts",
+      { userId: randomUUID(), contactUserId: randomUUID() },
+    ],
+    [
       "chat.conversations",
       {
         id: conversationId,

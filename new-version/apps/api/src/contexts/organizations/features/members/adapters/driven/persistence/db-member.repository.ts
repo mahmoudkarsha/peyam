@@ -86,6 +86,41 @@ export class DbMemberRepository extends MemberRepository {
     return row === undefined ? undefined : toMember(row);
   }
 
+  async listAfter(
+    organizationId: string,
+    after: string | undefined,
+    limit: number,
+  ): Promise<Member[]> {
+    const rows = await this.uow.query<Row>(
+      `${SELECT} and ($2::uuid is null or m.user_id > $2::uuid) order by m.user_id limit $3`,
+      [organizationId, after ?? null, limit],
+    );
+    return rows.map(toMember);
+  }
+
+  async idsAfter(
+    organizationId: string,
+    after: string | undefined,
+    limit: number,
+  ): Promise<string[]> {
+    const rows = await this.uow.query<{ user_id: string }>(
+      `select user_id from members where organization_id = $1 and ($2::uuid is null or user_id > $2::uuid)
+       order by user_id limit $3`,
+      [organizationId, after ?? null, limit],
+    );
+    return rows.map((row) => row.user_id);
+  }
+
+  async nameOfOrganization(
+    organizationId: string,
+  ): Promise<string | undefined> {
+    const [row] = await this.uow.query<{ name: string }>(
+      "select name from organizations where id = $1 and deleted_at is null",
+      [organizationId],
+    );
+    return row?.name;
+  }
+
   async hasAddress(organizationId: string, email: string): Promise<boolean> {
     const rows = await this.uow.query(
       `select 1 from members m join users u on u.id = m.user_id

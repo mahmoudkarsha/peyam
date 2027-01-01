@@ -28,6 +28,9 @@ Level 3: it may ask `organizations` and `authentication`. `calls` and `operation
 - [export](features/export/README.md): everything of an organization, for its owner.
 - [files](features/files/README.md): uploads, the check for viruses, who may see a file, and how much an organization stores.
 - [presence](features/presence/README.md): who is online, and who was here when.
+- [notifications](features/notifications/README.md): tells people who aren't looking, in their browser and on their phone.
+- [overview](features/overview/README.md): the numbers of an organization, for owners and admins.
+- [organization-export](features/organization-export/README.md): the file with everything of an organization, for its owners.
 
 ## What other modules give and take
 
@@ -39,6 +42,8 @@ Level 3: it may ask `organizations` and `authentication`. `calls` and `operation
 | Calls               | They call `CallMessages.write` after a call, and `CallMessages.markRecorded` when its recording is there                                                                           |
 | Calls               | They listen to `ConversationLeft` and `ConversationDeleted`, and ask `ConversationAccess` who is in a conversation                                                                 |
 | Notifications       | They listen to `MessageSent` (only IDs), and ask `MessageNotices.of` what to say and `MessageNotices.recipients` whom to tell                                                      |
+| Calls, for phones | They call `CallNotifications.ring`, `stopRinging` and `tellStarted` in their transaction. Without the settings of Firebase, nothing happens |
+| Plans | They bind `StorageLimits` of files. The overview then shows the limit too |
 | Export              | It reads `ChatExport.conversations` and `ChatExport.messages`, part by part                                                                                                        |
 | Erasing an account  | Nothing to do: the chat keeps IDs and no names. A person who isn't there any more has the name `""`, and the apps show their own text                                              |
 | Organizations       | `ChatDataOwner` removes everything of a deleted organization. `MemberLeft` takes somebody out of their groups                                                                      |

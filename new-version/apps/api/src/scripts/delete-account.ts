@@ -95,6 +95,12 @@ async function removeProfiles(
       "delete from organizations.member_profiles where organization_id = $1 and user_id = $2",
       [id, userId],
     );
+    // Also this person in the contacts of the others.
+    // oxlint-disable-next-line no-await-in-loop
+    await client.query(
+      "delete from organizations.contacts where organization_id = $1 and (user_id = $2 or contact_user_id = $2)",
+      [id, userId],
+    );
   }
   await client.query("select set_config('app.organization_id', '', true)");
 }
@@ -220,6 +226,10 @@ async function remove(client: PoolClient, userId: string): Promise<void> {
     user.email,
   ]);
   await client.query("delete from verifications where value = $1", [userId]);
+  // The devices that got notifications.
+  await client.query("delete from chat.push_registrations where user_id = $1", [
+    userId,
+  ]);
   await client.query("delete from users where id = $1", [userId]);
   // A restored backup brings the person back: then this list says who has to go again (SEC-PII-05e).
   await client.query(

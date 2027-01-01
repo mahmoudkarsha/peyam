@@ -27,6 +27,13 @@ export class StorageRoom {
     );
   }
 
+  /** What the plan allows, in bytes. Undefined when there is no limit. */
+  async limitOf(organizationId: string): Promise<number | undefined> {
+    return this.uow.runFor(organizationId, async () =>
+      this.limits.of(organizationId),
+    );
+  }
+
   /**
    * A recording was stored, or deleted when `bytes` is negative. It counts also when there is no room: a call that must be recorded is
    * recorded all the same.
