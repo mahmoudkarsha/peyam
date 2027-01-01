@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:mobile/data/repositories/media/media_repository.dart';
@@ -77,8 +78,9 @@ class MediaRepositoryLocal implements MediaRepository {
       }
       return path;
     } finally {
-      // The next one looks at the disk again, which a logout empties.
-      Future<void>.microtask(() => _loading.remove(name));
+      // The next one looks at the disk again, which a logout empties. What is
+      // removed is this download itself: whoever asked for it gets its failure.
+      unawaited(_loading.remove(name));
     }
   }();
 

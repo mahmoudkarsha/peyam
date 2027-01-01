@@ -161,4 +161,9 @@ Found with version 0.3.0, and worked around here:
 - The right `Write` of SeaweedFS lets somebody delete too: a login that may only write needs a policy
 - After one wrong password, every later restore of Redis fails until the container is started again. The hint of the PostgreSQL restore names only the apps, not the password
 - The runbook for Redis has the trigger and the impact of a database. The one for a lost server tells to delete the people on a list that is lost with the server
+- `guide check`, Prettier, knip and the scan of the packages also read the worktrees in `.claude/`, and report their problems as those of the project
+- On Windows, the commit hook fails when a commit has thousands of files: "the command line is too long". Its `dart format` also changes the guide's own pages
+- The page about replacing the old version doesn't say that the hooks belong to the folder in which `pnpm install` ran last
+- Generated texts of Flutter count as code without tests, unless they are in a folder `generated/`. `main.dart` counts too, although the page says that it doesn't
+- The secret scan passes over the guide's pages only in the root, not while the new version is in `new-version/`
 - The runbook for a broken production names payments, the login of other companies and a switch for API keys, also in a project without them
