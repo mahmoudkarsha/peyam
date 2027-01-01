@@ -7,7 +7,7 @@ import {
 } from "@/shared/file-storage/file-storage.js";
 import type { PhotoSize } from "@/shared/file-storage/photos/clean-photo.js";
 import { FileNotViewableError } from "../domain/file.errors.js";
-import { isViewable, savedName } from "../domain/file-type.js";
+import { isPlayed, isViewable, savedName } from "../domain/file-type.js";
 import type { StoredFile } from "../domain/file.js";
 import { FileAccess } from "./file-access.js";
 import type { FilePerson } from "./upload.js";
@@ -40,7 +40,7 @@ export class FileReader {
     const file = await this.find(person, id);
     const { status, contentType, name } = file.state;
     if (status !== "READY") return { file };
-    const expiresAt = new Date(Date.now() + LINK_SECONDS * 1000);
+    const expiresAt = new Date(Date.now() + LINK_SECONDS.OPEN * 1000);
     const as = [savedName(name, contentType), contentType] as const;
     const downloadUrl = await this.storage.downloadUrl(file.keyOf(), ...as);
     const viewUrl = mayOpen(contentType)
@@ -64,7 +64,10 @@ export class FileReader {
     const { contentType, name } = file.state;
     file.assertReady();
     if (!isViewable(contentType)) throw new FileNotViewableError(id);
-    const as = [savedName(name, contentType), contentType] as const;
+    const seconds = isPlayed(contentType)
+      ? LINK_SECONDS.PLAY
+      : LINK_SECONDS.OPEN;
+    const as = [savedName(name, contentType), contentType, seconds] as const;
     const key = file.keyOf(size);
     return mayOpen(contentType)
       ? this.storage.viewUrl(key, ...as)

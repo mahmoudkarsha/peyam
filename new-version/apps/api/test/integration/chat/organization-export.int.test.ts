@@ -13,7 +13,7 @@ import {
   writeAll,
 } from "../../support/chat/chat.js";
 import { logged } from "../../support/logged.js";
-import { entriesBy } from "../../support/operations/console.js";
+import { ask, entriesBy } from "../../support/operations/console.js";
 import { outcomeOf } from "../../support/organizations/members.js";
 import type { Member } from "../../support/people.js";
 import { WEB } from "../../support/requests.js";
@@ -149,6 +149,40 @@ it("reads on only when somebody takes what was there, and stops when they leave"
   const afterwards = asked;
   await new Promise((resolve) => setTimeout(resolve, 500));
   expect(asked).toBe(afterwards);
+});
+
+it.each([
+  ["the role is taken", "update members set role = 'admin' where user_id = $1"],
+  ["the login ends", "delete from sessions where user_id = $1"],
+])("stops before the next part when %s", async (_, change) => {
+  // Or the database keeps the last one.
+  await test.people.member("owner", mia);
+  let parts = 0;
+  vi.spyOn(test.app.get(ChatExport), "messages").mockImplementation(
+    async (_organization, limit) => {
+      parts += 1;
+      if (parts === 2) await ask(change, [mia.id]);
+      const messages = Array.from({ length: parts > 4 ? 0 : limit }, () => ({
+        id: randomUUID(),
+        text: "secret",
+      }));
+      return Promise.resolve(messages as never);
+    },
+  );
+
+  const log = await logged(async () => {
+    const answer = await open(mia);
+    answer.resume();
+    await new Promise((resolve) => {
+      answer.once("close", resolve);
+      answer.once("error", resolve);
+    });
+    // The server writes its line after the reader has noticed.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  });
+
+  expect(parts).toBe(2);
+  expect(log).toContain("an export was stopped");
 });
 
 it("has no last line when something fails on the way, and says so in the log", async () => {

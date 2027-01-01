@@ -2,7 +2,7 @@ import { ErrorView } from "@peyam/ui/components/error-view";
 import { LoadingView } from "@peyam/ui/components/loading-view";
 import { NotFoundView } from "@peyam/ui/components/not-found-view";
 import { createBrowserRouter, type RouteObject } from "react-router";
-import { loadAccountPage } from "@/features/account";
+import { loadAccountPage, loadSecondStepPage } from "@/features/account";
 import {
   loadForgotPasswordPage,
   loadSetPasswordPage,
@@ -24,6 +24,9 @@ import {
   loadOrganizationsPage,
 } from "@/features/organizations";
 import { loadOverviewPage } from "@/features/overview";
+import { loadPaymentsPage } from "@/features/payments";
+import { loadPlansPage } from "@/features/plans";
+import { loadSubscriptionsPage } from "@/features/subscriptions";
 import { loadSettingsPage } from "@/features/settings";
 import { loadUsersPage } from "@/features/users";
 import { AppLayout } from "./layouts/app-layout";
@@ -58,6 +61,9 @@ const APP_PAGES: RouteObject[] = [
       { path: ":organizationId", lazy: loadOrganizationPage },
     ],
   },
+  { path: "plans", lazy: loadPlansPage },
+  { path: "subscriptions", lazy: loadSubscriptionsPage },
+  { path: "payments", lazy: loadPaymentsPage },
   { path: "users", lazy: loadUsersPage },
   { path: "account-invitations", lazy: loadInvitationsPage },
   { path: "settings", lazy: loadSettingsPage },
@@ -80,6 +86,11 @@ export const routes: RouteObject[] = [
       {
         Component: RequireSuperAdmin,
         children: [
+          // Beside no menu: what it leads to asks for nothing that a login without the second step is refused.
+          {
+            Component: AuthLayout,
+            children: [{ path: "second-step", lazy: loadSecondStepPage }],
+          },
           {
             Component: AppLayout,
             children: [{ ErrorBoundary: ErrorView, children: APP_PAGES }],

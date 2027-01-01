@@ -18,7 +18,7 @@ import { PushChannels } from "./push-channels.js";
 
 /** The job that lets phones ring. The subject of all three jobs is the call. Those that wake a phone have a queue of their own, so that no large group is before them. */
 export const RING_PHONES = "ring-phones";
-/** The job that ends the ringing. */
+/** The job that ends the ringing of phones. `stop-ringing` is the one of the area `calls`, for the call itself. */
 export const STOP_PHONES = "stop-phones";
 /** The job that tells of a call for which nothing rings. */
 export const NOTIFY_OF_CALL = "notify-of-call";

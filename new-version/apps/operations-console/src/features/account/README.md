@@ -10,15 +10,17 @@ Not responsible for: the name and the list of logins. This console's address doe
 
 ## Public API
 
-| Name              | Kind   | Purpose                  |
-| ----------------- | ------ | ------------------------ |
-| `loadAccountPage` | loader | The page, for the router |
+| Name                 | Kind   | Purpose                            |
+| -------------------- | ------ | ---------------------------------- |
+| `loadAccountPage`    | loader | The page, for the router           |
+| `loadSecondStepPage` | loader | Where `SECOND_STEP_REQUIRED` leads |
 
 ## Business rules
 
 1. Changing a second step that is on asks for the password and a code.
 2. A new password ends the other logins.
 3. Recovery codes are shown once.
+4. The console is reached only with a second step.
 
 ## Data
 

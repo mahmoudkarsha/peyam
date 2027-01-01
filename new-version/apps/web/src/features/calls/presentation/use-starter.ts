@@ -1,4 +1,5 @@
 import { can, useUser } from "@/features/authentication";
+import { useIsReadOnly } from "@/features/plan";
 import { joinCall, startCall } from "../data/call-actions";
 import { useCallSettings, useOngoingCalls } from "../data/call-queries";
 import { useCall, useMe } from "../data/use-call";
@@ -10,7 +11,7 @@ import { joinable } from "../domain/ongoing";
 export interface Starter {
   /** Enters the call that goes on there. Missing without one. */
   join?: () => void;
-  /** Missing where calls aren't allowed. */
+  /** Missing where calls aren't allowed, and while the organization is read-only. */
   start?: (video: boolean) => void;
   hasVideo: boolean;
   /** The user is in a call already. */
@@ -24,6 +25,7 @@ export function useStarter(target: CallTarget): Starter {
   const settings = useCallSettings().data;
   const calls = useOngoingCalls().data ?? [];
   const busy = isBusy(useCall());
+  const isReadOnly = useIsReadOnly();
   const common = {
     hasVideo: settings?.videoEnabled ?? false,
     isBusy: busy,
@@ -40,6 +42,7 @@ export function useStarter(target: CallTarget): Starter {
       },
     };
   const isAllowed =
+    !isReadOnly &&
     can(user, "call:create") &&
     settings.callsEnabled &&
     (!target.isGroup ||

@@ -1,10 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/domain/models/chat.dart';
+import 'package:mobile/domain/models/notice.dart';
 import 'package:mobile/domain/models/registration.dart';
 import 'package:mobile/domain/models/session.dart';
 
 import '../../testing/accessibility.dart';
 import '../../testing/app.dart';
+import '../../testing/chats.dart';
 import '../../testing/fakes/me.dart';
 
 typedef Page = ({String name, String? route, TestApp Function() app});
@@ -84,7 +87,54 @@ final pages = <Page>[
     '/nowhere',
   ])
     (name: route, route: route, app: () => TestApp(SignedIn(testMe()))),
+  for (final route in [
+    '/chats',
+    '/contacts',
+    '/chats/c1',
+    '/chats/c2',
+    '/chats/c1/info',
+    '/chats/c2/info',
+    '/chats/new-group',
+    '/chats/new-group?type=channel',
+    '/chats/gone',
+  ])
+    (name: '$route with chats', route: route, app: _withChats),
+  (
+    name: 'a channel that the person only reads',
+    route: '/chats/c2',
+    app: () => _withChats()
+      ..chat.current = ChatSnapshot(
+        isLoaded: true,
+        conversations: [
+          testGroup(
+            type: ConversationType.channel,
+            role: ConversationRole.member,
+          ),
+        ],
+        histories: const {'c2': History(isLoaded: true)},
+      ),
+  ),
+  (
+    name: 'recording notice',
+    route: '/chats',
+    app: () => _withChats()
+      ..notices.waiting = RecordingNotice(
+        recordingEnabled: true,
+        changedAt: DateTime(2026),
+      ),
+  ),
 ];
+
+TestApp _withChats() {
+  final app = TestApp(SignedIn(testMe()));
+  app.chat.current = testChats();
+  app.conversations.saved.add(aram);
+  app.conversations.people = const [
+    ConversationMember(person: me, role: ConversationRole.admin),
+    ConversationMember(person: aram, role: ConversationRole.member),
+  ];
+  return app;
+}
 
 void main() {
   for (final (:name, :route, :app) in pages) {

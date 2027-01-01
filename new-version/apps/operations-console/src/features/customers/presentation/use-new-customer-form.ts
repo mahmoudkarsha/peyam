@@ -15,7 +15,7 @@ import {
   newCustomerSchema,
 } from "../data/customer-schemas";
 import { slugOf } from "../domain/slug";
-import { temporaryPassword } from "../domain/temporary-password";
+import { temporaryPassword } from "@peyam/ui/security/temporary-password";
 import type { NewCustomerFormProps } from "./new-customer-form";
 
 /** The form of a new customer. The password, when one is needed, is made only as it is sent. */

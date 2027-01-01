@@ -4,6 +4,7 @@ import { EmptyState } from "@peyam/ui/components/empty-state";
 import { PageHeader } from "@peyam/ui/components/page-header";
 import { Pager } from "@peyam/ui/components/pager";
 import { SearchInput } from "@peyam/ui/components/search-input";
+import { StatusBadge } from "@peyam/ui/components/status-badge";
 import { useFormat } from "@peyam/ui/format/use-format";
 import { ContactIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -58,7 +59,7 @@ function useColumns(): Column<Customer>[] {
     {
       title: t("customers.name"),
       className: "whitespace-normal break-all",
-      cell: ({ id, name, owner }) => (
+      cell: ({ id, name, owner, deletedAt }) => (
         <>
           <Link
             className="inline-flex min-h-6 items-center font-medium text-primary underline-offset-4 hover:underline"
@@ -66,6 +67,11 @@ function useColumns(): Column<Customer>[] {
           >
             <bdi>{name}</bdi>
           </Link>
+          {deletedAt !== undefined && (
+            <span className="block">
+              <StatusBadge tone="danger" label={t("deletion.deleted")} />
+            </span>
+          )}
           {owner && (
             <span className="block text-xs text-muted-foreground">
               <bdi>{owner.email}</bdi>

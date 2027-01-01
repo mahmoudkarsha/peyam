@@ -10,7 +10,8 @@ import { LiveRefusal } from "./refusal";
 export type LiveState =
   | { status: "connecting" | "online" | "offline" }
   | { status: "ended"; reason: EndReason }
-  | { status: "refused"; code: string };
+  /** `isSaid`: whoever asked says it already, so nothing else has to. */
+  | { status: "refused"; code: string; isSaid?: boolean };
 
 /** What the connection tells. */
 export interface LiveListener {
@@ -172,6 +173,7 @@ class Connection implements LiveConnection {
   #refused(code: string | undefined): void {
     if (
       code === "ORGANIZATION_SUSPENDED" ||
+      code === "SECOND_STEP_REQUIRED" ||
       code === "LIVE_ORIGIN_NOT_ALLOWED"
     ) {
       this.#close();

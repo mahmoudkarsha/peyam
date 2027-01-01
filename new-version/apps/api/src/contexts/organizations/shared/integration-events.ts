@@ -33,6 +33,18 @@ export class MemberRoleChanged {
   ) {}
 }
 
+/**
+ * A list that owners and admins manage has changed: somebody joined, or an invitation was made, sent again, revoked or accepted. Who
+ * left or got another role has `MemberLeft` and `MemberRoleChanged`.
+ */
+export class ManagedListChanged {
+  constructor(
+    readonly organizationId: string,
+    readonly list: "MEMBERS" | "INVITATIONS",
+    readonly changedAt: string,
+  ) {}
+}
+
 /** An owner changed the settings of the organization. Whoever shows them reads them again. */
 export class OrganizationSettingsChanged {
   constructor(

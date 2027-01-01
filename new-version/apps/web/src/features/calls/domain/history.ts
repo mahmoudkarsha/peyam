@@ -1,6 +1,6 @@
 import type { CallPerson, CallTarget } from "./call";
 
-/** A call that is over, from its message in a conversation. */
+/** A call that is over. */
 export interface PastCall {
   /** The ID of its message. */
   id: string;
@@ -15,52 +15,48 @@ export interface PastCall {
   endedAt: string;
 }
 
-/** What of a message matters here. */
-export interface CallMessageLike {
+/** A call that is over, as the server lists it. */
+export interface PastCallItem {
   id: string;
-  sender: CallPerson;
-  createdAt: string;
-  call?: {
+  endedAt: string;
+  startedBy: CallPerson;
+  call: {
     video: boolean;
     outcome: "COMPLETED" | "MISSED";
     durationSeconds: number;
     recorded: boolean;
   };
+  conversation: {
+    id: string;
+    type: "DIRECT" | "GROUP" | "CHANNEL";
+    name?: string;
+    otherMember?: CallPerson;
+  };
 }
 
-/** The calls among the messages of a conversation. */
-export function callsOf(
-  target: CallTarget,
-  messages: readonly CallMessageLike[],
+/** A row of the list. Somebody whose account was erased has no name any more. */
+export function pastCallOf(
+  { id, endedAt, startedBy, call, conversation }: PastCallItem,
   me: string,
-): PastCall[] {
-  return messages.flatMap(({ id, sender, createdAt, call }) =>
-    call === undefined
-      ? []
-      : [
-          {
-            id,
-            target,
-            video: call.video,
-            isMissed: call.outcome === "MISSED",
-            recorded: call.recorded,
-            durationSeconds: call.durationSeconds,
-            isOwn: sender.userId === me,
-            startedBy: sender,
-            endedAt: createdAt,
-          },
-        ],
-  );
-}
-
-/** The newest first, and only missed ones of others when asked for. */
-export function sortCalls(
-  calls: readonly PastCall[],
-  onlyMissed: boolean,
-): PastCall[] {
-  return calls
-    .filter(({ isMissed, isOwn }) => !onlyMissed || (isMissed && !isOwn))
-    .toSorted((one, other) => other.endedAt.localeCompare(one.endedAt));
+  unknownName: string,
+): PastCall {
+  const { type, name, otherMember } = conversation;
+  return {
+    id,
+    target: {
+      conversationId: conversation.id,
+      title: name || otherMember?.name || unknownName,
+      isGroup: type !== "DIRECT",
+      ...(otherMember && { other: otherMember }),
+    },
+    video: call.video,
+    isMissed: call.outcome === "MISSED",
+    recorded: call.recorded,
+    durationSeconds: call.durationSeconds,
+    isOwn: startedBy.userId === me,
+    startedBy,
+    endedAt,
+  };
 }
 
 /** The key of what a past call is called, below `calls.log`. */

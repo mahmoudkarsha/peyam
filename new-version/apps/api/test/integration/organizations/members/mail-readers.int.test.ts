@@ -32,6 +32,7 @@ describe("whom an area writes to", () => {
     );
     expect(found).toContainEqual({
       userId: owner.id,
+      name: expect.any(String) as string,
       email: owner.email,
       locale: expect.any(String) as string,
     });

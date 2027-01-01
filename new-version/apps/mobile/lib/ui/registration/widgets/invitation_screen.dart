@@ -87,6 +87,20 @@ class _InvitationScreenState extends ConsumerState<InvitationScreen> {
     ];
     final signedInAs = ref.watch(signedInEmailProvider);
 
+    if (!invitation.isOpen) {
+      return Padding(
+        padding: const EdgeInsets.all(Space.m),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.m,
+          children: [
+            ...head,
+            ErrorBox(codeText(l10n, 'ORGANIZATION_INVITATION_NOT_PENDING')),
+          ],
+        ),
+      );
+    }
+
     if (signedInAs != null) {
       final isInvited =
           signedInAs.toLowerCase() == invitation.email.toLowerCase();

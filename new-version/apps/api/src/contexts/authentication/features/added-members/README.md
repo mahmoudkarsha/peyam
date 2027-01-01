@@ -22,6 +22,7 @@ None.
 6. The account has the language of whoever adds it, until the person chooses another one.
 7. An organization adds at most 30 people in a minute, because each password takes the server a moment.
 8. The same `Idempotency-Key` gives the same member for 24 hours.
+9. After 10 refusals because of an account in an hour for a person, or 20 for an organization, adding and inviting wait (`RATE_LIMITED`), for every address: otherwise somebody could find out who uses this platform ([address-refusals.ts](../../shared/address-refusals.ts)).
 
 ## Data
 

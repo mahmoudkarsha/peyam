@@ -74,7 +74,7 @@ RecordingLink:
       {
         type: string,
         format: date-time,
-        description: "After 5 minutes. A player that needs longer asks for a new link.",
+        description: "After 5 minutes for `PLAY`, and after one for `DOWNLOAD`. A player that needs longer asks for a new link.",
       }
 RecordingAccessAction:
   type: string

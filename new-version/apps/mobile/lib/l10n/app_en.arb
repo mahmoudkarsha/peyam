@@ -266,5 +266,406 @@
         "type": "int"
       }
     }
-  }
+  },
+  "addButton": "Add",
+  "addByHandle": "Add by handle, e.g. @sara",
+  "addContact": "Add contact",
+  "addMembers": "Add members",
+  "admin": "Admin",
+  "attachFile": "Attach files",
+  "callMissed": "Missed call",
+  "callRecorded": "Recorded",
+  "callTitle": "Call",
+  "callVideo": "Video call",
+  "callVoice": "Voice call",
+  "changePicture": "Change picture",
+  "channel": "Channel",
+  "channelHint": "In a channel only admins can post; members read.",
+  "channelReadOnly": "Only channel admins can post here.",
+  "connecting": "Connecting…",
+  "contactAdded": "Added to contacts",
+  "contactsHint": "Contacts are saved with your account, the same on the phone and in the browser.",
+  "conversationInfo": "Conversation info",
+  "conversationStart": "This is the beginning of the conversation",
+  "copied": "Copied",
+  "copyText": "Copy text",
+  "createButton": "Create",
+  "deleteButton": "Delete",
+  "deleteChannel": "Delete channel",
+  "deleteConversationConfirm": "Delete this conversation? All messages are deleted for every member. This cannot be undone.",
+  "deleteGroup": "Delete group",
+  "deleteMessageConfirm": "Delete this message for everyone?",
+  "discardMessage": "Discard",
+  "discardRecording": "Delete recording",
+  "editMessage": "Edit",
+  "editingMessage": "Editing message",
+  "fileActions": "Actions for {name}",
+  "@fileActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fileRefused": "The file was refused and not sent.",
+  "fileSaved": "File saved",
+  "fileTooLargeFor": "This file is too large. The limit is {limit}.",
+  "@fileTooLargeFor": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "fromCamera": "Camera",
+  "fromFiles": "File",
+  "fromGallery": "Photos and videos",
+  "group": "Group",
+  "groupHint": "Everyone in a group can write.",
+  "groupName": "Name",
+  "handleNotFound": "Nobody with this handle.",
+  "lastSeen": "last seen {time}",
+  "@lastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveButton": "Leave",
+  "leaveChannel": "Leave channel",
+  "leaveConfirm": "Leave this conversation?",
+  "leaveGroup": "Leave group",
+  "likeButton": "Send a like",
+  "linkNotOpened": "The link couldn't be opened.",
+  "loadOlder": "Load older messages",
+  "makeAdmin": "Make admin",
+  "memberActions": "Actions for {name}",
+  "@memberActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberCount": "{count, plural, =1{1 member} other{{count} members}}",
+  "@memberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "messageDeleted": "This message was deleted",
+  "messageEdited": "edited",
+  "messageFile": "File",
+  "messagePhoto": "Photo",
+  "messageUnknown": "This message needs a newer version of the app.",
+  "messageVideo": "Video",
+  "messageVoice": "Voice message",
+  "microphoneRefused": "Without the microphone no voice message can be recorded. You can allow it in the phone's settings.",
+  "newChannel": "New channel",
+  "newChat": "New chat",
+  "newConversation": "New conversation",
+  "newGroup": "New group",
+  "noMessages": "No messages yet",
+  "offline": "offline",
+  "online": "online",
+  "pauseButton": "Pause",
+  "pauseRecording": "Pause recording",
+  "permissionRefused": "The app isn't allowed to do this. You can allow it in the phone's settings.",
+  "playButton": "Play",
+  "playbackSpeed": "Playback speed {speed}×",
+  "@playbackSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "poke": "Poke",
+  "pokeSent": "Poke sent",
+  "pokedBy": "{name} poked you",
+  "@pokedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteUnavailable": "Message not available",
+  "recordVoice": "Record a voice message",
+  "recording": "Recording",
+  "recordingConfirm": "I understand",
+  "recordingOffBody": "Calls are no longer recorded. Earlier recordings are kept according to the organization's policy.",
+  "recordingOffTitle": "Calls are no longer recorded",
+  "recordingOnBody": "Calls in this organization are now recorded. Only the organization's owners can access recordings.",
+  "recordingOnTitle": "Calls are now recorded",
+  "removeAdmin": "Remove admin",
+  "removeButton": "Remove",
+  "removeContact": "Remove {name} from contacts",
+  "@removeContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeMemberConfirm": "Remove {name}?",
+  "@removeMemberConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removePicture": "Remove picture",
+  "renameButton": "Rename",
+  "reply": "Reply",
+  "replyingTo": "Replying to {name}",
+  "@replyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeRecording": "Resume recording",
+  "reviewRecording": "Stop and review",
+  "saveFile": "Save",
+  "searchHint": "Search",
+  "searchNothing": "No results",
+  "sendButton": "Send",
+  "shareFile": "Share",
+  "slideToCancel": "Slide to cancel",
+  "statusChecking": "Being checked for viruses",
+  "statusDelivered": "Delivered",
+  "statusRead": "Read",
+  "statusSending": "Sending",
+  "statusSent": "Sent",
+  "statusWaiting": "Waiting for a connection",
+  "typing": "typing…",
+  "typingOne": "{name} is typing…",
+  "@typingOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unreadCount": "{count, plural, =0{No unread messages} =1{1 unread message} other{{count} unread messages}}",
+  "@unreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "videoFailed": "The video can't be played.",
+  "voiceHoldHint": "Hold to record, release to send",
+  "voicePosition": "Position in the voice message",
+  "writeMessage": "Write a message…",
+  "errorPasswordNeeded": "Sign in with your password.",
+  "errorSecondFactorNeeded": "This needs the second step of signing in.",
+  "errorConfirmationFailed": "The password or the code is wrong.",
+  "errorMailServerMissing": "No emails can be sent at the moment.",
+  "errorFileStorageUnavailable": "Files can't be stored or read at the moment.",
+  "errorIdempotencyKeyReused": "This was already sent with other content.",
+  "errorOrganizationLimitReached": "No further organization is possible.",
+  "errorOrganizationSlugTaken": "Another organization has this short name.",
+  "errorCustomerNotFound": "Customer not found.",
+  "errorCustomerOwnerActive": "The owner has signed in already.",
+  "errorCustomerLimitBelowOrganizations": "The customer has more organizations than that.",
+  "errorPlatformUserNotFound": "User not found.",
+  "errorPlatformUserSelfBan": "You can't block yourself.",
+  "errorMailHostNotAllowed": "This mail server can't be used.",
+  "errorMailPasswordRequired": "The mail server needs its password.",
+  "errorMailTestFailed": "The test email wasn't sent.",
+  "errorJobNotFound": "Job not found.",
+  "errorJobNotFailed": "The job has not failed.",
+  "errorAccountInOtherCustomer": "This person belongs to another customer.",
+  "errorInvitationNotPending": "This invitation can't be used any more.",
+  "errorInvitationOtherAddress": "This invitation is for another email address.",
+  "jumpToNewest": "Jump to the newest message",
+  "emojiButton": "Emoji",
+  "errorContactsFull": "Your contact list is full.",
+  "callIncomingVoice": "Incoming voice call",
+  "callIncomingVideo": "Incoming video call",
+  "callGroupVoice": "Group voice call",
+  "callGroupVideo": "Group video call",
+  "callRinging": "Ringing…",
+  "callReconnecting": "Reconnecting…",
+  "callAccept": "Accept",
+  "callDecline": "Decline",
+  "callHangUp": "Hang up",
+  "callLeave": "Leave call",
+  "callMute": "Mute",
+  "callUnmute": "Unmute",
+  "callCamera": "Camera",
+  "callSwitchCamera": "Switch camera",
+  "callSpeaker": "Speaker",
+  "callShareScreen": "Share screen",
+  "callStopShare": "Stop sharing",
+  "callYouShare": "You are sharing your screen. Everyone in the call can see it.",
+  "callSharesScreen": "{name} is sharing their screen",
+  "@callSharesScreen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callMinimise": "Minimize",
+  "callReturn": "Return to the call",
+  "callPeople": "Participants",
+  "callYou": "You",
+  "callMicOn": "Microphone on",
+  "callMicOff": "Microphone off",
+  "callCameraPicture": "Video of {name}",
+  "@callCameraPicture": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callScreenPicture": "Screen of {name}",
+  "@callScreenPicture": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callPersonActions": "Options for {name}",
+  "@callPersonActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callMutePerson": "Mute {name}",
+  "@callMutePerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callStopCamera": "Turn off the camera of {name}",
+  "@callStopCamera": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callStopScreen": "Stop the screen share of {name}",
+  "@callStopScreen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callRemovePerson": "Remove {name} from the call",
+  "@callRemovePerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callRemoveConfirm": "Remove {name} from the call?",
+  "@callRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callEndForAll": "End call for everyone",
+  "callEndForAllConfirm": "End the call for everyone?",
+  "callRecordingActive": "Recording",
+  "callRecordedNotice": "This call is recorded. Only the owners of the organization can access recordings.",
+  "callRecordedTitle": "This call is recorded",
+  "callContinue": "Join call",
+  "callRunning": "Call in progress",
+  "callJoin": "Join",
+  "callOverEnded": "Call ended",
+  "callOverRejected": "Call declined",
+  "callOverNoAnswer": "No answer",
+  "callOverElsewhere": "Answered on another device",
+  "callOverFailed": "Call dropped",
+  "callOverModerator": "The call was ended for everyone",
+  "callOverRemoved": "You were removed from the call",
+  "callNoAnswerVoice": "Voice call, no answer",
+  "callNoAnswerVideo": "Video call, no answer",
+  "callStartAgain": "Call {name} again",
+  "@callStartAgain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callOngoingNotification": "Call in progress",
+  "callChannel": "Calls",
+  "messagesChannel": "Messages",
+  "pushTitle": "Notifications",
+  "pushAskTitle": "Turn on notifications?",
+  "pushAskBody": "Then you learn of new messages and calls while the app is closed. They are delivered through the notification service of Google or Apple.",
+  "pushAllow": "Turn on",
+  "pushLater": "Not now",
+  "pushSwitchHint": "New messages and calls while the app is closed",
+  "pushUnavailable": "Notifications aren't set up for this app.",
+  "pushDenied": "The phone blocks notifications of this app. Allow them in the phone's settings.",
+  "pushFailed": "Notifications could not be turned on. Try again later.",
+  "errorSecondStepRequired": "A second step is needed here.",
+  "errorCustomerNameWrong": "The name doesn’t match the customer.",
+  "errorCustomerDeleted": "This customer is deleted.",
+  "errorCustomerNotDeleted": "This customer isn’t deleted.",
+  "errorCustomerErased": "This customer is erased for good.",
+  "errorSubscriptionEnded": "The subscription of your organization has ended.",
+  "errorFeatureNotInPlan": "Your plan doesn’t include this.",
+  "errorPlanNotFound": "This plan doesn’t exist.",
+  "errorPlanNameTaken": "A plan with this name exists already.",
+  "errorPlanInUse": "This plan is in use.",
+  "errorPlanIsDefault": "This is the default plan.",
+  "errorPlanRetired": "This plan isn’t offered any more.",
+  "errorCustomerAbovePlan": "The customer uses more than this plan allows.",
+  "errorPaymentNotFound": "This payment doesn’t exist.",
+  "errorPaymentNotNewest": "Only the newest payment can be removed.",
+  "secondStepSetupTitle": "Set up a second step",
+  "secondStepSetupText": "Your organization asks everybody for a second step at the sign-in. Confirm your password, then set it up to go on.",
+  "secondStepAgainText": "This sign-in was made without your second step. Sign in again with it.",
+  "secondStepSignInAgain": "Sign in again",
+  "secondStepWorkIn": "Work in {name}",
+  "@secondStepWorkIn": {"placeholders": {"name": {"type": "String"}}},
+  "secondStepCardTitle": "Sign-in with a second step",
+  "secondStepEnableText": "Confirm your password. Then connect your authenticator app.",
+  "secondStepIsOn": "The second step is on.",
+  "secondStepIsOff": "The second step is off.",
+  "secondStepTurnOn": "Turn on",
+  "secondStepTurnOff": "Turn off",
+  "secondStepTurnOffText": "Then your password alone is enough to sign in.",
+  "secondStepNewCodes": "New recovery codes",
+  "secondStepNewCodesText": "Your old recovery codes stop working.",
+  "secondStepKeyText": "Add this key to your authenticator app. Then enter the 6 digits that it shows.",
+  "secondStepCopyKey": "Copy the key",
+  "secondStepOpenApp": "Open the authenticator app",
+  "secondStepNoApp": "No authenticator app was found. Install one, then add the key.",
+  "secondStepCodesTitle": "Keep your recovery codes",
+  "secondStepCodesText": "With one of them you can sign in without your authenticator app. They are shown only now.",
+  "secondStepCodesSaved": "I saved them",
+  "unknownPerson": "Unknown user",
+  "callsAll": "All",
+  "callsMissed": "Missed",
+  "callsNoneMissed": "No missed calls",
+  "readOnlyNotice": "The plan has ended. Everything can be read, and nothing can be changed or sent.",
+  "readOnlyHint": "Not possible: the plan has ended and everything is read-only.",
+  "planReminder": "The paid time ended on {date}. From {until} everything is read-only.",
+  "@planReminder": {"placeholders": {"date": {"type": "String"}, "until": {"type": "String"}}},
+  "chatExport": "Export chat"
 }

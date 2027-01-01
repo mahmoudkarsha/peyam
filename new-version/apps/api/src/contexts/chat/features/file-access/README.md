@@ -22,7 +22,9 @@ Not responsible for: the files, and who uploaded them.
 
 ## Data
 
-None of its own. Personal data: none.
+None of its own.
+
+Personal data: None.
 
 ## Dependencies
 

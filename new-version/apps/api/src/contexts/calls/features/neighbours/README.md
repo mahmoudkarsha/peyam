@@ -23,7 +23,7 @@ Not responsible for: any rule of a call; what clients send (`calls`, from `share
 | `CallMembers`       | Port | Owners, admins, addresses for emails, and who lost the right to be here                       | `Memberships`, `MailReaders` and `People` of `organizations`, and the check of the live connections |
 | `CallClients`       | Port | Tells people, a conversation, an organization or one connection, and says whether one is open | `LiveSender` and `ConnectionRegister` in `shared/live`                                              |
 
-## Rules
+## Business rules
 
 1. "May this organization record?" is asked only in `CallPolicies`. When the plan of an organization has a say, its answer comes in there, inside `OrganizationPolicies`, and nothing here changes.
 2. A direct conversation stays when one of the two leaves the organization. For a call, only who is still a member is in it, so nobody can call them any more.
@@ -33,6 +33,8 @@ Not responsible for: any rule of a call; what clients send (`calls`, from `share
 ## Data
 
 None of its own.
+
+Personal data: None. Names, pictures and addresses for emails pass through, and aren't kept.
 
 ## Dependencies
 

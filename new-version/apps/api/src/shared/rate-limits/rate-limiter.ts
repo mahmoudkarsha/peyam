@@ -38,6 +38,20 @@ export class RateLimiter {
     }
   }
 
+  /** How often it happened until now, without counting one more. */
+  async look(key: string, windowMs: number): Promise<Count> {
+    try {
+      const [hits, endsInMs] = await Promise.all([
+        this.redis.get(`limit:${key}`),
+        this.redis.pttl(`limit:${key}`),
+      ]);
+      return { hits: Number(hits ?? 0), endsInMs: Math.max(0, endsInMs) };
+    } catch (error) {
+      this.logger.warn({ err: error }, "requests aren't counted at the moment");
+      return { hits: 0, endsInMs: windowMs };
+    }
+  }
+
   /** Begins again at 0, such as after a right password. */
   async forget(key: string): Promise<void> {
     try {

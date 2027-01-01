@@ -89,10 +89,7 @@ describe("a super admin", () => {
     const ofOwners = permissionsOfMember("owner").map(String);
 
     expect(needs.size).toBeGreaterThan(8);
-    // An owner reads their own subscription. Here it means everybody's, so the console asks for the one of a super admin.
-    expect(ofOwners.filter((permission) => needs.has(permission))).toEqual([
-      "subscription:read",
-    ]);
+    expect(ofOwners.filter((permission) => needs.has(permission))).toEqual([]);
   });
 
   it("may do nothing with what the members have, also not with their recordings (ADR 0006)", () => {

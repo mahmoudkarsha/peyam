@@ -35,6 +35,8 @@ Not responsible for: what colleagues see of each other ([member-profiles](../mem
 8. An account is in the organizations of one customer only ([customers](../customers/README.md)). `join` holds this, whoever calls it.
 9. Owners and admins always make groups. The right is stored for the day when they become members.
 10. `join` is the only way in, and takes a place of the customer's plan first (`PLAN_LIMIT_REACHED`, [subscriptions](../subscriptions/README.md)). When the plan has ended, nobody new comes (`SUBSCRIPTION_ENDED`).
+11. When somebody becomes an owner, whether they were added or got the role (nobody is invited as one), every other owner gets an email in their language: an owner sees and changes everything.
+12. When members or invitations change, the owners and admins who are online are told which of the two lists it was (`MANAGED_LIST_CHANGED`), and nobody else. The message names no person.
 
 ## Data
 

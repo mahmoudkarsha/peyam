@@ -27,6 +27,7 @@ interface Row {
   note: string | null;
   recorded_by_name: string | null;
   cancelled_at: Date | string | null;
+  cancel_reason: string | null;
   created_at: Date | string;
 }
 
@@ -117,16 +118,16 @@ export class DbPaymentRepository extends PaymentRepository {
     return row;
   }
 
-  async cancel(id: string, at: Date): Promise<void> {
+  async cancel(id: string, at: Date, reason?: string): Promise<void> {
     await this.uow.query(
-      "update organizations.payments set cancelled_at = $2, updated_at = now() where id = $1",
-      [id, at.toISOString()],
+      "update organizations.payments set cancelled_at = $2, cancel_reason = $3, updated_at = now() where id = $1",
+      [id, at.toISOString(), reason ?? null],
     );
   }
 
   async forgetPeople(customerId: string): Promise<void> {
     await this.uow.query(
-      `update organizations.payments set note = null, recorded_by_user_id = null, idempotency_key = null, updated_at = now()
+      `update organizations.payments set note = null, cancel_reason = null, recorded_by_user_id = null, idempotency_key = null, updated_at = now()
        where customer_id = $1`,
       [customerId],
     );
@@ -149,6 +150,7 @@ function toPayment(row: Row): PaymentRecord {
     recordedByName: row.recorded_by_name ?? "",
     cancelledAt:
       row.cancelled_at === null ? undefined : new Date(row.cancelled_at),
+    cancelReason: row.cancel_reason ?? undefined,
     createdAt: new Date(row.created_at),
   };
 }

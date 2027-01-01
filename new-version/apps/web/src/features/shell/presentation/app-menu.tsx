@@ -7,6 +7,7 @@ import {
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -17,15 +18,19 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { type User, useUser } from "@/features/authentication";
+import { useUnreadCount } from "@/features/conversations";
 import { appConfig } from "@/shared/config/app-config";
 import { isOpen, type MenuEntry, menuFor } from "../domain/navigation";
 import { MENU_ICONS } from "./menu-icons";
 import { CurrentOrganization } from "./organization-tile";
 import { OrganizationSwitcher } from "./organization-switcher";
+import { useUnreadTitle } from "./use-unread-title";
 
 /** The menu beside every page: the organization, its places and, at the foot, the account. */
 export function AppMenu({ footer }: { footer: ReactNode }) {
   const { data: user } = useUser();
+  const unread = useUnreadCount();
+  useUnreadTitle(unread);
   return (
     <Sidebar variant="inset" collapsible="icon">
       <PhoneHeader />
@@ -35,7 +40,7 @@ export function AppMenu({ footer }: { footer: ReactNode }) {
             <Organization user={user} />
           </SidebarHeader>
           <SidebarContent>
-            <Places permissions={user.permissions} />
+            <Places permissions={user.permissions} unread={unread} />
           </SidebarContent>
         </>
       )}
@@ -87,7 +92,10 @@ function Organization({ user }: { user: User }) {
   );
 }
 
-function Places({ permissions }: Pick<User, "permissions">) {
+function Places({
+  permissions,
+  unread,
+}: Pick<User, "permissions"> & { unread: number }) {
   const { t } = useTranslation();
   return (
     <nav aria-label={t("menu.main")}>
@@ -95,7 +103,11 @@ function Places({ permissions }: Pick<User, "permissions">) {
         <SidebarGroupContent>
           <SidebarMenu>
             {menuFor(permissions).map((entry) => (
-              <Place key={entry.path} entry={entry} />
+              <Place
+                key={entry.path}
+                entry={entry}
+                count={entry.label === "chats" ? unread : 0}
+              />
             ))}
           </SidebarMenu>
         </SidebarGroupContent>
@@ -104,7 +116,7 @@ function Places({ permissions }: Pick<User, "permissions">) {
   );
 }
 
-function Place({ entry }: { entry: MenuEntry }) {
+function Place({ entry, count }: { entry: MenuEntry; count: number }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
@@ -126,7 +138,15 @@ function Place({ entry }: { entry: MenuEntry }) {
       >
         <Icon aria-hidden />
         <span>{label}</span>
+        {count > 0 && (
+          <span className="sr-only">, {t("menu.unread", { count })}</span>
+        )}
       </SidebarMenuButton>
+      {count > 0 && (
+        <SidebarMenuBadge aria-hidden>
+          {count > 99 ? "99+" : count}
+        </SidebarMenuBadge>
+      )}
     </SidebarMenuItem>
   );
 }

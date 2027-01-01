@@ -1,4 +1,9 @@
 import { Injectable } from "@nestjs/common";
+import { permissionsOfMember } from "@peyam/authorization";
+import {
+  LOGIN_TABLES,
+  NO_BARRIER,
+} from "@/shared/authentication/login-barriers.js";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import type { Locale } from "@/shared/languages/locale.js";
 import type { Login, OpenLogin } from "../../../application/login.js";
@@ -26,19 +31,19 @@ export class DbLoginRepository extends LoginRepository {
       user_id: string;
       session_id: string;
       locale: Locale;
+      role: string;
     }>(
-      `select w.user_id, w.session_id, u.locale ${ASKED}
-       join members m on m.organization_id = $2 and m.user_id = w.user_id
-       join organizations o on o.id = $2 and o.deleted_at is null
-       join customers c on c.id = o.customer_id and c.login_enabled
-       join platform_settings p on p.login_enabled
-       where ${NOT_BANNED} and coalesce(u.role, 'user') <> 'super-admin' and not coalesce(u.must_change_password, false)`,
+      `select w.user_id, w.session_id, u.locale, m.role
+       from (select user_id, session_id, $2::uuid as organization_id
+         from jsonb_to_recordset($1::jsonb) as asked(user_id uuid, session_id uuid)) w
+       ${LOGIN_TABLES} where ${NO_BARRIER}`,
       [asJson(logins), organizationId],
     );
     return rows.map((row) => ({
       userId: row.user_id,
       sessionId: row.session_id,
       locale: row.locale,
+      permissions: permissionsOfMember(row.role),
     }));
   }
 

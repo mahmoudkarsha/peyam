@@ -8,6 +8,7 @@ export function toUser({
   organizations,
   activeOrganizationId,
   twoFactorEnabled,
+  createsGroups,
 }: Me): User {
   const memberships: Membership[] = organizations.map(({ id, name, role }) => ({
     id,
@@ -24,6 +25,7 @@ export function toUser({
     hasSecondFactor: twoFactorEnabled,
     organizations: memberships,
     activeOrganization: active,
+    createsGroups: createsGroups === true,
     permissions: new Set(active ? permissionsOfMember(active.role) : []),
   };
 }

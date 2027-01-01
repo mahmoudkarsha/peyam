@@ -1,7 +1,10 @@
 /// What others in the organization see of the person, and they can change.
 class Profile {
   /// Made by the account repository.
-  const Profile({this.handle, this.bio});
+  const Profile({this.handle, this.bio, this.pictureFileId});
+
+  /// The own picture in this organization, if there is one.
+  final String? pictureFileId;
 
   /// The short name; an admin of the organization changes it.
   final String? handle;

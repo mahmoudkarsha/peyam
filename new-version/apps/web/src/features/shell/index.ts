@@ -1,3 +1,4 @@
+export { useSwitchOrganization } from "./data/organization-queries";
 export { AppMenu } from "./presentation/app-menu";
 export {
   RequireNoOrganization,

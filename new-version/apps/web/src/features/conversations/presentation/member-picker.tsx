@@ -4,6 +4,7 @@ import type { Person } from "../data/types";
 import { useContactActions, useContacts } from "../data/contacts";
 import { AddByHandle } from "./add-by-handle";
 import { PersonAvatar } from "./avatars";
+import { useSayError } from "./use-say-error";
 
 /** Choose people among the contacts, or find one by handle. */
 export function MemberPicker({
@@ -17,7 +18,7 @@ export function MemberPicker({
 }) {
   const { t } = useTranslation();
   const contacts = useContacts();
-  const { addByHandle } = useContactActions();
+  const { addByHandle } = useContactActions(useSayError());
   const people = (contacts.data ?? []).filter(
     ({ userId }) => !exclude.includes(userId),
   );

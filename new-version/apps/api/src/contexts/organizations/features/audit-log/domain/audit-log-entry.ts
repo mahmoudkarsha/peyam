@@ -21,10 +21,33 @@ export interface PlatformEntry extends AuditLogEntry {
   readonly inConsole: boolean;
 }
 
+/** The entry as the people of its organization see it. */
+export type OrganizationEntry = Omit<AuditLogEntry, "actorType"> & {
+  readonly actorType: AuditLogEntry["actorType"] | "PLATFORM";
+};
+
+/** What was done in the operations console was done by the platform: who it was there, and from where, is no business of a customer. */
+export function asSeenByTheOrganization(
+  entry: PlatformEntry,
+): OrganizationEntry {
+  if (!entry.inConsole) return entry;
+  const { actorId: _, actorEmail: __, ip: ___, ...rest } = entry;
+  return { ...rest, actorType: "PLATFORM" };
+}
+
+/** Things inside an organization that the platform doesn't even get an ID of (ADR 0006). */
+const OF_MEMBERS_ONLY: ReadonlySet<string | undefined> = new Set([
+  "conversation",
+]);
+
 /**
  * The entry as a super admin sees it: what a customer's entry says in detail is the customer's own, so only the entries of the
- * operations console keep their details (OPS-03).
+ * operations console keep their details (OPS-03). Which conversation it was isn't said either.
  */
 export function asSeenByTheConsole(entry: PlatformEntry): PlatformEntry {
-  return entry.inConsole ? entry : { ...entry, metadata: {} };
+  if (entry.inConsole) return entry;
+  const { targetId, ...rest } = entry;
+  const isHidden =
+    targetId === undefined || OF_MEMBERS_ONLY.has(entry.targetType);
+  return { ...rest, ...(isHidden ? {} : { targetId }), metadata: {} };
 }

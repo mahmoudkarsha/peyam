@@ -11,7 +11,7 @@ From the part `platform` of `apps/web` to an app of its own, `apps/operations-co
 | users                       | `UsersPage`, `UserRow`                        | 380   | `users`                                             | shell     | [ ]                           | [ ]                        |
 | overview                    | `OverviewPage`                                | 50    | `overview`                                          | customers | [ ]                           | [ ]                        |
 
-New, after the move: plans and payments, activity, health, settings with the switches and the mail server.
+New, without a part of the old version, so with tests of their own only: `plans`, `subscriptions`, `payments`, `organizations`, `invitations`, `settings`, `mail`, `jobs`, `audit-log`, and the second step in `account`.
 
 ## Good to know
 

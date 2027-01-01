@@ -58,7 +58,7 @@ export class DirectUploadService {
       contentType: said,
       sizeBytes: file.state.sizeBytes,
     });
-    const uploadExpiresAt = new Date(Date.now() + LINK_SECONDS * 1000);
+    const uploadExpiresAt = new Date(Date.now() + LINK_SECONDS.UPLOAD * 1000);
     return { file, uploadUrl, uploadExpiresAt };
   }
 

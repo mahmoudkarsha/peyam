@@ -125,6 +125,31 @@ describe("the list of an organization", () => {
   });
 });
 
+describe("what the platform did in the console", () => {
+  it("is there as done by the platform, without who and from where, also for whoever knows the ID", async () => {
+    const mia = await test.people.member("owner");
+    const admin = await test.people.superAdmin();
+    const organization = `/v1/operations/organizations/${mia.organizationId}`;
+    await admin
+      .post(`${organization}/suspend`, { reason: "Not paid" })
+      .expect(200);
+    await admin.post(`${organization}/unsuspend`).expect(200);
+
+    const answer = await mia.get(ENTRIES).expect(200);
+
+    const { items } = answer.body as { items: Entry[] };
+    expect(items).toHaveLength(2);
+    for (const entry of items) {
+      expect(entry).toMatchObject({ actorType: "PLATFORM" });
+      expect(Object.keys(entry)).not.toContain("actorId");
+      expect(Object.keys(entry)).not.toContain("ip");
+    }
+    expect(JSON.stringify(answer.body)).not.toContain(admin.id);
+    expect(JSON.stringify(answer.body)).not.toContain(admin.email);
+    expect(await find(mia, `?actorId=${admin.id}`)).toEqual([]);
+  });
+});
+
 describe("finding entries", () => {
   it.each([
     ["member.created", ["member.created"]],

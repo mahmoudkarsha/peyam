@@ -19,6 +19,7 @@ import { OUR_ORIGINS } from "./authentication.guard.js";
 import { CallerFinder } from "./caller-finder.js";
 import { LoginChanges } from "./login-changes.js";
 import { LoginFeatures } from "./login-features.js";
+import { LoginGuesses } from "./login-guesses.js";
 import { LoginLibrary } from "./login-library.js";
 import { OutboxLoginMail } from "./login-mail.js";
 import { LoginMailSender } from "./login-mail.sender.js";
@@ -85,6 +86,7 @@ const logger = new Logger("AuthenticationModule");
     LoginMailSender,
     Reauthentication,
     SecondFactorRules,
+    LoginGuesses,
   ],
   exports: [
     LoginLibrary,

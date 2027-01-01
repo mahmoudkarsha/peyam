@@ -165,6 +165,14 @@ export class DbMemberRepository extends MemberRepository {
     );
   }
 
+  async managerIds(organizationId: string): Promise<string[]> {
+    const rows = await this.uow.query<{ user_id: string }>(
+      "select user_id from members where organization_id = $1 and role in ($2, $3)",
+      [organizationId, roleInDatabase("OWNER"), roleInDatabase("ADMIN")],
+    );
+    return rows.map((row) => row.user_id);
+  }
+
   /** The table `invitations` belongs to the area `authentication`, which asks this one, so it can't be asked itself. */
   async cancelInvitationsOf(
     organizationId: string,

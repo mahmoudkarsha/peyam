@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { formResolver } from "@/shared/forms/form-resolver";
 import { submitForm } from "@/shared/forms/submit-form";
-import { FormDialog } from "@/shared/ui/form-dialog";
+import { FormDialog } from "@peyam/ui/components/form-dialog";
 import { type PlatformUser, useSignOutUser } from "../data/user-queries";
 import { signOutSchema } from "../data/user-schemas";
 

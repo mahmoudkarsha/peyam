@@ -680,4 +680,829 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get addButton => 'Ekle';
+
+  @override
+  String get addByHandle => 'Kullanıcı adıyla ekleyin, ör. @sara';
+
+  @override
+  String get addContact => 'Kişi ekle';
+
+  @override
+  String get addMembers => 'Üye ekle';
+
+  @override
+  String get admin => 'Yönetici';
+
+  @override
+  String get attachFile => 'Dosya ekle';
+
+  @override
+  String get callMissed => 'Cevapsız arama';
+
+  @override
+  String get callRecorded => 'Kaydedildi';
+
+  @override
+  String get callTitle => 'Arama';
+
+  @override
+  String get callVideo => 'Görüntülü arama';
+
+  @override
+  String get callVoice => 'Sesli arama';
+
+  @override
+  String get changePicture => 'Resmi değiştir';
+
+  @override
+  String get channel => 'Kanal';
+
+  @override
+  String get channelHint =>
+      'Kanalda yalnızca yöneticiler mesaj gönderebilir; üyeler okur.';
+
+  @override
+  String get channelReadOnly =>
+      'Buraya yalnızca kanal yöneticileri mesaj gönderebilir.';
+
+  @override
+  String get connecting => 'Bağlanıyor…';
+
+  @override
+  String get contactAdded => 'Kişilere eklendi';
+
+  @override
+  String get contactsHint =>
+      'Kişiler hesabınla birlikte kaydedilir; telefonda ve tarayıcıda aynıdır.';
+
+  @override
+  String get conversationInfo => 'Sohbet bilgileri';
+
+  @override
+  String get conversationStart => 'Sohbetin başlangıcı';
+
+  @override
+  String get copied => 'Kopyalandı';
+
+  @override
+  String get copyText => 'Metni kopyala';
+
+  @override
+  String get createButton => 'Oluştur';
+
+  @override
+  String get deleteButton => 'Sil';
+
+  @override
+  String get deleteChannel => 'Kanalı sil';
+
+  @override
+  String get deleteConversationConfirm =>
+      'Bu sohbet silinsin mi? Tüm mesajlar her üye için silinir. Bu işlem geri alınamaz.';
+
+  @override
+  String get deleteGroup => 'Grubu sil';
+
+  @override
+  String get deleteMessageConfirm => 'Bu mesaj herkes için silinsin mi?';
+
+  @override
+  String get discardMessage => 'Vazgeç';
+
+  @override
+  String get discardRecording => 'Kaydı sil';
+
+  @override
+  String get editMessage => 'Düzenle';
+
+  @override
+  String get editingMessage => 'Mesaj düzenleniyor';
+
+  @override
+  String fileActions(String name) {
+    return '$name için işlemler';
+  }
+
+  @override
+  String get fileRefused => 'Dosya reddedildi ve gönderilmedi.';
+
+  @override
+  String get fileSaved => 'Dosya kaydedildi';
+
+  @override
+  String fileTooLargeFor(String limit) {
+    return 'Bu dosya çok büyük. Sınır $limit.';
+  }
+
+  @override
+  String get fromCamera => 'Kamera';
+
+  @override
+  String get fromFiles => 'Dosya';
+
+  @override
+  String get fromGallery => 'Fotoğraf ve videolar';
+
+  @override
+  String get group => 'Grup';
+
+  @override
+  String get groupHint => 'Gruptaki herkes yazabilir.';
+
+  @override
+  String get groupName => 'Ad';
+
+  @override
+  String get handleNotFound => 'Bu kullanıcı adıyla kimse yok.';
+
+  @override
+  String lastSeen(String time) {
+    return 'son görülme $time';
+  }
+
+  @override
+  String get leaveButton => 'Ayrıl';
+
+  @override
+  String get leaveChannel => 'Kanaldan ayrıl';
+
+  @override
+  String get leaveConfirm => 'Bu sohbetten ayrılmak istiyor musunuz?';
+
+  @override
+  String get leaveGroup => 'Gruptan ayrıl';
+
+  @override
+  String get likeButton => 'Beğeni gönder';
+
+  @override
+  String get linkNotOpened => 'Bağlantı açılamadı.';
+
+  @override
+  String get loadOlder => 'Eski mesajları yükle';
+
+  @override
+  String get makeAdmin => 'Yönetici yap';
+
+  @override
+  String memberActions(String name) {
+    return '$name için işlemler';
+  }
+
+  @override
+  String memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count üye',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messageDeleted => 'Bu mesaj silindi';
+
+  @override
+  String get messageEdited => 'düzenlendi';
+
+  @override
+  String get messageFile => 'Dosya';
+
+  @override
+  String get messagePhoto => 'Fotoğraf';
+
+  @override
+  String get messageUnknown =>
+      'Bu mesaj için uygulamanın yeni sürümü gerekiyor.';
+
+  @override
+  String get messageVideo => 'Video';
+
+  @override
+  String get messageVoice => 'Sesli mesaj';
+
+  @override
+  String get microphoneRefused =>
+      'Mikrofon olmadan sesli mesaj kaydedilemez. Telefon ayarlarından izin verebilirsiniz.';
+
+  @override
+  String get newChannel => 'Yeni kanal';
+
+  @override
+  String get newChat => 'Yeni sohbet';
+
+  @override
+  String get newConversation => 'Yeni sohbet';
+
+  @override
+  String get newGroup => 'Yeni grup';
+
+  @override
+  String get noMessages => 'Henüz mesaj yok';
+
+  @override
+  String get offline => 'çevrimdışı';
+
+  @override
+  String get online => 'çevrimiçi';
+
+  @override
+  String get pauseButton => 'Duraklat';
+
+  @override
+  String get pauseRecording => 'Kaydı duraklat';
+
+  @override
+  String get permissionRefused =>
+      'Uygulamanın bunun için izni yok. Telefon ayarlarından izin verebilirsiniz.';
+
+  @override
+  String get playButton => 'Oynat';
+
+  @override
+  String playbackSpeed(String speed) {
+    return 'Oynatma hızı $speed×';
+  }
+
+  @override
+  String get poke => 'Dürt';
+
+  @override
+  String get pokeSent => 'Dürtme gönderildi';
+
+  @override
+  String pokedBy(String name) {
+    return '$name sizi dürttü';
+  }
+
+  @override
+  String get quoteUnavailable => 'Mesaj kullanılamıyor';
+
+  @override
+  String get recordVoice => 'Sesli mesaj kaydet';
+
+  @override
+  String get recording => 'Kaydediliyor';
+
+  @override
+  String get recordingConfirm => 'Anladım';
+
+  @override
+  String get recordingOffBody =>
+      'Aramalar artık kaydedilmiyor. Önceki kayıtlar kuruluşun politikasına göre saklanır.';
+
+  @override
+  String get recordingOffTitle => 'Aramalar artık kaydedilmiyor';
+
+  @override
+  String get recordingOnBody =>
+      'Bu kuruluştaki aramalar artık kaydediliyor. Kayıtlara yalnızca kuruluş sahipleri erişebilir.';
+
+  @override
+  String get recordingOnTitle => 'Aramalar artık kaydediliyor';
+
+  @override
+  String get removeAdmin => 'Yöneticilikten çıkar';
+
+  @override
+  String get removeButton => 'Kaldır';
+
+  @override
+  String removeContact(String name) {
+    return '$name kişisini kaldır';
+  }
+
+  @override
+  String removeMemberConfirm(String name) {
+    return '$name kaldırılsın mı?';
+  }
+
+  @override
+  String get removePicture => 'Resmi kaldır';
+
+  @override
+  String get renameButton => 'Yeniden adlandır';
+
+  @override
+  String get reply => 'Yanıtla';
+
+  @override
+  String replyingTo(String name) {
+    return '$name yanıtlanıyor';
+  }
+
+  @override
+  String get resumeRecording => 'Kayda devam et';
+
+  @override
+  String get reviewRecording => 'Durdur ve dinle';
+
+  @override
+  String get saveFile => 'Kaydet';
+
+  @override
+  String get searchHint => 'Ara';
+
+  @override
+  String get searchNothing => 'Sonuç yok';
+
+  @override
+  String get sendButton => 'Gönder';
+
+  @override
+  String get shareFile => 'Paylaş';
+
+  @override
+  String get slideToCancel => 'İptal etmek için kaydır';
+
+  @override
+  String get statusChecking => 'Virüs taraması yapılıyor';
+
+  @override
+  String get statusDelivered => 'İletildi';
+
+  @override
+  String get statusRead => 'Okundu';
+
+  @override
+  String get statusSending => 'Gönderiliyor';
+
+  @override
+  String get statusSent => 'Gönderildi';
+
+  @override
+  String get statusWaiting => 'Bağlantı bekleniyor';
+
+  @override
+  String get typing => 'yazıyor…';
+
+  @override
+  String typingOne(String name) {
+    return '$name yazıyor…';
+  }
+
+  @override
+  String unreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count okunmamış mesaj',
+      zero: 'Okunmamış mesaj yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoFailed => 'Video oynatılamıyor.';
+
+  @override
+  String get voiceHoldHint => 'Kaydetmek için basılı tut, göndermek için bırak';
+
+  @override
+  String get voicePosition => 'Sesli mesajdaki konum';
+
+  @override
+  String get writeMessage => 'Bir mesaj yazın…';
+
+  @override
+  String get errorPasswordNeeded => 'Parolanızla giriş yapın.';
+
+  @override
+  String get errorSecondFactorNeeded =>
+      'Bunun için girişin ikinci adımı gerekiyor.';
+
+  @override
+  String get errorConfirmationFailed => 'Parola veya kod yanlış.';
+
+  @override
+  String get errorMailServerMissing => 'Şu anda e-posta gönderilemiyor.';
+
+  @override
+  String get errorFileStorageUnavailable =>
+      'Şu anda dosyalar kaydedilemiyor veya okunamıyor.';
+
+  @override
+  String get errorIdempotencyKeyReused =>
+      'Bu, daha önce farklı içerikle gönderildi.';
+
+  @override
+  String get errorOrganizationLimitReached => 'Başka bir kuruluş eklenemez.';
+
+  @override
+  String get errorOrganizationSlugTaken =>
+      'Bu kısa ad başka bir kuruluşta kullanılıyor.';
+
+  @override
+  String get errorCustomerNotFound => 'Müşteri bulunamadı.';
+
+  @override
+  String get errorCustomerOwnerActive => 'Sahibi zaten giriş yaptı.';
+
+  @override
+  String get errorCustomerLimitBelowOrganizations =>
+      'Müşterinin bundan fazla kuruluşu var.';
+
+  @override
+  String get errorPlatformUserNotFound => 'Kullanıcı bulunamadı.';
+
+  @override
+  String get errorPlatformUserSelfBan => 'Kendinizi engelleyemezsiniz.';
+
+  @override
+  String get errorMailHostNotAllowed => 'Bu e-posta sunucusu kullanılamaz.';
+
+  @override
+  String get errorMailPasswordRequired =>
+      'E-posta sunucusu için parola gerekiyor.';
+
+  @override
+  String get errorMailTestFailed => 'Test e-postası gönderilmedi.';
+
+  @override
+  String get errorJobNotFound => 'İş bulunamadı.';
+
+  @override
+  String get errorJobNotFailed => 'İş başarısız olmadı.';
+
+  @override
+  String get errorAccountInOtherCustomer => 'Bu kişi başka bir müşteriye ait.';
+
+  @override
+  String get errorInvitationNotPending => 'Bu davet artık kullanılamaz.';
+
+  @override
+  String get errorInvitationOtherAddress =>
+      'Bu davet başka bir e-posta adresi için.';
+
+  @override
+  String get jumpToNewest => 'En yeniye git';
+
+  @override
+  String get emojiButton => 'Emoji';
+
+  @override
+  String get errorContactsFull => 'Kişi listen dolu.';
+
+  @override
+  String get callIncomingVoice => 'Gelen sesli arama';
+
+  @override
+  String get callIncomingVideo => 'Gelen görüntülü arama';
+
+  @override
+  String get callGroupVoice => 'Grup sesli araması';
+
+  @override
+  String get callGroupVideo => 'Grup görüntülü araması';
+
+  @override
+  String get callRinging => 'Çalıyor…';
+
+  @override
+  String get callReconnecting => 'Yeniden bağlanıyor…';
+
+  @override
+  String get callAccept => 'Kabul et';
+
+  @override
+  String get callDecline => 'Reddet';
+
+  @override
+  String get callHangUp => 'Kapat';
+
+  @override
+  String get callLeave => 'Aramadan ayrıl';
+
+  @override
+  String get callMute => 'Sessize al';
+
+  @override
+  String get callUnmute => 'Sesi aç';
+
+  @override
+  String get callCamera => 'Kamera';
+
+  @override
+  String get callSwitchCamera => 'Kamerayı değiştir';
+
+  @override
+  String get callSpeaker => 'Hoparlör';
+
+  @override
+  String get callShareScreen => 'Ekranı paylaş';
+
+  @override
+  String get callStopShare => 'Paylaşımı durdur';
+
+  @override
+  String get callYouShare =>
+      'Ekranını paylaşıyorsun. Aramadaki herkes görebilir.';
+
+  @override
+  String callSharesScreen(String name) {
+    return '$name ekranını paylaşıyor';
+  }
+
+  @override
+  String get callMinimise => 'Küçült';
+
+  @override
+  String get callReturn => 'Aramaya dön';
+
+  @override
+  String get callPeople => 'Katılımcılar';
+
+  @override
+  String get callYou => 'Sen';
+
+  @override
+  String get callMicOn => 'Mikrofon açık';
+
+  @override
+  String get callMicOff => 'Mikrofon kapalı';
+
+  @override
+  String callCameraPicture(String name) {
+    return '$name videosu';
+  }
+
+  @override
+  String callScreenPicture(String name) {
+    return '$name ekranı';
+  }
+
+  @override
+  String callPersonActions(String name) {
+    return '$name için seçenekler';
+  }
+
+  @override
+  String callMutePerson(String name) {
+    return '$name adlı kişiyi sessize al';
+  }
+
+  @override
+  String callStopCamera(String name) {
+    return '$name adlı kişinin kamerasını kapat';
+  }
+
+  @override
+  String callStopScreen(String name) {
+    return '$name adlı kişinin ekran paylaşımını durdur';
+  }
+
+  @override
+  String callRemovePerson(String name) {
+    return '$name adlı kişiyi aramadan çıkar';
+  }
+
+  @override
+  String callRemoveConfirm(String name) {
+    return '$name aramadan çıkarılsın mı?';
+  }
+
+  @override
+  String get callEndForAll => 'Aramayı herkes için bitir';
+
+  @override
+  String get callEndForAllConfirm => 'Arama herkes için bitirilsin mi?';
+
+  @override
+  String get callRecordingActive => 'Kayıt';
+
+  @override
+  String get callRecordedNotice =>
+      'Bu arama kaydediliyor. Kayıtlara yalnızca kuruluş sahipleri erişebilir.';
+
+  @override
+  String get callRecordedTitle => 'Bu arama kaydediliyor';
+
+  @override
+  String get callContinue => 'Aramaya katıl';
+
+  @override
+  String get callRunning => 'Devam eden arama';
+
+  @override
+  String get callJoin => 'Katıl';
+
+  @override
+  String get callOverEnded => 'Arama sona erdi';
+
+  @override
+  String get callOverRejected => 'Arama reddedildi';
+
+  @override
+  String get callOverNoAnswer => 'Yanıt yok';
+
+  @override
+  String get callOverElsewhere => 'Başka bir cihazda yanıtlandı';
+
+  @override
+  String get callOverFailed => 'Arama kesildi';
+
+  @override
+  String get callOverModerator => 'Arama herkes için sonlandırıldı';
+
+  @override
+  String get callOverRemoved => 'Aramadan çıkarıldın';
+
+  @override
+  String get callNoAnswerVoice => 'Sesli arama, yanıt yok';
+
+  @override
+  String get callNoAnswerVideo => 'Görüntülü arama, yanıt yok';
+
+  @override
+  String callStartAgain(String name) {
+    return '$name kişisini tekrar ara';
+  }
+
+  @override
+  String get callOngoingNotification => 'Devam eden arama';
+
+  @override
+  String get callChannel => 'Aramalar';
+
+  @override
+  String get messagesChannel => 'Mesajlar';
+
+  @override
+  String get pushTitle => 'Bildirimler';
+
+  @override
+  String get pushAskTitle => 'Bildirimler açılsın mı?';
+
+  @override
+  String get pushAskBody =>
+      'Böylece uygulama kapalıyken de yeni mesaj ve aramalardan haberin olur. Bunlar Google veya Apple bildirim hizmetiyle iletilir.';
+
+  @override
+  String get pushAllow => 'Aç';
+
+  @override
+  String get pushLater => 'Şimdi değil';
+
+  @override
+  String get pushSwitchHint => 'Uygulama kapalıyken yeni mesaj ve aramalar';
+
+  @override
+  String get pushUnavailable => 'Bu uygulama için bildirimler kurulu değil.';
+
+  @override
+  String get pushDenied =>
+      'Telefon bu uygulamanın bildirimlerini engelliyor. Telefon ayarlarından izin ver.';
+
+  @override
+  String get pushFailed => 'Bildirimler açılamadı. Daha sonra tekrar dene.';
+
+  @override
+  String get errorSecondStepRequired => 'Burada ikinci adım gerekli.';
+
+  @override
+  String get errorCustomerNameWrong => 'Ad müşteriyle eşleşmiyor.';
+
+  @override
+  String get errorCustomerDeleted => 'Bu müşteri silinmiş.';
+
+  @override
+  String get errorCustomerNotDeleted => 'Bu müşteri silinmemiş.';
+
+  @override
+  String get errorCustomerErased => 'Bu müşteri kalıcı olarak silinmiş.';
+
+  @override
+  String get errorSubscriptionEnded => 'Kuruluşunuzun aboneliği sona erdi.';
+
+  @override
+  String get errorFeatureNotInPlan => 'Planınız bunu içermiyor.';
+
+  @override
+  String get errorPlanNotFound => 'Bu plan yok.';
+
+  @override
+  String get errorPlanNameTaken => 'Bu adda bir plan zaten var.';
+
+  @override
+  String get errorPlanInUse => 'Bu plan kullanılıyor.';
+
+  @override
+  String get errorPlanIsDefault => 'Bu varsayılan plan.';
+
+  @override
+  String get errorPlanRetired => 'Bu plan artık sunulmuyor.';
+
+  @override
+  String get errorCustomerAbovePlan =>
+      'Müşteri bu planın izin verdiğinden fazlasını kullanıyor.';
+
+  @override
+  String get errorPaymentNotFound => 'Bu ödeme yok.';
+
+  @override
+  String get errorPaymentNotNewest => 'Yalnızca en son ödeme kaldırılabilir.';
+
+  @override
+  String get secondStepSetupTitle => 'İkinci adımı kurun';
+
+  @override
+  String get secondStepSetupText =>
+      'Kuruluşunuz girişte herkesten ikinci adım istiyor. Şifrenizi onaylayın, ardından devam etmek için kurun.';
+
+  @override
+  String get secondStepAgainText =>
+      'Bu giriş ikinci adımınız olmadan yapıldı. Onunla yeniden giriş yapın.';
+
+  @override
+  String get secondStepSignInAgain => 'Yeniden giriş yap';
+
+  @override
+  String secondStepWorkIn(String name) {
+    return '$name içinde çalış';
+  }
+
+  @override
+  String get secondStepCardTitle => 'İki adımlı giriş';
+
+  @override
+  String get secondStepEnableText =>
+      'Şifrenizi onaylayın. Ardından doğrulama uygulamanızı bağlayın.';
+
+  @override
+  String get secondStepIsOn => 'İkinci adım açık.';
+
+  @override
+  String get secondStepIsOff => 'İkinci adım kapalı.';
+
+  @override
+  String get secondStepTurnOn => 'Aç';
+
+  @override
+  String get secondStepTurnOff => 'Kapat';
+
+  @override
+  String get secondStepTurnOffText =>
+      'Ardından giriş için yalnızca şifreniz yeterli olur.';
+
+  @override
+  String get secondStepNewCodes => 'Yeni kurtarma kodları';
+
+  @override
+  String get secondStepNewCodesText =>
+      'Eski kurtarma kodlarınız artık çalışmaz.';
+
+  @override
+  String get secondStepKeyText =>
+      'Bu anahtarı doğrulama uygulamanıza ekleyin. Ardından gösterdiği 6 haneyi girin.';
+
+  @override
+  String get secondStepCopyKey => 'Anahtarı kopyala';
+
+  @override
+  String get secondStepOpenApp => 'Doğrulama uygulamasını aç';
+
+  @override
+  String get secondStepNoApp =>
+      'Doğrulama uygulaması bulunamadı. Bir tane kurun, sonra anahtarı ekleyin.';
+
+  @override
+  String get secondStepCodesTitle => 'Kurtarma kodlarınızı saklayın';
+
+  @override
+  String get secondStepCodesText =>
+      'Bunlardan biriyle doğrulama uygulaması olmadan giriş yapabilirsiniz. Yalnızca şimdi gösterilir.';
+
+  @override
+  String get secondStepCodesSaved => 'Kaydettim';
+
+  @override
+  String get unknownPerson => 'Bilinmeyen kullanıcı';
+
+  @override
+  String get callsAll => 'Tümü';
+
+  @override
+  String get callsMissed => 'Cevapsız';
+
+  @override
+  String get callsNoneMissed => 'Cevapsız arama yok';
+
+  @override
+  String get readOnlyNotice =>
+      'Plan sona erdi. Her şey okunabilir ama hiçbir şey değiştirilemez veya gönderilemez.';
+
+  @override
+  String get readOnlyHint =>
+      'Mümkün değil: plan sona erdi, her şey salt okunur.';
+
+  @override
+  String planReminder(String date, String until) {
+    return 'Ödenen süre $date tarihinde bitti. $until tarihinden itibaren her şey salt okunur olur.';
+  }
+
+  @override
+  String get chatExport => 'Sohbeti dışa aktar';
 }

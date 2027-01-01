@@ -6,7 +6,8 @@ import { useFormat } from "@peyam/ui/format/use-format";
 import { Button } from "@peyam/ui/primitives/button";
 import { useTranslation } from "react-i18next";
 import { useListAddress } from "@/shared/ui/list-address";
-import { useAttempt } from "@/shared/ui/use-attempt";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { errorText } from "@/shared/errors/error-text";
 import { type FailedJob, useFailedJobs, useRetry } from "../data/job-queries";
 
 /** The failed jobs of one queue. */
@@ -68,7 +69,7 @@ function useColumns(): Column<FailedJob>[] {
 
 function Retry({ id: jobId, queue, name }: FailedJob) {
   const { t } = useTranslation();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const retry = useRetry();
   return (
     <ConfirmDialog

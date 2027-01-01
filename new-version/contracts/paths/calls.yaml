@@ -1,3 +1,30 @@
+pastCalls:
+  x-internal: true
+
+  get:
+    operationId: listPastCalls
+    tags: [calls]
+    x-internal: true
+    summary: List the calls that are over
+    description: "Those of your conversations, each from its `CALL` message: none that was deleted, and none from before you joined. Who left a conversation doesn't see its calls any more. Needs `call:read` (every member)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/Limit" }
+      - { $ref: "../openapi.yaml#/components/parameters/Cursor" }
+      - name: missed
+        in: query
+        description: "With `true`, only those that nobody answered and that somebody else started."
+        schema: { type: boolean, default: false }
+    responses:
+      "200":
+        description: "One page of calls, the newest first."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/calls.yaml#/PastCallList" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
 calls:
   x-internal: true
 
@@ -287,7 +314,7 @@ relayCredentials:
     tags: [calls]
     x-internal: true
     summary: Get credentials for the relay
-    description: "For calls between two people, where a network blocks the direct way. Valid for one hour, and never stored by a cache. Needs `call:create` (every member)."
+    description: "For calls between two people, where a network blocks the direct way. Ask when a call begins: whoever connects within two minutes keeps the relay for the whole call. Never stored by a cache. Needs `call:create` (every member)."
     responses:
       "200":
         description: "The credentials."

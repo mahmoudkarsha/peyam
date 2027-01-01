@@ -269,6 +269,9 @@ Payment:
     paidUntil: { type: string, format: date-time }
     note: { type: string }
     recordedByName: { type: string }
+    cancelReason:
+      type: string
+      description: "Why it was taken back, when somebody said it."
     cancelledAt:
       type: string
       format: date-time
@@ -280,6 +283,14 @@ PaymentList:
   properties:
     items: { type: array, items: { $ref: "#/Payment" } }
     nextCursor: { type: string, description: Missing on the last page. }
+PaymentCancellation:
+  type: object
+  additionalProperties: false
+  properties:
+    reason:
+      type: string
+      maxLength: 500
+      description: "Why it is taken back. No bank details."
 NewPayment:
   type: object
   additionalProperties: false

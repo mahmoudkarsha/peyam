@@ -17,6 +17,7 @@ export interface Payment {
   readonly note?: string | undefined;
   readonly recordedByName: string;
   readonly cancelledAt?: Date | undefined;
+  readonly cancelReason?: string | undefined;
   readonly createdAt: Date;
 }
 
@@ -49,5 +50,5 @@ export abstract class PaymentBook {
     idempotencyKey?: string,
   ): Promise<Payment>;
   /** Takes back the newest payment of a customer. */
-  abstract cancel(id: string): Promise<Payment>;
+  abstract cancel(id: string, reason?: string): Promise<Payment>;
 }

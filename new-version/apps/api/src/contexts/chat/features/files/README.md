@@ -61,7 +61,7 @@ Whoever uses a file keeps its ID, and knows when the last use ends. Files only k
 7. The link of a direct upload takes only the announced type and size. Photos are refused there, because they have to be saved again.
 8. Only who uploaded a file can use it, when it is `READY` and was uploaded for that (`FILE_NOT_USABLE`, `FILE_NOT_READY`).
 9. A file is seen by who uploaded it, by who sees it in the chat (`FileAudience`), and by the whole organization when it is the picture of a person. Everybody else gets `FILE_NOT_FOUND`, the same as for an ID that doesn't exist.
-10. Links are valid for 5 minutes. Type and disposition are signed with them. A browser opens only pictures, PDF, MP4 and MP3; everything else is saved, under a name that has an ending of its real type.
+10. Links are valid for one minute, and those of `/content` for videos and sounds for 5, because a player asks again when somebody jumps. The storage asks nobody, so a link works that long also for who was removed meanwhile. Type and disposition are signed with them. A browser opens only pictures, PDF, MP4 and MP3; everything else is saved, under a name that has an ending of its real type.
 11. Room is taken when an upload begins, one after the other for each organization, and looked at again at `completeFileUpload` (`PLAN_LIMIT_REACHED`). All three sizes of a photo count, a rejected file doesn't.
 12. Deleted are: what never arrived and what nothing uses, after 24 hours; rejected files after 30 days; the content of a rejected file at once.
 13. Neither names of files nor links nor keys are in a log.

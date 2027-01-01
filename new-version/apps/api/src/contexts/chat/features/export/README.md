@@ -22,7 +22,9 @@ Not responsible for: who may ask, the file, and the note in the audit log. Whoev
 
 ## Data
 
-None of its own. Personal data: everything that people wrote, for the export that an owner asks for.
+None of its own.
+
+Personal data: everything that people wrote, for the export that an owner asks for.
 
 ## Dependencies
 

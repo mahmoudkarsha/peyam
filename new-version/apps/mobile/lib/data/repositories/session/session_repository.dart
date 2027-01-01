@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/data/repositories/session/session_repository_remote.dart';
 import 'package:mobile/data/services/account_api.dart';
 import 'package:mobile/data/services/api_client.dart';
+import 'package:mobile/data/services/chat_store.dart';
+import 'package:mobile/data/services/push_registration.dart';
 import 'package:mobile/data/services/session_store.dart';
 import 'package:mobile/domain/models/session.dart';
 
@@ -28,6 +30,9 @@ abstract interface class SessionRepository {
   /// Works in this organization from now on. Throws an `ApiError`.
   Future<void> chooseOrganization(String id);
 
+  /// Looks at the person again after the second step was set up.
+  Future<void> finishSecondStepSetup();
+
   /// Ends the login, also when the API can't be reached.
   Future<void> signOut();
 }
@@ -36,8 +41,12 @@ abstract interface class SessionRepository {
 final sessionRepositoryProvider = Provider<SessionRepository>((ref) {
   final repository = SessionRepositoryRemote(
     api: ref.watch(accountApiProvider),
+    profile: ref.watch(apiClientProvider).sdk.getProfileApi(),
+    phone: ref.watch(chatStoreProvider),
     store: ref.watch(sessionStoreProvider),
     events: ref.watch(apiClientProvider).sessionEvents,
+    // Read only then: nothing of notifications is made before.
+    beforeSignOut: () => ref.read(pushRegistrationProvider).unregister(),
   );
   ref.onDispose(repository.dispose);
   return repository;

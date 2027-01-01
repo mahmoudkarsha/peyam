@@ -66,7 +66,7 @@ describe("the settings of an organization", () => {
       }),
     );
     const { user } = openApp(ADDRESS);
-    const upload = await screen.findByLabelText("Largest upload (MB)");
+    const upload = await screen.findByLabelText("Largest upload (MiB)");
     await user.clear(upload);
     await user.type(upload, "200");
     await user.click(
@@ -96,5 +96,27 @@ describe("the settings of an organization", () => {
     asUser();
     openApp("/administration/audit-log");
     expect(await screen.findByText("member.removed")).toBeInTheDocument();
+  });
+
+  it("calls a person of the platform only the platform", async () => {
+    asUser();
+    server.use(
+      http.get("*/v1/audit-log-entries", () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: "77777777-7777-4777-8777-777777777777",
+              actorType: "PLATFORM",
+              action: "organization.suspended",
+              metadata: {},
+              createdAt: "2026-12-01T08:00:00Z",
+            },
+          ],
+        }),
+      ),
+    );
+    openApp("/administration/audit-log");
+    expect(await screen.findByText("The platform")).toBeInTheDocument();
+    expect(screen.queryByText("Somebody")).toBeNull();
   });
 });

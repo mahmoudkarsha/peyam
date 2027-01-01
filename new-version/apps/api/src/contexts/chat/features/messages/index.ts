@@ -1,4 +1,4 @@
-export { CallMessages, type EndedCall } from "./application/call-messages.js";
+export { CallMessages } from "./application/call-messages.js";
 export {
   type MessageNotice,
   MessageNotices,

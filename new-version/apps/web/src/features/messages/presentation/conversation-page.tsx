@@ -12,6 +12,7 @@ import {
   usePreviewText,
   useTitle,
 } from "@/features/conversations";
+import { ReadOnlyHint, useIsReadOnly } from "@/features/plan";
 import type { Conversation, Message } from "../data/types";
 import { BackToChats, ChatHeader } from "./chat-header";
 import { Composer } from "./composer";
@@ -81,11 +82,12 @@ function OpenConversation({
 }) {
   const [isInfoOpen, setInfoOpen] = useState(false);
   const writing = useWriting();
-  const { replyTo, editing, done } = writing;
+  const { replyTo, done } = writing;
   const send = useSendFiles(conversation.id, replyTo, done);
   const isReadOnly =
     conversation.type === "CHANNEL" && conversation.myRole === "MEMBER";
-  const drop = useFileDrop(isReadOnly ? undefined : send);
+  const hasEnded = useIsReadOnly();
+  const drop = useFileDrop(isReadOnly || hasEnded ? undefined : send);
   return (
     <div className="relative flex min-h-0 flex-1 flex-col" {...drop.handlers}>
       <ChatHeader
@@ -97,20 +99,20 @@ function OpenConversation({
       <MessageList
         conversation={conversation}
         me={me}
-        onReply={conversation.type === "CHANNEL" ? undefined : writing.reply}
-        onEdit={writing.edit}
+        onReply={
+          hasEnded || conversation.type === "CHANNEL"
+            ? undefined
+            : writing.reply
+        }
+        onEdit={hasEnded ? undefined : writing.edit}
       />
-      {isReadOnly ? (
-        <ReadOnly />
-      ) : (
-        <Composer
-          conversationId={conversation.id}
-          replyTo={replyTo}
-          editing={editing}
-          onDone={done}
-          onFiles={send}
-        />
-      )}
+      <Footer
+        hasEnded={hasEnded}
+        isReadOnly={isReadOnly}
+        conversationId={conversation.id}
+        writing={writing}
+        onFiles={send}
+      />
       {drop.isOver && <DropHint />}
       <Info
         conversation={conversation}
@@ -119,6 +121,36 @@ function OpenConversation({
         onOpenChange={setInfoOpen}
       />
     </div>
+  );
+}
+
+/** Where one writes, or why one can't. */
+function Footer({
+  hasEnded,
+  isReadOnly,
+  conversationId,
+  writing: { replyTo, editing, done },
+  onFiles,
+}: {
+  hasEnded: boolean;
+  isReadOnly: boolean;
+  conversationId: string;
+  writing: ReturnType<typeof useWriting>;
+  onFiles: ReturnType<typeof useSendFiles>;
+}) {
+  if (hasEnded)
+    return (
+      <ReadOnlyHint className="shrink-0 border-t bg-background px-4 py-3 text-center text-sm text-muted-foreground" />
+    );
+  if (isReadOnly) return <ReadOnly />;
+  return (
+    <Composer
+      conversationId={conversationId}
+      replyTo={replyTo}
+      editing={editing}
+      onDone={done}
+      onFiles={onFiles}
+    />
   );
 }
 

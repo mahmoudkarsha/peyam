@@ -113,7 +113,7 @@ export class Payments {
    *
    * @throws PaymentNotFoundError, PaymentNotNewestError, CustomerDeletedError
    */
-  async cancel(id: string): Promise<PaymentRecord> {
+  async cancel(id: string, reason?: string): Promise<PaymentRecord> {
     const now = new Date();
     return this.uow.run(async () => {
       const payment = await this.get(id);
@@ -121,12 +121,14 @@ export class Payments {
       const newest = await this.payments.newestOf(payment.customer.id);
       if (newest?.id !== id) throw new PaymentNotNewestError();
       const after = await this.takenBack(current, payment, newest.before);
-      await this.payments.cancel(id, now);
+      const why = reason?.trim() || undefined;
+      await this.payments.cancel(id, now, why);
       await this.keeper.store(current, after, now);
       await this.tell("payment.cancelled", id, {
         before: current,
         after,
         values: { ...payment, customerId: payment.customer.id },
+        hasReason: why !== undefined,
       });
       return this.get(id);
     });
@@ -192,9 +194,10 @@ export class Payments {
       before: Terms;
       after: Terms;
       values: Omit<PaymentValues, "planId" | "note">;
+      hasReason?: boolean;
     },
   ): Promise<void> {
-    const { before, after, values } = what;
+    const { before, after, values, hasReason } = what;
     await this.audit.record({
       action,
       target: { type: "payment", id },
@@ -206,6 +209,7 @@ export class Payments {
         currency: values.currency,
         receivedOn: values.receivedOn,
         ...timeOf(after),
+        ...(hasReason === undefined ? {} : { hasReason }),
       },
     });
   }

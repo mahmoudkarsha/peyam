@@ -29,6 +29,7 @@ export interface TwoFactorProof {
 export function useDisableTwoFactor() {
   const queries = useQueryClient();
   return useMutation({
+    meta: { keepsPage: true },
     mutationFn: (proof: TwoFactorProof) => authClient.twoFactor.disable(proof),
     onSuccess: () => queries.invalidateQueries({ queryKey: USER_KEY }),
   });

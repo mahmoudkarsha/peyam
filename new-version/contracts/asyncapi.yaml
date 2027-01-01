@@ -82,6 +82,7 @@ channels:
         { $ref: "#/components/messages/recordingNoticeChanged" }
       organizationSettingsChanged:
         { $ref: "#/components/messages/organizationSettingsChanged" }
+      managedListChanged: { $ref: "#/components/messages/managedListChanged" }
       ended: { $ref: "#/components/messages/ended" }
       doneReply: { $ref: "#/components/messages/doneReply" }
       messageReply: { $ref: "#/components/messages/messageReply" }
@@ -262,6 +263,7 @@ operations:
       - {
           $ref: "#/channels/liveConnection/messages/organizationSettingsChanged",
         }
+      - { $ref: "#/channels/liveConnection/messages/managedListChanged" }
       - { $ref: "#/channels/liveConnection/messages/ended" }
 
 components:
@@ -566,6 +568,14 @@ components:
             {
               $ref: "./schemas/organization-settings.yaml#/OrganizationSettings",
             }
+    managedListChanged:
+      name: MANAGED_LIST_CHANGED
+      summary: "Somebody joined, left, was removed or got another role, or an invitation was made, sent again, revoked or accepted. Only for owners and admins: read the list again."
+      payload:
+        type: object
+        required: [list]
+        properties:
+          list: { type: string, enum: [MEMBERS, INVITATIONS] }
     ended:
       name: ENDED
       summary: "The last message. The server then closes the connection."
@@ -642,10 +652,11 @@ components:
         - MEMBERSHIP_ENDED
         - ORGANIZATION_CHANGED
         - ORGANIZATION_SUSPENDED
+        - SECOND_STEP_REQUIRED
         - TOO_MANY_MESSAGES
         - SERVER_STOPPING
       description: |
         `SIGNED_OUT`: this login ended, or ran out. `SIGNED_IN_ELSEWHERE`: the organization allows one device. `SIGNED_OUT_BY_ADMIN`:
         an admin of the organization, or the platform, ended the login. `ACCOUNT_BLOCKED`: the platform blocked the person.
         `MEMBERSHIP_ENDED`: they are no longer in this organization. `ORGANIZATION_CHANGED`: this login chose another organization.
-        `ORGANIZATION_SUSPENDED`: the platform suspended it. `TOO_MANY_MESSAGES`: see the limits. `SERVER_STOPPING`: an update, or the person has a new login in this app, such as after changing their password.
+        `ORGANIZATION_SUSPENDED`: the platform suspended it. `SECOND_STEP_REQUIRED`: the organization asks for a second step that this login doesn't have; the login itself goes on, to set one up. `TOO_MANY_MESSAGES`: see the limits. `SERVER_STOPPING`: an update, or the person has a new login in this app, such as after changing their password.

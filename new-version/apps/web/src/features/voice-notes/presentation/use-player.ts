@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useStore } from "@/shared/live/external-store";
+import { goOnWithNewLink, noteStart } from "@/shared/media/expired-link";
 import { playing, speed } from "./playback";
 
 function silence(audio: HTMLAudioElement | null): void {
@@ -18,6 +19,7 @@ function makeAudio(
   const made = new Audio(url);
   made.playbackRate = speed.get();
   made.onloadedmetadata = () => {
+    noteStart(made);
     if (Number.isFinite(made.duration)) on.setDuration(made.duration);
   };
   made.ontimeupdate = () => {
@@ -29,6 +31,7 @@ function makeAudio(
     playing.set(undefined);
   };
   made.onerror = () => {
+    if (goOnWithNewLink(made)) return;
     on.setFailed(true);
     playing.set(undefined);
   };

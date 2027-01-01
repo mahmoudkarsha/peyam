@@ -7,11 +7,13 @@ import {
   checked,
   EICAR,
   keysOf,
+  lifetimeOf,
   pdf,
   photo,
   send,
   sent,
   shown,
+  sound,
   storedIn,
 } from "../../../support/chat/files.js";
 import { asOwner } from "../../../support/databases.js";
@@ -67,7 +69,7 @@ describe("a photo", () => {
     const answer = await mia.get(`/v1/files/${id}/content?size=SMALL`);
 
     expect(answer.status).toBe(302);
-    expect(answer.get("Cache-Control")).toBe("private, max-age=240");
+    expect(answer.get("Cache-Control")).toBe("private, max-age=45");
     const small = await fetch(answer.get("Location") ?? "");
     const { width } = await sharp(await small.arrayBuffer()).metadata();
     expect(width).toBe(320);
@@ -119,6 +121,25 @@ describe("everything else", () => {
     expect(await keysOf(tom)).toEqual([]);
     const answer = await tom.get(`/v1/files/${id}/content`);
     expect(outcomeOf(answer)).toBe("409 FILE_NOT_READY");
+  });
+
+  it("has links that end soon, and only a player's works for longer", async () => {
+    const image = await photo();
+    const [picture, heard] = await Promise.all([
+      sent(mia, image, { name: "a.jpg" }),
+      sent(mia, sound(), { name: "a.wav" }),
+    ]);
+    const contentOf = async (id: string) =>
+      (await mia.get(`/v1/files/${id}/content`).expect(302)).get("Location");
+    await checked(mia, heard.id);
+
+    const { downloadUrl, viewUrl } = await shown(mia, picture.id);
+
+    expect(lifetimeOf(downloadUrl)).toBe(60);
+    expect(lifetimeOf(viewUrl)).toBe(60);
+    expect(lifetimeOf(await contentOf(picture.id))).toBe(60);
+    expect(lifetimeOf((await shown(mia, heard.id)).downloadUrl)).toBe(60);
+    expect(lifetimeOf(await contentOf(heard.id))).toBe(300);
   });
 
   it("can be downloaded, and not shown, when it is a text", async () => {

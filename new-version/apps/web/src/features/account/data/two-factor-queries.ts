@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { authClient, USER_KEY } from "@/features/authentication";
+import { movePush } from "@/shared/push/subscription";
 
 /** The key of a new authenticator, and the recovery codes. The second step is on after a code of it was checked. */
 export function useStartTwoFactor() {
@@ -13,7 +14,10 @@ export function useConfirmTwoFactor() {
   const queries = useQueryClient();
   return useMutation({
     mutationFn: (code: string) => authClient.twoFactor.verifyTotp({ code }),
-    onSuccess: () => queries.invalidateQueries({ queryKey: USER_KEY }),
+    onSuccess: () => {
+      void movePush();
+      return queries.invalidateQueries({ queryKey: USER_KEY });
+    },
   });
 }
 
@@ -21,9 +25,13 @@ export function useConfirmTwoFactor() {
 export function useDisableTwoFactor() {
   const queries = useQueryClient();
   return useMutation({
+    meta: { keepsPage: true },
     mutationFn: (password: string) =>
       authClient.twoFactor.disable({ password }),
-    onSuccess: () => queries.invalidateQueries({ queryKey: USER_KEY }),
+    onSuccess: () => {
+      void movePush();
+      return queries.invalidateQueries({ queryKey: USER_KEY });
+    },
   });
 }
 

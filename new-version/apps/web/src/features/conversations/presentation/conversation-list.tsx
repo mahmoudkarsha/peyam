@@ -12,6 +12,7 @@ import { MessagesSquareIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useUser } from "@/features/authentication";
+import { PlanNotices, useIsReadOnly } from "@/features/plan";
 import { useConversations } from "../data/conversation-queries";
 import { usePresences } from "../data/member-queries";
 import { matching } from "../domain/conversation";
@@ -20,7 +21,7 @@ import { ConversationItem } from "./conversation-item";
 import { LiveStatus } from "./live-status";
 import { NewMenu } from "./new-menu";
 
-/** The list of chats with its search, and the contacts of this device. */
+/** The list of chats with its search, and the own contacts. */
 export function ConversationList({
   isHeading,
 }: {
@@ -30,16 +31,9 @@ export function ConversationList({
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState("chats");
-  const Heading = isHeading ? "h1" : "h2";
   return (
     <>
-      <header className="flex h-14 shrink-0 items-center justify-between gap-2 px-4">
-        <Heading className="text-lg font-semibold tracking-tight">
-          {t("chats.title")}
-        </Heading>
-        <NewMenu />
-      </header>
-      <LiveStatus />
+      <ListHeader isHeading={isHeading} />
       <div className="px-2 py-2">
         <Input
           type="search"
@@ -69,6 +63,27 @@ export function ConversationList({
           <ContactsPanel query={query} />
         </TabsContent>
       </Tabs>
+    </>
+  );
+}
+
+/** The title with its menu, and what is wrong just now. */
+function ListHeader({ isHeading }: { isHeading: boolean }) {
+  const { t } = useTranslation();
+  const Heading = isHeading ? "h1" : "h2";
+  const isReadOnly = useIsReadOnly();
+  return (
+    <>
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 px-4">
+        <Heading className="text-lg font-semibold tracking-tight">
+          {t("chats.title")}
+        </Heading>
+        {!isReadOnly && <NewMenu />}
+      </header>
+      <LiveStatus />
+      <div className="px-2 empty:hidden">
+        <PlanNotices />
+      </div>
     </>
   );
 }

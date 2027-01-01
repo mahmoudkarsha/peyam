@@ -16,6 +16,9 @@ class RegistrationRepositoryFake implements RegistrationRepository {
   /// Whether the invited address has an account.
   bool hasAccount = false;
 
+  /// Whether the invitation can still be used.
+  bool isOpen = true;
+
   @override
   String? pendingInvitation;
 
@@ -47,6 +50,7 @@ class RegistrationRepositoryFake implements RegistrationRepository {
       email: 'sara@example.com',
       role: OrganizationRole.member,
       hasAccount: hasAccount,
+      isOpen: isOpen,
     );
   }
 

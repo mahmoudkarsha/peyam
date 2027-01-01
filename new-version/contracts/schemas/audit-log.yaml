@@ -28,6 +28,8 @@ AuditLogEntry:
       enum:
         - USER
         - SYSTEM
+        - PLATFORM
+      description: "`PLATFORM` is somebody who runs this platform, in the operations console: `actorId`, `actorEmail` and `ip` are missing then."
     actorId:
       type: string
     actorEmail:
@@ -45,6 +47,7 @@ AuditLogEntry:
         - organization
     targetId:
       type: string
+      description: Missing in the operations console when it is a conversation, which is the customer's own.
     metadata:
       type: object
       additionalProperties: true

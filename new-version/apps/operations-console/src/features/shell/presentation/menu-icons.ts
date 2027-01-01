@@ -1,5 +1,6 @@
 import {
   BuildingIcon,
+  CalendarClockIcon,
   ContactIcon,
   CreditCardIcon,
   LayoutDashboardIcon,
@@ -22,6 +23,7 @@ export const MENU_ICONS: Record<MenuEntry["label"], LucideIcon> = {
   users: UsersIcon,
   accountInvitations: MailPlusIcon,
   plans: ReceiptTextIcon,
+  subscriptions: CalendarClockIcon,
   payments: CreditCardIcon,
   settings: SlidersHorizontalIcon,
   mail: MailIcon,

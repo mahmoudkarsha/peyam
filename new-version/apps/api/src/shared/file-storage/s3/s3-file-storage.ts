@@ -72,16 +72,18 @@ export class S3FileStorage extends FileStorage {
     key: string,
     fileName: string,
     contentType = "application/octet-stream",
+    seconds: number = LINK_SECONDS.OPEN,
   ): Promise<string> {
-    return this.link(key, attachment(fileName), contentType);
+    return this.link(key, attachment(fileName), contentType, seconds);
   }
 
   async viewUrl(
     key: string,
     fileName: string,
     contentType: string,
+    seconds: number = LINK_SECONDS.OPEN,
   ): Promise<string> {
-    return this.link(key, inline(fileName, contentType), contentType);
+    return this.link(key, inline(fileName, contentType), contentType, seconds);
   }
 
   /** Both headers are part of the signature: whoever has the link can't make a page of the file. */
@@ -89,6 +91,7 @@ export class S3FileStorage extends FileStorage {
     key: string,
     disposition: string,
     contentType: string,
+    seconds: number,
   ): Promise<string> {
     const command = new GetObjectCommand({
       Bucket: this.bucket,
@@ -96,6 +99,6 @@ export class S3FileStorage extends FileStorage {
       ResponseContentDisposition: disposition,
       ResponseContentType: contentType,
     });
-    return getSignedUrl(this.signer, command, { expiresIn: LINK_SECONDS });
+    return getSignedUrl(this.signer, command, { expiresIn: seconds });
   }
 }

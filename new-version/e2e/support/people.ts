@@ -1,36 +1,34 @@
-import { randomUUID } from "node:crypto";
-import { type APIRequestContext, expect } from "@playwright/test";
-import { API, WEB } from "../addresses.config.ts";
-import { linkInEmail } from "./mail.ts";
+import { randomInt, randomUUID } from "node:crypto";
 
 /** Somebody with an account. */
 export interface Person {
   name: string;
   email: string;
   password: string;
+  /** What their colleagues find them by. */
+  handle: string;
+  /**
+   * The address of their computer on the internet. The gateway believes the one that the caller names (compose.e2e.yml), so the
+   * limits for one address count for each person alone. These are kept for tests (RFC 2544).
+   */
+  address: string;
 }
 
 /** Somebody new, with an address that no other test has. */
-export function newPerson(): Person {
+export function newPerson(name = "Cleo Customer"): Person {
+  const [first = ""] = name.toLowerCase().split(" ");
+  const plain = first.normalize("NFD").replaceAll(/[^a-z]/g, "");
+  const handle = `${plain}-${randomUUID().slice(0, 8)}`;
   return {
-    name: "Cleo Customer",
-    email: `${randomUUID()}@example.test`,
-    password: "a-long-enough-password",
+    name,
+    email: `${handle}@example.test`,
+    password: `a-long-enough-password-${randomUUID().slice(0, 8)}`,
+    handle,
+    address: `198.${String(randomInt(18, 20))}.${String(randomInt(256))}.${String(randomInt(1, 255))}`,
   };
 }
 
-/** Makes an account through the API and opens the link in the email. After that, `request` is logged in. */
-export async function signUp(
-  request: APIRequestContext,
-  person: Person,
-): Promise<void> {
-  // The login has a limit for each address (AUTHN-07d), and all tests come from this one. So a 429 only means: later.
-  await expect(async () => {
-    const answer = await request.post(`${API}/api/auth/sign-up/email`, {
-      headers: { Origin: WEB },
-      data: person,
-    });
-    expect(answer.status()).toBe(200);
-  }).toPass({ intervals: [1000, 3000, 5000], timeout: 40_000 });
-  await request.get(await linkInEmail(request, person.email));
-}
+/** The headers that say whose computer it is. */
+export const from = ({ address }: Person): Record<string, string> => ({
+  "x-forwarded-for": address,
+});

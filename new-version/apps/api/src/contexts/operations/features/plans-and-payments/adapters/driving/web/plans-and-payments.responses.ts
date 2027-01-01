@@ -48,7 +48,7 @@ export function toSubscriptionResponse(subscription: CustomerSubscription) {
 
 /** A payment, as the contract describes it. */
 export function toPaymentResponse(payment: Payment) {
-  const { note, cancelledAt } = payment;
+  const { note, cancelledAt, cancelReason } = payment;
   return {
     id: payment.id,
     customer: named(payment.customer),
@@ -64,6 +64,7 @@ export function toPaymentResponse(payment: Payment) {
     ...(cancelledAt === undefined
       ? {}
       : { cancelledAt: cancelledAt.toISOString() }),
+    ...(cancelReason === undefined ? {} : { cancelReason }),
     createdAt: payment.createdAt.toISOString(),
   };
 }

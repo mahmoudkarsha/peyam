@@ -53,11 +53,20 @@ A place in the menu is a line of `features/shell/domain/navigation.ts`, with its
 **A text** goes into all four files of `src/locales/`, under the feature's name. A missing one doesn't compile. Kurmanji is informal
 ("tu"). A new text is also listed in [`new-texts.md`](../../docs/migration/new-texts.md) for a native reader.
 
-## Not there yet
+## Notifications and working without a connection
 
-The overview and the export of the administration call addresses that the API doesn't have yet. The service worker and
-notifications come with a feature `notifications`. The chat works without a connection while the app is open: the read
-history, the drafts and what waits to be sent are in IndexedDB, until the logout.
+A service worker (`/sw.js`, built by [`vite.sw.config.ts`](vite.sw.config.ts) after the app) shows notifications and keeps
+the app's own files, so that it opens without a connection and can be installed. It never keeps an answer of the API. It is
+only in a build: on a developer's computer, `pnpm build` and `pnpm preview`. See
+[`features/notifications`](src/features/notifications/README.md).
+
+The manifest with the platform's name is answered by the app's Caddy, like `/config.js`
+([`public/manifest.webmanifest`](public/manifest.webmanifest) is the developer's one).
+
+## Live and without a connection
+
+The administration loads its lists again when the server says that members or invitations changed. The chat works without a connection while the app is open: the read history, the drafts, the contacts and what waits to
+be sent are in IndexedDB, until the logout.
 
 ## Contributing
 

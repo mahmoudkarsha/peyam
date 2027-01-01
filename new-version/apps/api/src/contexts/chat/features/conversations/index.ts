@@ -6,10 +6,7 @@ export {
 } from "./application/conversation-response.js";
 export { ConversationViews } from "./application/conversation-views.js";
 export { ChatPeople } from "./application/ports/chat-people.js";
-export type {
-  ConversationMember,
-  Receipt,
-} from "./application/ports/conversation.repository.js";
+export type { ConversationMember } from "./application/ports/conversation.repository.js";
 export { UnusedFiles } from "./application/unused-files.js";
 export { ConversationsModule } from "./conversations.module.js";
 export { ConversationNotFoundError } from "./domain/conversation.errors.js";

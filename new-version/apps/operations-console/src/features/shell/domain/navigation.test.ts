@@ -6,8 +6,15 @@ describe("the menu", () => {
     const labels = builtMenu().flatMap(({ entries }) =>
       entries.map(({ label }) => label),
     );
-    expect(labels).not.toContain("plans");
-    expect(labels).not.toContain("payments");
+    expect(labels).toContain("subscriptions");
+    expect(
+      builtMenu([
+        {
+          label: "platformGroup",
+          entries: [{ label: "jobs", path: "/jobs", isBuilt: false }],
+        },
+      ]),
+    ).toEqual([]);
     expect(labels).toContain("accountInvitations");
     expect(builtMenu([])).toEqual([]);
   });

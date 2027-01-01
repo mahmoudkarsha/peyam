@@ -35,7 +35,3 @@ export const memberChangesSchema = z.object({
 
 /** A checked invitation. */
 export type InviteValues = z.output<typeof inviteSchema>;
-/** A checked new member. */
-export type NewMemberValues = z.output<typeof newMemberSchema>;
-/** Checked changes of a member. */
-export type MemberChangesValues = z.output<typeof memberChangesSchema>;

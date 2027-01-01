@@ -5,10 +5,8 @@ import 'package:mobile/data/services/api_client.dart';
 /// What an answer of this class holds.
 typedef Json = Map<String, dynamic>;
 
-/// Everything about accounts that the contract doesn't describe (yet), in one
-/// place: Better Auth's own addresses, the profile, sign-up and invitations.
-///
-/// Once the contract has an endpoint, the generated client replaces it here.
+/// Better Auth's own addresses, which the contract doesn't describe. Everything
+/// else about accounts comes from the generated client.
 /// Every method throws an `ApiError`.
 class AccountApi {
   /// On the app's one dio, which adds the session.
@@ -62,6 +60,45 @@ class AccountApi {
     );
     _secondStepCookie = null;
   }
+
+  /// Makes a key for an authenticator app, and backup codes. The second step
+  /// is on once a code of that key was sent to [confirmSecondStep].
+  Future<({String totpUri, List<String> backupCodes})> startSecondStep(
+    String password,
+  ) async {
+    final answer = await _send(
+      'POST',
+      '$_auth/two-factor/enable',
+      body: {'password': password},
+    );
+    return (
+      totpUri: answer['totpURI'] as String? ?? '',
+      backupCodes: _codes(answer),
+    );
+  }
+
+  /// Switches the second step on. The login gets a new session, which the
+  /// app's interceptor keeps.
+  Future<void> confirmSecondStep(String code) =>
+      _send('POST', '$_auth/two-factor/verify-totp', body: {'code': code});
+
+  /// Switches the second step off.
+  Future<void> disableSecondStep(String password) =>
+      _send('POST', '$_auth/two-factor/disable', body: {'password': password});
+
+  /// New backup codes; the old ones stop working.
+  Future<List<String>> newBackupCodes(String password) async => _codes(
+    await _send(
+      'POST',
+      '$_auth/two-factor/generate-backup-codes',
+      body: {'password': password},
+    ),
+  );
+
+  static List<String> _codes(Json answer) => [
+    for (final code in answer['backupCodes'] as List? ?? const <Object>[])
+      '$code',
+  ];
 
   /// The user of the stored login, or null when it is over.
   Future<Json?> session() async {
@@ -122,54 +159,6 @@ class AccountApi {
     '$_auth/organization/set-active',
     body: {'organizationId': id},
   );
-
-  /// `GET /v1/me`.
-  Future<Json> me() => _send('GET', '/v1/me');
-
-  /// Changes the own name or language.
-  Future<void> updateMe({String? name, String? locale}) => _send(
-    'PATCH',
-    '/v1/me',
-    body: {'name': ?name, 'locale': ?locale},
-    headers: {'content-type': 'application/merge-patch+json'},
-  );
-
-  /// The logins of the person.
-  Future<Json> logins() => _send('GET', '/v1/me/sessions');
-
-  /// Ends one login.
-  Future<void> revokeLogin(String id) => _send('DELETE', '/v1/me/sessions/$id');
-
-  /// Ends every login but this one.
-  Future<void> revokeOtherLogins() =>
-      _send('POST', '/v1/me/sessions/revoke-others');
-
-  /// What the sign-up page may offer.
-  Future<Json> registration(String? inviteToken) => _send(
-    'GET',
-    inviteToken == null
-        ? '/v1/registration'
-        : '/v1/registration?inviteToken=${Uri.encodeQueryComponent(inviteToken)}',
-  );
-
-  /// The invitation behind a link. Guessed from the old version.
-  Future<Json> invitation(String token) =>
-      _send('GET', '/v1/invitations/${Uri.encodeComponent(token)}');
-
-  /// Creates the invited account and signs it in. Guessed from the old version.
-  Future<void> registerByInvitation(
-    String token,
-    String name,
-    String password,
-  ) => _send(
-    'POST',
-    '/v1/invitations/${Uri.encodeComponent(token)}/register',
-    body: {'name': name, 'password': password},
-  );
-
-  /// Joins with the signed-in account. Guessed from the old version.
-  Future<void> acceptInvitation(String token) =>
-      _send('POST', '/v1/invitations/${Uri.encodeComponent(token)}/accept');
 }
 
 /// The account endpoints.

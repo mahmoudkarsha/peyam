@@ -12,7 +12,6 @@ import { periodOf } from "../domain/period";
 import type { RecordingLink } from "../domain/link";
 
 export type {
-  Member,
   Recording,
   RecordingAccess,
   RecordingStatus,

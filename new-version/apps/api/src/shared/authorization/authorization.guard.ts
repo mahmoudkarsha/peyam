@@ -1,6 +1,5 @@
 import type { Permission } from "@peyam/authorization";
 import {
-  applyDecorators,
   type CanActivate,
   type ExecutionContext,
   Injectable,
@@ -20,18 +19,10 @@ import {
 import { isForMembers } from "./member-permissions.js";
 
 const NEEDS = "authorization:needs";
-const AS_SUPER_ADMIN = "authorization:as-super-admin";
 const ANY_USER = "any user";
 
 /** The permission an endpoint needs. */
 export const Needs = (permission: Permission) => SetMetadata(NEEDS, permission);
-
-/**
- * The same for the operations console, when members have a permission with that name too: what an owner may do with their own customer
- * never counts for all of them.
- */
-export const NeedsAsSuperAdmin = (permission: Permission) =>
-  applyDecorators(Needs(permission), SetMetadata(AS_SUPER_ADMIN, true));
 
 /** Opens an endpoint to everybody who is logged in. */
 export const AnyUser = () => SetMetadata(NEEDS, ANY_USER);
@@ -55,13 +46,7 @@ export function neededIn(
   >(NEEDS, places);
   if (needed === undefined) return undefined;
   if (needed === ANY_USER) return { ofSuperAdmin: false };
-  const isMarked =
-    reflector.getAllAndOverride<true | undefined>(AS_SUPER_ADMIN, places) ??
-    false;
-  return {
-    permission: needed,
-    ofSuperAdmin: isMarked || !isForMembers(needed),
-  };
+  return { permission: needed, ofSuperAdmin: !isForMembers(needed) };
 }
 
 /** Refuses a caller without the endpoint's permission, and every endpoint that doesn't say what it needs (AUTHZ-03). */

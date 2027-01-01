@@ -34,10 +34,12 @@ class InvitationViewModel extends AsyncNotifier<Invitation> {
   /// Creates the invited account. Throws an `ApiError`.
   Future<void> register(String name, String password) async {
     final session = ref.read(sessionRepositoryProvider);
+    final email = state.requireValue.email;
     await ref
         .read(registrationRepositoryProvider)
         .register(token, name, password);
-    await session.restore();
+    ref.read(registrationRepositoryProvider).pendingInvitation = null;
+    await session.signIn(email, password);
   }
 
   /// Joins with the signed-in account. Throws an `ApiError`.

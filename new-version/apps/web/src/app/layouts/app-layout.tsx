@@ -13,7 +13,9 @@ import {
   useMatches,
   useNavigation,
 } from "react-router";
+import { OtherOwnersNotice } from "@/features/administration";
 import { UserMenu, useUser } from "@/features/authentication";
+import { PushBridge } from "@/features/notifications";
 import { RecordingNotice } from "@/features/organization";
 import { AppMenu } from "@/features/shell";
 import { FILLS_A_PHONE } from "./fills-a-phone";
@@ -46,15 +48,21 @@ export function AppLayout() {
         </div>
       </SidebarInset>
       <Notices />
+      <PushBridge />
       <ScrollRestoration />
     </SidebarProvider>
   );
 }
 
-/** What has to be told to every member, on whatever page they are. */
+/** What has to be told to somebody on whatever page they are. */
 function Notices() {
   const { data: user } = useUser();
-  return <RecordingNotice organization={user?.activeOrganization?.name} />;
+  return (
+    <>
+      <RecordingNotice organization={user?.activeOrganization?.name} />
+      <OtherOwnersNotice />
+    </>
+  );
 }
 
 /** Stays at the top while the page scrolls. */

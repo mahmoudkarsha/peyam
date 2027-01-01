@@ -99,5 +99,11 @@
       "strong": "Xurt e",
       "veryStrong": "Gelek xurt e"
     }
+  },
+  "temporaryPassword": {
+    "title": "Şîfreya demkî niha binivîse",
+    "text": "Wê bi rû bi rû an bi telefonê bide {{email}}. Tenê vê carê tê nîşandan.",
+    "copy": "Şîfreyê kopî bike",
+    "noted": "Min nivîsand"
   }
 }

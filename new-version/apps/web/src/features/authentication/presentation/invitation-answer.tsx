@@ -38,7 +38,11 @@ export function InvitationAnswer({ token, invitation }: InvitationAnswerProps) {
           size="lg"
           disabled={accept.isPending}
           onClick={() => {
-            accept.mutate(undefined, { onSuccess: () => void navigate("/") });
+            // Not a callback of `mutate`: this card is gone while the new organization is loaded, and that one with it.
+            void accept.mutateAsync().then(
+              () => navigate("/"),
+              () => {}, // the card says why
+            );
           }}
         >
           {t("invitation.accept")}

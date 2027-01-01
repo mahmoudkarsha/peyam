@@ -74,7 +74,7 @@ Old files are in `apps/server/src/` unless a path says otherwise. **Fault** mark
 | –                                                    | `POST /v1/calls`, `POST /v1/calls/{callId}/reject`                             | New: a phone that a notification woke can reject without a live connection                                          |
 | `POST /api/calls/livekit/webhook`                    | `POST /v1/media-server-events`                                                 | In the contract, with `x-no-client: true`: generated clients leave it out                                           |
 | `GET /api/org/recordings`                            | `GET /v1/recordings`, `GET /v1/recordings/{recordingId}`                       | An ID of its own, not that of the call                                                                              |
-| `GET /api/org/recordings/{callId}/file`              | `POST /v1/recordings/{recordingId}/links`                                      | A link for 5 minutes. `POST`, because each is written down                                                          |
+| `GET /api/org/recordings/{callId}/file`              | `POST /v1/recordings/{recordingId}/links`                                      | A link for 5 minutes (a download: 1). `POST`, because each is written down                                          |
 | `DELETE /api/org/recordings/{callId}`                | `DELETE /v1/recordings/{recordingId}`                                          | –                                                                                                                   |
 | `GET /api/org/recordings/access-log`                 | `GET /v1/recording-accesses`                                                   | Pages, and for one recording                                                                                        |
 | `/api/platform/orgs/{orgId}/recordings…` (4)         | **None**                                                                       | [ADR 0006](../adr/0006-recordings-belong-to-the-organization.md)                                                    |
@@ -124,7 +124,7 @@ Old files are in `apps/server/src/` unless a path says otherwise. **Fault** mark
 | `call:recording-failed` | `RECORDING_FAILED`              | –                                                                  |
 | `org:recording-notice`  | `RECORDING_NOTICE_CHANGED`      | –                                                                  |
 | `org:settings`          | `ORGANIZATION_SETTINGS_CHANGED` | With the settings, so that nobody asks for them                    |
-| `session:force-logout`  | `ENDED` with a reason           | –                                                                  |
+| `session:force-logout`  | `ENDED` with a reason           | `SECOND_STEP_REQUIRED` is new: the app leads to where it is set up |
 | –                       | `READY`, `FILE_CHECKED`         | New                                                                |
 
 ### Error codes with another name
@@ -182,6 +182,9 @@ From `auth/access.ts`, `auth/org-context.ts`. The role in a conversation is anot
 - Signing everybody out leaves out the person who asks, with all their devices (`orgs/members.controller.ts`).
 - With a temporary password, only the password change and logging out work: no ticket, no message, nothing else. New.
 - The temporary password is never in an answer, an email, a log or the audit log. Adding and removing people, and every change of a role, is in the audit log. New.
+- Every other owner gets an email, in their language, when somebody is added as an owner or becomes one. New.
+- Whether an address has an account, or is with another customer, is said clearly (`ACCOUNT_EXISTS`, `ACCOUNT_IN_OTHER_CUSTOMER`), but not without end: after 10 such refusals in an hour for one person, or 20 for one organization, adding and inviting answer `429`. New.
+- In the audit log of an organization, what was done in the console is done by `PLATFORM`: without the ID, the email address and the client address of who it was. New.
 
 ### organization-invitations
 
@@ -257,6 +260,8 @@ From `auth/access.ts`, `auth/org-context.ts`. The role in a conversation is anot
 - The user hears only that a file wasn't accepted, never the name of a virus. New.
 - Full storage refuses every new file with `PLAN_LIMIT_REACHED`, before a link is made. Messages without a file go on (plan question 18). New.
 - Checked again at `complete`: two uploads at once can't go over the limit together. New.
+- A link of `getFile` and behind `getFileContent` works for 1 minute, and for 5 minutes when a player needs it: sound and video. A player that goes on after that asks for a new one. New: the old version sent the file itself.
+- **Accepted exception:** whoever has a link gets the file until it ends, also when they were removed in between, their login ended or the file was deleted for them. That is 1 minute, or 5 for sound, video and a recording that plays. The storage knows no logins, and a player needs its link for each part. Shorter links would stop players while somebody listens.
 - A file that nothing uses is deleted after 24 hours. New.
 
 ### presence
@@ -274,7 +279,7 @@ From `auth/access.ts`, `auth/org-context.ts`. The role in a conversation is anot
 - Titles carry `PLATFORM_NAME` or the name of the sender, in the language of the person. **Fault:** the old name was fixed in the code (`worker/processors.ts`, `infra/mail-templates.ts`).
 - They never say that a recording exists, except the notice that recording was switched on or off.
 
-What comes with a notification, for the phone and the service worker:
+What comes with a notification, for the phone and the service worker. A browser gets it as `{ title?, body?, tag, data }`, with these fields in `data`:
 
 | `type`                     | Old                | Fields                                                                                   | Lives                     |
 | -------------------------- | ------------------ | ---------------------------------------------------------------------------------------- | ------------------------- |
@@ -297,6 +302,7 @@ What comes with a notification, for the phone and the service worker:
 - **Fault:** with recording on, the old server allowed group calls that the organization had switched off. The switch now always counts (`calls/call-policy.ts`).
 - Checked in this order: calls allowed, video allowed, not a channel, group calls allowed, media server there, recorder there, room for the recording, no call in this conversation, you in no other call, the other person free (`calls/call-policy.ts`, `calls/sfu-calls.service.ts`).
 - One call for each conversation, and one for each person (`calls/calls.service.ts`).
+- The calls that are over (`listPastCalls`) are the `CALL` messages: only of conversations that the person is in now, from after they joined, and not deleted. `missed` means that nobody answered and somebody else started it. New: the old app picked them from the messages that it had.
 - It rings for 45 seconds. A group with more than 16 people doesn't ring: they get `CALL_STARTED` and a normal notification (`calls/sfu-calls.service.ts`).
 - In a group, who is in another call doesn't hear it ring (`calls/sfu-calls.service.ts`).
 - `CALL_STARTED` goes to the whole group. In a direct conversation the other person gets only `CALL_RINGING`, also when the call is recorded (`calls/sfu-calls.service.ts`).
@@ -311,7 +317,7 @@ What comes with a notification, for the phone and the service worker:
 - At the end there is one `CALL` message, `MISSED` when nobody answered (`calls/calls.service.ts`).
 - **A recorded call with no room on the server** isn't started: `RECORDING_SPACE_FULL`, over HTTP and live. A call that isn't recorded starts. A running one goes on. The answer has no numbers, and the log and the console have them. A full **plan** never stops a call: it is recorded all the same (plan question 18). New.
 - Whether there is room is asked when a call starts, never while somebody joins.
-- Relay credentials are made for one person, and end after an hour (`calls/calls.service.ts`).
+- Relay credentials are made for one person. They end after two minutes instead of an hour, and a call that began before goes on (`calls/calls.service.ts`). One person has at most 4 connections through the relay.
 - Events of the media server: the signature covers the body, the same event counts once within 24 hours, unknown rooms are ignored (`calls/livekit/livekit-webhook.service.ts`).
 
 ### recordings
@@ -319,6 +325,7 @@ What comes with a notification, for the phone and the service worker:
 - Only owners, at every endpoint. An admin gets `403`, also for the list (`calls/recordings.controller.ts`).
 - Nothing in the other half may show, name or list one. The console has two numbers for each organization: how many, and how many bytes.
 - Every link is written down with the person and the use. The same person playing the same recording again within 10 minutes is written down once; downloads and deleting always (`calls/recordings.service.ts`).
+- A link for playing works for 5 minutes, and one for a download for 1 minute, enough to begin it. The exception under "files" counts here too. New.
 - The list of accesses stays when a recording is deleted (`calls/recordings.service.ts`).
 - Deleted for good: the file goes, the message of the call stays, with `recorded` as it was (`calls/recordings.service.ts`).
 - Links and names of files of recordings are never logged. The key in the storage says nothing about the organization's people.

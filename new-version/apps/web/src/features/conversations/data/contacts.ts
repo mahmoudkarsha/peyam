@@ -1,21 +1,72 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { listMemberProfiles, type Person } from "@/shared/http";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
+import {
+  addContact,
+  ApiError,
+  listContacts,
+  listMemberProfiles,
+  removeContact,
+  type MemberProfile,
+  type Person,
+} from "@/shared/http";
 import { localStore } from "@/shared/live/local-store";
 
-// The contacts are kept on the device, not on the server.
+// The contacts are at the server: they stay after a logout, and are the same on the phone.
 
 const KEY = ["chat", "contacts"] as const;
 const STORED = "contacts";
+const PAGE = 100;
 
-async function load(): Promise<Person[]> {
-  return (await localStore.get<Person[]>(STORED)) ?? [];
+/** The part of a profile that names somebody. */
+function toPerson({
+  userId,
+  name,
+  handle,
+  pictureFileId,
+}: MemberProfile): Person {
+  return {
+    userId,
+    name,
+    ...(handle === undefined ? {} : { handle }),
+    ...(pictureFileId === undefined ? {} : { pictureFileId }),
+  };
 }
 
-/** The contacts of this browser, by name. */
+async function loadAll(signal: AbortSignal): Promise<Person[]> {
+  const people: Person[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await listContacts(
+      { limit: PAGE, ...(cursor === undefined ? {} : { cursor }) },
+      { signal },
+    );
+    people.push(...page.items.map(toPerson));
+    cursor = page.nextCursor;
+  } while (cursor !== undefined);
+  await localStore.set(STORED, people);
+  return people;
+}
+
+/** The copy of the browser when no answer comes. */
+async function loadOrRemember(signal: AbortSignal): Promise<Person[]> {
+  try {
+    return await loadAll(signal);
+  } catch (error) {
+    const kept = await localStore.get<Person[]>(STORED);
+    if (error instanceof ApiError && error.status === 0 && kept) return kept;
+    throw error;
+  }
+}
+
+/** The own contacts, by name. */
 export function useContacts() {
   return useQuery({
     queryKey: KEY,
-    queryFn: load,
+    queryFn: ({ signal }) => loadOrRemember(signal),
     networkMode: "always",
     select: (people) => people.toSorted((a, b) => a.name.localeCompare(b.name)),
   });
@@ -33,41 +84,49 @@ export async function findByHandle(handle: string): Promise<Person> {
   });
   const found = items[0];
   if (!found) throw new HandleNotFound();
-  const { userId, name, pictureFileId } = found;
-  return {
-    userId,
-    name,
-    ...(found.handle === undefined ? {} : { handle: found.handle }),
-    ...(pictureFileId === undefined ? {} : { pictureFileId }),
-  };
+  return toPerson(found);
 }
 
-/** Keeps and removes contacts. */
-export function useContactActions() {
+function change(
+  queries: QueryClient,
+  edit: (people: Person[]) => Person[],
+): void {
+  const before = queries.getQueryData<Person[]>(KEY);
+  if (!before) {
+    void queries.invalidateQueries({ queryKey: KEY });
+    return;
+  }
+  const after = edit(before);
+  queries.setQueryData(KEY, after);
+  void localStore.set(STORED, after);
+}
+
+const without = (userId: string) => (people: Person[]) =>
+  people.filter((each) => each.userId !== userId);
+
+/**
+ * Keeps and removes contacts.
+ *
+ * @param say - Tells why `keep` or `remove` was refused, also when whoever asked is gone from the page.
+ */
+export function useContactActions(say: (error: unknown) => void) {
   const queries = useQueryClient();
-  const save = async (change: (people: Person[]) => Person[]) => {
-    const next = change(await load());
-    await localStore.set(STORED, next);
-    queries.setQueryData(KEY, next);
+  const add = async (person: Person) => {
+    await addContact(person.userId);
+    change(queries, (people) => [...without(person.userId)(people), person]);
+    return person;
   };
-  const keep = useMutation({
-    mutationFn: async (person: Person) => {
-      await save((people) => [
-        ...people.filter(({ userId }) => userId !== person.userId),
-        person,
-      ]);
-      return person;
-    },
-    networkMode: "always",
-  });
+  const keep = useMutation({ mutationFn: add, onError: say });
+  // The field itself says why it didn't work.
   const addByHandle = useMutation({
-    mutationFn: async (handle: string) =>
-      keep.mutateAsync(await findByHandle(handle)),
+    mutationFn: async (handle: string) => add(await findByHandle(handle)),
   });
   const remove = useMutation({
-    mutationFn: (userId: string) =>
-      save((people) => people.filter((each) => each.userId !== userId)),
-    networkMode: "always",
+    mutationFn: async (userId: string) => {
+      await removeContact(userId);
+      change(queries, without(userId));
+    },
+    onError: say,
   });
   return { keep, addByHandle, remove };
 }

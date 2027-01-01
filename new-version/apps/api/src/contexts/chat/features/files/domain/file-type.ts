@@ -100,6 +100,10 @@ export const isPhoto = (type: string): boolean => PHOTOS.has(type);
 export const isViewable = (type: string): boolean =>
   /^(image|video|audio)\//.test(type) || type === "application/pdf";
 
+/** Whether a player reads it piece by piece, for as long as somebody listens or watches. */
+export const isPlayed = (type: string): boolean =>
+  /^(video|audio)\//.test(type);
+
 /** Whether the content is what was announced. Within a family, the content decides which of them it is. */
 export function isSameKind(announced: string, found: string): boolean {
   const family = BY_TYPE.get(announced)?.family;

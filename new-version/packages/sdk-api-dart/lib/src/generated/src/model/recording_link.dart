@@ -21,7 +21,7 @@ class RecordingLink {
   @JsonKey(name: r'url', required: true, includeIfNull: false)
   final String url;
 
-  /// After 5 minutes. A player that needs longer asks for a new link.
+  /// After 5 minutes for `PLAY`, and after one for `DOWNLOAD`. A player that needs longer asks for a new link.
   @JsonKey(name: r'expiresAt', required: true, includeIfNull: false)
   final DateTime expiresAt;
 

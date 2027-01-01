@@ -10,6 +10,7 @@ import { EllipsisIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Role } from "@/features/authentication";
+import { useIsReadOnly } from "@/features/plan";
 import {
   type Member,
   useRemoveFromOrganization,
@@ -17,7 +18,8 @@ import {
 } from "../data/member-queries";
 import { actionsFor, type MemberActions } from "../domain/member-rules";
 import { EditMemberDialog } from "./edit-member-dialog";
-import { useAttempt } from "./use-attempt";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { errorText } from "@/shared/errors/error-text";
 
 type Open = "edit" | "signOut" | "remove" | undefined;
 
@@ -32,11 +34,18 @@ export function MemberRowActions({
   isSelf: boolean;
 }) {
   const [open, setOpen] = useState<Open>();
+  const isReadOnly = useIsReadOnly();
   const actions = actionsFor(caller, { role: member.role, isSelf });
   if (!actions.edit) return null;
+  // A read-only organization changes nobody, and still signs them out and removes them.
+  if (isReadOnly && !actions.signOut && !actions.remove) return null;
   return (
     <>
-      <Menu name={member.name} actions={actions} onChoose={setOpen} />
+      <Menu
+        name={member.name}
+        actions={isReadOnly ? { ...actions, edit: false } : actions}
+        onChoose={setOpen}
+      />
       {open === "edit" && (
         <EditMemberDialog
           member={member}
@@ -92,13 +101,15 @@ function MenuItems({
   const { t } = useTranslation();
   return (
     <>
-      <DropdownMenuItem
-        onClick={() => {
-          onChoose("edit");
-        }}
-      >
-        {t("administration.edit")}
-      </DropdownMenuItem>
+      {actions.edit && (
+        <DropdownMenuItem
+          onClick={() => {
+            onChoose("edit");
+          }}
+        >
+          {t("administration.edit")}
+        </DropdownMenuItem>
+      )}
       {actions.signOut && (
         <DropdownMenuItem
           onClick={() => {
@@ -132,7 +143,7 @@ function Confirmations({
   onChange: (open: Open) => void;
 }) {
   const { t } = useTranslation();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const signOut = useSignMemberOut();
   const remove = useRemoveFromOrganization();
   const close = (isOpen: boolean) => {

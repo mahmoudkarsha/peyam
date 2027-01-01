@@ -20,6 +20,7 @@ import {
 } from "../domain/membership.errors.js";
 import { Memberships } from "./memberships.js";
 import { type Member, MemberRepository } from "./ports/member.repository.js";
+import { OwnerMail } from "./ports/owner-mail.js";
 
 /** Which members somebody asks for. */
 export interface MemberSearch {
@@ -45,6 +46,7 @@ export class MemberService {
     private readonly memberships: Memberships,
     private readonly profiles: MemberProfiles,
     private readonly logins: LoginChanges,
+    private readonly ownerMail: OwnerMail,
     private readonly audit: AuditLog,
     private readonly events: EventPublisher,
     private readonly uow: UnitOfWork,
@@ -163,6 +165,8 @@ export class MemberService {
     await this.members.setRole(organizationId, userId, role);
     if (!isManager(role))
       await this.memberships.cancelInvitationsOf(organizationId, userId);
+    if (role === "OWNER")
+      await this.ownerMail.tellOwners({ organizationId, newOwnerId: userId });
     await this.audit.record({
       action: "member.role-changed",
       target: { type: "member", id: membershipId },

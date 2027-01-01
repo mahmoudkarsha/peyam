@@ -1,6 +1,8 @@
 import { Button } from "@peyam/ui/primitives/button";
 import { CircleAlertIcon, PaperclipIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { NamedLine } from "@/features/conversations";
+import { useIsReadOnly } from "@/features/plan";
 import {
   discardMessage,
   retryMessage,
@@ -24,8 +26,7 @@ export function PendingItem({ item }: { item: OutboxItem }) {
         <Bubble isOwn>
           {item.replyTo && (
             <p className="truncate rounded-lg border-s-4 border-current px-2 text-xs">
-              <bdi>{item.replyTo.name}</bdi>:{" "}
-              <span dir="auto">{item.replyTo.text}</span>
+              <NamedLine name={item.replyTo.name} text={item.replyTo.text} />
             </p>
           )}
           {item.type === "LIKE" && (
@@ -99,8 +100,9 @@ const REASONS = {
 function Failure({ item }: { item: OutboxItem }) {
   const { t } = useTranslation();
   const reason = REASONS[item.error as keyof typeof REASONS];
-  // A refused file whose content is gone can only be thrown away.
-  const canRetry = item.error !== "FILE_REJECTED";
+  const isReadOnly = useIsReadOnly();
+  // A refused file whose content is gone can only be thrown away, and a read-only organization takes nothing.
+  const canRetry = item.error !== "FILE_REJECTED" && !isReadOnly;
   return (
     <div className="flex flex-wrap items-center justify-end gap-2 text-xs text-destructive">
       <CircleAlertIcon aria-hidden className="size-4" />

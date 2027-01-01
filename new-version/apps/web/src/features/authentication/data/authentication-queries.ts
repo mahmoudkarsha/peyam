@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useGetRegistration } from "@/shared/http";
+import { movePush } from "@/shared/push/subscription";
 import { authClient } from "./auth-client";
 import type { SignInValues, SignUpValues } from "./authentication-schemas";
 import { USER_KEY } from "./user-queries";
@@ -74,7 +75,10 @@ export function useChangePassword() {
   return useMutation({
     mutationFn: (values: { currentPassword: string; newPassword: string }) =>
       authClient.changePassword({ ...values, revokeOtherSessions: true }),
-    onSuccess: () => queries.resetQueries({ queryKey: USER_KEY }),
+    onSuccess: () => {
+      void movePush();
+      return queries.resetQueries({ queryKey: USER_KEY });
+    },
   });
 }
 

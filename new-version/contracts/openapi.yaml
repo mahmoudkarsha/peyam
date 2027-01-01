@@ -245,6 +245,7 @@ paths:
   /v1/push-devices: { $ref: "paths/notifications.yaml#/pushDevices" }
   /v1/push-devices/{deviceId}: { $ref: "paths/notifications.yaml#/pushDevice" }
   /v1/live-tickets: { $ref: "paths/live-tickets.yaml#/liveTickets" }
+  /v1/past-calls: { $ref: "paths/calls.yaml#/pastCalls" }
   /v1/calls: { $ref: "paths/calls.yaml#/calls" }
   /v1/calls/{callId}: { $ref: "paths/calls.yaml#/call" }
   /v1/calls/{callId}/join: { $ref: "paths/calls.yaml#/callJoin" }
@@ -415,6 +416,7 @@ components:
         - SECOND_FACTOR_NEEDED
         - CONFIRMATION_FAILED
         - MAIL_SERVER_MISSING
+        - SECOND_STEP_REQUIRED
         - LOGIN_DISABLED
         - NOT_FOUND
         - CONCURRENT_CHANGE
@@ -435,6 +437,10 @@ components:
         - ORGANIZATION_SLUG_TAKEN
         - CUSTOMER_NOT_FOUND
         - CUSTOMER_OWNER_ACTIVE
+        - CUSTOMER_NAME_WRONG
+        - CUSTOMER_DELETED
+        - CUSTOMER_NOT_DELETED
+        - CUSTOMER_ERASED
         - CUSTOMER_LIMIT_BELOW_ORGANIZATIONS
         - PLATFORM_USER_NOT_FOUND
         - PLATFORM_USER_SELF_BAN
@@ -444,7 +450,18 @@ components:
         - JOB_NOT_FOUND
         - JOB_NOT_FAILED
         - PLAN_LIMIT_REACHED
+        - SUBSCRIPTION_ENDED
+        - FEATURE_NOT_IN_PLAN
+        - PLAN_NOT_FOUND
+        - PLAN_NAME_TAKEN
+        - PLAN_IN_USE
+        - PLAN_IS_DEFAULT
+        - PLAN_RETIRED
+        - CUSTOMER_ABOVE_PLAN
+        - PAYMENT_NOT_FOUND
+        - PAYMENT_NOT_NEWEST
         - MEMBER_NOT_FOUND
+        - CONTACTS_FULL
         - MEMBER_EXISTS
         - MEMBER_IS_SELF
         - MEMBER_HANDLE_TAKEN

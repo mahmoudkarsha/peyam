@@ -3,6 +3,7 @@ import type { Locale } from "@/shared/languages/locale.js";
 /** A member, as an email needs them. */
 export interface MailReader {
   readonly userId: string;
+  readonly name: string;
   readonly email: string;
   readonly locale: Locale;
 }

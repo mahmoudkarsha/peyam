@@ -2,6 +2,16 @@
 
 The backend: the login, the organizations, and what super admins do with them.
 
+## Table of Contents
+
+- [Install](#install)
+- [Usage](#usage)
+  - [Local development](#local-development)
+  - [Commands for an operator](#commands-for-an-operator)
+- [Configuration](#configuration)
+- [Contributing](#contributing)
+- [License](#license)
+
 ## Install
 
 From the root of this folder:
@@ -105,6 +115,8 @@ The values for a developer's computer are in [`.env.example`](../../.env.example
 | `OVERLOAD_MEMORY_PERCENT`, `OVERLOAD_DELAY_MS`, `OVERLOAD_OPEN_REQUESTS` | no            | 85, 500, 200 | Above these it refuses requests                                                                                                          |
 | `STOP_TIMEOUT_SECONDS`                                                   | no            | 20           | How long open requests may take when it stops                                                                                            |
 | `HEAVY_JOB_SECONDS`, `HEAVY_RESULT_ROWS`                                 | no            | 60, 5000     | Above these a job or a query is logged                                                                                                   |
+
+**Guessing a password from many addresses.** After 30 wrong passwords for one account in an hour, the log has the warning `security.account_guessed` (again at 60, 120 and so on: a good reason for an alert, in the Grafana that gets the logs), and every address that the account doesn't know has 3 tries in 15 minutes instead of 5 in a minute. An address that one of the person's logins has, and a browser where they are logged in, have no such limit. Nobody is locked out ([login-guesses.ts](src/shared/authentication/login-guesses.ts)).
 
 ## Contributing
 

@@ -42,13 +42,6 @@ export class Jobs {
     return this.queues.has(queue);
   }
 
-  /** @throws Error when two features do jobs of the same name: each would get some of the other one's. The app doesn't start then. */
-  private claim(name: string): void {
-    if (this.queues.has(name))
-      throw new Error(`The job ${name} is done by two features`);
-    this.queues.add(name);
-  }
-
   /**
    * Does the jobs of this name. What `work` writes is saved together with the note that the job is done, in a transaction for the
    * organization of the job. So it is for work that takes seconds.
@@ -86,6 +79,17 @@ export class Jobs {
           async () => traced(`jobs.${name}`, async () => work(message)),
         ),
     );
+  }
+
+  /**
+   * A queue has one kind of work. With two, each would get about half of the other's jobs, and no test of one feature alone shows it.
+   *
+   * @throws Error when a feature does jobs of this name already, so that the app doesn't start.
+   */
+  private claim(name: string): void {
+    if (this.queues.has(name))
+      throw new Error(`Two features do the job ${name}. Each needs its own.`);
+    this.queues.add(name);
   }
 
   /** Does work at fixed times. It opens its own transactions. */

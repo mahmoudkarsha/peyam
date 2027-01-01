@@ -1,6 +1,10 @@
 import { LoadError } from "@peyam/ui/components/load-error";
 import { LoadingView } from "@peyam/ui/components/loading-view";
 import { Navigate, Outlet, useLocation } from "react-router";
+import {
+  secondStepAddress,
+  useSecondStepNeeded,
+} from "@/shared/errors/second-step";
 import { useSignedOut, useUser } from "../data/user-queries";
 import { signInAddress } from "../domain/next-page";
 import { NotAuthorized } from "./not-authorized";
@@ -10,6 +14,7 @@ export function RequireSuperAdmin() {
   const { pathname, search } = useLocation();
   const user = useUser();
   const signedOut = useSignedOut(user.data);
+  const needsSecondStep = useSecondStepNeeded();
 
   if (user.isPending) return <LoadingView />;
   // With a user from before, a failed refresh doesn't throw them off the page.
@@ -25,5 +30,8 @@ export function RequireSuperAdmin() {
     return <Navigate to={to} replace />;
   }
   if (!user.data.isSuperAdmin) return <NotAuthorized />;
+  if (needsSecondStep && pathname !== "/second-step") {
+    return <Navigate to={secondStepAddress(pathname, search)} replace />;
+  }
   return <Outlet />;
 }
