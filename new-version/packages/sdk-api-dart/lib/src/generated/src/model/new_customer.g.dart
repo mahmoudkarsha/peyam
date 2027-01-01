@@ -44,6 +44,11 @@ NewCustomer _$NewCustomerFromJson(Map<String, dynamic> json) => $checkedCreate(
         'maxOrganizations',
         (v) => (v as num?)?.toInt() ?? 1,
       ),
+      planId: $checkedConvert('planId', (v) => v as String?),
+      paidUntil: $checkedConvert(
+        'paidUntil',
+        (v) => v == null ? null : DateTime.parse(v as String),
+      ),
     );
     return val;
   },
@@ -60,6 +65,8 @@ Map<String, dynamic> _$NewCustomerToJson(NewCustomer instance) =>
       'access': _$NewCustomerAccessEnumEnumMap[instance.access]!,
       'temporaryPassword': ?instance.temporaryPassword,
       'maxOrganizations': ?instance.maxOrganizations,
+      'planId': ?instance.planId,
+      'paidUntil': ?instance.paidUntil?.toIso8601String(),
     };
 
 const _$NewCustomerAccessEnumEnumMap = {

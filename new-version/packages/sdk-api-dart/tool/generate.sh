@@ -27,6 +27,8 @@ npx --yes "@redocly/cli@$redocly" bundle ../../contracts/openapi.yaml --config t
 awk '
   /^    (ErrorCode|FieldErrorCode):$/ { print; print "      type: string"; skip = 1; next }
   skip && /^      / { next }
+  # For a boolean with one value, the generator writes Dart that nothing can read.
+  /^ +const: (true|false)$/ { next }
   { skip = 0; print }
 ' "$work/client.yaml" > "$work/plain.yaml"
 

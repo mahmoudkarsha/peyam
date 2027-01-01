@@ -23,6 +23,8 @@ OrganizationSettings _$OrganizationSettingsFromJson(
       'recordingRetentionDays',
       'groupCallsAvailable',
       'recordingAvailable',
+      'secondStepRequired',
+      'isReadOnly',
     ],
   );
   final val = OrganizationSettings(
@@ -56,6 +58,8 @@ OrganizationSettings _$OrganizationSettingsFromJson(
       (v) => v as bool,
     ),
     recordingAvailable: $checkedConvert('recordingAvailable', (v) => v as bool),
+    secondStepRequired: $checkedConvert('secondStepRequired', (v) => v as bool),
+    isReadOnly: $checkedConvert('isReadOnly', (v) => v as bool),
   );
   return val;
 });
@@ -75,4 +79,6 @@ Map<String, dynamic> _$OrganizationSettingsToJson(
   'recordingRetentionDays': instance.recordingRetentionDays,
   'groupCallsAvailable': instance.groupCallsAvailable,
   'recordingAvailable': instance.recordingAvailable,
+  'secondStepRequired': instance.secondStepRequired,
+  'isReadOnly': instance.isReadOnly,
 };

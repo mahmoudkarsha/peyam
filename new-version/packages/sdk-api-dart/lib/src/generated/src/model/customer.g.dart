@@ -50,6 +50,14 @@ Customer _$CustomerFromJson(
           .toList(),
     ),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
+    deletedAt: $checkedConvert(
+      'deletedAt',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
+    erasedFrom: $checkedConvert(
+      'erasedFrom',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
   );
   return val;
 });
@@ -63,4 +71,6 @@ Map<String, dynamic> _$CustomerToJson(Customer instance) => <String, dynamic>{
   'owner': ?instance.owner?.toJson(),
   'organizations': instance.organizations.map((e) => e.toJson()).toList(),
   'createdAt': instance.createdAt.toIso8601String(),
+  'deletedAt': ?instance.deletedAt?.toIso8601String(),
+  'erasedFrom': ?instance.erasedFrom?.toIso8601String(),
 };

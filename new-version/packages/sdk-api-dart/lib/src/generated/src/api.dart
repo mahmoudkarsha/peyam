@@ -28,6 +28,7 @@ import 'package:sdk_api/src/generated/src/api/presence_api.dart';
 import 'package:sdk_api/src/generated/src/api/profile_api.dart';
 import 'package:sdk_api/src/generated/src/api/recordings_api.dart';
 import 'package:sdk_api/src/generated/src/api/registration_api.dart';
+import 'package:sdk_api/src/generated/src/api/subscriptions_api.dart';
 
 class SdkApi {
   static const String basePath = r'https://api.example.com';
@@ -262,5 +263,11 @@ class SdkApi {
   /// by doing that all interceptors will not be executed
   RegistrationApi getRegistrationApi() {
     return RegistrationApi(dio);
+  }
+
+  /// Get SubscriptionsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  SubscriptionsApi getSubscriptionsApi() {
+    return SubscriptionsApi(dio);
   }
 }

@@ -34,6 +34,10 @@ class Customer {
     required this.organizations,
 
     required this.createdAt,
+
+    this.deletedAt,
+
+    this.erasedFrom,
   });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
@@ -61,6 +65,14 @@ class Customer {
   @JsonKey(name: r'createdAt', required: true, includeIfNull: false)
   final DateTime createdAt;
 
+  /// Missing unless it was deleted.
+  @JsonKey(name: r'deletedAt', required: false, includeIfNull: false)
+  final DateTime? deletedAt;
+
+  /// When a deleted customer is erased for good. Until then it can come back.
+  @JsonKey(name: r'erasedFrom', required: false, includeIfNull: false)
+  final DateTime? erasedFrom;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -72,7 +84,9 @@ class Customer {
           other.switches == switches &&
           other.owner == owner &&
           other.organizations == organizations &&
-          other.createdAt == createdAt;
+          other.createdAt == createdAt &&
+          other.deletedAt == deletedAt &&
+          other.erasedFrom == erasedFrom;
 
   @override
   int get hashCode =>
@@ -83,7 +97,9 @@ class Customer {
       switches.hashCode +
       owner.hashCode +
       organizations.hashCode +
-      createdAt.hashCode;
+      createdAt.hashCode +
+      deletedAt.hashCode +
+      erasedFrom.hashCode;
 
   factory Customer.fromJson(Map<String, dynamic> json) =>
       _$CustomerFromJson(json);

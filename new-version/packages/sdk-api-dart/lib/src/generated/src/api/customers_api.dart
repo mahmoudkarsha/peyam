@@ -127,6 +127,99 @@ class CustomersApi {
     );
   }
 
+  /// Delete a customer
+  /// Needs &#x60;customer:delete&#x60;. All its organizations are closed at once, and everybody in them is logged out. For 30 days &#x60;restoreCustomer&#x60; brings everything back. After that, its chats, files, recordings, people and the customer itself are erased for good. &#x60;name&#x60; must be the name of the customer, so that nobody deletes the wrong one (&#x60;CUSTOMER_NAME_WRONG&#x60;).
+  ///
+  /// Parameters:
+  /// * [name] - The name of the customer, as it is written.
+  /// * [customerId]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [Customer] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<Customer>> deleteCustomer({
+    required String name,
+    required String customerId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/operations/customers/{customerId}'.replaceAll(
+      '{'
+      r'customerId'
+      '}',
+      Uri.encodeComponent(customerId.toString()),
+    );
+    final _options = Options(
+      method: r'DELETE',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'apiKey',
+            'name': 'session',
+            'keyName': 'better-auth.session_token',
+            'where': '',
+          },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{r'name': name};
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    Customer? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<Customer, Customer>(
+              rawData,
+              'Customer',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw unreadableAnswer(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<Customer>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// Get a customer
   /// Needs &#x60;customer:read&#x60;.
   ///
@@ -379,6 +472,94 @@ class CustomersApi {
     }
 
     return Response<CustomerList>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Bring back a deleted customer
+  /// Needs &#x60;customer:delete&#x60;. Within 30 days after &#x60;deleteCustomer&#x60;. Its organizations are open again, except one that was suspended or that an owner had deleted before. People log in again. After the 30 days it is &#x60;409&#x60; &#x60;CUSTOMER_ERASED&#x60;.
+  ///
+  /// Parameters:
+  /// * [customerId]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [Customer] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<Customer>> restoreCustomer({
+    required String customerId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/operations/customers/{customerId}/restore'.replaceAll(
+      '{'
+      r'customerId'
+      '}',
+      Uri.encodeComponent(customerId.toString()),
+    );
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'apiKey',
+            'name': 'session',
+            'keyName': 'better-auth.session_token',
+            'where': '',
+          },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    Customer? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<Customer, Customer>(
+              rawData,
+              'Customer',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw unreadableAnswer(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<Customer>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

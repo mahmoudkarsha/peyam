@@ -29,8 +29,13 @@ import 'package:sdk_api/src/generated/src/model/customer_organization_list.dart'
 import 'package:sdk_api/src/generated/src/model/customer_organization_ref.dart';
 import 'package:sdk_api/src/generated/src/model/customer_organization_summary.dart';
 import 'package:sdk_api/src/generated/src/model/customer_owner.dart';
+import 'package:sdk_api/src/generated/src/model/customer_ref.dart';
+import 'package:sdk_api/src/generated/src/model/customer_subscription.dart';
+import 'package:sdk_api/src/generated/src/model/customer_subscription_changes.dart';
+import 'package:sdk_api/src/generated/src/model/customer_subscription_list.dart';
 import 'package:sdk_api/src/generated/src/model/customer_switches.dart';
 import 'package:sdk_api/src/generated/src/model/exported_conversation.dart';
+import 'package:sdk_api/src/generated/src/model/extra_limits.dart';
 import 'package:sdk_api/src/generated/src/model/failed_job.dart';
 import 'package:sdk_api/src/generated/src/model/failed_job_list.dart';
 import 'package:sdk_api/src/generated/src/model/file_object.dart';
@@ -72,10 +77,14 @@ import 'package:sdk_api/src/generated/src/model/new_member.dart';
 import 'package:sdk_api/src/generated/src/model/new_message.dart';
 import 'package:sdk_api/src/generated/src/model/new_organization.dart';
 import 'package:sdk_api/src/generated/src/model/new_organization_invitation.dart';
+import 'package:sdk_api/src/generated/src/model/new_payment.dart';
+import 'package:sdk_api/src/generated/src/model/new_plan.dart';
 import 'package:sdk_api/src/generated/src/model/new_push_device.dart';
 import 'package:sdk_api/src/generated/src/model/new_push_subscription.dart';
 import 'package:sdk_api/src/generated/src/model/new_push_subscription_keys.dart';
 import 'package:sdk_api/src/generated/src/model/new_recording_link.dart';
+import 'package:sdk_api/src/generated/src/model/offered_plan.dart';
+import 'package:sdk_api/src/generated/src/model/offered_plan_list.dart';
 import 'package:sdk_api/src/generated/src/model/organization.dart';
 import 'package:sdk_api/src/generated/src/model/organization_export_record.dart';
 import 'package:sdk_api/src/generated/src/model/organization_export_record_organization.dart';
@@ -88,9 +97,16 @@ import 'package:sdk_api/src/generated/src/model/organization_overview.dart';
 import 'package:sdk_api/src/generated/src/model/organization_settings.dart';
 import 'package:sdk_api/src/generated/src/model/organization_settings_changes.dart';
 import 'package:sdk_api/src/generated/src/model/organization_storage.dart';
+import 'package:sdk_api/src/generated/src/model/payment.dart';
+import 'package:sdk_api/src/generated/src/model/payment_list.dart';
 import 'package:sdk_api/src/generated/src/model/person.dart';
+import 'package:sdk_api/src/generated/src/model/plan.dart';
+import 'package:sdk_api/src/generated/src/model/plan_changes.dart';
 import 'package:sdk_api/src/generated/src/model/plan_limit.dart';
 import 'package:sdk_api/src/generated/src/model/plan_limit_problem.dart';
+import 'package:sdk_api/src/generated/src/model/plan_limits.dart';
+import 'package:sdk_api/src/generated/src/model/plan_list.dart';
+import 'package:sdk_api/src/generated/src/model/plan_ref.dart';
 import 'package:sdk_api/src/generated/src/model/platform_audit_log_entry.dart';
 import 'package:sdk_api/src/generated/src/model/platform_audit_log_entry_list.dart';
 import 'package:sdk_api/src/generated/src/model/platform_limit.dart';
@@ -103,6 +119,7 @@ import 'package:sdk_api/src/generated/src/model/platform_user.dart';
 import 'package:sdk_api/src/generated/src/model/platform_user_list.dart';
 import 'package:sdk_api/src/generated/src/model/presence.dart';
 import 'package:sdk_api/src/generated/src/model/presence_list.dart';
+import 'package:sdk_api/src/generated/src/model/price.dart';
 import 'package:sdk_api/src/generated/src/model/problem.dart';
 import 'package:sdk_api/src/generated/src/model/problem_errors_inner.dart';
 import 'package:sdk_api/src/generated/src/model/push_device.dart';
@@ -123,6 +140,9 @@ import 'package:sdk_api/src/generated/src/model/relay_credentials.dart';
 import 'package:sdk_api/src/generated/src/model/relay_server.dart';
 import 'package:sdk_api/src/generated/src/model/session.dart';
 import 'package:sdk_api/src/generated/src/model/session_list.dart';
+import 'package:sdk_api/src/generated/src/model/subscription.dart';
+import 'package:sdk_api/src/generated/src/model/subscription_contact.dart';
+import 'package:sdk_api/src/generated/src/model/subscription_usage.dart';
 import 'package:sdk_api/src/generated/src/model/suspension.dart';
 
 final _regList = RegExp(r'^List<(.*)>$');
@@ -236,6 +256,17 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'CustomerOwner':
       return CustomerOwner.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'CustomerRef':
+      return CustomerRef.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'CustomerSubscription':
+      return CustomerSubscription.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CustomerSubscriptionChanges':
+      return CustomerSubscriptionChanges.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CustomerSubscriptionList':
+      return CustomerSubscriptionList.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'CustomerSwitches':
       return CustomerSwitches.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -243,6 +274,8 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'ExportedConversation':
       return ExportedConversation.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'ExtraLimits':
+      return ExtraLimits.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'FailedJob':
       return FailedJob.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'FailedJobList':
@@ -358,6 +391,10 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'NewOrganizationInvitation':
       return NewOrganizationInvitation.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'NewPayment':
+      return NewPayment.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'NewPlan':
+      return NewPlan.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'NewPushDevice':
       return NewPushDevice.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -369,6 +406,11 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'NewRecordingLink':
       return NewRecordingLink.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'OfferedPlan':
+      return OfferedPlan.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'OfferedPlanList':
+      return OfferedPlanList.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'Organization':
       return Organization.fromJson(value as Map<String, dynamic>) as ReturnType;
@@ -409,16 +451,31 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'OrganizationStorage':
       return OrganizationStorage.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'PaidBy':
+    case 'Payment':
+      return Payment.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'PaymentList':
+      return PaymentList.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'Person':
       return Person.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'PhonePlatform':
     case 'PictureSize':
+    case 'Plan':
+      return Plan.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'PlanChanges':
+      return PlanChanges.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'PlanLimit':
       return PlanLimit.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'PlanLimitName':
     case 'PlanLimitProblem':
       return PlanLimitProblem.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'PlanLimits':
+      return PlanLimits.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'PlanList':
+      return PlanList.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'PlanRef':
+      return PlanRef.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'PlatformAuditLogEntry':
       return PlatformAuditLogEntry.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -452,6 +509,8 @@ ReturnType deserialize<ReturnType, BaseType>(
       return Presence.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'PresenceList':
       return PresenceList.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'Price':
+      return Price.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'Problem':
       return Problem.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'ProblemErrorsInner':
@@ -506,6 +565,16 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'SessionList':
       return SessionList.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'StorageLevel':
+    case 'Subscription':
+      return Subscription.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'SubscriptionAccess':
+    case 'SubscriptionContact':
+      return SubscriptionContact.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'SubscriptionFilter':
+    case 'SubscriptionUsage':
+      return SubscriptionUsage.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'Suspension':
       return Suspension.fromJson(value as Map<String, dynamic>) as ReturnType;
     default:

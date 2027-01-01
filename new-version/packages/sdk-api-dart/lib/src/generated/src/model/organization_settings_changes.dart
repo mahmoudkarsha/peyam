@@ -33,6 +33,8 @@ class OrganizationSettingsChanges {
     this.recordingEnabled,
 
     this.recordingRetentionDays,
+
+    this.secondStepRequired,
   });
 
   @JsonKey(name: r'singleDevice', required: false, includeIfNull: false)
@@ -74,6 +76,10 @@ class OrganizationSettingsChanges {
   )
   final int? recordingRetentionDays;
 
+  /// Only who has a second step themselves can switch it on (`SECOND_FACTOR_NEEDED`).
+  @JsonKey(name: r'secondStepRequired', required: false, includeIfNull: false)
+  final bool? secondStepRequired;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -86,7 +92,8 @@ class OrganizationSettingsChanges {
           other.screenSharingEnabled == screenSharingEnabled &&
           other.maxCallParticipants == maxCallParticipants &&
           other.recordingEnabled == recordingEnabled &&
-          other.recordingRetentionDays == recordingRetentionDays;
+          other.recordingRetentionDays == recordingRetentionDays &&
+          other.secondStepRequired == secondStepRequired;
 
   @override
   int get hashCode =>
@@ -98,7 +105,8 @@ class OrganizationSettingsChanges {
       screenSharingEnabled.hashCode +
       maxCallParticipants.hashCode +
       recordingEnabled.hashCode +
-      (recordingRetentionDays == null ? 0 : recordingRetentionDays.hashCode);
+      (recordingRetentionDays == null ? 0 : recordingRetentionDays.hashCode) +
+      secondStepRequired.hashCode;
 
   factory OrganizationSettingsChanges.fromJson(Map<String, dynamic> json) =>
       _$OrganizationSettingsChangesFromJson(json);

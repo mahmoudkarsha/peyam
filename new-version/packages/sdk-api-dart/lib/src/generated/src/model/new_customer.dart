@@ -33,6 +33,10 @@ class NewCustomer {
     this.temporaryPassword,
 
     this.maxOrganizations = 1,
+
+    this.planId,
+
+    this.paidUntil,
   });
 
   @JsonKey(name: r'name', required: true, includeIfNull: false)
@@ -78,6 +82,14 @@ class NewCustomer {
   )
   final int? maxOrganizations;
 
+  /// Missing: the default plan.
+  @JsonKey(name: r'planId', required: false, includeIfNull: false)
+  final String? planId;
+
+  /// For a customer who has paid or has an agreement. Missing: a trial, as long as the plan says.
+  @JsonKey(name: r'paidUntil', required: false, includeIfNull: false)
+  final DateTime? paidUntil;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -90,7 +102,9 @@ class NewCustomer {
           other.ownerLocale == ownerLocale &&
           other.access == access &&
           other.temporaryPassword == temporaryPassword &&
-          other.maxOrganizations == maxOrganizations;
+          other.maxOrganizations == maxOrganizations &&
+          other.planId == planId &&
+          other.paidUntil == paidUntil;
 
   @override
   int get hashCode =>
@@ -102,7 +116,9 @@ class NewCustomer {
       (ownerLocale == null ? 0 : ownerLocale.hashCode) +
       access.hashCode +
       temporaryPassword.hashCode +
-      maxOrganizations.hashCode;
+      maxOrganizations.hashCode +
+      planId.hashCode +
+      paidUntil.hashCode;
 
   factory NewCustomer.fromJson(Map<String, dynamic> json) =>
       _$NewCustomerFromJson(json);
