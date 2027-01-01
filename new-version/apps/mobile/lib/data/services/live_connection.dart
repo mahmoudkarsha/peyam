@@ -38,8 +38,13 @@ abstract interface class LiveConnection {
   Future<Map<String, dynamic>?> send(String type, Map<String, dynamic> data);
 }
 
-/// The reasons after which a new ticket is asked for.
-const reconnectReasons = {'SERVER_STOPPING', 'ORGANIZATION_CHANGED'};
+/// The reasons after which a new ticket is asked for. The answer to a login
+/// without its second step leads to the setup.
+const reconnectReasons = {
+  'SERVER_STOPPING',
+  'ORGANIZATION_CHANGED',
+  'SECOND_STEP_REQUIRED',
+};
 
 /// [LiveConnection] over Socket.IO 4. Every connection has a ticket of its own,
 /// so the library's own reconnection is off.

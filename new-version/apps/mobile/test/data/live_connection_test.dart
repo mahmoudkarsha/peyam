@@ -116,18 +116,22 @@ void main() {
     live.stop();
   });
 
-  testWidgets('connects again when the server stops', (tester) async {
-    live.start();
-    await tester.pump();
-    sockets.single
-      ..receive('READY')
-      ..receive('ENDED', {'reason': 'SERVER_STOPPING'});
-    await tester.pump(const Duration(seconds: 2));
+  for (final reason in reconnectReasons) {
+    testWidgets('connects again when the server stops ($reason)', (
+      tester,
+    ) async {
+      live.start();
+      await tester.pump();
+      sockets.single
+        ..receive('READY')
+        ..receive('ENDED', {'reason': reason});
+      await tester.pump(const Duration(seconds: 2));
 
-    expect(sockets, hasLength(2));
-    expect(ended, isEmpty);
-    live.stop();
-  });
+      expect(sockets, hasLength(2));
+      expect(ended, isEmpty);
+      live.stop();
+    });
+  }
 
   testWidgets('stays closed after another reason', (tester) async {
     live.start();

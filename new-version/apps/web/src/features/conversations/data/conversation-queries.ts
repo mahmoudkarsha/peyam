@@ -87,3 +87,9 @@ export function forgetConversation(client: QueryClient, id: string): void {
   client.removeQueries({ queryKey: ["chat", "messages", id] });
   void localStore.delete(`messages/${id}`);
 }
+
+/** In how many conversations something is unread. */
+export function useUnreadCount(): number {
+  const { data } = useConversations();
+  return data?.filter(({ unreadCount }) => unreadCount > 0).length ?? 0;
+}

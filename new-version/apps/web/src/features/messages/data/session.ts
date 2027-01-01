@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { clearActivity, setFailed } from "@/features/conversations";
 import { USER_KEY } from "@/features/authentication";
 import { reportIfUnexpected } from "@/shared/errors/report-if-unexpected";
+import { askForSecondStep } from "@/shared/errors/second-step";
 import { ApiError, type Person } from "@/shared/http";
 import { openLiveConnection, type LiveState } from "@/shared/live/connection";
 import { emitLiveEvent, liveState, setLive } from "@/shared/live/live";
@@ -58,6 +59,12 @@ function stateChanged(
   handlers: SessionHandlers,
 ): void {
   liveState.set(state);
+  // Both lead to the page that sets up the second step.
+  if (
+    (state.status === "ended" && state.reason === "SECOND_STEP_REQUIRED") ||
+    (state.status === "refused" && state.code === "SECOND_STEP_REQUIRED")
+  )
+    askForSecondStep(client);
   if (state.status === "ended") ended(client, state.reason, handlers);
   if (state.status === "refused")
     void client.invalidateQueries({ queryKey: USER_KEY });
@@ -69,23 +76,28 @@ const LEADS_AWAY = new Set([
   "NO_ORGANIZATION",
 ]);
 
-/** A 401, a suspended organization or a changed role: asking who is signed in again leads to the right page. */
+/**
+ * A 401, a suspended organization or a changed role: asking who is signed in again leads to the right page. It hears the
+ * refusals of every page, not only those of the chat.
+ */
 function watchRefusals(client: QueryClient): () => void {
-  const check = (error: unknown) => {
+  const check = (error: unknown, isSaid: boolean) => {
     if (!(error instanceof ApiError)) return;
     if (error.code === "ORGANIZATION_SUSPENDED")
-      liveState.set({ status: "refused", code: error.code });
+      liveState.set({ status: "refused", code: error.code, isSaid });
     if (error.status === 401 || LEADS_AWAY.has(error.code))
       void client.invalidateQueries({ queryKey: USER_KEY });
   };
   const queries = client.getQueryCache().subscribe((event) => {
     if (event.type !== "updated" || event.action.type !== "error") return;
-    if ((event.query.queryKey as readonly unknown[])[0] === "chat")
-      check(event.action.error);
+    // Not the question itself: its refusal would ask it again, for ever.
+    if ((event.query.queryKey as readonly unknown[])[0] !== USER_KEY[0])
+      check(event.action.error, false);
   });
   const mutations = client.getMutationCache().subscribe((event) => {
     if (event.type === "updated" && event.action.type === "error")
-      check(event.action.error);
+      // Who asked for a change shows why it was refused.
+      check(event.action.error, true);
   });
   return () => {
     queries();

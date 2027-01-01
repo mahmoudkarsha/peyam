@@ -22,6 +22,22 @@ import { server } from "../../support/server";
 
 const profile = { ...DILAN, role: "MEMBER", bio: "Grows wheat." };
 const PAGE = `/chats/${DIRECT_ID}`;
+
+/** A server that keeps the contacts: Dilan is the only one who is ever added. */
+function keepsContacts() {
+  let items: (typeof profile)[] = [];
+  server.use(
+    http.get("*/v1/me/contacts", () => HttpResponse.json({ items })),
+    http.put("*/v1/me/contacts/:id", () => {
+      items = [profile];
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.delete("*/v1/me/contacts/:id", () => {
+      items = [];
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+}
 const attached = (id: string, type: string, name: string) => ({
   type,
   text: undefined,
@@ -250,6 +266,7 @@ describe("what a conversation shows", () => {
 describe("people", () => {
   it("are added to the contacts, opened and removed", async () => {
     aChat({ conversations: [] });
+    keepsContacts();
     server.use(
       http.get("*/v1/member-profiles", () =>
         HttpResponse.json({ items: [profile] }),
@@ -284,6 +301,7 @@ describe("people", () => {
   it("are shown with their bio, and make a new group", async () => {
     let created: unknown;
     aChat();
+    keepsContacts();
     server.use(
       http.get("*/v1/member-profiles", () =>
         HttpResponse.json({ items: [profile] }),

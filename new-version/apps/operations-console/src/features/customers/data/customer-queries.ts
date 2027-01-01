@@ -3,6 +3,8 @@ import {
   getGetCustomerQueryKey,
   getListCustomersQueryKey,
   useCreateCustomer,
+  useDeleteCustomer,
+  useRestoreCustomer,
   useGetCustomer,
   useListCustomers,
   useSendCustomerInvitation,
@@ -60,3 +62,25 @@ export function useChangeCustomer() {
 
 /** Emails the owner a new link. */
 export const useSendLink = () => useSendCustomerInvitation();
+
+/** A deletion and a restore touch its organizations, its people and its plan, so everything of the platform is asked again. */
+function useAskAgain() {
+  const queries = useQueryClient();
+  return () =>
+    queries.invalidateQueries({
+      predicate: ({ queryKey }) =>
+        String(queryKey[0]).startsWith("/v1/operations/"),
+    });
+}
+
+/** Closes a customer at once. It can come back for 30 days. */
+export function useRemoveCustomer() {
+  const askAgain = useAskAgain();
+  return useDeleteCustomer({ mutation: { onSuccess: askAgain } });
+}
+
+/** Brings a deleted customer back. */
+export function useBringCustomerBack() {
+  const askAgain = useAskAgain();
+  return useRestoreCustomer({ mutation: { onSuccess: askAgain } });
+}

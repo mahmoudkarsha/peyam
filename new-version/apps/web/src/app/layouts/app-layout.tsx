@@ -14,6 +14,7 @@ import {
   useNavigation,
 } from "react-router";
 import { UserMenu, useUser } from "@/features/authentication";
+import { PushBridge } from "@/features/notifications";
 import { RecordingNotice } from "@/features/organization";
 import { AppMenu } from "@/features/shell";
 import { FILLS_A_PHONE } from "./fills-a-phone";
@@ -46,6 +47,7 @@ export function AppLayout() {
         </div>
       </SidebarInset>
       <Notices />
+      <PushBridge />
       <ScrollRestoration />
     </SidebarProvider>
   );

@@ -14,20 +14,25 @@ import { toBytes, toMegabytes } from "../domain/settings-rules";
 import { SettingsCard } from "./settings-card";
 import { SwitchField } from "./switch-field";
 
+const valuesOf = (settings: OrganizationSettings) => ({
+  singleDevice: settings.singleDevice,
+  maxUploadMegabytes: toMegabytes(settings.maxUploadSizeBytes),
+  callsEnabled: settings.callsEnabled,
+  videoEnabled: settings.videoEnabled,
+  groupCallsEnabled: settings.groupCallsEnabled,
+  screenSharingEnabled: settings.screenSharingEnabled,
+  maxCallParticipants: settings.maxCallParticipants,
+});
+
 function useCallSettingsForm(settings: OrganizationSettings) {
   const { t } = useTranslation();
   const save = useSaveSettings();
   const form = useForm({
     resolver: formResolver(callSettingsSchema),
-    defaultValues: {
-      singleDevice: settings.singleDevice,
-      maxUploadMegabytes: toMegabytes(settings.maxUploadSizeBytes),
-      callsEnabled: settings.callsEnabled,
-      videoEnabled: settings.videoEnabled,
-      groupCallsEnabled: settings.groupCallsEnabled,
-      screenSharingEnabled: settings.screenSharingEnabled,
-      maxCallParticipants: settings.maxCallParticipants,
-    },
+    defaultValues: valuesOf(settings),
+    // Somebody else may change them while the page is open: what is typed here stays.
+    values: valuesOf(settings),
+    resetOptions: { keepDirtyValues: true },
   });
   const onSubmit = submitForm(
     form,

@@ -6,11 +6,13 @@ import { OrganizationAccess } from "@/features/organizations";
 import { SectionCard } from "@/shared/ui/section-card";
 import type { Customer } from "../data/customer-queries";
 
-/** The organizations of a customer, each with suspending and letting in again. */
+/** The organizations of a customer, each with suspending and letting in again, unless the customer is deleted. */
 export function CustomerOrganizations({
   organizations,
+  isDeleted,
 }: {
   organizations: Customer["organizations"];
+  isDeleted: boolean;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -39,11 +41,13 @@ export function CustomerOrganizations({
                 />
               )}
             </div>
-            <OrganizationAccess
-              organizationId={id}
-              name={name}
-              isSuspended={suspendedAt !== undefined}
-            />
+            {!isDeleted && (
+              <OrganizationAccess
+                organizationId={id}
+                name={name}
+                isSuspended={suspendedAt !== undefined}
+              />
+            )}
           </li>
         ))}
       </ul>

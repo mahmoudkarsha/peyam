@@ -7,6 +7,7 @@ export interface MenuEntry {
     | "users"
     | "accountInvitations"
     | "plans"
+    | "subscriptions"
     | "payments"
     | "settings"
     | "mail"
@@ -39,8 +40,9 @@ export const MENU: readonly MenuGroup[] = [
       page("organizations", "/organizations", true),
       page("users", "/users", true),
       page("accountInvitations", "/account-invitations", true),
-      page("plans", "/plans"),
-      page("payments", "/payments"),
+      page("plans", "/plans", true),
+      page("subscriptions", "/subscriptions", true),
+      page("payments", "/payments", true),
     ],
   },
   {

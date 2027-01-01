@@ -3,6 +3,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { Outlet } from "react-router";
 import { USER_KEY, type User } from "@/features/authentication";
 import { localStore } from "@/shared/live/local-store";
+import { pausePush } from "@/shared/push/subscription";
 import { forgetChat } from "../data/session";
 
 /**
@@ -17,8 +18,10 @@ export function ForgetsOtherPeople() {
   );
   const userId = user === null ? null : user?.id;
   useEffect(() => {
-    if (userId === null) void forgetChat();
-    else if (userId !== undefined) void localStore.claim(userId);
+    if (userId === null) {
+      void forgetChat();
+      void pausePush();
+    } else if (userId !== undefined) void localStore.claim(userId);
   }, [userId]);
   return <Outlet />;
 }

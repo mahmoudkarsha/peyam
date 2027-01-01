@@ -38,7 +38,9 @@ Not responsible for: who is in a conversation ([conversations](../conversations/
 
 ## Data
 
-`chat.messages`. Personal data: everything that people write, for their conversations; kept until it is deleted, or the conversation or the organization is.
+`chat.messages`.
+
+Personal data: everything that people write, for their conversations; kept until it is deleted, or the conversation or the organization is.
 
 ## Dependencies
 

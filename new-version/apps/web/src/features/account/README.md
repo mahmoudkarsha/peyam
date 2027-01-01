@@ -10,9 +10,10 @@ Not responsible for: the login itself (authentication), and other people's accou
 
 ## Public API
 
-| Name              | Kind   | Purpose                  |
-| ----------------- | ------ | ------------------------ |
-| `loadAccountPage` | loader | The page, for the router |
+| Name                 | Kind   | Purpose                            |
+| -------------------- | ------ | ---------------------------------- |
+| `loadAccountPage`    | loader | The page, for the router           |
+| `loadSecondStepPage` | loader | Where `SECOND_STEP_REQUIRED` leads |
 
 ## Business rules
 
@@ -20,6 +21,7 @@ Not responsible for: the login itself (authentication), and other people's accou
 2. A new password ends the other logins.
 3. The second step is on after a code of the authenticator was right. Changing it asks for the password.
 4. Recovery codes are shown once.
+5. A login that has to have a second step reaches only the page that sets it up, which always offers signing out.
 
 ## Data
 

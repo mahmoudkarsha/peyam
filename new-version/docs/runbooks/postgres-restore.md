@@ -24,7 +24,7 @@ So first ask whether it is needed. Are a few rows wrong, and is the rest fine? T
 
 ## Diagnosis
 
-The commands that start with `docker` run on the server, and `guide` on your computer, in the project's folder. Paste this first on the server, with the *Coolify ID* that
+The commands that start with `docker` run on the server, and `guide` on your computer, in the project's folder. Paste this first on the server, with the _Coolify ID_ that
 `guide coolify peyam/production/peyam` shows:
 
 ```bash
@@ -47,33 +47,40 @@ apps() { for part in api api-realtime api-worker; do in_app $part; done; }
    ```bash
    docker stop $(apps)
    ```
+
    A backup that runs at this moment holds the database open, and the restore fails. The nightly one starts at 03:00 UTC: wait until it is done.
+
 2. Keep what is there now, damaged or not. It is the way back when the restore was a mistake. It fails when the database is broken: then go on.
 
    ```bash
    docker exec -it $(in_app postgres-backup) backup --once --to local
    ```
+
 3. Save the list of people who were deleted, because the restore brings them back ([SEC-PII-05g](../guide/rules/security/personal-data.md)). It is the table `authentication.erasures`.
 
    ```bash
    docker exec $(in_app postgres) psql -U postgres -d peyam -c "copy authentication.erasures to stdout csv" > erased-peyam.csv
    ```
+
 4. Restore. `latest` is the newest daily backup. For an older one, write its name from the list instead, such as `daily/…`. It ends with `restore finished`.
    Does it say `restore refused`, because there is a newer backup by hand? Then write the name of the one you want ([DEP-BAK-10g](../guide/rules/backups/index.md)).
 
    ```bash
    docker exec -it $(in_app postgres-backup) backup restore latest --from s3 --confirm peyam   # asks for POSTGRES_PASSWORD
    ```
+
 5. Start everything. Newer migrations run first, by themselves:
 
    ```bash
    guide coolify redeploy peyam/production/peyam
    ```
+
 6. Delete the people on the saved list again. Each line has the ID of an account first. Then delete the list.
 
    ```bash
    docker exec -it $(in_app api) node dist/scripts/delete-account.js paste-the-id-here
    ```
+
 7. Look whether the data is there. The tables have a size, not all of them 8 kB:
 
    ```bash

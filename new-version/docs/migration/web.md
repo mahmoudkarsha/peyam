@@ -19,3 +19,9 @@ From `apps/web` without its part `platform` to `apps/web`. The look changes to H
 ## Good to know
 
 Messages that are written without a connection wait in the browser, and go out in the order in which they were written. The history that was read before is there without a connection too.
+
+Contacts are kept by the server: they survive a logout, and are the same on the phone.
+
+Notifications are built (`notifications`), but not yet tried with a push from the API, which doesn't send any yet. Unlike the
+old version, a click brings an open window to the conversation without loading it anew, and the worker never keeps a page as
+a visitor got it.

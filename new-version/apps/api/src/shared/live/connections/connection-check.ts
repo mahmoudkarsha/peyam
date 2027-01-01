@@ -115,8 +115,8 @@ export function verdictOf(organizationId: string, facts: LoginFacts): Verdict {
     [!facts.hasSession || facts.role === "super-admin", "SIGNED_OUT"],
     [facts.activeOrganizationId !== organizationId, "ORGANIZATION_CHANGED"],
     [facts.mustChangePassword || !facts.loginIsOn, "SIGNED_OUT_BY_ADMIN"],
-    // They connect again, and hear then what is missing. The login itself goes on: they set up the second step with it.
-    [facts.lacksSecondStep, "SERVER_STOPPING"],
+    // The login itself goes on: they set up the second step with it, and connect after that.
+    [facts.lacksSecondStep, "SECOND_STEP_REQUIRED"],
   ];
   const ends = reasons.find(([holds]) => holds)?.[1];
   return ends === undefined

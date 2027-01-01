@@ -51,6 +51,48 @@ export const USER = {
   createdAt: AT,
 };
 
+export const PLAN_ID = "33333333-3333-4333-8333-333333333333";
+
+export const PLAN = {
+  id: PLAN_ID,
+  name: "Team",
+  description: "For a small office.",
+  price: { amountMinor: 1999, currency: "EUR" },
+  trialDays: 14,
+  limits: { members: 10, storageBytes: 10 * 1024 ** 3, recording: true },
+  isVisible: true,
+  isDefault: false,
+  customerCount: 2,
+  version: 3,
+};
+
+export const SUBSCRIPTION = {
+  customer: { id: CUSTOMER_ID, name: "Sahel Trading" },
+  plan: { id: PLAN_ID, name: "Team" },
+  paidBy: "HAND",
+  access: "FULL",
+  paidUntil: "2099-03-01T23:59:59Z",
+  readOnlyFrom: "2099-03-15T23:59:59Z",
+  isCancelled: false,
+  limits: PLAN.limits,
+  extraLimits: {},
+  usage: { members: 3, storageBytes: 1024 ** 3, storageLevel: "NORMAL" },
+};
+
+export const PAYMENT = {
+  id: "44444444-4444-4444-8444-444444444444",
+  customer: { id: CUSTOMER_ID, name: "Sahel Trading" },
+  plan: { id: PLAN_ID, name: "Team" },
+  months: 3,
+  amountMinor: 5997,
+  currency: "EUR",
+  receivedOn: "2026-12-01",
+  paidFrom: "2026-12-01T00:00:00Z",
+  paidUntil: "2027-03-01T00:00:00Z",
+  recordedByName: "Azad Demir",
+  createdAt: AT,
+};
+
 const list =
   (...items: unknown[]) =>
   () =>
@@ -73,6 +115,10 @@ export function platformAnswers(): HttpHandler[] {
     ),
     http.get("*/v1/operations/customers", list(CUSTOMER)),
     http.get("*/v1/operations/customers/:id", one(CUSTOMER)),
+    http.get("*/v1/operations/plans", list(PLAN)),
+    http.get("*/v1/operations/subscriptions", list(SUBSCRIPTION)),
+    http.get("*/v1/operations/customers/:id/subscription", one(SUBSCRIPTION)),
+    http.get("*/v1/operations/payments", list(PAYMENT)),
     http.get(
       "*/v1/operations/organizations",
       list({

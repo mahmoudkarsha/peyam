@@ -4,6 +4,7 @@ import { ModuleRef } from "@nestjs/core";
 import type { Socket } from "socket.io";
 import type { Env } from "@/config/env.schema.js";
 import { suspended } from "@/shared/authentication/organization-standings.js";
+import { secondStepRequired } from "@/shared/authentication/second-step.js";
 import { DomainError } from "@/shared/errors/domain-error.js";
 import { OverloadWatcher } from "@/shared/running/overload/overload-watcher.js";
 import { StopSignal } from "@/shared/running/stopping/stop-signal.js";
@@ -42,7 +43,7 @@ export class LiveAdmission {
 
   /**
    * @throws LiveTicketInvalidError, LiveOriginNotAllowedError
-   * @throws RefusedCallerError when the organization is suspended.
+   * @throws RefusedCallerError when the organization is suspended, or asks for a second step that is missing.
    * @throws LiveUnavailableError while the app stops, has too much to do, or can't reach Redis.
    */
   async admit(socket: Socket, traffic: Traffic): Promise<LiveConnection> {
@@ -131,6 +132,7 @@ export class LiveAdmission {
 function refuseEnded({ endReason }: LiveConnection): void {
   if (endReason === undefined) return;
   if (endReason === "ORGANIZATION_SUSPENDED") throw suspended();
+  if (endReason === "SECOND_STEP_REQUIRED") throw secondStepRequired();
   throw endReason === "SERVER_STOPPING"
     ? new LiveUnavailableError()
     : new LiveTicketInvalidError();

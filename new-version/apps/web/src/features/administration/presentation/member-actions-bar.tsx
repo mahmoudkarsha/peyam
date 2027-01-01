@@ -3,14 +3,26 @@ import { Button } from "@peyam/ui/primitives/button";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Role } from "@/features/authentication";
+import { ReadOnlyHint, useIsReadOnly } from "@/features/plan";
 import { useSignEverybodyOut } from "../data/member-queries";
 import { AddMemberDialog } from "./add-member-dialog";
 import { InviteDialog } from "./invite-dialog";
-import { TemporaryPasswordDialog } from "./temporary-password-dialog";
-import { useAttempt } from "./use-attempt";
+import { TemporaryPasswordDialog } from "@peyam/ui/components/temporary-password-dialog";
+import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { errorText } from "@/shared/errors/error-text";
 
 /** Adding people, and signing everybody else out. */
 export function MemberActionsBar({ caller }: { caller: Role }) {
+  const isReadOnly = useIsReadOnly();
+  return (
+    <>
+      {isReadOnly ? <ReadOnlyHint /> : <AddPeople caller={caller} />}
+      <SignEverybodyOut />
+    </>
+  );
+}
+
+function AddPeople({ caller }: { caller: Role }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<"invite" | "add">();
   const [added, setAdded] = useState<{ email: string; password: string }>();
@@ -34,7 +46,6 @@ export function MemberActionsBar({ caller }: { caller: Role }) {
       >
         {t("administration.addWithPassword")}
       </Button>
-      <SignEverybodyOut />
       {open === "invite" && <InviteDialog onClose={close} />}
       {open === "add" && (
         <AddMemberDialog
@@ -60,7 +71,7 @@ export function MemberActionsBar({ caller }: { caller: Role }) {
 
 function SignEverybodyOut() {
   const { t } = useTranslation();
-  const attempt = useAttempt();
+  const attempt = useAttempt(errorText);
   const signOut = useSignEverybodyOut();
   return (
     <ConfirmDialog

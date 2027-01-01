@@ -9,8 +9,8 @@ import { submitForm } from "@/shared/forms/submit-form";
 import { type Member, useChangeMember } from "../data/member-queries";
 import { memberChangesSchema } from "../data/member-schemas";
 import { rolesFor } from "../domain/member-rules";
-import { ChoiceField } from "./choice-field";
-import { FormDialog } from "./form-dialog";
+import { ChoiceField } from "@peyam/ui/components/choice-field";
+import { FormDialog } from "@peyam/ui/components/form-dialog";
 import { SwitchField } from "./switch-field";
 
 interface EditProps {

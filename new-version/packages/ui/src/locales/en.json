@@ -99,5 +99,11 @@
       "strong": "Strong",
       "veryStrong": "Very strong"
     }
+  },
+  "temporaryPassword": {
+    "title": "Note the temporary password now",
+    "text": "Give it to {{email}} in person or by phone. It is shown only this once.",
+    "copy": "Copy the password",
+    "noted": "I noted it"
   }
 }

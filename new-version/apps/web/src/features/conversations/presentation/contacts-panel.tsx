@@ -1,4 +1,6 @@
 import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
+import { LoadError } from "@peyam/ui/components/load-error";
+import { LoadingView } from "@peyam/ui/components/loading-view";
 import { Button } from "@peyam/ui/primitives/button";
 import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
@@ -12,12 +14,13 @@ import { useOpenDirect } from "../data/conversation-actions";
 import { usePresences } from "../data/member-queries";
 import { AddByHandle } from "./add-by-handle";
 import { PersonAvatar } from "./avatars";
+import { useSayError } from "./use-say-error";
 
-/** The contacts of this device: add one by handle, open the conversation, or remove it. */
+/** The own contacts: add one by handle, open the conversation, or remove it. */
 export function ContactsPanel({ query }: { query: string }) {
   const { t } = useTranslation();
   const contacts = useContacts();
-  const { addByHandle, remove } = useContactActions();
+  const { addByHandle, remove } = useContactActions(useSayError());
   const presences = usePresences(
     (contacts.data ?? []).map(({ userId }) => userId),
   );
@@ -36,11 +39,7 @@ export function ContactsPanel({ query }: { query: string }) {
         }}
       />
       <p className="px-1 text-xs text-muted-foreground">{t("contacts.hint")}</p>
-      {shown.length === 0 && (
-        <p className="p-4 text-center text-sm text-muted-foreground">
-          {t("contacts.empty")}
-        </p>
-      )}
+      <Status contacts={contacts} isEmpty={shown.length === 0} />
       <ul>
         {shown.map((person) => (
           <Contact
@@ -63,6 +62,31 @@ export function ContactsPanel({ query }: { query: string }) {
         onConfirm={() => remove.mutateAsync(removing?.userId ?? "")}
       />
     </div>
+  );
+}
+
+/** Loading, why it couldn't, or that there is nobody. */
+function Status({
+  contacts,
+  isEmpty,
+}: {
+  contacts: ReturnType<typeof useContacts>;
+  isEmpty: boolean;
+}) {
+  const { t } = useTranslation();
+  if (contacts.isPending) return <LoadingView />;
+  if (contacts.isError && !contacts.data)
+    return (
+      <LoadError
+        error={contacts.error}
+        onRetry={() => void contacts.refetch()}
+      />
+    );
+  if (!isEmpty) return null;
+  return (
+    <p className="p-4 text-center text-sm text-muted-foreground">
+      {t("contacts.empty")}
+    </p>
   );
 }
 

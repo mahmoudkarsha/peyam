@@ -57,6 +57,7 @@ export function me({
     ...(active === null
       ? {}
       : { activeOrganizationId: active ?? organizations[0]?.id }),
+    ...(active === null ? {} : { createsGroups: role !== "MEMBER" }),
     superAdmin: false,
     twoFactorEnabled,
   };
@@ -71,6 +72,10 @@ export function asUser(situation: Situation = {}): void {
       HttpResponse.json({ items: [], changesCursor: "c0" }),
     ),
     http.post("*/v1/live-tickets", () => problem(503, "OVERLOADED")),
+    http.get("*/v1/me/contacts", () => HttpResponse.json({ items: [] })),
+    http.get("*/v1/push-settings", () =>
+      HttpResponse.json({ webPushEnabled: false, phonePushEnabled: false }),
+    ),
     http.get("*/v1/recording-notice", () =>
       HttpResponse.json({ status: "NONE", recordingEnabled: false }),
     ),
