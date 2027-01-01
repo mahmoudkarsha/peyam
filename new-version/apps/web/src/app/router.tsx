@@ -17,10 +17,14 @@ import {
 } from "@/features/authentication";
 import { loadCallsPage } from "@/features/calls";
 import {
-  loadConversationPage,
   loadConversationsLayout,
   loadNoConversationPage,
 } from "@/features/conversations";
+import {
+  ChatSession,
+  ForgetsOtherPeople,
+  loadConversationPage,
+} from "@/features/messages";
 import { loadRecordingsPage } from "@/features/recordings";
 import {
   loadNoOrganizationPage,
@@ -83,6 +87,7 @@ export const routes: RouteObject[] = [
   {
     ErrorBoundary: ErrorView,
     HydrateFallback: LoadingView,
+    Component: ForgetsOtherPeople,
     children: [
       {
         Component: AuthLayout,
@@ -108,8 +113,15 @@ export const routes: RouteObject[] = [
             Component: RequireOrganization,
             children: [
               {
-                Component: AppLayout,
-                children: [{ ErrorBoundary: ErrorView, children: APP_PAGES }],
+                Component: ChatSession,
+                children: [
+                  {
+                    Component: AppLayout,
+                    children: [
+                      { ErrorBoundary: ErrorView, children: APP_PAGES },
+                    ],
+                  },
+                ],
               },
             ],
           },

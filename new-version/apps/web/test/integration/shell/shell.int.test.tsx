@@ -179,7 +179,9 @@ describe("the chats", () => {
 
     await act(() => router.navigate("/chats/7"));
 
-    expect(await screen.findByText("No messages yet")).toBeInTheDocument();
+    expect(
+      await screen.findByText("This conversation is not there"),
+    ).toBeInTheDocument();
     // The bar of the app makes room for the one of the conversation on a phone.
     expect(screen.getAllByRole("banner")[0]).toHaveClass("max-md:hidden");
     await user.click(screen.getByRole("link", { name: "Back to the chats" }));

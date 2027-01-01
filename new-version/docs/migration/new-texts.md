@@ -35,6 +35,12 @@ One line is a file and the first part of its keys, with the number of new texts 
 | `apps/web/src/locales/`                | `organization.*`   | 2   | 2   | 2   |         |
 | `apps/web/src/locales/`                | `recordings.*`     | 3   | 3   | 3   |         |
 | `apps/web/src/locales/`                | `twoFactor.*`      | 25  | 24  | 25  |         |
+| `apps/web/src/locales/`                | `chats.*`          | 8   | 8   | 8   |         |
+| `apps/web/src/locales/`                | `contacts.*`       | 5   | 5   | 5   |         |
+| `apps/web/src/locales/`                | `groups.*`         | 7   | 7   | 7   |         |
+| `apps/web/src/locales/`                | `messages.*`       | 21  | 21  | 21  |         |
+| `apps/web/src/locales/`                | `voiceNotes.*`     | 1   | 1   | 1   |         |
+| `apps/web/src/locales/`                | `errors.*`         | 11  | 11  | 11  |         |
 | `apps/operations-console/src/locales/` | `account.*`        | 5   | 5   | 5   |         |
 | `apps/operations-console/src/locales/` | `authentication.*` | 15  | 15  | 15  |         |
 | `apps/operations-console/src/locales/` | `brand.*`          | 6   | 6   | 6   |         |

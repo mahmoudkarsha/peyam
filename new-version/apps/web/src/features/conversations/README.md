@@ -1,31 +1,35 @@
 # Conversations
 
-The chats of an organization. Only the layout stands: the list, the open conversation, and both as empty states.
+The chats of an organization: the list, who is in them, and what may be done with them. The messages inside one are the
+feature `messages`.
 
 ## Responsibilities
 
-- The list beside the open conversation; a phone shows one of them, with an arrow back.
+- The list beside the open conversation, with previews, unread counts, pictures, presence and search; a phone shows one of
+  them.
+- A new direct conversation by handle, a new group or channel, and the information about one: members, roles, adding,
+  removing, leaving, deleting, the name and the picture.
+- The contacts, which are kept on the device.
 
-Not responsible for: calls (calls), and the people of the organization (administration).
+Not responsible for: messages and the live connection (messages, `shared/live`), calls, and the people of the organization
+(administration).
 
 ## Public API
 
-| Name                      | Kind   | Purpose                                |
-| ------------------------- | ------ | -------------------------------------- |
-| `loadConversationsLayout` | loader | The list and the room for the open one |
-| `loadNoConversationPage`  | loader | What stands there when none is open    |
-| `loadConversationPage`    | loader | One conversation                       |
+See `index.ts`: the two loaders, the info sheet, the avatars and labels, and what `messages` writes into the list when
+something arrives.
 
 ## Business rules
 
 1. A phone shows the list or the open conversation, never both. The address says which one.
+2. A direct conversation is named after the other person.
 
 ## Data
 
-None yet.
+The list and the contacts are copied into the offline store of `shared/live`, which is deleted at the logout.
 
-Personal data: None.
+Personal data: names and last messages, in the browser of the person.
 
 ## Dependencies
 
-None yet.
+authentication (who is signed in).

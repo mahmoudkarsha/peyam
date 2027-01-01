@@ -66,6 +66,11 @@ export function me({
 export function asUser(situation: Situation = {}): void {
   server.use(
     http.get("*/v1/me", () => HttpResponse.json(me(situation))),
+    // The chat of every page: nothing written yet, and no live connection.
+    http.get("*/v1/conversations", () =>
+      HttpResponse.json({ items: [], changesCursor: "c0" }),
+    ),
+    http.post("*/v1/live-tickets", () => problem(503, "OVERLOADED")),
     getListSessionsMockHandler({
       items: [
         {
