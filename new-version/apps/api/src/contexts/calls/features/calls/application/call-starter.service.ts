@@ -1,13 +1,12 @@
 import { randomUUIDv7 } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import type { MemberCaller } from "@/shared/authentication/caller.js";
-import { EventPublisher } from "@/shared/events/event-publisher.js";
-import { LargeCallStarted } from "../../../shared/integration-events.js";
 import {
   MediaRooms,
   MediaServerUnavailableError,
 } from "../../media-server/index.js";
 import {
+  CallAlerts,
   type CallConversation,
   CallConversations,
   CallPolicies,
@@ -59,7 +58,7 @@ export class CallStarter {
     private readonly rooms: MediaRooms,
     private readonly recorder: CallRecorder,
     private readonly memory: CallMemory,
-    private readonly events: EventPublisher,
+    private readonly alerts: CallAlerts,
   ) {}
 
   /**
@@ -182,24 +181,17 @@ export class CallStarter {
     { id, type, memberIds }: CallConversation,
   ): Promise<Call> {
     return this.changes.change(place, async (call) => {
-      const { startedBy, startedAt } = call.state;
+      const { startedBy } = call.state;
       const others = memberIds.filter((member) => member !== startedBy);
       const rings = type === "DIRECT" || ringsIn("GROUP", memberIds.length);
       const inCall = await this.calls.inCall(others);
       call.ring(rings ? others.filter((member) => !inCall.has(member)) : []);
       if (!rings)
-        await this.events.publishReliably([
-          new LargeCallStarted(
-            place.organizationId,
-            {
-              callId: place.callId,
-              conversationId: id,
-              callerUserId: startedBy,
-            },
-            others,
-            startedAt.toISOString(),
-          ),
-        ]);
+        await this.alerts.tellStarted(place.organizationId, {
+          callId: place.callId,
+          conversationId: id,
+          callerUserId: startedBy,
+        });
     });
   }
 }

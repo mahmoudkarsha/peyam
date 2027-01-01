@@ -12,6 +12,8 @@ export {
 export {
   type MailReader,
   MailReaders,
+  MemberDirectory,
+  type MemberResponse,
   Memberships,
 } from "./features/members/index.js";
 export { OrganizationPolicies } from "./features/organization-settings/index.js";

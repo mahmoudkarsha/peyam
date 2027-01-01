@@ -25,6 +25,7 @@ const STILL_WORKS: ReadonlySet<string> = new Set([
   "DELETE /v1/messages/{}",
   "DELETE /v1/files/{}",
   "DELETE /v1/recordings/{}",
+  "DELETE /v1/me/contacts/{}",
   // These look first at the organization that was asked for. It isn't always the one that somebody works in.
   "POST /v1/organization-invitations/inspect",
   "POST /v1/organization-invitations/accept",

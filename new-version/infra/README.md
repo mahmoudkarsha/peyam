@@ -113,6 +113,15 @@ RECORDING_ENABLED=true
 
 `COMPOSE_PROFILES` starts the containers. The other settings tell the apps. **Set both**: a container without its settings doesn't start and says which one is missing, and the apps offer something that isn't there when only the settings are set.
 
+**Notifications** are two switches without a container. Both are off until their settings are there, and the apps then don't offer them:
+
+| Switch                 | What it also needs                                                                                                                                                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| For browsers           | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. `pnpm --filter api exec web-push generate-vapid-keys` makes the pair. The subject is `mailto:<address>` or `https://<page>`, where a push service reaches you |
+| For the apps on phones | `FCM_SERVICE_ACCOUNT`: the JSON file of a service account from the Firebase console, in one line: `base64 -w0 <file>`                                                                                                   |
+
+Each installation has keys of its own. **Keep the pair**: with another one, every browser has to subscribe again. The API opens connections to the push services of Google, Mozilla, Apple and Microsoft, and to `fcm.googleapis.com` and `oauth2.googleapis.com`, all on port 443.
+
 `REMOTE_BACKUP_OFF` and `MONITORING_OFF` are switches too. A server must set each to `true` or `false`.
 
 ### How large the server has to be
@@ -187,6 +196,8 @@ Everything below was only read or tried on a computer.
 | `RECORDING_ENABLED`                                                               | `false`                    | The apps and `livekit`                                                                                      |
 | `RECORDING_S3_ACCESS_KEY`, `RECORDING_S3_SECRET_KEY`                              |                            | `egress`, and `seaweedfs`, which makes this login                                                           |
 | `LIVEKIT_REDIS_PASSWORD`                                                          |                            | `livekit`, `egress`, `livekit-redis`                                                                        |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`                          | empty: off                 | The apps: notifications of browsers. All three, or none                                                     |
+| `FCM_SERVICE_ACCOUNT`                                                             | empty: off                 | The apps: notifications of phones                                                                           |
 | `BACKUP_DIR`, `BACKUP_ENCRYPTION_PASSWORD`, `BACKUP_S3_…`                         |                            | The backups                                                                                                 |
 | `DISK_WARN_PERCENT`, `DISK_URGENT_PERCENT`                                        | `80`, `90`                 | The backups, and the apps the second one: from there on no call starts that must be recorded                |
 | `REMOTE_BACKUP_OFF`                                                               | locally `true`             | The backups: `true` leaves out the copy in the bucket, and `BACKUP_S3_…` isn't needed                       |

@@ -1,8 +1,5 @@
-import {
-  isManager,
-  type MemberRole,
-} from "../../../../../shared/member-role.js";
-import type { Member } from "../../../application/ports/member.repository.js";
+import { isManager, type MemberRole } from "../../../shared/member-role.js";
+import type { Member } from "./ports/member.repository.js";
 
 /** A member as owners and admins see them, as the contract describes it. */
 export interface MemberResponse {

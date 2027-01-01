@@ -6,7 +6,7 @@ What calls and recordings ask of others, each behind one small class.
 
 - Saying what a call needs to know about conversations, people, memberships and settings.
 - Telling the area `chat` what stays of a call, and how much a recording takes.
-- Telling connected clients something.
+- Telling connected clients something, and waking the phones of others.
 
 Not responsible for: any rule of a call; what clients send (`calls`, from `shared/live`).
 
@@ -17,6 +17,7 @@ Not responsible for: any rule of a call; what clients send (`calls`, from `share
 | `CallConversations` | Port | Who is in a conversation, and who its admins are                                              | `ConversationAccess` of `chat`                                                                      |
 | `CallMessages`      | Port | The message that stays of a call, and its mark "recorded"                                     | `CallMessages` of `chat`                                                                            |
 | `CallStorage`       | Port | Counts the bytes of a recording as those of a file                                            | `StorageRoom` of `chat`                                                                             |
+| `CallAlerts`        | Port | Lets phones ring whose app is closed, ends it, and tells of a call in a large group           | `CallNotifications` of `chat`                                                                       |
 | `CallPeople`        | Port | Names and pictures                                                                            | `People` of `organizations`                                                                         |
 | `CallPolicies`      | Port | What the organization allows                                                                  | `OrganizationPolicies` of `organizations`                                                           |
 | `CallMembers`       | Port | Owners, admins, addresses for emails, and who lost the right to be here                       | `Memberships`, `MailReaders` and `People` of `organizations`, and the check of the live connections |

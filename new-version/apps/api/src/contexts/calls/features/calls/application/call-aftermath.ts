@@ -1,22 +1,18 @@
 import { Injectable } from "@nestjs/common";
-import { EventPublisher } from "@/shared/events/event-publisher.js";
 import { Outbox } from "@/shared/messaging/outbox.js";
-import {
-  CallRinging,
-  CallStoppedRinging,
-} from "../../../shared/integration-events.js";
+import { CallAlerts } from "../../neighbours/index.js";
 import { CallRecorder } from "../../recordings/index.js";
 import type { Call } from "../domain/call.js";
 import type { CallChange } from "../domain/call.changes.js";
 import { LONGEST_MS, LOOK_MS, RINGS_MS } from "../domain/call-rules.js";
 import { CallJob, type PersonData, type WatchData } from "./call-jobs.js";
 
-/** What follows from a change and must not get lost: jobs, and events for other areas. All of it is saved with the change. */
+/** What follows from a change and must not get lost: jobs, and the notifications of phones. All of it is saved with the change. */
 @Injectable()
 export class CallAftermath {
   constructor(
     private readonly outbox: Outbox,
-    private readonly events: EventPublisher,
+    private readonly alerts: CallAlerts,
     private readonly recorder: CallRecorder,
   ) {}
 
@@ -48,9 +44,7 @@ export class CallAftermath {
       case "RANG":
         return this.began(call, change.userIds);
       case "STOPPED_RINGING":
-        return this.events.publishReliably([
-          new CallStoppedRinging(organizationId, id, change.userIds),
-        ]);
+        return this.alerts.stopRinging(organizationId, id, change.userIds);
       case "PEOPLE":
         if (call.state.recorded)
           await this.recorder.setPeople(
@@ -84,22 +78,18 @@ export class CallAftermath {
       inMs: LOOK_MS,
       data: { round: 0 } satisfies WatchData,
     });
-    if (calledUserIds.length > 0)
-      await this.events.publishReliably([
-        new CallRinging(
-          state.organizationId,
-          {
-            callId: state.id,
-            conversationId: state.conversationId,
-            callerUserId: state.startedBy,
-            route: state.route,
-            video: state.video,
-            recorded: state.recorded,
-          },
-          calledUserIds,
-          new Date().toISOString(),
-        ),
-      ]);
+    await this.alerts.ring(
+      state.organizationId,
+      {
+        callId: state.id,
+        conversationId: state.conversationId,
+        callerUserId: state.startedBy,
+        route: state.route,
+        video: state.video,
+        recorded: state.recorded,
+      },
+      calledUserIds,
+    );
   }
 
   private async ended(
@@ -108,9 +98,7 @@ export class CallAftermath {
   ): Promise<void> {
     if (!wasPrepared) {
       await this.plan(state.id, CallJob.WRITE_MESSAGE);
-      await this.events.publishReliably([
-        new CallStoppedRinging(state.organizationId, state.id, userIds),
-      ]);
+      await this.alerts.stopRinging(state.organizationId, state.id, userIds);
     }
     if (state.route === "MEDIA_SERVER")
       await this.plan(state.id, CallJob.CLOSE);

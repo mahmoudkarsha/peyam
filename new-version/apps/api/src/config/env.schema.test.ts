@@ -171,6 +171,26 @@ describe("the settings of the app", () => {
       { DATABASE_POOL_SIZE: "many" },
       "DATABASE_POOL_SIZE",
     ],
+    [
+      "keys of web push that don't belong together",
+      {
+        VAPID_PUBLIC_KEY: "B".repeat(87),
+        VAPID_PRIVATE_KEY: "A".repeat(43),
+        VAPID_SUBJECT: "mailto:push@example.test",
+      },
+      "VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY",
+    ],
+    [
+      "one key of web push",
+      { VAPID_PRIVATE_KEY: "A".repeat(43) },
+      "VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT",
+    ],
+    ["a wrong contact", { VAPID_SUBJECT: "nobody" }, "VAPID_SUBJECT"],
+    [
+      "something else than a service account",
+      { FCM_SERVICE_ACCOUNT: "{}" },
+      "FCM_SERVICE_ACCOUNT",
+    ],
     ["a short secret", { BETTER_AUTH_SECRET: "short" }, "BETTER_AUTH_SECRET"],
     [
       "a new secret without its number",

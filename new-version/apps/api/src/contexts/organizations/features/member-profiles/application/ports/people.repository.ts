@@ -1,3 +1,5 @@
+import type { MemberRole } from "../../../../shared/member-role.js";
+
 /** Enough to draw somebody, as `Person` in the contract. A picture comes with the files. */
 export interface Person {
   readonly userId: string;
@@ -22,4 +24,9 @@ export abstract class PeopleRepository {
     organizationId: string,
     userId: string,
   ): Promise<boolean>;
+  /** What somebody is here. Undefined for whoever is no member. */
+  abstract roleOf(
+    organizationId: string,
+    userId: string,
+  ): Promise<MemberRole | undefined>;
 }

@@ -8,7 +8,7 @@ import { CallWorld } from "./call-world.js";
 import { MediaCalls } from "./media-calls.js";
 
 /** A server on which everything is switched on. */
-class EverythingOn extends ServerSettings {
+export class EverythingOn extends ServerSettings {
   abilities(): ServerAbilities {
     return {
       groupCallsAvailable: true,

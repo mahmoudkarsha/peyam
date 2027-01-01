@@ -4,6 +4,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { startApp, type TestApp } from "../../support/app.js";
 import { addRows, rowsOfCall } from "../../support/organizations/everything.js";
 import type { Member } from "../../support/people.js";
+import { addPhone, subscribe } from "../../support/push/push-app.js";
 import { call, type Operation, operationsOfContract } from "./contract.js";
 
 /** Whether an owner may call it. The rest is for super admins. */
@@ -51,6 +52,8 @@ const thingsOf = async (owner: Member): Promise<Record<string, string>> => {
     userId: owner.id,
     invitationId: (invited.body as { id: string }).id,
     fileId: (upload.body as { file: { id: string } }).file.id,
+    subscriptionId: (await subscribe(owner)).id,
+    deviceId: (await addPhone(owner)).id,
   };
 };
 
@@ -62,6 +65,12 @@ const callOf = async ({ id, organizationId }: Member) => {
     rowsOfCall({ callId, recordingId, userId: id }),
   );
   return { callId, recordingId };
+};
+
+/** Operations that say the same whether something is there or not, so they tell nobody anything. They need a test of their own. */
+const SAYS_NOTHING: Readonly<Record<string, number>> = {
+  // `contacts.int.test.ts`: the contact of somebody else stays.
+  removeContact: 204,
 };
 
 let test: TestApp;
@@ -93,7 +102,9 @@ it("finds nothing of another organization, whatever its ID is", async () => {
     answers.push(`${operation.id} ${String(status)}`);
   }
 
-  expect(answers).toEqual(chosen.map(({ id }) => `${id} 404`));
+  expect(answers).toEqual(
+    chosen.map(({ id }) => `${id} ${String(SAYS_NOTHING[id] ?? 404)}`),
+  );
   // And it is all still there.
   await other.get("/v1/audit-log-entries").expect(200);
 });

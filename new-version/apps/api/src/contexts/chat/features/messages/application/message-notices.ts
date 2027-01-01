@@ -22,6 +22,8 @@ export interface MessageNotice {
   readonly type: MessageType;
   /** At most 140 characters. */
   readonly text?: string;
+  /** Of a file without a text. The name of a voice message says nothing. */
+  readonly fileName?: string;
 }
 
 /** What the notifications ask after `MessageSent`. */
@@ -43,7 +45,7 @@ export class MessageNotices {
       const message = await this.messages.find(messageId);
       if (message === undefined || message.deletedAt !== undefined)
         return undefined;
-      const { conversationId, senderUserId, type, text } = message;
+      const { conversationId, senderUserId, type, text, file } = message;
       const place = await this.access.placeOf(conversationId);
       if (place === undefined) return undefined;
       const people = await this.people.of(organizationId, [senderUserId]);
@@ -56,6 +58,7 @@ export class MessageNotices {
         ...(text !== undefined && {
           text: Array.from(text).slice(0, SHOWN_CHARACTERS).join(""),
         }),
+        ...(file !== undefined && type !== "VOICE" && { fileName: file.name }),
       };
     });
   }

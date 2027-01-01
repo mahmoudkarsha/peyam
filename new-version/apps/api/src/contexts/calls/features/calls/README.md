@@ -11,11 +11,11 @@ A call from the first press on the button to the message that stays of it.
 - Taking over what the media server says, and noticing what it didn't.
 - Who may no longer be in a call is out of it.
 
-Not responsible for: rooms and tokens (`media-server`), recordings (`recordings`), notifications (they hear the events below), the message itself (`chat`).
+Not responsible for: rooms and tokens (`media-server`), recordings (`recordings`), notifications (`CallAlerts` in [neighbours](../neighbours/README.md)), the message itself (`chat`).
 
 ## Public API
 
-None. Others hear `CallRinging`, `CallStoppedRinging` and `LargeCallStarted` ([the events](../../shared/integration-events.ts)), for notifications.
+None.
 
 ## Business rules
 

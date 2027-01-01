@@ -10,7 +10,7 @@ import {
   LONG_AGO_MS,
 } from "../../support/organizations/subscriptions.js";
 import type { Member } from "../../support/people.js";
-import { call, operationsOfContract, writtenOperations } from "./contract.js";
+import { call, operationsOfContract } from "./contract.js";
 
 /** What an organization whose plan has ended can still do besides reading. Whoever adds something here says why in the check. */
 const STILL_WORKS = [
@@ -36,6 +36,7 @@ const STILL_WORKS = [
   "muteParticipant",
   "rejectCall",
   "removeConversationMember",
+  "removeContact",
   "removeMember",
   "removeParticipant",
   "revokeOrganizationInvitation",
@@ -70,11 +71,11 @@ beforeAll(async () => {
 afterAll(async () => test.app.close());
 
 /** What changes something for somebody who works in an organization. */
-const changing = writtenOperations().filter(
+const changing = operationsOfContract().filter(
   ({ method, ofConsole, logins }) =>
     method !== "get" && !ofConsole && logins.length > 0,
 );
-const open = writtenOperations().filter(
+const open = operationsOfContract().filter(
   ({ method, logins }) => method !== "get" && logins.length === 0,
 );
 
@@ -86,7 +87,7 @@ const passes = async (ask: Promise<void>) =>
   );
 
 describe("when the plan has ended", () => {
-  it("exactly these operations of the whole contract still work, built or not", async () => {
+  it("exactly these operations of the whole contract still work", async () => {
     const check = test.app.get(ReadOnlyCheck);
     const through: string[] = [];
     for (const { id, method, address } of [...changing, ...open]) {

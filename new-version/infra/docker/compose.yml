@@ -146,6 +146,11 @@ services:
       WEB_ORIGIN: http://localhost:8102
       OPERATIONS_CONSOLE_ORIGIN: http://localhost:8103
       CORS_ORIGINS: http://localhost:8102,http://localhost:8103
+      # Notifications. Empty is off: without VAPID_… for browsers, and without FCM_SERVICE_ACCOUNT for phones.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}
       MAIL_CATCHER: mailpit:1025
     depends_on:
       migrate: { condition: service_completed_successfully }

@@ -16,7 +16,7 @@ None.
 
 ## Business rules
 
-1. A logged-in user can read their account: ID, email, name, language, their organizations by name with their role, the active organization (missing while none is chosen), whether they are a super admin and whether their second factor is on. No organization or permission is needed.
+1. A logged-in user can read their account: ID, email, name, language, their organizations by name with their role, the active organization (missing while none is chosen), whether they are a super admin and whether their second factor is on. No organization or permission is needed. With an active one they also read whether they may make groups in it.
 2. They can change their name (1 to 100 characters) and their language (`ku`, `ar`, `tr`, `en`), also while their organization is suspended.
 3. They see where they are logged in: device, address, since when and when last, to about a day. The session that asks comes first. The secret of a session is in no answer.
 4. They can end one session, or all others. Ending an unknown one, or one of somebody else, is `SESSION_NOT_FOUND`.
@@ -41,3 +41,4 @@ Personal data: name, email, password hash, language, second-factor secret, devic
 ## Dependencies
 
 - The login library (`shared/authentication`).
+- `organizations`: whether somebody may make groups (`People`).

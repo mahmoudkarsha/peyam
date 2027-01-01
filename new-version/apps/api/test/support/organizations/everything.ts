@@ -118,6 +118,10 @@ export function rowsOfAreas(): readonly WantedRow[] {
       { userId: randomUUID(), handle: "mia", handleKey: "mia" },
     ],
     [
+      "organizations.contacts",
+      { userId: randomUUID(), contactUserId: randomUUID() },
+    ],
+    [
       "organizations.storage_usages",
       { customerId: randomUUID(), usedBytes: 5 },
     ],

@@ -1,6 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import {
+  type MemberRole,
+  roleFromDatabase,
+} from "../../../../../shared/member-role.js";
+import {
   PeopleRepository,
   type Person,
 } from "../../../application/ports/people.repository.js";
@@ -56,5 +60,16 @@ export class DbPeopleRepository extends PeopleRepository {
       [organizationId, userId],
     );
     return rows.length > 0;
+  }
+
+  async roleOf(
+    organizationId: string,
+    userId: string,
+  ): Promise<MemberRole | undefined> {
+    const [row] = await this.uow.query<{ role: string }>(
+      "select role from members where organization_id = $1 and user_id = $2",
+      [organizationId, userId],
+    );
+    return row && roleFromDatabase(row.role);
   }
 }
