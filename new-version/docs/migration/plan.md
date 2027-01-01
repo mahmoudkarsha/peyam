@@ -132,7 +132,7 @@ Found while reading the old version. The first four are about security: the new 
 - [ ] The driver of the old version is gone from `e2e/same-as-before/`, with its packages that `knip.json` lets pass: they come from the old version
 - [ ] The old local services are gone: they have the same Compose project name, `peyam-dev`, as those of the new version. The owner says when their data may go
 - [ ] Every module, and every fix in the old version, is in the new one
-- [ ] `new-version/.gitignore` hides what the old one hid
+- [x] `new-version/.gitignore` hides what the old one hid, without `deploy/data/`, which doesn't exist
 - [ ] All tests in `e2e/same-as-before/` passed on both versions, on: <!-- date -->
 - [x] A super admin can't reach a recording by any endpoint: the test of ADR 0006 passes (`e2e/recordings-stay-closed.test.ts`, 2027-01-01)
 - [ ] `guide check` finds nothing, except the open lines of `docs/go-live.md`
