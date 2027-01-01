@@ -7,6 +7,7 @@ import 'package:mobile/domain/models/session.dart';
 import 'package:mobile/shared/errors/api_error.dart';
 
 import '../../testing/fakes/api_adapter.dart';
+import '../../testing/fakes/chat_store_fake.dart';
 import '../../testing/fakes/session_store_fake.dart';
 
 const user = Answer({
@@ -14,7 +15,14 @@ const user = Answer({
 });
 
 Answer me(int organizations, {String? active}) => Answer({
-  'user': {'id': 'user-1', 'email': 'sara@example.com', 'name': 'Sara'},
+  'user': {
+    'id': 'user-1',
+    'email': 'sara@example.com',
+    'name': 'Sara',
+    'locale': 'en',
+  },
+  'superAdmin': false,
+  'twoFactorEnabled': false,
   'activeOrganizationId': ?active,
   'organizations': [
     for (var i = 1; i <= organizations; i++)
@@ -28,6 +36,7 @@ void main() {
   late ApiClient client;
   late SessionRepositoryRemote repository;
   late List<ApiError> reported;
+  late ChatStoreFake phone;
 
   setUp(() {
     api = ApiAdapter({
@@ -45,6 +54,8 @@ void main() {
     );
     repository = SessionRepositoryRemote(
       api: AccountApi(client.dio),
+      profile: client.sdk.getProfileApi(),
+      phone: phone = ChatStoreFake(),
       store: store,
       events: client.sessionEvents,
     );
@@ -213,6 +224,29 @@ void main() {
     expect((repository.current as SessionFailed).noConnection, isFalse);
     expect(store.token, 'signed.token');
     expect(reported, hasLength(1));
+  });
+
+  test('without a connection the person from last time is in', () async {
+    store.token = 'signed.token';
+    await repository.restore();
+    final offline = SessionRepositoryRemote(
+      api: AccountApi(client.dio),
+      profile: client.sdk.getProfileApi(),
+      phone: phone,
+      store: store,
+      events: client.sessionEvents,
+    );
+    addTearDown(offline.dispose);
+    api.isOffline = true;
+
+    await offline.restore();
+
+    expect((offline.current as SignedIn).me.name, 'Sara');
+    expect((offline.current as SignedIn).me.activeOrganizationId, 'org-1');
+
+    // A failed reload keeps them.
+    await offline.restore();
+    expect(offline.current, isA<SignedIn>());
   });
 
   test('sign-out forgets the login even when the API fails', () async {

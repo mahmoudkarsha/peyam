@@ -17,6 +17,16 @@ enum SessionEvent {
 
   /// The password is a temporary one.
   passwordChangeRequired,
+
+  /// A second step has to be set up, or this login was made without it.
+  secondStepRequired,
+
+  /// A change was refused because the plan of the organization has ended.
+  subscriptionEnded,
+
+  /// The login goes on as a new one: what the API ties to a login has to be
+  /// told to it again.
+  replaced,
 }
 
 /// Sends the session of this phone with every call, keeps the one that the API
@@ -66,22 +76,39 @@ class SessionInterceptor extends Interceptor {
     ResponseInterceptorHandler handler,
   ) async {
     final token = response.headers.value('set-auth-token');
-    if (token != null && token.isNotEmpty) await store.write(token);
+    if (token != null && token.isNotEmpty) {
+      final before = await store.read();
+      await store.write(token);
+      if (before != null && before != token) events.add(SessionEvent.replaced);
+    }
     handler.next(response);
   }
 
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) {
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     final path = err.requestOptions.path;
     final body = err.response?.data;
     final code = body is Map ? body['code'] : null;
     final isSignIn =
         path.contains('/sign-in/') || path.contains('/two-factor/');
-    final hadSession = err.requestOptions.headers['authorization'] != null;
-    if (err.response?.statusCode == 401 && hadSession && !isSignIn) {
+    final sent = err.requestOptions.headers['authorization'];
+    // Switching the second step on or off gives the login a new session. What
+    // the API answers to the old one says nothing any more.
+    final token = await store.read();
+    final isReplaced = sent != null && token != null && sent != 'Bearer $token';
+    if (isReplaced) {
+      // Nothing to say.
+    } else if (err.response?.statusCode == 401 && sent != null && !isSignIn) {
       events.add(SessionEvent.ended);
     } else if (code == 'PASSWORD_CHANGE_REQUIRED') {
       events.add(SessionEvent.passwordChangeRequired);
+    } else if (code == 'SECOND_STEP_REQUIRED' && !isSignIn) {
+      events.add(SessionEvent.secondStepRequired);
+    } else if (code == 'SUBSCRIPTION_ENDED') {
+      events.add(SessionEvent.subscriptionEnded);
     }
     handler.next(err);
   }
@@ -104,6 +131,13 @@ class ApiClient {
          ),
        ) {
     if (adapter != null) dio.httpClientAdapter = adapter;
+    // An answer that can't be read fails after the interceptors: this makes it
+    // an [ApiError] like every other failure.
+    onUnreadableAnswer = (failure) {
+      final error = ApiError.from(failure);
+      report(error);
+      return error;
+    };
     sdk = SdkApi(
       dio: dio,
       interceptors: [

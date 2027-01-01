@@ -140,6 +140,7 @@ export class InvitationLinkService {
     if (!(await this.members.hasAddress(organization.id, email)))
       await this.members.join(organization.id, userId, role);
     await this.invitations.setStatus(organization.id, id, "ACCEPTED");
+    await this.members.invitationsChanged(organization.id);
     await this.audit.record({
       action: "invitation.accepted",
       target: { type: "invitation", id },

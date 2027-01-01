@@ -8,6 +8,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Notifications: only with the file of the owner's Firebase project. Without it
+// the app builds and runs, and has no notifications.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // The settings of config/<environment>.json, as Flutter hands them to Gradle.
 val dartDefines: Map<String, String> =
     (project.findProperty("dart-defines") as String?)

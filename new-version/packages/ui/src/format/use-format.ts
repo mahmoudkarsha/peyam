@@ -7,7 +7,8 @@ import {
   formatRelative,
   formatTime,
 } from "./date.ts";
-import { formatBytes, formatMoney, formatNumber } from "./number.ts";
+import { formatMoney, formatNumber } from "./number.ts";
+import { formatStorage } from "./storage.ts";
 
 /** The functions for dates, times, numbers and money, in the language that is shown now. */
 export function useFormat() {
@@ -28,6 +29,6 @@ export function useFormat() {
       formatNumber(value, language, options),
     money: (amount: string, currency: string) =>
       formatMoney(amount, currency, language),
-    bytes: (bytes: number) => formatBytes(bytes, language),
+    bytes: (bytes: number) => formatStorage(bytes, language),
   };
 }

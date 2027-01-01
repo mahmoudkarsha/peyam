@@ -2,3 +2,4 @@
 library;
 
 export 'src/generated/index.dart';
+export 'src/unreadable.dart' show onUnreadableAnswer;

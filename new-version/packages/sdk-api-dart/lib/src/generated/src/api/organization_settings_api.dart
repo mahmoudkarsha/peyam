@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:sdk_api/src/generated/src/deserialize.dart';
 import 'package:dio/dio.dart';
+import 'package:sdk_api/src/unreadable.dart';
 
 import 'package:sdk_api/src/generated/src/model/organization_settings.dart';
 import 'package:sdk_api/src/generated/src/model/organization_settings_changes.dart';
@@ -56,6 +57,7 @@ class OrganizationSettingsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -68,7 +70,7 @@ class OrganizationSettingsApi {
     try {
       _bodyData = jsonEncode(recordingNoticeConfirmation);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -97,7 +99,7 @@ class OrganizationSettingsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -151,6 +153,7 @@ class OrganizationSettingsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -177,7 +180,7 @@ class OrganizationSettingsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -231,6 +234,7 @@ class OrganizationSettingsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -257,7 +261,7 @@ class OrganizationSettingsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -313,6 +317,7 @@ class OrganizationSettingsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -325,7 +330,7 @@ class OrganizationSettingsApi {
     try {
       _bodyData = jsonEncode(organizationSettingsChanges);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -354,7 +359,7 @@ class OrganizationSettingsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,

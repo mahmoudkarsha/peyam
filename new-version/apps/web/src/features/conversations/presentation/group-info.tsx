@@ -5,6 +5,7 @@ import { useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
+import { ReadOnlyHint, useIsReadOnly } from "@/features/plan";
 import { errorText } from "@/shared/errors/error-text";
 import type { Conversation } from "../data/types";
 import { useMembershipActions } from "../data/conversation-actions";
@@ -23,10 +24,16 @@ export function GroupInfo({
   onGone: () => void;
 }) {
   const isAdmin = conversation.myRole === "ADMIN";
+  const isReadOnly = useIsReadOnly();
   return (
     <>
       <GroupHead conversation={conversation} />
-      {isAdmin && <AddMembers conversationId={conversation.id} />}
+      {isAdmin &&
+        (isReadOnly ? (
+          <ReadOnlyHint />
+        ) : (
+          <AddMembers conversationId={conversation.id} />
+        ))}
       <MemberList conversation={conversation} me={me} />
       <Exits conversation={conversation} me={me} onGone={onGone} />
     </>

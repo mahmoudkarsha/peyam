@@ -309,7 +309,12 @@ operationsPaymentCancel:
     tags: [subscriptions]
     x-internal: true
     summary: Take back a payment that was recorded by mistake
-    description: "Needs `payment:create`. Only the newest one of a customer (`PAYMENT_NOT_NEWEST`). The plan is paid until the day before it again. The payment stays in the list, as cancelled. Written to the audit log."
+    description: "Needs `payment:create`. Only the newest one of a customer (`PAYMENT_NOT_NEWEST`). The plan is paid until the day before it again. The payment stays in the list, as cancelled, with the reason when one was given. Written to the audit log."
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema: { $ref: "../schemas/subscriptions.yaml#/PaymentCancellation" }
     responses:
       "200":
         description: "The cancelled payment."

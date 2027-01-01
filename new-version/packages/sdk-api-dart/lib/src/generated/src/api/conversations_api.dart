@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:sdk_api/src/generated/src/deserialize.dart';
 import 'package:dio/dio.dart';
+import 'package:sdk_api/src/unreadable.dart';
 
 import 'package:sdk_api/src/generated/src/model/conversation.dart';
 import 'package:sdk_api/src/generated/src/model/conversation_changes.dart';
@@ -67,6 +68,7 @@ class ConversationsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -79,7 +81,7 @@ class ConversationsApi {
     try {
       _bodyData = jsonEncode(newConversationMembers);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -108,7 +110,7 @@ class ConversationsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -169,6 +171,7 @@ class ConversationsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -181,7 +184,7 @@ class ConversationsApi {
     try {
       _bodyData = jsonEncode(newConversation);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -210,7 +213,7 @@ class ConversationsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -271,6 +274,7 @@ class ConversationsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -328,6 +332,7 @@ class ConversationsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -354,7 +359,7 @@ class ConversationsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -419,6 +424,7 @@ class ConversationsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -451,7 +457,7 @@ class ConversationsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -509,6 +515,7 @@ class ConversationsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -541,7 +548,7 @@ class ConversationsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -602,6 +609,7 @@ class ConversationsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -628,7 +636,7 @@ class ConversationsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -698,6 +706,7 @@ class ConversationsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -757,6 +766,7 @@ class ConversationsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -769,7 +779,7 @@ class ConversationsApi {
     try {
       _bodyData = jsonEncode(conversationChanges);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -798,7 +808,7 @@ class ConversationsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -870,6 +880,7 @@ class ConversationsApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -882,7 +893,7 @@ class ConversationsApi {
     try {
       _bodyData = jsonEncode(conversationMemberChanges);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -911,7 +922,7 @@ class ConversationsApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,

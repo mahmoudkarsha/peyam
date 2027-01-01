@@ -51,10 +51,10 @@ C4Container
   Rel(api, cache, "Remembers", "RESP")
   Rel(worker, store, "Takes jobs from", "RESP")
   Rel(worker, postgres, "Reads and writes", "SQL")
-  Rel(api, files, "Has a client for, which no feature uses yet", "HTTP")
+  Rel(api, files, "Writes and reads files, signs links to them", "S3")
 ```
 
-The image of `api` can run in a third role too, `api-realtime`: it answers live connections, so that a release of the rest doesn't end them. It is the same process with `RUNS_RECEIVERS=false`, and has nothing of its own to do until the live connection exists ([ADR 0004](adr/0004-live-connection-with-socket-io.md)).
+The image of `api` can run in a third role too, `api-realtime`: it answers live connections, so that a release of the rest doesn't end them. It is the same process with `RUNS_RECEIVERS=false`, and the gateway leads only live connections to it ([ADR 0004](adr/0004-live-connection-with-socket-io.md)).
 
 ## Key flows
 

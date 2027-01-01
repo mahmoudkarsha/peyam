@@ -77,6 +77,10 @@ keys in each file.
 Browsers don't know Kurmanji: Chromium writes English dates for `ku`. So its months, weekdays and "berî 5 deqeyan" are in
 `src/format/kurmanji.ts`, and its numbers look like the Turkish ones. Use `useFormat()`, never `Intl` or a date library in an app.
 
+**Sizes** count in steps of 1,024 everywhere and say so: KiB, MiB, GiB (`useFormat().bytes`, which is `formatStorage`). The limits of
+plans are typed in GiB and the largest upload in MiB, so a file, the storage that is used and a limit are counted the same way: a limit
+of 100 MiB reads "100 MiB", never "105 MB". Labels of fields name the same units.
+
 In a stylesheet, use the classes `rtl:` and `ltr:` and never `:dir()`: the build turns that into a list of languages in which `ku` is
 right to left.
 

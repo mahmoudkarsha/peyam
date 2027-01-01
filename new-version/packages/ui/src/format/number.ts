@@ -31,21 +31,3 @@ export function formatMoney(
     currencyDisplay: "narrowSymbol",
   }).format(amount as Intl.StringNumericLiteral);
 }
-
-const SIZES = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
-
-/** The size of a file or a storage: "2.4 MB". */
-export function formatBytes(bytes: number, language: Language): string {
-  let size = 0;
-  let value = bytes;
-  while (value >= 1000 && size < SIZES.length - 1) {
-    value /= 1000;
-    size += 1;
-  }
-  return formatNumber(value, language, {
-    style: "unit",
-    unit: SIZES[size] ?? "byte",
-    unitDisplay: size === 0 ? "long" : "short",
-    maximumFractionDigits: value < 10 && size > 0 ? 1 : 0,
-  });
-}

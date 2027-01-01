@@ -52,5 +52,8 @@ class SessionRepositoryFake implements SessionRepository {
   Future<void> chooseOrganization(String id) => _call('choose $id');
 
   @override
+  Future<void> finishSecondStepSetup() => _call('finishSecondStep');
+
+  @override
   Future<void> signOut() => _call('signOut');
 }

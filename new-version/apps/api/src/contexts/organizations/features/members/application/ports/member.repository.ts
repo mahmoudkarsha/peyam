@@ -72,6 +72,8 @@ export abstract class MemberRepository {
   /** @param email - In small letters. */
   abstract hasAddress(organizationId: string, email: string): Promise<boolean>;
   abstract countOwners(organizationId: string): Promise<number>;
+  /** The owners and admins. */
+  abstract managerIds(organizationId: string): Promise<string[]>;
   /** False when they are in it already. */
   abstract add(membership: NewMembership): Promise<boolean>;
   abstract setRole(

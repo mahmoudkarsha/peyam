@@ -99,8 +99,12 @@ function OpenConversation({
       <MessageList
         conversation={conversation}
         me={me}
-        onReply={conversation.type === "CHANNEL" ? undefined : writing.reply}
-        onEdit={writing.edit}
+        onReply={
+          hasEnded || conversation.type === "CHANNEL"
+            ? undefined
+            : writing.reply
+        }
+        onEdit={hasEnded ? undefined : writing.edit}
       />
       <Footer
         hasEnded={hasEnded}

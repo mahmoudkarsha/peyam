@@ -4,6 +4,9 @@ import { StatusBadge } from "@peyam/ui/components/status-badge";
 import { toDecimal } from "@peyam/ui/format/money";
 import { useFormat } from "@peyam/ui/format/use-format";
 import { Button } from "@peyam/ui/primitives/button";
+import { Label } from "@peyam/ui/primitives/label";
+import { Textarea } from "@peyam/ui/primitives/textarea";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { errorText } from "@/shared/errors/error-text";
@@ -99,6 +102,11 @@ function What({
           <bdi>{payment.note}</bdi>
         </span>
       )}
+      {payment.cancelReason !== undefined && (
+        <span className="block text-xs text-muted-foreground">
+          {t("payments.reasonLine")} <bdi>{payment.cancelReason}</bdi>
+        </span>
+      )}
     </>
   );
 }
@@ -134,6 +142,7 @@ function CancelButton({ payment }: { payment: Payment }) {
   const amount = useAmount();
   const attempt = useAttempt(errorText);
   const takeBack = useTakeBack();
+  const [reason, setReason] = useState("");
   const what = {
     amount: amount(payment),
     name: payment.customer.name,
@@ -153,12 +162,50 @@ function CancelButton({ payment }: { payment: Payment }) {
       title={t("payments.cancelTitle")}
       description={t("payments.cancelText", what)}
       confirmLabel={t("payments.cancel")}
+      onOpenChange={() => {
+        setReason("");
+      }}
       onConfirm={() =>
         attempt(
-          takeBack.mutateAsync({ paymentId: payment.id }),
+          takeBack.mutateAsync({
+            paymentId: payment.id,
+            data: reason.trim() === "" ? {} : { reason: reason.trim() },
+          }),
           t("payments.cancelledDone"),
         )
       }
-    />
+    >
+      <ReasonField value={reason} onChange={setReason} />
+    </ConfirmDialog>
+  );
+}
+
+/** Why it is taken back. Nobody has to say it. */
+function ReasonField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation();
+  const id = useId();
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{t("payments.reason")}</Label>
+      <Textarea
+        id={id}
+        aria-describedby={`${id}-hint`}
+        maxLength={500}
+        dir="auto"
+        value={value}
+        onChange={(event) => {
+          onChange(event.target.value);
+        }}
+      />
+      <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+        {t("payments.reasonHint")}
+      </p>
+    </div>
   );
 }

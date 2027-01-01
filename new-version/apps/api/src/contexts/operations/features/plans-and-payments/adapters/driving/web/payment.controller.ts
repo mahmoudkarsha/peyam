@@ -17,6 +17,7 @@ import { ownKey } from "../../../../../shared/own-key.js";
 import { PaymentBook } from "../../../application/ports/payment-book.js";
 import { toPaymentResponse } from "./plans-and-payments.responses.js";
 import {
+  CancelPaymentRequest,
   PaymentListRequest,
   RecordPaymentRequest,
 } from "./subscription.requests.js";
@@ -53,7 +54,10 @@ export class PaymentController {
   @Needs("payment:create")
   @Post(":paymentId/cancel")
   @HttpCode(HttpStatus.OK)
-  async cancel(@IdParam("paymentId") id: string) {
-    return toPaymentResponse(await this.payments.cancel(id));
+  async cancel(
+    @IdParam("paymentId") id: string,
+    @Body() { reason }: CancelPaymentRequest,
+  ) {
+    return toPaymentResponse(await this.payments.cancel(id, reason));
   }
 }

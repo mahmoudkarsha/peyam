@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/data/repositories/registration/registration_repository_remote.dart';
 import 'package:mobile/data/services/account_api.dart';
+import 'package:mobile/data/services/api_client.dart';
 import 'package:mobile/domain/models/registration.dart';
 import 'package:mobile/shared/config/env.dart';
 
@@ -26,7 +27,7 @@ abstract interface class RegistrationRepository {
   /// The invitation behind a link.
   Future<Invitation> invitation(String token);
 
-  /// Creates the invited account and signs it in.
+  /// Creates the invited account; the person signs in with it afterwards.
   Future<void> register(String token, String name, String password);
 
   /// Joins with the signed-in account.
@@ -43,6 +44,11 @@ abstract interface class RegistrationRepository {
 final registrationRepositoryProvider = Provider<RegistrationRepository>(
   (ref) => RegistrationRepositoryRemote(
     api: ref.watch(accountApiProvider),
+    registration: ref.watch(apiClientProvider).sdk.getRegistrationApi(),
+    invitations: ref
+        .watch(apiClientProvider)
+        .sdk
+        .getOrganizationInvitationsApi(),
     webUrl: ref.watch(envProvider).webUrl,
   ),
 );

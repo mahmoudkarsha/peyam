@@ -166,6 +166,29 @@ describe("taking a payment back", () => {
     });
   });
 
+  it("keeps why with the payment, not in the audit log, and takes no reason that is too long", async () => {
+    const { id } = await record();
+    const take = async (reason: string) =>
+      admin.post(`${PAYMENTS}/${id}/cancel`, { reason });
+
+    expect(outcomeOf(await take("x".repeat(501)))).toBe(
+      "400 VALIDATION_FAILED",
+    );
+    expect(await listed()).not.toMatchObject([
+      { cancelledAt: expect.anything() as string },
+    ]);
+    const answer = await take("  Wrong customer  ");
+
+    expect(answer.body).toMatchObject({ cancelReason: "Wrong customer" });
+    expect(await listed()).toMatchObject([{ cancelReason: "Wrong customer" }]);
+    const entry = (await entriesAbout(id)).at(-1);
+    expect(entry).toMatchObject({
+      action: "payment.cancelled",
+      after: { hasReason: true },
+    });
+    expect(JSON.stringify(entry)).not.toContain("Wrong customer");
+  });
+
   it("is only for the newest one, and only once", async () => {
     const [first, second] = [await record(), await record()];
 

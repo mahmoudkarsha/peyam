@@ -156,7 +156,7 @@ describe("while the app is open", () => {
 
     // What is typed stays, what somebody else changed is shown.
     const upload = screen.getByRole("spinbutton", {
-      name: "Largest upload (MB)",
+      name: "Largest upload (MiB)",
     });
     await user.clear(upload);
     await user.type(upload, "7");
@@ -184,6 +184,31 @@ describe("while the app is open", () => {
         name: "Calls are now recorded",
       }),
     ).toBeInTheDocument();
+  });
+
+  it("loads the members and the invitations again when the server says they changed", async () => {
+    asUser();
+    let joined = false;
+    server.use(
+      http.get("*/v1/members", () =>
+        HttpResponse.json({
+          items: joined
+            ? [member(), member({ userId: "n", name: "Newcomer" })]
+            : [member()],
+        }),
+      ),
+      ...administrationAnswers(),
+    );
+    withTicket();
+    openApp("/administration/members");
+    const socket = await goOnline();
+    const table = await screen.findByRole("table");
+    await within(table).findByText("Dilan Ferat");
+    joined = true;
+    act(() => {
+      socket.receive("MANAGED_LIST_CHANGED", { list: "MEMBERS" });
+    });
+    expect(await within(table).findByText("Newcomer")).toBeInTheDocument();
   });
 
   it("shows on the list of members who came", async () => {
