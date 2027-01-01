@@ -223,7 +223,7 @@ From `auth/access.ts`, `auth/org-context.ts`. The role in a conversation is anot
 - The number is given in the transaction that stores the message, one after the other, without gaps (`conversations/messages.service.ts`).
 - The same `clientMessageId` from the same person gives the stored message, and nobody is told again. From somebody else it is refused (`conversations/messages.service.ts`).
 - The sender has read their own message: their numbers go up with it (`conversations/messages.service.ts`).
-- Order: stored, then the answer to the sender, then `MESSAGE_CREATED` to everybody in it, also the sender's other devices, then notifications to who is offline.
+- Order: stored, then `MESSAGE_CREATED` to everybody in it, also all devices of the sender, then the answer to the sender. So a device can hear of its own message before the answer: both have the same `clientMessageId`. Notifications go to who is offline.
 - In a channel only admins write. Members read (`conversations/messages.service.ts`).
 - Only the sender edits, and only `TEXT`. There is no limit in time (`conversations/messages.service.ts`).
 - The sender deletes, and in a group or channel its admins. Text and file are removed for good, and a quote of it shows no text. The row stays, so that numbers have no gap (`conversations/messages.service.ts`).
