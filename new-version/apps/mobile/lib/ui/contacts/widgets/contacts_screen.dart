@@ -10,6 +10,7 @@ import 'package:mobile/ui/core/ui/app_screen.dart';
 import 'package:mobile/ui/core/ui/async_view.dart';
 import 'package:mobile/ui/core/ui/avatar.dart';
 import 'package:mobile/ui/core/ui/error_texts.dart';
+import 'package:mobile/ui/core/ui/read_only_scope.dart';
 
 /// The saved people, and adding one by handle. A tap opens the direct
 /// conversation.
@@ -49,11 +50,16 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
   Future<void> _open(Person person) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final isReadOnly = ReadOnlyScope.of(context);
     try {
       final id = await ref
           .read(contactsViewModelProvider.notifier)
-          .open(person.userId);
-      if (mounted) context.go(Routes.conversation(id));
+          .open(person.userId, onlyExisting: isReadOnly);
+      if (id == null) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.readOnlyHint)));
+      } else if (mounted) {
+        context.go(Routes.conversation(id));
+      }
     } on Exception catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(failureText(l10n, error))));
     }
@@ -73,6 +79,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final online = ref.watch(onlineProvider);
+    final isReadOnly = ReadOnlyScope.of(context);
     return AppScreen(
       title: l10n.navContacts,
       body: AsyncView(
@@ -84,18 +91,21 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
               padding: const EdgeInsets.all(Space.m),
               child: TextField(
                 controller: _handle,
+                enabled: !isReadOnly,
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _add(),
                 decoration: InputDecoration(
                   labelText: l10n.addByHandle,
-                  helperText: l10n.contactsHint,
+                  helperText: isReadOnly
+                      ? l10n.readOnlyHint
+                      : l10n.contactsHint,
                   helperMaxLines: 4,
                   errorText: _problem,
                   errorMaxLines: 3,
                   suffixIcon: IconButton(
                     tooltip: l10n.addContact,
                     icon: const Icon(Icons.person_add_alt),
-                    onPressed: _add,
+                    onPressed: isReadOnly ? null : _add,
                   ),
                 ),
               ),

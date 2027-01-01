@@ -49,8 +49,20 @@ class SessionRepositoryRemote implements SessionRepository {
     if (!_changes.isClosed) _changes.add(next);
   }
 
+  var _asking = false;
+
   @override
   Future<void> restore() async {
+    // Loading again would open the app only to be refused again. The screen
+    // of the setup asks for it itself.
+    if (_current is SecondStepSetupNeeded) return;
+    await _restore();
+  }
+
+  @override
+  Future<void> finishSecondStepSetup() => _restore();
+
+  Future<void> _restore() async {
     if (await _store.read() == null) return _emit(const SignedOut());
     try {
       await _load();
@@ -95,6 +107,7 @@ class SessionRepositoryRemote implements SessionRepository {
       name: answer.user.name,
       activeOrganizationId: answer.activeOrganizationId,
       createsGroups: answer.createsGroups == true,
+      hasSecondStep: answer.twoFactorEnabled,
       organizations: [
         for (final entry in answer.organizations)
           Organization(
@@ -122,6 +135,7 @@ class SessionRepositoryRemote implements SessionRepository {
         'name': me.name,
         'activeOrganizationId': me.activeOrganizationId,
         'createsGroups': me.createsGroups,
+        'hasSecondStep': me.hasSecondStep,
         'organizations': [
           for (final o in me.organizations)
             {'id': o.id, 'name': o.name, 'role': o.role.name},
@@ -142,6 +156,7 @@ class SessionRepositoryRemote implements SessionRepository {
         name: json['name'] as String,
         activeOrganizationId: json['activeOrganizationId'] as String?,
         createsGroups: json['createsGroups'] == true,
+        hasSecondStep: json['hasSecondStep'] == true,
         organizations: [
           for (final o
               in (json['organizations'] as List).cast<Map<String, dynamic>>())
@@ -164,6 +179,28 @@ class SessionRepositoryRemote implements SessionRepository {
         await _store.clear();
       case SessionEvent.passwordChangeRequired:
         _emit(const NewPasswordNeeded());
+      case SessionEvent.secondStepRequired:
+        await _askForSecondStep();
+      case SessionEvent.subscriptionEnded || SessionEvent.replaced:
+        break; // for the repositories of the organization and notifications
+    }
+  }
+
+  /// Several calls are refused at once: the person is looked at once.
+  Future<void> _askForSecondStep() async {
+    final session = _current;
+    if (session is! SignedIn || _asking) return;
+    _asking = true;
+    try {
+      var me = session.me;
+      try {
+        me = await _me();
+      } on ApiError {
+        // What was known is enough to say what is missing.
+      }
+      if (_current is SignedIn) _emit(SecondStepSetupNeeded(me));
+    } finally {
+      _asking = false;
     }
   }
 
@@ -191,7 +228,7 @@ class SessionRepositoryRemote implements SessionRepository {
   @override
   Future<void> chooseOrganization(String id) async {
     await _api.setActiveOrganization(id);
-    await restore();
+    await _restore();
   }
 
   @override

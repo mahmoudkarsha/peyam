@@ -51,6 +51,12 @@ class ConversationRepositoryFake implements ConversationRepository {
   Future<void> removePicture(String conversationId) => _call('noPicture');
 
   @override
+  Future<String> export(Conversation conversation) async {
+    await _call('export ${conversation.id}');
+    return '{"messages": []}';
+  }
+
+  @override
   Future<List<ConversationMember>> members(String conversationId) async {
     await _call('members $conversationId');
     return people;

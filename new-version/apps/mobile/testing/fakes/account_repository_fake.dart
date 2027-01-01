@@ -53,6 +53,32 @@ class AccountRepositoryFake implements AccountRepository {
   @override
   Future<void> setLanguage(String code) => _call('language $code');
 
+  /// What the setup of a second step answers.
+  ({String totpUri, List<String> backupCodes}) secondStep = (
+    totpUri: 'otpauth://totp/Test:sara?secret=ABCD2345EFGH6789&issuer=Test',
+    backupCodes: ['aaaaa-11111', 'bbbbb-22222'],
+  );
+
+  @override
+  Future<({String totpUri, List<String> backupCodes})> startSecondStep(
+    String password,
+  ) async {
+    await _call('startSecondStep $password');
+    return secondStep;
+  }
+
+  @override
+  Future<void> confirmSecondStep(String code) => _call('confirm $code');
+
+  @override
+  Future<void> disableSecondStep(String password) => _call('disable $password');
+
+  @override
+  Future<List<String>> newBackupCodes(String password) async {
+    await _call('newCodes $password');
+    return secondStep.backupCodes;
+  }
+
   @override
   Future<List<Login>> logins() async {
     await _call('logins');

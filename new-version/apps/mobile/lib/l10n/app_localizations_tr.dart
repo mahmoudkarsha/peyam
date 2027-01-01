@@ -1358,4 +1358,151 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pushFailed => 'Bildirimler açılamadı. Daha sonra tekrar dene.';
+
+  @override
+  String get errorSecondStepRequired => 'Burada ikinci adım gerekli.';
+
+  @override
+  String get errorCustomerNameWrong => 'Ad müşteriyle eşleşmiyor.';
+
+  @override
+  String get errorCustomerDeleted => 'Bu müşteri silinmiş.';
+
+  @override
+  String get errorCustomerNotDeleted => 'Bu müşteri silinmemiş.';
+
+  @override
+  String get errorCustomerErased => 'Bu müşteri kalıcı olarak silinmiş.';
+
+  @override
+  String get errorSubscriptionEnded => 'Kuruluşunuzun aboneliği sona erdi.';
+
+  @override
+  String get errorFeatureNotInPlan => 'Planınız bunu içermiyor.';
+
+  @override
+  String get errorPlanNotFound => 'Bu plan yok.';
+
+  @override
+  String get errorPlanNameTaken => 'Bu adda bir plan zaten var.';
+
+  @override
+  String get errorPlanInUse => 'Bu plan kullanılıyor.';
+
+  @override
+  String get errorPlanIsDefault => 'Bu varsayılan plan.';
+
+  @override
+  String get errorPlanRetired => 'Bu plan artık sunulmuyor.';
+
+  @override
+  String get errorCustomerAbovePlan =>
+      'Müşteri bu planın izin verdiğinden fazlasını kullanıyor.';
+
+  @override
+  String get errorPaymentNotFound => 'Bu ödeme yok.';
+
+  @override
+  String get errorPaymentNotNewest => 'Yalnızca en son ödeme kaldırılabilir.';
+
+  @override
+  String get secondStepSetupTitle => 'İkinci adımı kurun';
+
+  @override
+  String get secondStepSetupText =>
+      'Kuruluşunuz girişte herkesten ikinci adım istiyor. Şifrenizi onaylayın, ardından devam etmek için kurun.';
+
+  @override
+  String get secondStepAgainText =>
+      'Bu giriş ikinci adımınız olmadan yapıldı. Onunla yeniden giriş yapın.';
+
+  @override
+  String get secondStepSignInAgain => 'Yeniden giriş yap';
+
+  @override
+  String secondStepWorkIn(String name) {
+    return '$name içinde çalış';
+  }
+
+  @override
+  String get secondStepCardTitle => 'İki adımlı giriş';
+
+  @override
+  String get secondStepEnableText =>
+      'Şifrenizi onaylayın. Ardından doğrulama uygulamanızı bağlayın.';
+
+  @override
+  String get secondStepIsOn => 'İkinci adım açık.';
+
+  @override
+  String get secondStepIsOff => 'İkinci adım kapalı.';
+
+  @override
+  String get secondStepTurnOn => 'Aç';
+
+  @override
+  String get secondStepTurnOff => 'Kapat';
+
+  @override
+  String get secondStepTurnOffText =>
+      'Ardından giriş için yalnızca şifreniz yeterli olur.';
+
+  @override
+  String get secondStepNewCodes => 'Yeni kurtarma kodları';
+
+  @override
+  String get secondStepNewCodesText =>
+      'Eski kurtarma kodlarınız artık çalışmaz.';
+
+  @override
+  String get secondStepKeyText =>
+      'Bu anahtarı doğrulama uygulamanıza ekleyin. Ardından gösterdiği 6 haneyi girin.';
+
+  @override
+  String get secondStepCopyKey => 'Anahtarı kopyala';
+
+  @override
+  String get secondStepOpenApp => 'Doğrulama uygulamasını aç';
+
+  @override
+  String get secondStepNoApp =>
+      'Doğrulama uygulaması bulunamadı. Bir tane kurun, sonra anahtarı ekleyin.';
+
+  @override
+  String get secondStepCodesTitle => 'Kurtarma kodlarınızı saklayın';
+
+  @override
+  String get secondStepCodesText =>
+      'Bunlardan biriyle doğrulama uygulaması olmadan giriş yapabilirsiniz. Yalnızca şimdi gösterilir.';
+
+  @override
+  String get secondStepCodesSaved => 'Kaydettim';
+
+  @override
+  String get unknownPerson => 'Bilinmeyen kullanıcı';
+
+  @override
+  String get callsAll => 'Tümü';
+
+  @override
+  String get callsMissed => 'Cevapsız';
+
+  @override
+  String get callsNoneMissed => 'Cevapsız arama yok';
+
+  @override
+  String get readOnlyNotice =>
+      'Plan sona erdi. Her şey okunabilir ama hiçbir şey değiştirilemez veya gönderilemez.';
+
+  @override
+  String get readOnlyHint =>
+      'Mümkün değil: plan sona erdi, her şey salt okunur.';
+
+  @override
+  String planReminder(String date, String until) {
+    return 'Ödenen süre $date tarihinde bitti. $until tarihinden itibaren her şey salt okunur olur.';
+  }
+
+  @override
+  String get chatExport => 'Sohbeti dışa aktar';
 }

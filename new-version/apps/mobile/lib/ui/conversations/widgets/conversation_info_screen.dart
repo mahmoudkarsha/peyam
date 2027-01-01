@@ -15,6 +15,7 @@ import 'package:mobile/ui/core/ui/avatar.dart';
 import 'package:mobile/ui/core/ui/error_texts.dart';
 import 'package:mobile/ui/core/ui/message_view.dart';
 import 'package:mobile/shared/files/attachment_source.dart';
+import 'package:mobile/ui/core/ui/read_only_scope.dart';
 
 /// Everything about a conversation: its picture, name and members, and the way
 /// out.
@@ -154,6 +155,10 @@ class ConversationInfoScreen extends ConsumerWidget {
     final isDirect = conversation.type == ConversationType.direct;
     final isChannel = conversation.type == ConversationType.channel;
     final other = conversation.otherMember;
+    // Leaving, deleting and removing somebody still work after the plan has
+    // ended.
+    final isReadOnly = ReadOnlyScope.of(context);
+    final canChange = conversation.canManage && !isReadOnly;
 
     return AppScreen(
       title: l10n.conversationInfo,
@@ -167,7 +172,7 @@ class ConversationInfoScreen extends ConsumerWidget {
               radius: 48,
             ),
           ),
-          if (conversation.canManage)
+          if (canChange)
             Center(
               child: TextButton(
                 onPressed: () => _picture(context, ref, conversation),
@@ -189,16 +194,23 @@ class ConversationInfoScreen extends ConsumerWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: Space.m),
-          if (conversation.canManage)
+          if (canChange)
             ListTile(
               leading: const Icon(Icons.edit_outlined),
               title: Text(l10n.renameButton),
               onTap: () => _rename(context, ref, conversation.title),
             ),
+          ListTile(
+            leading: const Icon(Icons.download_outlined),
+            title: Text(l10n.chatExport),
+            onTap: () => _try(context, () => actions.export(conversation)),
+          ),
           if (other != null) ...[
             ListTile(
               leading: const Icon(Icons.person_add_alt),
               title: Text(l10n.addContact),
+              subtitle: isReadOnly ? Text(l10n.readOnlyHint) : null,
+              enabled: !isReadOnly,
               onTap: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 if (await _try(context, () => actions.addContact(other))) {
@@ -226,7 +238,7 @@ class ConversationInfoScreen extends ConsumerWidget {
           ],
           if (!isDirect) ...[
             const Divider(),
-            if (conversation.canManage)
+            if (canChange)
               ListTile(
                 leading: const Icon(Icons.group_add_outlined),
                 title: Text(l10n.addMembers),
@@ -300,6 +312,7 @@ class ConversationInfoScreen extends ConsumerWidget {
                               itemBuilder: (context) => [
                                 PopupMenuItem(
                                   value: 'role',
+                                  enabled: !isReadOnly,
                                   child: Text(
                                     member.role == ConversationRole.admin
                                         ? l10n.removeAdmin

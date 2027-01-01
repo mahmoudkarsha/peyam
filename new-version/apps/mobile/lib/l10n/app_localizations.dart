@@ -2513,6 +2513,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications could not be turned on. Try again later.'**
   String get pushFailed;
+
+  /// No description provided for @errorSecondStepRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A second step is needed here.'**
+  String get errorSecondStepRequired;
+
+  /// No description provided for @errorCustomerNameWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The name doesn’t match the customer.'**
+  String get errorCustomerNameWrong;
+
+  /// No description provided for @errorCustomerDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer is deleted.'**
+  String get errorCustomerDeleted;
+
+  /// No description provided for @errorCustomerNotDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer isn’t deleted.'**
+  String get errorCustomerNotDeleted;
+
+  /// No description provided for @errorCustomerErased.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer is erased for good.'**
+  String get errorCustomerErased;
+
+  /// No description provided for @errorSubscriptionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription of your organization has ended.'**
+  String get errorSubscriptionEnded;
+
+  /// No description provided for @errorFeatureNotInPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan doesn’t include this.'**
+  String get errorFeatureNotInPlan;
+
+  /// No description provided for @errorPlanNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan doesn’t exist.'**
+  String get errorPlanNotFound;
+
+  /// No description provided for @errorPlanNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'A plan with this name exists already.'**
+  String get errorPlanNameTaken;
+
+  /// No description provided for @errorPlanInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan is in use.'**
+  String get errorPlanInUse;
+
+  /// No description provided for @errorPlanIsDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the default plan.'**
+  String get errorPlanIsDefault;
+
+  /// No description provided for @errorPlanRetired.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan isn’t offered any more.'**
+  String get errorPlanRetired;
+
+  /// No description provided for @errorCustomerAbovePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer uses more than this plan allows.'**
+  String get errorCustomerAbovePlan;
+
+  /// No description provided for @errorPaymentNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment doesn’t exist.'**
+  String get errorPaymentNotFound;
+
+  /// No description provided for @errorPaymentNotNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the newest payment can be removed.'**
+  String get errorPaymentNotNewest;
+
+  /// No description provided for @secondStepSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a second step'**
+  String get secondStepSetupTitle;
+
+  /// No description provided for @secondStepSetupText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your organization asks everybody for a second step at the sign-in. Confirm your password, then set it up to go on.'**
+  String get secondStepSetupText;
+
+  /// No description provided for @secondStepAgainText.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in was made without your second step. Sign in again with it.'**
+  String get secondStepAgainText;
+
+  /// No description provided for @secondStepSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get secondStepSignInAgain;
+
+  /// No description provided for @secondStepWorkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Work in {name}'**
+  String secondStepWorkIn(String name);
+
+  /// No description provided for @secondStepCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in with a second step'**
+  String get secondStepCardTitle;
+
+  /// No description provided for @secondStepEnableText.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your password. Then connect your authenticator app.'**
+  String get secondStepEnableText;
+
+  /// No description provided for @secondStepIsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'The second step is on.'**
+  String get secondStepIsOn;
+
+  /// No description provided for @secondStepIsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The second step is off.'**
+  String get secondStepIsOff;
+
+  /// No description provided for @secondStepTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get secondStepTurnOn;
+
+  /// No description provided for @secondStepTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get secondStepTurnOff;
+
+  /// No description provided for @secondStepTurnOffText.
+  ///
+  /// In en, this message translates to:
+  /// **'Then your password alone is enough to sign in.'**
+  String get secondStepTurnOffText;
+
+  /// No description provided for @secondStepNewCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'New recovery codes'**
+  String get secondStepNewCodes;
+
+  /// No description provided for @secondStepNewCodesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your old recovery codes stop working.'**
+  String get secondStepNewCodesText;
+
+  /// No description provided for @secondStepKeyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this key to your authenticator app. Then enter the 6 digits that it shows.'**
+  String get secondStepKeyText;
+
+  /// No description provided for @secondStepCopyKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the key'**
+  String get secondStepCopyKey;
+
+  /// No description provided for @secondStepOpenApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the authenticator app'**
+  String get secondStepOpenApp;
+
+  /// No description provided for @secondStepNoApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No authenticator app was found. Install one, then add the key.'**
+  String get secondStepNoApp;
+
+  /// No description provided for @secondStepCodesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your recovery codes'**
+  String get secondStepCodesTitle;
+
+  /// No description provided for @secondStepCodesText.
+  ///
+  /// In en, this message translates to:
+  /// **'With one of them you can sign in without your authenticator app. They are shown only now.'**
+  String get secondStepCodesText;
+
+  /// No description provided for @secondStepCodesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'I saved them'**
+  String get secondStepCodesSaved;
+
+  /// No description provided for @unknownPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown user'**
+  String get unknownPerson;
+
+  /// No description provided for @callsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get callsAll;
+
+  /// No description provided for @callsMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get callsMissed;
+
+  /// No description provided for @callsNoneMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'No missed calls'**
+  String get callsNoneMissed;
+
+  /// No description provided for @readOnlyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan has ended. Everything can be read, and nothing can be changed or sent.'**
+  String get readOnlyNotice;
+
+  /// No description provided for @readOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible: the plan has ended and everything is read-only.'**
+  String get readOnlyHint;
+
+  /// No description provided for @planReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'The paid time ended on {date}. From {until} everything is read-only.'**
+  String planReminder(String date, String until);
+
+  /// No description provided for @chatExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export chat'**
+  String get chatExport;
 }
 
 class _AppLocalizationsDelegate

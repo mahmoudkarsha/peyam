@@ -50,7 +50,7 @@ recorded call the media server (LiveKit); the server says which (`data/services/
 foreground service keeps the call alive (`CallService.kt`), and `CallChannel.kt` keeps the screen on and switches it off
 at the ear. `routing/call_wiring.dart` joins calls and notifications to the login.
 
-The API has no history of calls: the list is read from the messages of calls that are on the phone.
+The list of past calls comes from the API.
 
 ## Notifications
 
@@ -68,8 +68,8 @@ in git.
 The app asks the person before it registers the phone, takes the registration back before a logout, and logs nothing of
 a notification.
 
-Not there yet: an iPhone that has the app closed does not ring. It needs a VoIP push sent by the server to Apple, with a
-token that the API does not take yet. `ios/Runner/AppDelegate.swift` is ready to receive it.
+Not there yet: an iPhone that has the app closed shows a call and does not ring. Ringing needs a VoIP push sent by the
+server to Apple, which the API doesn't do. `ios/Runner/AppDelegate.swift` is ready to receive it.
 
 ## Configuration
 

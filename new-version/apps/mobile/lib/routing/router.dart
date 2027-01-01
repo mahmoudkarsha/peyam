@@ -22,6 +22,9 @@ import 'package:mobile/ui/conversations/widgets/conversations_screen.dart';
 import 'package:mobile/ui/conversations/widgets/new_group_screen.dart';
 import 'package:mobile/ui/contacts/widgets/contacts_screen.dart';
 import 'package:mobile/ui/core/ui/not_found_screen.dart';
+import 'package:mobile/ui/core/ui/plan_notice.dart';
+import 'package:mobile/ui/second_step/widgets/second_step_settings_screen.dart';
+import 'package:mobile/ui/second_step/widgets/second_step_setup_screen.dart';
 import 'package:mobile/ui/notifications/widgets/notification_prompt.dart';
 import 'package:mobile/ui/messages/widgets/chat_screen.dart';
 import 'package:mobile/ui/organization_chooser/widgets/organization_chooser_screen.dart';
@@ -94,6 +97,10 @@ GoRouter createRouter({
         builder: (_, _) => const TemporaryPasswordScreen(),
       ),
       GoRoute(
+        path: Routes.secondStepSetup,
+        builder: (_, _) => const SecondStepSetupScreen(),
+      ),
+      GoRoute(
         path: Routes.organizations,
         builder: (_, _) => const OrganizationChooserScreen(),
       ),
@@ -101,11 +108,13 @@ GoRouter createRouter({
         builder: (_, _, shell) => RecordingNoticeGate(
           child: ChatNoticeListener(
             child: NotificationPrompt(
-              child: Consumer(
-                builder: (context, ref, _) => AppLayout(
-                  shell: shell,
-                  unread: ref.watch(
-                    chatProvider.select((chat) => chat.unreadCount),
+              child: PlanNotice(
+                child: Consumer(
+                  builder: (context, ref, _) => AppLayout(
+                    shell: shell,
+                    unread: ref.watch(
+                      chatProvider.select((chat) => chat.unreadCount),
+                    ),
                   ),
                 ),
               ),
@@ -175,6 +184,10 @@ GoRouter createRouter({
                   GoRoute(
                     path: 'account',
                     builder: (_, _) => const AccountScreen(),
+                  ),
+                  GoRoute(
+                    path: 'second-step',
+                    builder: (_, _) => const SecondStepSettingsScreen(),
                   ),
                   GoRoute(
                     path: 'logins',

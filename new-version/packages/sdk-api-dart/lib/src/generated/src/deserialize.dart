@@ -97,6 +97,9 @@ import 'package:sdk_api/src/generated/src/model/organization_overview.dart';
 import 'package:sdk_api/src/generated/src/model/organization_settings.dart';
 import 'package:sdk_api/src/generated/src/model/organization_settings_changes.dart';
 import 'package:sdk_api/src/generated/src/model/organization_storage.dart';
+import 'package:sdk_api/src/generated/src/model/past_call.dart';
+import 'package:sdk_api/src/generated/src/model/past_call_conversation.dart';
+import 'package:sdk_api/src/generated/src/model/past_call_list.dart';
 import 'package:sdk_api/src/generated/src/model/payment.dart';
 import 'package:sdk_api/src/generated/src/model/payment_list.dart';
 import 'package:sdk_api/src/generated/src/model/person.dart';
@@ -452,6 +455,13 @@ ReturnType deserialize<ReturnType, BaseType>(
       return OrganizationStorage.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'PaidBy':
+    case 'PastCall':
+      return PastCall.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'PastCallConversation':
+      return PastCallConversation.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'PastCallList':
+      return PastCallList.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'Payment':
       return Payment.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'PaymentList':

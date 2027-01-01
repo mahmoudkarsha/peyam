@@ -1359,4 +1359,150 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pushFailed => 'تعذّر تفعيل الإشعارات. حاول لاحقًا.';
+
+  @override
+  String get errorSecondStepRequired => 'هنا تلزم خطوة ثانية.';
+
+  @override
+  String get errorCustomerNameWrong => 'الاسم لا يطابق العميل.';
+
+  @override
+  String get errorCustomerDeleted => 'تم حذف هذا العميل.';
+
+  @override
+  String get errorCustomerNotDeleted => 'هذا العميل غير محذوف.';
+
+  @override
+  String get errorCustomerErased => 'تم محو هذا العميل نهائياً.';
+
+  @override
+  String get errorSubscriptionEnded => 'انتهى اشتراك مؤسستك.';
+
+  @override
+  String get errorFeatureNotInPlan => 'خطتك لا تشمل هذا.';
+
+  @override
+  String get errorPlanNotFound => 'هذه الخطة غير موجودة.';
+
+  @override
+  String get errorPlanNameTaken => 'توجد خطة بهذا الاسم من قبل.';
+
+  @override
+  String get errorPlanInUse => 'هذه الخطة قيد الاستخدام.';
+
+  @override
+  String get errorPlanIsDefault => 'هذه هي الخطة الافتراضية.';
+
+  @override
+  String get errorPlanRetired => 'لم تعد هذه الخطة متاحة.';
+
+  @override
+  String get errorCustomerAbovePlan =>
+      'يستخدم العميل أكثر مما تسمح به هذه الخطة.';
+
+  @override
+  String get errorPaymentNotFound => 'هذه الدفعة غير موجودة.';
+
+  @override
+  String get errorPaymentNotNewest => 'لا يمكن إزالة إلا أحدث دفعة.';
+
+  @override
+  String get secondStepSetupTitle => 'أعدّ خطوة ثانية';
+
+  @override
+  String get secondStepSetupText =>
+      'تطلب مؤسستك من الجميع خطوة ثانية عند الدخول. أكّد كلمة المرور ثم أعدّها للمتابعة.';
+
+  @override
+  String get secondStepAgainText =>
+      'تم هذا الدخول دون خطوتك الثانية. سجّل الدخول من جديد بها.';
+
+  @override
+  String get secondStepSignInAgain => 'تسجيل الدخول من جديد';
+
+  @override
+  String secondStepWorkIn(String name) {
+    return 'العمل في $name';
+  }
+
+  @override
+  String get secondStepCardTitle => 'تسجيل الدخول بخطوتين';
+
+  @override
+  String get secondStepEnableText =>
+      'أكّد كلمة المرور، ثم اربط تطبيق المصادقة.';
+
+  @override
+  String get secondStepIsOn => 'الخطوة الثانية مفعّلة.';
+
+  @override
+  String get secondStepIsOff => 'الخطوة الثانية معطّلة.';
+
+  @override
+  String get secondStepTurnOn => 'تفعيل';
+
+  @override
+  String get secondStepTurnOff => 'تعطيل';
+
+  @override
+  String get secondStepTurnOffText =>
+      'بعدها تكفي كلمة المرور وحدها لتسجيل الدخول.';
+
+  @override
+  String get secondStepNewCodes => 'رموز استرداد جديدة';
+
+  @override
+  String get secondStepNewCodesText =>
+      'ستتوقف رموز الاسترداد القديمة عن العمل.';
+
+  @override
+  String get secondStepKeyText =>
+      'أضف هذا المفتاح إلى تطبيق المصادقة، ثم أدخل الأرقام الستة التي يعرضها.';
+
+  @override
+  String get secondStepCopyKey => 'نسخ المفتاح';
+
+  @override
+  String get secondStepOpenApp => 'فتح تطبيق المصادقة';
+
+  @override
+  String get secondStepNoApp =>
+      'لم يُعثر على تطبيق مصادقة. ثبّت تطبيقاً ثم أضف المفتاح.';
+
+  @override
+  String get secondStepCodesTitle => 'احتفظ برموز الاسترداد';
+
+  @override
+  String get secondStepCodesText =>
+      'يمكنك بأحدها تسجيل الدخول دون تطبيق المصادقة. لن تظهر إلا الآن.';
+
+  @override
+  String get secondStepCodesSaved => 'حفظتها';
+
+  @override
+  String get unknownPerson => 'مستخدم غير معروف';
+
+  @override
+  String get callsAll => 'الكل';
+
+  @override
+  String get callsMissed => 'الفائتة';
+
+  @override
+  String get callsNoneMissed => 'لا توجد مكالمات فائتة';
+
+  @override
+  String get readOnlyNotice =>
+      'انتهت الخطة. يمكن قراءة كل شيء، ولا يمكن تغيير أو إرسال شيء.';
+
+  @override
+  String get readOnlyHint => 'غير ممكن: انتهت الخطة وكل شيء للقراءة فقط.';
+
+  @override
+  String planReminder(String date, String until) {
+    return 'انتهت المدة المدفوعة في $date. ابتداءً من $until يصبح كل شيء للقراءة فقط.';
+  }
+
+  @override
+  String get chatExport => 'تصدير المحادثة';
 }

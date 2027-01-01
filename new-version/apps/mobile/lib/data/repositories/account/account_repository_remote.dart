@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:mobile/data/repositories/account/account_repository.dart';
+import 'package:mobile/data/services/account_api.dart';
 import 'package:mobile/data/services/merge_patch.dart';
 import 'package:mobile/domain/models/chat.dart';
 import 'package:mobile/domain/models/account.dart';
@@ -13,12 +14,16 @@ class AccountRepositoryRemote implements AccountRepository {
     required this._members,
     required this._files,
     required this._dio,
+    required this._auth,
   });
 
   final ProfileApi _own;
   final MembersApi _members;
   final FilesApi _files;
   final Dio _dio;
+
+  /// The second step is Better Auth's, which the contract doesn't describe.
+  final AccountApi _auth;
 
   static const _profilePath = '/v1/me/member-profile';
 
@@ -63,6 +68,22 @@ class AccountRepositoryRemote implements AccountRepository {
   Future<void> setLanguage(String code) async {
     await _own.updateMe(meChanges: MeChanges(locale: code));
   }
+
+  @override
+  Future<({String totpUri, List<String> backupCodes})> startSecondStep(
+    String password,
+  ) => _auth.startSecondStep(password);
+
+  @override
+  Future<void> confirmSecondStep(String code) => _auth.confirmSecondStep(code);
+
+  @override
+  Future<void> disableSecondStep(String password) =>
+      _auth.disableSecondStep(password);
+
+  @override
+  Future<List<String>> newBackupCodes(String password) =>
+      _auth.newBackupCodes(password);
 
   @override
   Future<List<Login>> logins() async {

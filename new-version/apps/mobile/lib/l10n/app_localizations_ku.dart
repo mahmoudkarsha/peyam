@@ -1368,4 +1368,150 @@ class AppLocalizationsKu extends AppLocalizations {
 
   @override
   String get pushFailed => 'Agahdarî nehatin vekirin. Paşê dîsa biceribîne.';
+
+  @override
+  String get errorSecondStepRequired => 'Li vir gaveke duyem pêwîst e.';
+
+  @override
+  String get errorCustomerNameWrong => 'Nav li xerîdar nayê.';
+
+  @override
+  String get errorCustomerDeleted => 'Ev xerîdar hatiye jêbirin.';
+
+  @override
+  String get errorCustomerNotDeleted => 'Ev xerîdar nehatiye jêbirin.';
+
+  @override
+  String get errorCustomerErased => 'Ev xerîdar bi temamî hatiye rakirin.';
+
+  @override
+  String get errorSubscriptionEnded => 'Abonetiya rêxistina te qediya.';
+
+  @override
+  String get errorFeatureNotInPlan => 'Plana te vê nagire nav xwe.';
+
+  @override
+  String get errorPlanNotFound => 'Ev plan tune.';
+
+  @override
+  String get errorPlanNameTaken => 'Planeke bi vî navî jixwe heye.';
+
+  @override
+  String get errorPlanInUse => 'Ev plan tê bikaranîn.';
+
+  @override
+  String get errorPlanIsDefault => 'Ev plana standard e.';
+
+  @override
+  String get errorPlanRetired => 'Ev plan êdî nayê pêşkêşkirin.';
+
+  @override
+  String get errorCustomerAbovePlan =>
+      'Xerîdar ji ya ku ev plan destûrê dide zêdetir bi kar tîne.';
+
+  @override
+  String get errorPaymentNotFound => 'Ev dayîn tune.';
+
+  @override
+  String get errorPaymentNotNewest =>
+      'Tenê dayîna herî nû dikare were rakirin.';
+
+  @override
+  String get secondStepSetupTitle => 'Gaveke duyem saz bike';
+
+  @override
+  String get secondStepSetupText =>
+      'Rêxistina te di têketinê de ji her kesî gava duyem dixwaze. Şîfreya xwe piştrast bike, paşê ji bo berdewamkirinê saz bike.';
+
+  @override
+  String get secondStepAgainText =>
+      'Ev têketin bêyî gava te ya duyem hat kirin. Dîsa bi wê têkeve.';
+
+  @override
+  String get secondStepSignInAgain => 'Dîsa têkeve';
+
+  @override
+  String secondStepWorkIn(String name) {
+    return 'Di $name de bixebite';
+  }
+
+  @override
+  String get secondStepCardTitle => 'Têketina bi gava duyem';
+
+  @override
+  String get secondStepEnableText =>
+      'Şîfreya xwe piştrast bike. Paşê sepana xwe ya piştrastkirinê girê bide.';
+
+  @override
+  String get secondStepIsOn => 'Gava duyem vekirî ye.';
+
+  @override
+  String get secondStepIsOff => 'Gava duyem girtî ye.';
+
+  @override
+  String get secondStepTurnOn => 'Veke';
+
+  @override
+  String get secondStepTurnOff => 'Bigire';
+
+  @override
+  String get secondStepTurnOffText =>
+      'Hingê ji bo têketinê tenê şîfreya te bes e.';
+
+  @override
+  String get secondStepNewCodes => 'Kodên vegerandinê yên nû';
+
+  @override
+  String get secondStepNewCodesText => 'Kodên te yên kevn êdî naxebitin.';
+
+  @override
+  String get secondStepKeyText =>
+      'Vê mifteyê li sepana xwe ya piştrastkirinê zêde bike. Paşê 6 reqemên ku ew nîşan dide têxe.';
+
+  @override
+  String get secondStepCopyKey => 'Mifteyê kopî bike';
+
+  @override
+  String get secondStepOpenApp => 'Sepana piştrastkirinê veke';
+
+  @override
+  String get secondStepNoApp =>
+      'Sepaneke piştrastkirinê nehat dîtin. Yekê saz bike, paşê mifteyê zêde bike.';
+
+  @override
+  String get secondStepCodesTitle => 'Kodên xwe yên vegerandinê biparêze';
+
+  @override
+  String get secondStepCodesText =>
+      'Bi yek ji wan tu dikarî bêyî sepana piştrastkirinê têkevî. Tenê niha têne nîşandan.';
+
+  @override
+  String get secondStepCodesSaved => 'Min ew tomar kirin';
+
+  @override
+  String get unknownPerson => 'Bikarhênerê nenas';
+
+  @override
+  String get callsAll => 'Hemû';
+
+  @override
+  String get callsMissed => 'Bersivnedayî';
+
+  @override
+  String get callsNoneMissed => 'Bangên bersivnedayî tune';
+
+  @override
+  String get readOnlyNotice =>
+      'Plan qediya. Her tişt dikare were xwendin, lê tiştek nayê guhertin an şandin.';
+
+  @override
+  String get readOnlyHint => 'Nabe: plan qediya û her tişt tenê tê xwendin.';
+
+  @override
+  String planReminder(String date, String until) {
+    return 'Dema dayînê di $date de qediya. Ji $until şûnve her tişt tenê tê xwendin.';
+  }
+
+  @override
+  String get chatExport => 'Axaftinê derxe';
 }

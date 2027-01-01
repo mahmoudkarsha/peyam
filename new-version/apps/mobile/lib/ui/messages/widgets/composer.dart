@@ -10,6 +10,7 @@ import 'package:mobile/ui/core/ui/error_texts.dart';
 import 'package:mobile/ui/core/ui/voice_scope.dart';
 import 'package:mobile/ui/messages/view_models/chat_view_model.dart';
 import 'package:mobile/shared/files/attachment_source.dart';
+import 'package:mobile/ui/core/ui/read_only_scope.dart';
 
 /// The same choice as the web app's.
 const _emojis =
@@ -166,11 +167,12 @@ class _ComposerState extends ConsumerState<Composer> {
       },
     );
 
-    if (!(state.conversation?.canWrite ?? false)) {
+    final isReadOnly = ReadOnlyScope.of(context);
+    if (isReadOnly || !(state.conversation?.canWrite ?? false)) {
       return Padding(
         padding: const EdgeInsets.all(Space.m),
         child: Text(
-          l10n.channelReadOnly,
+          isReadOnly ? l10n.readOnlyHint : l10n.channelReadOnly,
           textAlign: TextAlign.center,
           style: context.texts.bodySmall,
         ),

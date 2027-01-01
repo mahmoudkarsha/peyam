@@ -1,35 +1,46 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/data/repositories/calls/call_repository.dart';
 import 'package:mobile/data/repositories/chat/chat_repository.dart';
+import 'package:mobile/data/repositories/organization/organization_repository.dart';
 import 'package:mobile/domain/models/call.dart';
 import 'package:mobile/domain/models/chat.dart';
 
 /// A call that goes on, with its conversation when the phone knows it.
 typedef RunningCall = ({Call call, Conversation? conversation});
 
-/// A call that is over.
-typedef PastCall = ({Conversation conversation, Message message, bool isMine});
-
-/// The calls that go on and those that were.
+/// The calls that go on, and what may be done with calls.
 class CallsState {
   /// Made from the calls and the chats.
   const CallsState({
     this.running = const [],
-    this.past = const [],
+    this.conversations = const {},
+    this.isReadOnly = false,
+    this.userId = '',
     this.settings = const CallSettings(),
   });
 
   /// Calls that go on, without the own one.
   final List<RunningCall> running;
 
-  /// The newest first.
-  final List<PastCall> past;
+  /// The conversations that the phone knows, by ID.
+  final Map<String, Conversation> conversations;
+
+  /// The plan of the organization has ended: no call can be started.
+  final bool isReadOnly;
+
+  /// Who is signed in.
+  final String userId;
 
   /// What is allowed.
   final CallSettings settings;
 
   /// Whether a call can be started there.
   bool canCall(Conversation conversation, {required bool video}) =>
+      !isReadOnly && offersCall(conversation, video: video);
+
+  /// Whether the organization and the conversation allow it, whatever the plan
+  /// says: then the button stands there, and says why it is off.
+  bool offersCall(Conversation conversation, {required bool video}) =>
       settings.callsEnabled &&
       (!video || settings.videoEnabled) &&
       (conversation.type == ConversationType.direct ||
@@ -37,40 +48,24 @@ class CallsState {
       conversation.canWrite;
 }
 
-/// The calls. The API has no history of its own: what was is read from the
-/// messages of calls that are on the phone.
+/// The calls.
 class CallsViewModel extends Notifier<CallsState> {
   @override
   CallsState build() {
     final calls = ref.watch(callProvider);
     final chat = ref.watch(chatProvider);
-    final past = <String, PastCall>{};
-    for (final conversation in chat.conversations) {
-      for (final message in [
-        ...?chat.histories[conversation.id]?.messages,
-        ?conversation.lastMessage,
-      ]) {
-        if (message.call == null) continue;
-        past[message.id] = (
-          conversation: conversation,
-          message: message,
-          isMine: message.sender.userId == _userId,
-        );
-      }
-    }
     return CallsState(
       running: [
         for (final call in calls.running.values)
           if (call.id != calls.session?.callId)
             (call: call, conversation: chat.conversation(call.conversationId)),
       ],
-      past: past.values.toList()
-        ..sort((a, b) => b.message.createdAt.compareTo(a.message.createdAt)),
+      conversations: {for (final c in chat.conversations) c.id: c},
+      isReadOnly: ref.watch(organizationProvider.select((o) => o.isReadOnly)),
+      userId: ref.watch(callScopeProvider)?.split('/').last ?? '',
       settings: calls.settings,
     );
   }
-
-  String? get _userId => ref.read(callScopeProvider)?.split('/').last;
 
   /// Starts a call.
   Future<void> call(Conversation conversation, {required bool video}) async =>

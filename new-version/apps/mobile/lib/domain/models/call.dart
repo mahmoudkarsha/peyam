@@ -351,3 +351,48 @@ enum CallSource {
   /// Their shared screen.
   screen,
 }
+
+/// A call that is over, as the API lists it.
+class PastCall {
+  /// Made by the call history.
+  const PastCall({
+    required this.id,
+    required this.endedAt,
+    required this.startedBy,
+    required this.record,
+    required this.conversationId,
+    required this.type,
+    this.name,
+    this.otherMember,
+  });
+
+  /// The ID of its message.
+  final String id;
+
+  /// When it was over.
+  final DateTime endedAt;
+
+  /// Who started it.
+  final Person startedBy;
+
+  /// What it was.
+  final CallRecord record;
+
+  /// Where it was.
+  final String conversationId;
+
+  /// The kind of that conversation.
+  final ConversationType type;
+
+  /// The name of a group or channel.
+  final String? name;
+
+  /// The other one of a direct conversation.
+  final Person? otherMember;
+
+  /// Whom it was with; empty when that account is erased.
+  String get title => name ?? otherMember?.name ?? '';
+}
+
+/// One page of the calls that are over, the newest first.
+typedef PastCallPage = ({List<PastCall> items, String? nextCursor});

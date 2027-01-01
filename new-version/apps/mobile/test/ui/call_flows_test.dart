@@ -210,27 +210,28 @@ void main() {
         unreadCount: 0,
         lastActivityAt: DateTime(2027),
         otherMember: _azad,
-        lastMessage: Message(
-          id: 'm1',
-          clientMessageId: 'x',
-          conversationId: 'c1',
-          number: 1,
-          sender: _azad,
-          type: MessageType.call,
-          createdAt: DateTime(2027),
-          call: const CallRecord(
-            video: false,
-            missed: true,
-            duration: Duration.zero,
-            recorded: false,
-          ),
-        ),
       );
       app.chat.current = ChatSnapshot(
         conversations: [conversation],
         isLoaded: true,
         isConnected: true,
       );
+      app.history.all = [
+        PastCall(
+          id: 'm1',
+          endedAt: DateTime(2027),
+          startedBy: _azad,
+          record: const CallRecord(
+            video: false,
+            missed: true,
+            duration: Duration.zero,
+            recorded: false,
+          ),
+          conversationId: 'c1',
+          type: ConversationType.direct,
+          otherMember: _azad,
+        ),
+      ];
       await app.pump(tester, route: '/calls', brightness: brightness);
       app.calls.emit(
         const CallSnapshot(

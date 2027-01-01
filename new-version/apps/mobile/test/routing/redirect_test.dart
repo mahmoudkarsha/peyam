@@ -34,6 +34,15 @@ void main() {
     );
   });
 
+  test('a required second step opens only its setup', () {
+    final session = SecondStepSetupNeeded(testMe());
+    for (final address in ['/chats', '/settings', '/invite/abc', '/sign-in']) {
+      expect(to(session, address), '/second-step');
+    }
+    expect(to(session, '/second-step'), isNull);
+    expect(to(SignedIn(testMe()), '/second-step'), '/chats');
+  });
+
   test('signed in, the chooser is only for two or more', () {
     final one = SignedIn(testMe());
     expect(to(one, '/sign-in'), '/chats');

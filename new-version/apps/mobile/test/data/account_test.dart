@@ -27,6 +27,7 @@ void main() {
     addTearDown(client.close);
     final accountApi = AccountApi(client.dio);
     account = AccountRepositoryRemote(
+      auth: AccountApi(client.dio),
       own: client.sdk.getProfileApi(),
       members: client.sdk.getMembersApi(),
       files: client.sdk.getFilesApi(),

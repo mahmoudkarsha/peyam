@@ -33,6 +33,36 @@ Call callOf(Map<String, dynamic> json) => Call(
   offer: json['offer'] as String?,
 );
 
+/// A `PastCall` of the contract.
+PastCall pastCallOf(Map<String, dynamic> json) {
+  final call = _object(json['call']) ?? const <String, dynamic>{};
+  final conversation =
+      _object(json['conversation']) ?? const <String, dynamic>{};
+  final other = _object(conversation['otherMember']);
+  return PastCall(
+    id: '${json['id']}',
+    endedAt:
+        DateTime.tryParse('${json['endedAt']}') ??
+        DateTime.fromMillisecondsSinceEpoch(0),
+    startedBy: personOf(_object(json['startedBy']) ?? const {}),
+    record: CallRecord(
+      video: call['video'] == true,
+      missed: call['outcome'] == 'MISSED',
+      duration: Duration(
+        seconds: (call['durationSeconds'] as num?)?.toInt() ?? 0,
+      ),
+      recorded: call['recorded'] == true,
+    ),
+    conversationId: '${conversation['id']}',
+    type:
+        ConversationType.values.asNameMap()['${conversation['type']}'
+            .toLowerCase()] ??
+        ConversationType.group,
+    name: conversation['name'] as String?,
+    otherMember: other == null ? null : personOf(other),
+  );
+}
+
 /// A `CallEndReason` of the contract; one of a newer API ends the call too.
 CallEndReason endReasonOf(Object? value) => switch ('$value') {
   'REJECTED' => CallEndReason.rejected,

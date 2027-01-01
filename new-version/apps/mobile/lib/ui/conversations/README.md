@@ -7,6 +7,8 @@ The list of chats and everything about one conversation.
 - The list with search, unread counts, pictures and who is online
 - New direct conversations, groups and channels
 - Members, roles, picture, leaving and deleting
+- Saving every message of a conversation as a JSON file
+- Switching off what the API refuses once the plan of the organization has ended
 - Saying pokes and refused files on any screen
 
 Not responsible for:

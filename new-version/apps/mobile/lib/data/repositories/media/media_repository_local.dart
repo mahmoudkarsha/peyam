@@ -100,4 +100,16 @@ class MediaRepositoryLocal implements MediaRepository {
   @override
   Future<bool> save(FileRef file) async =>
       _device.save(await download(file), safeName(file.name));
+
+  @override
+  Future<bool> saveText(String name, String content) async {
+    final file = File('${(await _directory()).path}/export/${safeName(name)}');
+    await file.parent.create(recursive: true);
+    try {
+      await file.writeAsString(content);
+      return await _device.save(file.path, safeName(name));
+    } finally {
+      if (file.existsSync()) await file.delete();
+    }
+  }
 }

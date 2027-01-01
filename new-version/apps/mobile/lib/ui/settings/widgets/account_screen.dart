@@ -10,6 +10,7 @@ import 'package:mobile/ui/core/ui/app_text_field.dart';
 import 'package:mobile/ui/core/ui/async_view.dart';
 import 'package:mobile/ui/core/ui/field_checks.dart';
 import 'package:mobile/ui/settings/view_models/account_view_model.dart';
+import 'package:mobile/ui/core/ui/read_only_scope.dart';
 
 /// The own name and bio; the handle is shown, not changed.
 class AccountScreen extends ConsumerStatefulWidget {
@@ -84,6 +85,8 @@ class _Picture extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(accountViewModelProvider.notifier);
+    // A new picture is an upload, which ends with the plan.
+    final isReadOnly = ReadOnlyScope.of(context);
     final choice = await showModalBottomSheet<String>(
       context: context,
       useRootNavigator: true,
@@ -93,8 +96,10 @@ class _Picture extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final (value, icon, label) in [
-                ('camera', Icons.photo_camera_outlined, l10n.fromCamera),
-                ('gallery', Icons.photo_outlined, l10n.fromGallery),
+                if (!isReadOnly) ...[
+                  ('camera', Icons.photo_camera_outlined, l10n.fromCamera),
+                  ('gallery', Icons.photo_outlined, l10n.fromGallery),
+                ],
                 if (pictureId != null)
                   ('remove', Icons.delete_outline, l10n.removePicture),
               ])
@@ -129,10 +134,18 @@ class _Picture extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Column(
     children: [
       Avatar(name: name, pictureId: pictureId, radius: 44),
-      TextButton(
-        onPressed: () => _change(context, ref),
-        child: Text(AppLocalizations.of(context).changePicture),
-      ),
+      // Without a picture there is nothing to remove, and a new one can't be
+      // added while read-only.
+      if (ReadOnlyScope.of(context) && pictureId == null)
+        Text(
+          AppLocalizations.of(context).readOnlyHint,
+          textAlign: TextAlign.center,
+        )
+      else
+        TextButton(
+          onPressed: () => _change(context, ref),
+          child: Text(AppLocalizations.of(context).changePicture),
+        ),
     ],
   );
 }

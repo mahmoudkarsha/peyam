@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:mobile/data/repositories/notifications/notification_repository.dart';
+import 'package:mobile/data/services/api_client.dart';
 import 'package:mobile/data/services/push_messaging.dart';
 import 'package:mobile/data/services/push_registration.dart';
 import 'package:mobile/data/services/system_calls.dart';
@@ -20,7 +21,15 @@ class NotificationRepositoryRemote implements NotificationRepository {
     required this._api,
     required this._settings,
     required this._system,
-  });
+    required Stream<SessionEvent> events,
+  }) {
+    _events = events.listen((event) {
+      // The API sends nothing to a phone whose login is gone.
+      if (event == SessionEvent.replaced && _current == PushStatus.on) {
+        unawaited(_registerAgain());
+      }
+    });
+  }
 
   final PushMessaging _messaging;
   final PushRegistration _registration;
@@ -28,6 +37,7 @@ class NotificationRepositoryRemote implements NotificationRepository {
   final SharedPreferencesWithCache _settings;
   final SystemCalls _system;
 
+  late final StreamSubscription<SessionEvent> _events;
   final _changes = StreamController<PushStatus>.broadcast(sync: true);
   StreamSubscription<String>? _tokens;
   PushStatus _current = PushStatus.unavailable;
@@ -93,6 +103,10 @@ class NotificationRepositoryRemote implements NotificationRepository {
     }
     _follow();
     _emit(PushStatus.on);
+    await _registerAgain();
+  }
+
+  Future<void> _registerAgain() async {
     try {
       await _registration.register();
     } on ApiError {
@@ -101,13 +115,7 @@ class NotificationRepositoryRemote implements NotificationRepository {
   }
 
   void _follow() {
-    _tokens ??= _messaging.tokenChanges.listen((_) async {
-      try {
-        await _registration.register();
-      } on ApiError {
-        // The next start tries again.
-      }
-    });
+    _tokens ??= _messaging.tokenChanges.listen((_) => _registerAgain());
   }
 
   @override
@@ -156,6 +164,7 @@ class NotificationRepositoryRemote implements NotificationRepository {
 
   /// Stops listening.
   void dispose() {
+    unawaited(_events.cancel());
     unawaited(_tokens?.cancel());
     unawaited(_changes.close());
   }

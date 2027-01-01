@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/data/repositories/account/account_repository.dart';
+import 'package:mobile/data/repositories/calls/call_history_repository.dart';
+import 'package:mobile/data/repositories/organization/organization_repository.dart';
 import 'package:mobile/data/repositories/calls/call_repository.dart';
 import 'package:mobile/data/repositories/notifications/notification_repository.dart';
 import 'package:mobile/data/services/call_device.dart';
@@ -29,6 +31,8 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 
 import 'fakes/account_repository_fake.dart';
 import 'fakes/call_device_fake.dart';
+import 'fakes/call_history_repository_fake.dart';
+import 'fakes/organization_repository_fake.dart';
 import 'fakes/call_media_fake.dart';
 import 'fakes/call_repository_fake.dart';
 import 'fakes/notification_repository_fake.dart';
@@ -88,6 +92,12 @@ class TestApp {
   /// The calls.
   final calls = CallRepositoryFake();
 
+  /// The past calls.
+  final history = CallHistoryRepositoryFake();
+
+  /// The plan of the organization.
+  final organization = OrganizationRepositoryFake();
+
   /// Notifications.
   final notifications = NotificationRepositoryFake();
 
@@ -141,6 +151,8 @@ class TestApp {
         noticeRepositoryProvider.overrideWithValue(notices),
         callRepositoryProvider.overrideWithValue(calls),
         notificationRepositoryProvider.overrideWithValue(notifications),
+        callHistoryRepositoryProvider.overrideWithValue(history),
+        organizationRepositoryProvider.overrideWithValue(organization),
         systemCallsProvider.overrideWithValue(system),
         callDeviceProvider.overrideWithValue(device),
         callMediaProvider.overrideWithValue(CallMediaFake()),

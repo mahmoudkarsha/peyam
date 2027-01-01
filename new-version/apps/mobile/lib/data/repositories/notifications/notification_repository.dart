@@ -48,6 +48,7 @@ final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {
     api: ref.watch(apiClientProvider).sdk.getNotificationsApi(),
     settings: ref.watch(settingsStoreProvider),
     system: ref.watch(systemCallsProvider),
+    events: ref.watch(apiClientProvider).sessionEvents,
   );
   ref.onDispose(repository.dispose);
   return repository;

@@ -18,6 +18,7 @@ import 'package:sdk_api/src/generated/src/model/call_mute.dart';
 import 'package:sdk_api/src/generated/src/model/call_problem.dart';
 import 'package:sdk_api/src/generated/src/model/my_call_state.dart';
 import 'package:sdk_api/src/generated/src/model/new_call.dart';
+import 'package:sdk_api/src/generated/src/model/past_call_list.dart';
 import 'package:sdk_api/src/generated/src/model/problem.dart';
 import 'package:sdk_api/src/generated/src/model/relay_credentials.dart';
 
@@ -420,6 +421,100 @@ class CallsApi {
     }
 
     return Response<CallList>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// List the calls that are over
+  /// Those of your conversations, each from its &#x60;CALL&#x60; message: none that was deleted, and none from before you joined. Who left a conversation doesn&#39;t see its calls any more. Needs &#x60;call:read&#x60; (every member).
+  ///
+  /// Parameters:
+  /// * [limit] - How many to return.
+  /// * [cursor] - `nextCursor` of the page before.
+  /// * [missed] - With `true`, only those that nobody answered and that somebody else started.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [PastCallList] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<PastCallList>> listPastCalls({
+    int? limit = 20,
+    String? cursor,
+    bool? missed = false,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/past-calls';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'apiKey',
+            'name': 'session',
+            'keyName': 'better-auth.session_token',
+            'where': '',
+          },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (limit != null) r'limit': limit,
+      if (cursor != null) r'cursor': cursor,
+      if (missed != null) r'missed': missed,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    PastCallList? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<PastCallList, PastCallList>(
+              rawData,
+              'PastCallList',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw unreadableAnswer(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<PastCallList>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

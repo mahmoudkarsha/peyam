@@ -65,6 +65,7 @@ void main() {
   late SharedPreferencesWithCache settings;
   late NotificationRepositoryRemote notifications;
   late PushRegistration registration;
+  late ApiClient client;
 
   setUp(() async {
     messaging = _Messaging();
@@ -76,7 +77,7 @@ void main() {
       'POST /v1/push-devices': _device('device-1'),
     });
     settings = await testSettings();
-    final client = ApiClient(
+    client = ApiClient(
       baseUrl: 'https://api.example.com',
       store: SessionStoreFake('t'),
       language: () => 'en',
@@ -96,6 +97,7 @@ void main() {
       api: client.sdk.getNotificationsApi(),
       settings: settings,
       system: SystemCallsFake(),
+      events: client.sessionEvents,
     );
     addTearDown(notifications.dispose);
   });
@@ -126,6 +128,29 @@ void main() {
 
     expect(api.calls.last, 'DELETE /v1/push-devices/device-1');
     expect(settings.getString(pushDeviceKey), 'device-2');
+  });
+
+  test('registers again when the login was replaced by a new one', () async {
+    // What the API answers when the second step is switched on or off.
+    Answer withToken(String token) => Answer({}, 200, {
+      'set-auth-token': [token],
+    });
+    int registered() =>
+        api.calls.where((call) => call == 'POST /v1/push-devices').length;
+    await notifications.start('me');
+    await notifications.enable();
+    expect(registered(), 1);
+
+    api.answers['POST /api/auth/two-factor/disable'] = withToken('t');
+    await client.dio.post<void>('/api/auth/two-factor/disable');
+    await pumpEventQueue();
+    expect(registered(), 1, reason: 'it is still the same login');
+
+    api.answers['POST /api/auth/two-factor/disable'] = withToken('new');
+    await client.dio.post<void>('/api/auth/two-factor/disable');
+    await pumpEventQueue();
+    expect(registered(), 2);
+    expect(api.requests.last.headers['authorization'], 'Bearer new');
   });
 
   test('taking it back deletes the registration and the token', () async {

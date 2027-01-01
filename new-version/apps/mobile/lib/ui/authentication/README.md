@@ -11,6 +11,7 @@ Lets a person get in: sign-in, the second step, and new passwords.
 Not responsible for:
 
 - Sign-up and invitations (`ui/registration`)
+- Setting up the second step (`ui/second_step`)
 
 ## Public API
 

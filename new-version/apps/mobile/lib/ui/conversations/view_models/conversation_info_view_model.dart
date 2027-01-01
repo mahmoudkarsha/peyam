@@ -71,6 +71,15 @@ class ConversationInfoViewModel
   /// Deletes it for everybody.
   Future<void> delete() => _repository.delete(conversationId);
 
+  /// Saves every message where the person chooses; false when they didn't.
+  Future<bool> export(Conversation conversation) async {
+    final content = await _repository.export(conversation);
+    final day = DateTime.now().toIso8601String().substring(0, 10);
+    return ref
+        .read(mediaRepositoryProvider)
+        .saveText('${conversation.title}-$day.json', content);
+  }
+
   /// Saves the other one of a direct conversation.
   Future<void> addContact(Person person) => _repository.addContact(person);
 

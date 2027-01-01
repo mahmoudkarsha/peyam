@@ -61,6 +61,45 @@ class AccountApi {
     _secondStepCookie = null;
   }
 
+  /// Makes a key for an authenticator app, and backup codes. The second step
+  /// is on once a code of that key was sent to [confirmSecondStep].
+  Future<({String totpUri, List<String> backupCodes})> startSecondStep(
+    String password,
+  ) async {
+    final answer = await _send(
+      'POST',
+      '$_auth/two-factor/enable',
+      body: {'password': password},
+    );
+    return (
+      totpUri: answer['totpURI'] as String? ?? '',
+      backupCodes: _codes(answer),
+    );
+  }
+
+  /// Switches the second step on. The login gets a new session, which the
+  /// app's interceptor keeps.
+  Future<void> confirmSecondStep(String code) =>
+      _send('POST', '$_auth/two-factor/verify-totp', body: {'code': code});
+
+  /// Switches the second step off.
+  Future<void> disableSecondStep(String password) =>
+      _send('POST', '$_auth/two-factor/disable', body: {'password': password});
+
+  /// New backup codes; the old ones stop working.
+  Future<List<String>> newBackupCodes(String password) async => _codes(
+    await _send(
+      'POST',
+      '$_auth/two-factor/generate-backup-codes',
+      body: {'password': password},
+    ),
+  );
+
+  static List<String> _codes(Json answer) => [
+    for (final code in answer['backupCodes'] as List? ?? const <Object>[])
+      '$code',
+  ];
+
   /// The user of the stored login, or null when it is over.
   Future<Json?> session() async {
     final answer = await _send('GET', '$_auth/get-session');

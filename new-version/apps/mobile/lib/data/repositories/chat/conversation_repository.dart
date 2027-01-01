@@ -28,6 +28,10 @@ abstract interface class ConversationRepository {
   /// Removes the picture.
   Future<void> removePicture(String conversationId);
 
+  /// Every message of the conversation as JSON, to keep outside the app. The
+  /// same content as the web app's export.
+  Future<String> export(Conversation conversation);
+
   /// Who is in it.
   Future<List<ConversationMember>> members(String conversationId);
 
@@ -76,6 +80,7 @@ final conversationRepositoryProvider = Provider<ConversationRepository?>((ref) {
     chat: chat,
     conversations: client.sdk.getConversationsApi(),
     members: client.sdk.getMembersApi(),
+    messages: client.sdk.getMessagesApi(),
     files: client.sdk.getFilesApi(),
     dio: client.dio,
     store: ref.watch(chatStoreProvider),

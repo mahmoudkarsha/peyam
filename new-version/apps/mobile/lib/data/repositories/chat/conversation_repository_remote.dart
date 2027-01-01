@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:mobile/data/repositories/chat/chat_json.dart';
 import 'package:mobile/data/repositories/chat/chat_repository.dart';
@@ -17,6 +19,7 @@ class ConversationRepositoryRemote implements ConversationRepository {
     required this._chat,
     required this._conversations,
     required this._members,
+    required this._messages,
     required this._files,
     required this._dio,
     required this._store,
@@ -31,6 +34,7 @@ class ConversationRepositoryRemote implements ConversationRepository {
   final ChatRepository _chat;
   final api.ConversationsApi _conversations;
   final api.MembersApi _members;
+  final api.MessagesApi _messages;
   final api.FilesApi _files;
 
   /// For merge patches that remove a value.
@@ -94,6 +98,44 @@ class ConversationRepositoryRemote implements ConversationRepository {
       {'pictureFileId': null},
     );
     _chat.upsert(conversationFrom(changed));
+  }
+
+  @override
+  Future<String> export(Conversation conversation) async {
+    final all = <Message>[];
+    int? before;
+    for (var hasMore = true; hasMore;) {
+      final page = (await _messages.listMessages(
+        conversationId: conversation.id,
+        limit: 100,
+        beforeNumber: before,
+      )).data!;
+      final older = [for (final m in page.items) messageFrom(m.toJson())]
+        ..sort((a, b) => a.number.compareTo(b.number));
+      all.insertAll(0, older);
+      before = older.firstOrNull?.number;
+      hasMore = page.hasMore && before != null;
+    }
+    return const JsonEncoder.withIndent('  ').convert({
+      'exportedAt': DateTime.now().toUtc().toIso8601String(),
+      'conversation': {
+        'id': conversation.id,
+        'type': conversation.type.name.toUpperCase(),
+        'title': conversation.title,
+      },
+      'messages': [
+        for (final m in all)
+          {
+            'at': m.createdAt.toUtc().toIso8601String(),
+            'from': m.sender.name,
+            'type': m.type.name.toUpperCase(),
+            'text': m.text,
+            'file': m.file?.name,
+            'deleted': m.isDeleted,
+            'edited': m.editedAt != null,
+          },
+      ],
+    });
   }
 
   @override

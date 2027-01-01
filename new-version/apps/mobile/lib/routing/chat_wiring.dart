@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/data/repositories/chat/chat_repository.dart';
 import 'package:mobile/data/repositories/chat/chat_scope.dart';
+import 'package:mobile/data/repositories/organization/organization_repository.dart';
 import 'package:mobile/data/repositories/session/session_repository.dart';
 import 'package:mobile/data/services/chat_store.dart';
 import 'package:mobile/data/services/live_connection.dart';
+import 'package:mobile/domain/models/me.dart';
 import 'package:mobile/domain/models/session.dart';
 
 /// Joins the login to the chats: they start for a person in an organization,
@@ -47,6 +49,18 @@ class ChatWiring {
     };
     // Loading again says nothing about who it is.
     if (session is SessionLoading || session is SessionFailed) return;
+    _ref
+        .read(organizationScopeProvider.notifier)
+        .set(
+          scope == null || session is! SignedIn
+              ? null
+              : (
+                  organizationId: scope.organizationId,
+                  isOwner:
+                      session.me.activeOrganization?.role ==
+                      OrganizationRole.owner,
+                ),
+        );
     final notifier = _ref.read(chatScopeProvider.notifier);
     if (_ref.read(chatScopeProvider) != scope) {
       notifier.set(scope);
@@ -56,8 +70,13 @@ class ChatWiring {
   }
 
   /// The app came back to the front.
-  void resume() =>
-      unawaited(_ref.read(chatRepositoryProvider)?.resume() ?? Future.value());
+  void resume() {
+    unawaited(_ref.read(chatRepositoryProvider)?.resume() ?? Future.value());
+    // The plan ends by its date, which nothing announces.
+    unawaited(
+      _ref.read(organizationRepositoryProvider)?.load() ?? Future.value(),
+    );
+  }
 
   /// The app went to the back.
   void pause() => _ref.read(chatRepositoryProvider)?.pause();

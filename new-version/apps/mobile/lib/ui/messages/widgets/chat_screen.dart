@@ -19,6 +19,7 @@ import 'package:mobile/ui/messages/view_models/chat_view_model.dart';
 import 'package:mobile/ui/messages/widgets/composer.dart';
 import 'package:mobile/ui/messages/widgets/media_screens.dart';
 import 'package:mobile/ui/messages/widgets/message_bubble.dart';
+import 'package:mobile/ui/core/ui/read_only_scope.dart';
 
 /// One conversation: its messages and the row to write.
 class ChatScreen extends ConsumerStatefulWidget {
@@ -76,6 +77,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     unawaited(HapticFeedback.selectionClick());
     final file = message.file;
     final text = message.text;
+    // Deleting still works after the plan has ended; writing doesn't.
+    final isReadOnly = ReadOnlyScope.of(context);
     final choice = await showModalBottomSheet<String>(
       context: context,
       useRootNavigator: true,
@@ -85,10 +88,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final (value, icon, label) in [
-                if (conversation.canWrite) ('reply', Icons.reply, l10n.reply),
+                if (conversation.canWrite && !isReadOnly)
+                  ('reply', Icons.reply, l10n.reply),
                 if (text != null && text.isNotEmpty)
                   ('copy', Icons.copy, l10n.copyText),
-                if (isMine && message.type == MessageType.text)
+                if (isMine && !isReadOnly && message.type == MessageType.text)
                   ('edit', Icons.edit_outlined, l10n.editMessage),
                 if (file != null) ('save', Icons.download, l10n.saveFile),
                 if (file != null) ('share', Icons.share, l10n.shareFile),
@@ -364,6 +368,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               unawaited(_messageActions(conversation, message, isMine: isMine)),
         );
         if (conversation.canWrite &&
+            !ReadOnlyScope.of(context) &&
             !message.isDeleted &&
             message.call == null) {
           bubble = Dismissible(

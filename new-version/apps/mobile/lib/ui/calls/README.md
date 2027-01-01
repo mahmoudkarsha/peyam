@@ -25,11 +25,13 @@ Voice and video calls between two people and in groups.
 3. Who started a call, an admin of the group and an owner or admin of the organization may mute and remove
    others and end it for everybody, in group calls only.
 4. "Back" minimises the call. A call that rings, or waits for the word about recording, can't be minimised.
+5. While the organization is read-only no call can be started; one that goes on can be joined.
 
 ## Data
 
-The list of past calls is read from the messages of calls that are on the phone: the API has no history of
-calls.
+The past calls come from `GET /v1/past-calls`, in pages of 20, all or only the missed ones. The first page of all
+calls is kept on the phone, encrypted, and deleted at the logout. It is loaded again when the live connection is new,
+when a message of a call arrives or changes, and when a conversation is gone.
 
 Personal data: names and pictures of the people in a call. Nothing of sound or picture is stored.
 

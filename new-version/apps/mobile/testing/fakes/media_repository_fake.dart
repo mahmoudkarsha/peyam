@@ -44,4 +44,14 @@ class MediaRepositoryFake implements MediaRepository {
     calls.add('save ${file.id}');
     return true;
   }
+
+  /// What [saveText] got last.
+  String? savedText;
+
+  @override
+  Future<bool> saveText(String name, String content) async {
+    calls.add('saveText $name');
+    savedText = content;
+    return true;
+  }
 }

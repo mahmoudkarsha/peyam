@@ -67,6 +67,15 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: me == null ? null : Text('${me.name}\n${me.email}'),
             onTap: () => context.go(Routes.account),
           ),
+          if (me != null)
+            ListTile(
+              leading: const Icon(Icons.security),
+              title: Text(l10n.secondStepCardTitle),
+              subtitle: Text(
+                me.hasSecondStep ? l10n.secondStepIsOn : l10n.secondStepIsOff,
+              ),
+              onTap: () => context.go(Routes.secondStepSettings),
+            ),
           ListTile(
             leading: const Icon(Icons.devices),
             title: Text(l10n.loginsTitle),

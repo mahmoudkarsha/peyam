@@ -11,6 +11,7 @@ import 'package:mobile/ui/core/ui/app_screen.dart';
 import 'package:mobile/ui/core/ui/avatar.dart';
 import 'package:mobile/ui/core/ui/chat_texts.dart';
 import 'package:mobile/ui/core/ui/message_view.dart';
+import 'package:mobile/ui/core/ui/read_only_scope.dart';
 
 /// The list of conversations.
 class ConversationsScreen extends ConsumerWidget {
@@ -59,14 +60,19 @@ class ConversationsScreen extends ConsumerWidget {
     final actions = ref.read(conversationsViewModelProvider.notifier);
     final chat = state.chat;
     final shown = state.shown;
+    final isReadOnly = ReadOnlyScope.of(context);
 
     return AppScreen(
       title: l10n.navChats,
       actions: [
         IconButton(
-          tooltip: l10n.newConversation,
+          tooltip: isReadOnly
+              ? '${l10n.newConversation}. ${l10n.readOnlyHint}'
+              : l10n.newConversation,
           icon: const Icon(Icons.edit_square),
-          onPressed: () => _new(context, createsGroups: state.createsGroups),
+          onPressed: isReadOnly
+              ? null
+              : () => _new(context, createsGroups: state.createsGroups),
         ),
       ],
       body: Column(

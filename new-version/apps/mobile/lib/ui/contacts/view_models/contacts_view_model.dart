@@ -25,9 +25,20 @@ class ContactsViewModel extends AsyncNotifier<List<Person>> {
     ref.invalidateSelf();
   }
 
-  /// The direct conversation with them; its ID.
-  Future<String> open(String userId) =>
-      ref.read(conversationRepositoryProvider)!.openDirect(userId);
+  /// The direct conversation with them; its ID. With [onlyExisting] nothing
+  /// is created, and the answer is null when there is none.
+  Future<String?> open(String userId, {bool onlyExisting = false}) async {
+    if (!onlyExisting) {
+      return ref.read(conversationRepositoryProvider)!.openDirect(userId);
+    }
+    for (final c in ref.read(chatProvider).conversations) {
+      if (c.type == ConversationType.direct &&
+          c.otherMember?.userId == userId) {
+        return c.id;
+      }
+    }
+    return null;
+  }
 }
 
 /// The view model of the contacts.

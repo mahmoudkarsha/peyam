@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/data/repositories/session/session_repository.dart';
 import 'package:mobile/data/repositories/media/media_repository.dart';
+import 'package:mobile/data/repositories/organization/organization_repository.dart';
 import 'package:mobile/data/services/call_media.dart';
 import 'package:mobile/data/services/call_texts.dart';
 import 'package:mobile/data/services/push_messaging.dart';
@@ -26,6 +27,7 @@ import 'package:mobile/ui/core/ui/video_scope.dart';
 import 'package:mobile/ui/core/themes/theme_mode_controller.dart';
 import 'package:mobile/ui/core/ui/kurdish_localizations.dart';
 import 'package:mobile/ui/core/ui/picture_scope.dart';
+import 'package:mobile/ui/core/ui/read_only_scope.dart';
 import 'package:mobile/ui/core/ui/voice_scope.dart';
 import 'package:mobile/ui/voice_notes/widgets/voice_composer.dart';
 import 'package:mobile/ui/voice_notes/widgets/voice_note.dart';
@@ -136,25 +138,37 @@ class _AppState extends ConsumerState<App> {
         ...GlobalMaterialLocalizations.delegates,
       ],
       routerConfig: router,
-      builder: (context, child) => PictureScope(
-        load: (fileId, {required isSmall}) =>
-            ref.read(mediaRepositoryProvider).picture(fileId, isSmall: isSmall),
-        child: VoiceScope(
-          note: (messageId, fileId, color) =>
-              VoiceNote(messageId: messageId, fileId: fileId, color: color),
-          composer: ({required input, required canRecord, required onSend}) =>
-              VoiceComposer(input: input, canRecord: canRecord, onSend: onSend),
-          child: VideoScope(
-            view: (feed, {required mirror, required contain}) => ref
-                .read(callMediaProvider)
-                .view(feed, mirror: mirror, contain: contain),
-            child: CallScope(
-              buttons: (conversation) =>
-                  CallButtons(conversation: conversation),
-              banner: (conversation) => CallBanner(conversation: conversation),
-              child: CallOverlay(
-                backButtons: router.backButtonDispatcher,
-                child: child!,
+      builder: (context, child) => Consumer(
+        builder: (context, ref, screens) => ReadOnlyScope(
+          state: ref.watch(organizationProvider),
+          child: screens!,
+        ),
+        child: PictureScope(
+          load: (fileId, {required isSmall}) => ref
+              .read(mediaRepositoryProvider)
+              .picture(fileId, isSmall: isSmall),
+          child: VoiceScope(
+            note: (messageId, fileId, color) =>
+                VoiceNote(messageId: messageId, fileId: fileId, color: color),
+            composer: ({required input, required canRecord, required onSend}) =>
+                VoiceComposer(
+                  input: input,
+                  canRecord: canRecord,
+                  onSend: onSend,
+                ),
+            child: VideoScope(
+              view: (feed, {required mirror, required contain}) => ref
+                  .read(callMediaProvider)
+                  .view(feed, mirror: mirror, contain: contain),
+              child: CallScope(
+                buttons: (conversation) =>
+                    CallButtons(conversation: conversation),
+                banner: (conversation) =>
+                    CallBanner(conversation: conversation),
+                child: CallOverlay(
+                  backButtons: router.backButtonDispatcher,
+                  child: child!,
+                ),
               ),
             ),
           ),

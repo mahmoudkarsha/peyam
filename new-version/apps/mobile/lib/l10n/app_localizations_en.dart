@@ -1372,4 +1372,151 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pushFailed =>
       'Notifications could not be turned on. Try again later.';
+
+  @override
+  String get errorSecondStepRequired => 'A second step is needed here.';
+
+  @override
+  String get errorCustomerNameWrong => 'The name doesn’t match the customer.';
+
+  @override
+  String get errorCustomerDeleted => 'This customer is deleted.';
+
+  @override
+  String get errorCustomerNotDeleted => 'This customer isn’t deleted.';
+
+  @override
+  String get errorCustomerErased => 'This customer is erased for good.';
+
+  @override
+  String get errorSubscriptionEnded =>
+      'The subscription of your organization has ended.';
+
+  @override
+  String get errorFeatureNotInPlan => 'Your plan doesn’t include this.';
+
+  @override
+  String get errorPlanNotFound => 'This plan doesn’t exist.';
+
+  @override
+  String get errorPlanNameTaken => 'A plan with this name exists already.';
+
+  @override
+  String get errorPlanInUse => 'This plan is in use.';
+
+  @override
+  String get errorPlanIsDefault => 'This is the default plan.';
+
+  @override
+  String get errorPlanRetired => 'This plan isn’t offered any more.';
+
+  @override
+  String get errorCustomerAbovePlan =>
+      'The customer uses more than this plan allows.';
+
+  @override
+  String get errorPaymentNotFound => 'This payment doesn’t exist.';
+
+  @override
+  String get errorPaymentNotNewest => 'Only the newest payment can be removed.';
+
+  @override
+  String get secondStepSetupTitle => 'Set up a second step';
+
+  @override
+  String get secondStepSetupText =>
+      'Your organization asks everybody for a second step at the sign-in. Confirm your password, then set it up to go on.';
+
+  @override
+  String get secondStepAgainText =>
+      'This sign-in was made without your second step. Sign in again with it.';
+
+  @override
+  String get secondStepSignInAgain => 'Sign in again';
+
+  @override
+  String secondStepWorkIn(String name) {
+    return 'Work in $name';
+  }
+
+  @override
+  String get secondStepCardTitle => 'Sign-in with a second step';
+
+  @override
+  String get secondStepEnableText =>
+      'Confirm your password. Then connect your authenticator app.';
+
+  @override
+  String get secondStepIsOn => 'The second step is on.';
+
+  @override
+  String get secondStepIsOff => 'The second step is off.';
+
+  @override
+  String get secondStepTurnOn => 'Turn on';
+
+  @override
+  String get secondStepTurnOff => 'Turn off';
+
+  @override
+  String get secondStepTurnOffText =>
+      'Then your password alone is enough to sign in.';
+
+  @override
+  String get secondStepNewCodes => 'New recovery codes';
+
+  @override
+  String get secondStepNewCodesText => 'Your old recovery codes stop working.';
+
+  @override
+  String get secondStepKeyText =>
+      'Add this key to your authenticator app. Then enter the 6 digits that it shows.';
+
+  @override
+  String get secondStepCopyKey => 'Copy the key';
+
+  @override
+  String get secondStepOpenApp => 'Open the authenticator app';
+
+  @override
+  String get secondStepNoApp =>
+      'No authenticator app was found. Install one, then add the key.';
+
+  @override
+  String get secondStepCodesTitle => 'Keep your recovery codes';
+
+  @override
+  String get secondStepCodesText =>
+      'With one of them you can sign in without your authenticator app. They are shown only now.';
+
+  @override
+  String get secondStepCodesSaved => 'I saved them';
+
+  @override
+  String get unknownPerson => 'Unknown user';
+
+  @override
+  String get callsAll => 'All';
+
+  @override
+  String get callsMissed => 'Missed';
+
+  @override
+  String get callsNoneMissed => 'No missed calls';
+
+  @override
+  String get readOnlyNotice =>
+      'The plan has ended. Everything can be read, and nothing can be changed or sent.';
+
+  @override
+  String get readOnlyHint =>
+      'Not possible: the plan has ended and everything is read-only.';
+
+  @override
+  String planReminder(String date, String until) {
+    return 'The paid time ended on $date. From $until everything is read-only.';
+  }
+
+  @override
+  String get chatExport => 'Export chat';
 }

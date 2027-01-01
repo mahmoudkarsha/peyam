@@ -29,6 +29,10 @@ abstract interface class MediaRepository {
 
   /// Saves where the person chooses; false when they didn't.
   Future<bool> save(FileRef file);
+
+  /// Saves a text that the app wrote, such as an export, where the person
+  /// chooses; false when they didn't. No copy stays in the app.
+  Future<bool> saveText(String name, String content);
 }
 
 /// The media repository.

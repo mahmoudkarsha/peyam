@@ -28,12 +28,15 @@ class CallButtons extends ConsumerWidget {
           (false, Icons.call_outlined, l10n.callVoice),
           (true, Icons.videocam_outlined, l10n.callVideo),
         ])
-          if (state.canCall(conversation, video: video))
+          if (state.offersCall(conversation, video: video))
             IconButton(
-              tooltip: label,
+              tooltip: state.isReadOnly
+                  ? '$label. ${l10n.readOnlyHint}'
+                  : label,
               icon: Icon(icon),
-              onPressed: () =>
-                  unawaited(actions.call(conversation, video: video)),
+              onPressed: state.isReadOnly
+                  ? null
+                  : () => unawaited(actions.call(conversation, video: video)),
             ),
       ],
     );

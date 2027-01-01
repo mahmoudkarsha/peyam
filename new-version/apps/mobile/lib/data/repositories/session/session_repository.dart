@@ -30,6 +30,9 @@ abstract interface class SessionRepository {
   /// Works in this organization from now on. Throws an `ApiError`.
   Future<void> chooseOrganization(String id);
 
+  /// Looks at the person again after the second step was set up.
+  Future<void> finishSecondStepSetup();
+
   /// Ends the login, also when the API can't be reached.
   Future<void> signOut();
 }
