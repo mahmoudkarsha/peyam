@@ -40,9 +40,9 @@ server says (`call-events.ts`). `presentation/` only draws the state.
 
 ## Data
 
-The live connection (`shared/live`), and of the API `/v1/calls`, `/v1/relay-credentials`, `/v1/organization-settings`,
-`/v1/conversations`. The API has no list of past calls: `useCallHistory` picks them from the newest messages of the last active
-conversations, so an older one may be missing.
+The live connection (`shared/live`), and of the API `/v1/calls`, `/v1/past-calls`, `/v1/relay-credentials`,
+`/v1/organization-settings`, `/v1/conversations`. The list of past calls comes page after page, and the server picks the missed
+ones. A message of a call that is new or changed, and a conversation that the user loses, load it again.
 
 Personal data: the names of the people in a call, shown and never stored. `sessionStorage` has the IDs of the user and of the
 group call that the tab is in, until the call ends.

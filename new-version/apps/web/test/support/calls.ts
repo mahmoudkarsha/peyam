@@ -233,21 +233,40 @@ export function call(change: object = {}) {
   };
 }
 
-const message = (id: string, sender: object, callOf: object) => ({
+const pastCall = (
+  id: string,
+  startedBy: object,
+  of: { id: string; type: string; name?: string; otherMember?: object },
+  callOf: object = {},
+) => ({
   id,
-  number: 1,
-  type: "CALL",
-  sender,
+  endedAt: "2026-12-30T10:00:00Z",
+  startedBy,
   call: {
+    callId: CALL_ID,
     video: false,
     outcome: "MISSED",
     durationSeconds: 0,
     recorded: false,
     ...callOf,
   },
-  createdAt: "2026-12-30T10:00:00Z",
-  changedAt: "2026-12-30T10:00:00Z",
+  conversation: of,
 });
+
+/** A missed call of Dilan, and a long one of the user in a group. */
+const PAST_CALLS = [
+  pastCall("m1", DILAN, {
+    id: PAIR_ID,
+    type: "DIRECT",
+    otherMember: DILAN,
+  }),
+  pastCall(
+    "m2",
+    ME,
+    { id: GROUP_ID, type: "GROUP", name: "Team" },
+    { video: true, outcome: "COMPLETED", durationSeconds: 200, recorded: true },
+  ),
+];
 
 const conversation = (id: string, change: object) => ({
   id,
@@ -262,7 +281,7 @@ const conversation = (id: string, change: object) => ({
   ...change,
 });
 
-/** A direct conversation with a missed call of Dilan, and a group with a long one of the user. */
+/** A direct conversation, a group and a channel, and the calls that are over in the first two. */
 export function withConversations(settings: object = {}): void {
   const group = conversation(GROUP_ID, { type: "GROUP", name: "Team" });
   server.use(
@@ -286,23 +305,13 @@ export function withConversations(settings: object = {}): void {
       }),
     ),
     http.get(`*/v1/conversations/${GROUP_ID}`, () => HttpResponse.json(group)),
-    http.get(`*/v1/conversations/${PAIR_ID}/messages`, () =>
-      HttpResponse.json({
-        items: [message("m1", DILAN, {})],
-      }),
-    ),
-    http.get(`*/v1/conversations/${GROUP_ID}/messages`, () =>
-      HttpResponse.json({
-        items: [
-          message("m2", ME, {
-            video: true,
-            outcome: "COMPLETED",
-            durationSeconds: 200,
-            recorded: true,
-          }),
-        ],
-      }),
-    ),
+    http.get("*/v1/past-calls", ({ request }) => {
+      const onlyMissed =
+        new URL(request.url).searchParams.get("missed") === "true";
+      return HttpResponse.json({
+        items: onlyMissed ? PAST_CALLS.slice(0, 1) : PAST_CALLS,
+      });
+    }),
   );
 }
 

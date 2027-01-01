@@ -285,6 +285,7 @@ What comes with a notification, for the phone and the service worker:
 - **Fault:** with recording on, the old server allowed group calls that the organization had switched off. The switch now always counts (`calls/call-policy.ts`).
 - Checked in this order: calls allowed, video allowed, not a channel, group calls allowed, media server there, recorder there, room for the recording, no call in this conversation, you in no other call, the other person free (`calls/call-policy.ts`, `calls/sfu-calls.service.ts`).
 - One call for each conversation, and one for each person (`calls/calls.service.ts`).
+- The calls that are over (`listPastCalls`) are the `CALL` messages: only of conversations that the person is in now, from after they joined, and not deleted. `missed` means that nobody answered and somebody else started it. New: the old app picked them from the messages that it had.
 - It rings for 45 seconds. A group with more than 16 people doesn't ring: they get `CALL_STARTED` and a normal notification (`calls/sfu-calls.service.ts`).
 - In a group, who is in another call doesn't hear it ring (`calls/sfu-calls.service.ts`).
 - `CALL_STARTED` goes to the whole group. In a direct conversation the other person gets only `CALL_RINGING`, also when the call is recorded (`calls/sfu-calls.service.ts`).
