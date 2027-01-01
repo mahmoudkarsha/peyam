@@ -156,3 +156,6 @@ Found with version 0.3.0, and worked around here:
 - Plans are only possible in a file of the code (PAY-PLAN-01), not in the console
 - `scripts/e2e.sh` can't start the stack with more Compose files, and `scripts/down.sh` leaves the networks and volumes of those behind. Here `e2e.sh` passes its arguments on to `up.sh`
 - The right `Write` of SeaweedFS lets somebody delete too: a login that may only write needs a policy
+- After one wrong password, every later restore of Redis fails until the container is started again. The hint of the PostgreSQL restore names only the apps, not the password
+- The runbook for Redis has the trigger and the impact of a database. The one for a lost server tells to delete the people on a list that is lost with the server
+- The runbook for a broken production names payments, the login of other companies and a switch for API keys, also in a project without them

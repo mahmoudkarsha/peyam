@@ -320,7 +320,7 @@ What comes with a notification, for the phone and the service worker. A browser 
 - The old `mode` of a call that is over is left out, in its message and in the list of recordings: no app showed it (lead, comparison of 2027-01-01).
 - **A recorded call with no room on the server** isn't started: `RECORDING_SPACE_FULL`, over HTTP and live. A call that isn't recorded starts. A running one goes on. The answer has no numbers, and the log and the console have them. A full **plan** never stops a call: it is recorded all the same (plan question 18). New.
 - Whether there is room is asked when a call starts, never while somebody joins.
-- Relay credentials are made for one person. They end after two minutes instead of an hour, and a call that began before goes on (`calls/calls.service.ts`). One person has at most 4 connections through the relay.
+- Relay credentials are made for one person. They end after two minutes instead of an hour, and a call that began before goes on (`calls/calls.service.ts`). One person has at most 10 connections through the relay.
 - Events of the media server: the signature covers the body, the same event counts once within 24 hours, unknown rooms are ignored (`calls/livekit/livekit-webhook.service.ts`).
 
 ### recordings

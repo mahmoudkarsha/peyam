@@ -1,5 +1,5 @@
 ---
-last-reviewed: YYYY-MM-DD
+last-reviewed: 2027-01-01
 ---
 
 # Production is down
@@ -63,25 +63,26 @@ Most trouble comes from the last change. Look at these, and compare them with th
 
 - **What was in it?** [CHANGELOG.md](../../CHANGELOG.md): the newest version is at the top, and the one below it is the way back.
 - **A setting, a password or DNS?** Who changed something today, and where?
-- **Something outside?** The provider of the server, the DNS, the payments, the emails: look at their status pages.
+- **Something outside?** The provider of the server, the DNS, the emails, the notifications (Firebase): look at their status pages.
 
 ## 3. Make it work again
 
 Take the first line that fits:
 
-| What you see                                                                  | Do this                                                              |
-| ----------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| It began right after a deploy or a changed setting                            | [Go back to the version before](#it-began-after-a-deploy)            |
-| You can't log in to the server, and its provider can't start it               | [The server is gone](#the-server-is-gone)                            |
-| `No space left on device` in a log, or nothing can be saved                   | [The disk is full](#the-disk-is-full)                                |
-| A database is stopped or `unhealthy`, or data is wrong or missing             | [The database is broken](#the-database-is-broken)                    |
-| An app is stopped or `unhealthy`, starts again and again, or doesn't answer   | [An app is down](#an-app-is-down)                                    |
-| All apps run, but everything is slow, or people get "We are very busy"        | [Too much load](#too-much-load)                                      |
-| The app is there, but many things end in an error                             | [Requests fail](#requests-fail)                                      |
-| Strange requests, very many failed logins, or somebody sees what isn't theirs | [Somebody attacks](#somebody-attacks)                                |
-| Everything works except calls, or nobody hears anything in them               | [Calls don't work](#calls-dont-work)                                 |
-| Messages come only after the page is loaded again                             | [An app is down](#an-app-is-down), with `api-realtime`               |
-| Only one thing fails: paying, emails, logging in with another company         | [Something outside doesn't answer](#something-outside-doesnt-answer) |
+| What you see                                                                  | Do this                                                                                                                       |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| It began right after a deploy or a changed setting                            | [Go back to the version before](#it-began-after-a-deploy)                                                                     |
+| You can't log in to the server, and its provider can't start it               | [The server is gone](#the-server-is-gone)                                                                                     |
+| `No space left on device` in a log, or nothing can be saved                   | [The disk is full](#the-disk-is-full)                                                                                         |
+| A database is stopped or `unhealthy`, or data is wrong or missing             | [The database is broken](#the-database-is-broken)                                                                             |
+| An app is stopped or `unhealthy`, starts again and again, or doesn't answer   | [An app is down](#an-app-is-down)                                                                                             |
+| All apps run, but everything is slow, or people get "We are very busy"        | [Too much load](#too-much-load)                                                                                               |
+| The app is there, but many things end in an error                             | [Requests fail](#requests-fail)                                                                                               |
+| Strange requests, very many failed logins, or somebody sees what isn't theirs | [Somebody attacks](#somebody-attacks)                                                                                         |
+| Everything works except calls, or nobody hears anything in them               | [Calls don't work](#calls-dont-work)                                                                                          |
+| Messages come only after the page is loaded again                             | [An app is down](#an-app-is-down), with `api-realtime`                                                                        |
+| Files stay "being checked"                                                    | [An app is down](#an-app-is-down), with `clamav`. It needs about two minutes, then the files that waited arrive by themselves |
+| Only one thing fails: emails, or notifications on the phones                  | [Something outside doesn't answer](#something-outside-doesnt-answer)                                                          |
 
 ### It began after a deploy
 
@@ -169,8 +170,8 @@ heavy. "We are very busy" also comes when an app doesn't run at all. Then go to 
    ```
 
 2. **One heavy task**, such as an export? Ask the person who started it to wait. [Start the app again](#an-app-is-down) to end it.
-3. **A program that sends far too much?** Switch **API** off for that customer in the operations console
-   ([OPS-SWITCH-01](../guide/choices/operations-console/switches.md)).
+3. **One person or one organization that sends far too much?** Sign that person out and block them, or suspend the organization, in the operations
+   console. Both can be undone there.
 4. **The load is gone, but the memory stays full?** That is a mistake in the code. The app starts itself again, and that helps until it is repaired.
 5. **Simply many people?** Give the app more memory: `mem_limit` in `infra/coolify/compose.yml`, and deploy. Is the server itself full? Then it needs to
    be a bigger one.

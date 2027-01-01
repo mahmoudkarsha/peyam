@@ -1,5 +1,5 @@
 ---
-last-reviewed: YYYY-MM-DD
+last-reviewed: 2027-01-01
 ---
 
 # The server is lost
@@ -192,13 +192,13 @@ The images can be built again from the git tag, because the same code gives the 
 Once before going live, on a small temporary server, and then once a year. Follow the steps word for word, and correct this page where it was wrong. It is a
 practice, so some settings must be different, or real clients would notice:
 
-| Setting                                       | In a practice                                                         |
-| --------------------------------------------- | --------------------------------------------------------------------- |
-| The hosts, such as `API_HOST`                 | A test address, such as `practice.example.com`                        |
-| `ENVIRONMENT`                                 | `practice`, so that nobody gets an alert                              |
-| `SERVER_PUBLIC_IP`                            | The address of the temporary server                                   |
-| The key of the backups                        | One that can **only read**, so that the real backups can't be touched |
-| Keys for emails, payments and other companies | The ones of staging, so that nothing is really sent or paid           |
+| Setting                                            | In a practice                                                         |
+| -------------------------------------------------- | --------------------------------------------------------------------- |
+| The hosts, such as `API_HOST`                      | A test address, such as `practice.example.com`                        |
+| `ENVIRONMENT`                                      | `practice`, so that nobody gets an alert                              |
+| `SERVER_PUBLIC_IP`                                 | The address of the temporary server                                   |
+| The key of the backups                             | One that can **only read**, so that the real backups can't be touched |
+| Keys for emails, notifications and other companies | The ones of staging, so that nothing is really sent                   |
 
 Leave out _The old server is off_, and give only the test address to the new server: the real one keeps running.
 Leave out the new backup under _Afterwards_ too: the key that can only read refuses it.
