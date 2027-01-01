@@ -1,0 +1,109 @@
+{
+  "page": {
+    "loading": "Loading…",
+    "loadFailed": "This couldn't be loaded.",
+    "tryAgain": "Try again",
+    "broken": "This page doesn't work",
+    "notFound": "There is nothing here",
+    "home": "Go to the start page"
+  },
+  "form": {
+    "saving": "Saving…",
+    "leaveTitle": "Leave without saving?",
+    "leaveText": "What you typed will be lost.",
+    "stay": "Stay",
+    "leave": "Leave"
+  },
+  "list": {
+    "rows_one": "{{count}} row",
+    "rows_other": "{{count}} rows",
+    "nothingFound": "Nothing found.",
+    "clearFilters": "Clear filters",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "first": "First page"
+  },
+  "fieldErrors": {
+    "REQUIRED": "Fill this in",
+    "WRONG_FORMAT": "This doesn't look right",
+    "TOO_SHORT": "This is too short",
+    "TOO_LONG": "This is too long",
+    "TOO_SMALL": "This is too small",
+    "TOO_LARGE": "This is too large",
+    "NOT_ALLOWED": "Choose one of the values",
+    "UNKNOWN_FIELD": "This can't be saved"
+  },
+  "errors": {
+    "INTERNAL_ERROR": "Something went wrong. Please try again.",
+    "OVERLOADED": "We are very busy right now. Please try again in a moment."
+  },
+  "confirm": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "working": "Working…",
+    "type": "Type <code>{{text}}</code> to confirm"
+  },
+  "copy": {
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "theme": {
+    "change": "Change theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "change": "Language"
+  },
+  "overlay": {
+    "close": "Close"
+  },
+  "sidebar": {
+    "title": "Menu",
+    "description": "The menu of the app",
+    "toggle": "Toggle sidebar"
+  },
+  "toaster": {
+    "label": "Notifications"
+  },
+  "breadcrumb": {
+    "label": "Breadcrumb",
+    "more": "More"
+  },
+  "avatar": {
+    "online": "Online"
+  },
+  "code": {
+    "digit": "Digit {{position}} of {{length}}"
+  },
+  "recoveryCodes": {
+    "list": "Recovery codes",
+    "copy": "Copy all"
+  },
+  "setupKey": {
+    "key": "Setup key",
+    "copy": "Copy the setup key",
+    "openApp": "Open in your authenticator app",
+    "qrCode": "QR code for your authenticator app"
+  },
+  "password": {
+    "show": "Show the password",
+    "hide": "Hide the password",
+    "strength": {
+      "empty": "At least 12 characters",
+      "tooShort": "Too short: at least 12 characters",
+      "isEmail": "Don't use your email address",
+      "fair": "Fair. A number makes it stronger",
+      "strong": "Strong",
+      "veryStrong": "Very strong"
+    }
+  },
+  "temporaryPassword": {
+    "title": "Note the temporary password now",
+    "text": "Give it to {{email}} in person or by phone. It is shown only this once.",
+    "copy": "Copy the password",
+    "noted": "I noted it"
+  }
+}

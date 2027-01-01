@@ -1,15 +1,36 @@
+import java.net.URI
+import java.util.Base64
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Notifications: only with the file of the owner's Firebase project. Without it
+// the app builds and runs, and has no notifications.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
+// The settings of config/<environment>.json, as Flutter hands them to Gradle.
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.map { String(Base64.getDecoder().decode(it)) }
+        ?.associate { it.substringBefore('=') to it.substringAfter('=') }
+        ?: emptyMap()
+
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
 android {
     namespace = "com.peyam.app"
-    // permission_handler_android compiles against 37; the app must too (SDKs are backward compatible).
-    compileSdk = maxOf(37, flutter.compileSdkVersion)
-    // Override locally with -Ppeyam.ndkVersion=<installed version> if the default NDK is missing.
-    ndkVersion = (project.findProperty("peyam.ndkVersion") as String?) ?: flutter.ndkVersion
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -18,24 +39,28 @@ android {
 
     defaultConfig {
         applicationId = "com.peyam.app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        // WebRTC + CallKit need API 24+.
-        minSdk = maxOf(24, flutter.minSdkVersion)
+        minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // The launcher's name and the host of the links in emails.
+        manifestPlaceholders["appName"] = dartDefines["PLATFORM_NAME"] ?: "App"
+        manifestPlaceholders["linkHost"] =
+            URI(dartDefines["WEB_URL"] ?: "http://localhost").host
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
+            storePassword = keystoreProperties.getProperty("storePassword")
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+        }
+    }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
@@ -48,9 +73,4 @@ kotlin {
 
 flutter {
     source = "../.."
-}
-
-// Push is optional: drop google-services.json (Firebase console) into android/app/ to enable FCM.
-if (file("google-services.json").exists()) {
-    apply(plugin = "com.google.gms.google-services")
 }

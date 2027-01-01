@@ -1,0 +1,17 @@
+Presence:
+  type: object
+  required: [userId, online]
+  properties:
+    userId: { type: string, format: uuid }
+    online: { type: boolean }
+    lastSeenAt:
+      {
+        type: string,
+        format: date-time,
+        description: "Missing while they are online, and when they never were.",
+      }
+PresenceList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, items: { $ref: "#/Presence" } }

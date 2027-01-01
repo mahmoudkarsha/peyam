@@ -1,119 +1,180 @@
-import { lazy, Suspense, type ReactNode, useEffect } from 'react';
-import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router';
-import { FullPageSpinner } from '@/components/app/dialogs';
-import { AppProviders } from '@/components/app/providers';
-import { ForgotPasswordPage, ResetPasswordPage } from '@/features/auth/PasswordPages';
-import { InvitePage } from '@/features/auth/InvitePage';
-import { LoginPage } from '@/features/auth/LoginPage';
-import { NoOrgPage } from '@/features/auth/NoOrgPage';
-import { ChatPage } from '@/features/chat/ChatPage';
-import { ImpersonationBanner } from '@/components/ImpersonationBanner';
-import { useSession } from '@/stores/session';
+import { ErrorView } from "@peyam/ui/components/error-view";
+import { LoadingView } from "@peyam/ui/components/loading-view";
+import { NotFoundView } from "@peyam/ui/components/not-found-view";
+import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
+import { loadAccountPage, loadSecondStepPage } from "@/features/account";
+import {
+  loadAdministrationLayout,
+  loadAuditLogPage,
+  loadInvitationsPage,
+  loadMembersPage,
+  loadOverviewPage,
+  loadSettingsPage,
+} from "@/features/administration";
+import {
+  loadAcceptInvitationPage,
+  loadForgotPasswordPage,
+  loadResetPasswordPage,
+  loadSignInPage,
+  loadSignUpPage,
+  loadTwoFactorPage,
+  loadVerifyEmailPage,
+  RequireLogin,
+  RequirePermission,
+} from "@/features/authentication";
+import { CallArea, loadCallsPage } from "@/features/calls";
+import {
+  loadConversationsLayout,
+  loadNoConversationPage,
+} from "@/features/conversations";
+import {
+  ChatSession,
+  ForgetsOtherPeople,
+  loadConversationPage,
+} from "@/features/messages";
+import {
+  loadRecordingAccessesPage,
+  loadRecordingsLayout,
+  loadRecordingsPage,
+} from "@/features/recordings";
+import { loadOrganizationPage } from "@/features/organization";
+import { loadPlanPage } from "@/features/plan";
+import {
+  loadNoOrganizationPage,
+  RequireNoOrganization,
+  RequireOrganization,
+} from "@/features/shell";
+import { AppLayout } from "./layouts/app-layout";
+import { FILLS_A_PHONE } from "./layouts/fills-a-phone";
+import { AuthLayout } from "./layouts/auth-layout";
+import { PageArea } from "./layouts/page-area";
+import { OLD_ADDRESSES } from "./old-addresses";
 
-const AdminApp = lazy(() => import('@/features/admin/AdminApp'));
-const PlatformApp = lazy(() => import('@/features/platform/PlatformApp'));
+/** The pages before the login. */
+const PUBLIC_PAGES: RouteObject[] = [
+  { path: "sign-in", lazy: loadSignInPage },
+  { path: "sign-up", lazy: loadSignUpPage },
+  { path: "verify-email", lazy: loadVerifyEmailPage },
+  { path: "forgot-password", lazy: loadForgotPasswordPage },
+  { path: "reset-password", lazy: loadResetPasswordPage },
+  { path: "two-factor", lazy: loadTwoFactorPage },
+  { path: "invite/:token", lazy: loadAcceptInvitationPage },
+];
 
-function Root() {
-  const status = useSession((s) => s.status);
-  const load = useSession((s) => s.load);
-  useEffect(() => {
-    if (status === 'loading') void load().catch(() => useSession.setState({ status: 'anonymous' }));
-  }, [status, load]);
-  return (
-    <AppProviders>
-      <div className="flex h-dvh flex-col">
-        <ImpersonationBanner />
-        <div className="min-h-0 flex-1">{status === 'loading' ? <FullPageSpinner /> : <Outlet />}</div>
-      </div>
-    </AppProviders>
-  );
-}
-
-/** Requires a session; redirects to /login keeping the target. */
-function RequireAuth({ children }: { children: ReactNode }) {
-  const status = useSession((s) => s.status);
-  const location = useLocation();
-  if (status !== 'authenticated') {
-    return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
-  }
-  return <>{children}</>;
-}
-
-/** Requires an active org membership (otherwise shows the "no organization" page). */
-function RequireOrg({ children }: { children: ReactNode }) {
-  const me = useSession((s) => s.me);
-  if (!me?.active) {
-    // A platform admin who belongs to no organization works in the platform console.
-    if (me?.user.isPlatformAdmin && me.memberships.length === 0) return <Navigate to="/platform" replace />;
-    return <NoOrgPage />;
-  }
-  return <>{children}</>;
-}
-
-function RequireOrgAdmin({ children }: { children: ReactNode }) {
-  const me = useSession((s) => s.me);
-  if (!me?.active?.permissions.isOrgAdmin) return <Navigate to="/" replace />;
-  return <>{children}</>;
-}
-
-function RequirePlatformAdmin({ children }: { children: ReactNode }) {
-  const me = useSession((s) => s.me);
-  if (!me?.user.isPlatformAdmin) return <Navigate to="/" replace />;
-  return <>{children}</>;
-}
-
-function GuestOnly({ children }: { children: ReactNode }) {
-  const status = useSession((s) => s.status);
-  const next = new URLSearchParams(window.location.search).get('next');
-  if (status === 'authenticated') return <Navigate to={next && next.startsWith('/') ? next : '/'} replace />;
-  return <>{children}</>;
-}
-
-export const router = createBrowserRouter([
+/** The pages of an organization. A feature that writes one adds its route here, and its entry in the menu of `shell`. */
+const APP_PAGES: RouteObject[] = [
+  { index: true, element: <Navigate to="chats" replace /> },
   {
-    element: <Root />,
+    path: "chats",
+    lazy: loadConversationsLayout,
     children: [
-      { path: '/login', element: <GuestOnly><LoginPage /></GuestOnly> },
-      { path: '/forgot-password', element: <ForgotPasswordPage /> },
-      { path: '/reset-password', element: <ResetPasswordPage /> },
-      { path: '/invite/:token', element: <InvitePage /> },
+      { index: true, lazy: loadNoConversationPage },
       {
-        path: '/admin/*',
-        element: (
-          <RequireAuth>
-            <RequireOrg>
-              <RequireOrgAdmin>
-                <Suspense fallback={<FullPageSpinner />}>
-                  <AdminApp />
-                </Suspense>
-              </RequireOrgAdmin>
-            </RequireOrg>
-          </RequireAuth>
-        ),
+        path: ":conversationId",
+        lazy: loadConversationPage,
+        handle: FILLS_A_PHONE,
       },
-      {
-        path: '/platform/*',
-        element: (
-          <RequireAuth>
-            <RequirePlatformAdmin>
-              <Suspense fallback={<FullPageSpinner />}>
-                <PlatformApp />
-              </Suspense>
-            </RequirePlatformAdmin>
-          </RequireAuth>
-        ),
-      },
-      ...['/', '/c/:conversationId'].map((path) => ({
-        path,
-        element: (
-          <RequireAuth>
-            <RequireOrg>
-              <ChatPage />
-            </RequireOrg>
-          </RequireAuth>
-        ),
-      })),
-      { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
-]);
+  {
+    Component: PageArea,
+    children: [
+      { path: "calls", lazy: loadCallsPage },
+      {
+        path: "administration",
+        element: <RequirePermission permission="member:update" />,
+        // A route below the permission, as `lazy` would replace the element that asks for it.
+        children: [
+          {
+            lazy: loadAdministrationLayout,
+            children: [
+              { index: true, lazy: loadOverviewPage },
+              { path: "members", lazy: loadMembersPage },
+              { path: "invitations", lazy: loadInvitationsPage },
+              { path: "settings", lazy: loadSettingsPage },
+              { path: "plan", lazy: loadPlanPage },
+              { path: "audit-log", lazy: loadAuditLogPage },
+            ],
+          },
+        ],
+      },
+      {
+        path: "recordings",
+        element: <RequirePermission permission="recording:read" />,
+        children: [
+          {
+            lazy: loadRecordingsLayout,
+            children: [
+              { index: true, lazy: loadRecordingsPage },
+              { path: "accesses", lazy: loadRecordingAccessesPage },
+            ],
+          },
+        ],
+      },
+      { path: "account", lazy: loadAccountPage },
+      { path: "organization", lazy: loadOrganizationPage },
+      { path: "*", Component: NotFoundView },
+    ],
+  },
+];
+
+/** Every address of the app. */
+export const routes: RouteObject[] = [
+  {
+    ErrorBoundary: ErrorView,
+    HydrateFallback: LoadingView,
+    Component: ForgetsOtherPeople,
+    children: [
+      ...OLD_ADDRESSES,
+      {
+        Component: AuthLayout,
+        children: [
+          { ErrorBoundary: ErrorView, children: PUBLIC_PAGES },
+          {
+            Component: RequireLogin,
+            children: [
+              // Beside no menu and no chat: it asks for nothing that a login without the second step is refused.
+              { path: "second-step", lazy: loadSecondStepPage },
+              {
+                Component: RequireNoOrganization,
+                children: [
+                  { path: "no-organization", lazy: loadNoOrganizationPage },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        Component: RequireLogin,
+        children: [
+          {
+            Component: RequireOrganization,
+            children: [
+              {
+                Component: ChatSession,
+                children: [
+                  {
+                    // A call goes on while the user moves from page to page.
+                    Component: CallArea,
+                    children: [
+                      {
+                        Component: AppLayout,
+                        children: [
+                          { ErrorBoundary: ErrorView, children: APP_PAGES },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+/** The router of the browser. */
+export const router = createBrowserRouter(routes);

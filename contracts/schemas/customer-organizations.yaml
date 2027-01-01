@@ -1,0 +1,248 @@
+PlatformOverview:
+  type: object
+  required:
+    - organizations
+    - users
+    - messageCountLastDay
+    - redis
+    - queues
+  properties:
+    organizations:
+      type: integer
+    users:
+      type: integer
+    onlineUsers:
+      type: integer
+      description: "Who has the app open now, on the whole platform. Somebody who is connected in two organizations counts twice. Missing while Redis doesn't answer."
+    messageCountLastDay:
+      type: integer
+      description: "Messages of the last 24 hours, on the whole platform. There is no number for an organization, a conversation or a person."
+    redis:
+      type: string
+      enum:
+        - UP
+        - DOWN
+      description: "`DOWN`: `queues` is empty."
+    queues:
+      type: array
+      items:
+        $ref: "#/QueueStats"
+QueueStats:
+  type: object
+  required:
+    - name
+    - waiting
+    - active
+    - failed
+    - delayed
+  properties:
+    name:
+      $ref: jobs-and-reports.yaml#/QueueName
+    waiting:
+      type: integer
+    active:
+      type: integer
+    failed:
+      type: integer
+    delayed:
+      type: integer
+CustomerOrganizationList:
+  type: object
+  required:
+    - items
+  properties:
+    items:
+      type: array
+      items:
+        $ref: "#/CustomerOrganizationSummary"
+    nextCursor:
+      type: string
+      description: Missing on the last page.
+CustomerOrganizationSummary:
+  type: object
+  required:
+    - id
+    - customerId
+    - name
+    - slug
+    - createdAt
+    - members
+  properties:
+    id:
+      type: string
+      format: uuid
+    customerId:
+      type: string
+      format: uuid
+    name:
+      type: string
+    slug:
+      type: string
+    createdAt:
+      type: string
+      format: date-time
+    members:
+      type: integer
+    suspendedAt:
+      type: string
+      format: date-time
+      description: Missing unless suspended.
+CustomerOrganization:
+  type: object
+  required:
+    - id
+    - customerId
+    - name
+    - slug
+    - createdAt
+    - members
+  properties:
+    id:
+      type: string
+      format: uuid
+    customerId:
+      type: string
+      format: uuid
+    name:
+      type: string
+    slug:
+      type: string
+    createdAt:
+      type: string
+      format: date-time
+    suspendedAt:
+      type: string
+      format: date-time
+      description: Missing unless suspended.
+    suspendedReason:
+      type: string
+      description: "Missing unless nobody may use it: it is suspended, or its owner deleted it and its data waits for the removal."
+    members:
+      type: array
+      items:
+        $ref: "#/OrganizationMember"
+      description: The oldest first.
+CustomerOrganizationChanges:
+  type: object
+  additionalProperties: false
+  required:
+    - name
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 120
+OrganizationMember:
+  type: object
+  required:
+    - userId
+    - name
+    - email
+    - role
+    - banned
+    - createdAt
+  properties:
+    userId:
+      type: string
+      format: uuid
+    name:
+      type: string
+    email:
+      type: string
+    role:
+      $ref: profile.yaml#/OrganizationRole
+    banned:
+      type: boolean
+      description: Banned from the whole platform.
+    createdAt:
+      type: string
+      format: date-time
+Reason:
+  type: object
+  additionalProperties: false
+  required:
+    - reason
+  properties:
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 1000
+      description: Why. Written to the audit log.
+Suspension:
+  type: object
+  required:
+    - organizationId
+  properties:
+    organizationId:
+      type: string
+      format: uuid
+    suspendedAt:
+      type: string
+      format: date-time
+      description: Missing unless suspended.
+    suspendedReason:
+      type: string
+      description: "Missing unless nobody may use it: it is suspended, or its owner deleted it and its data waits for the removal."
+PlatformUserList:
+  type: object
+  required:
+    - items
+  properties:
+    items:
+      type: array
+      items:
+        $ref: "#/PlatformUser"
+    nextCursor:
+      type: string
+      description: Missing on the last page.
+PlatformUser:
+  type: object
+  required:
+    - id
+    - name
+    - email
+    - emailVerified
+    - role
+    - banned
+    - twoFactorEnabled
+    - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    name:
+      type: string
+    email:
+      type: string
+    emailVerified:
+      type: boolean
+    role:
+      type: string
+      enum:
+        - USER
+        - SUPER_ADMIN
+    banned:
+      type: boolean
+    banReason:
+      type: string
+    banExpiresAt:
+      type: string
+      format: date-time
+    twoFactorEnabled:
+      type: boolean
+    createdAt:
+      type: string
+      format: date-time
+Ban:
+  type: object
+  additionalProperties: false
+  properties:
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 1000
+    expiresInSeconds:
+      type: integer
+      minimum: 1
+      maximum: 315360000
+      description: For good when missing.

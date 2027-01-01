@@ -1,0 +1,201 @@
+files:
+  x-internal: true
+
+  post:
+    operationId: createFile
+    tags: [files]
+    x-internal: true
+    summary: Upload a file
+    description: "For files of up to 20 MB, and every picture of a person or a group. A photo is saved again without its hidden data and is `READY` in the answer. Everything else is `PENDING` until it was checked for viruses: wait for `FILE_CHECKED`, or read it with `getFile`. Needs `file:create` (every member)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/IdempotencyKey" }
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema: { $ref: "../schemas/files.yaml#/NewFile" }
+    responses:
+      "201":
+        description: "The new file."
+        headers:
+          Location: { $ref: "../openapi.yaml#/components/headers/Location" }
+        content:
+          application/json:
+            schema: { $ref: "../schemas/files.yaml#/File" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403":
+        description: "`FORBIDDEN`, or the storage of the plan is full (`PLAN_LIMIT_REACHED`, with `planLimit`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../schemas/plan-limits.yaml#/PlanLimitProblem" }
+      "422":
+        description: "`FILE_TOO_LARGE`, `FILE_TYPE_NOT_SUPPORTED` or `FILE_PENDING_LIMIT_REACHED`."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+      "503":
+        description: "The storage doesn't answer (`FILE_STORAGE_UNAVAILABLE`), or too much is going on (`OVERLOADED`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+
+fileUploads:
+  x-internal: true
+
+  post:
+    operationId: createFileUpload
+    tags: [files]
+    x-internal: true
+    summary: Start the upload of a large file
+    description: "For files over 20 MB, always with the purpose `MESSAGE`. Answers with a link that is valid for 5 minutes: send the file there with `PUT` and the same `Content-Type`, then call `completeFileUpload`. Needs `file:create` (every member)."
+    parameters:
+      - { $ref: "../openapi.yaml#/components/parameters/IdempotencyKey" }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "../schemas/files.yaml#/NewFileUpload" }
+    responses:
+      "201":
+        description: "The pending file and where to send its content."
+        headers:
+          Location: { $ref: "../openapi.yaml#/components/headers/Location" }
+        content:
+          application/json:
+            schema: { $ref: "../schemas/files.yaml#/FileUpload" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403":
+        description: "`FORBIDDEN`, or the storage of the plan is full (`PLAN_LIMIT_REACHED`, with `planLimit`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../schemas/plan-limits.yaml#/PlanLimitProblem" }
+      "422":
+        description: "`FILE_TOO_LARGE`, `FILE_TYPE_NOT_SUPPORTED` or `FILE_PENDING_LIMIT_REACHED`."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+fileCompletion:
+  x-internal: true
+  parameters:
+    - name: fileId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  post:
+    operationId: completeFileUpload
+    tags: [files]
+    x-internal: true
+    summary: Finish the upload of a large file
+    description: "Says that the content was sent to the upload link. The file is then checked: wait for `FILE_CHECKED`, or read it with `getFile`. Calling it again changes nothing. Needs `file:create` (every member)."
+    responses:
+      "204":
+        description: "The file is being checked."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403":
+        description: "`FORBIDDEN`, or the storage of the plan is full now (`PLAN_LIMIT_REACHED`, with `planLimit`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../schemas/plan-limits.yaml#/PlanLimitProblem" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+      "503":
+        description: "The storage doesn't answer (`FILE_STORAGE_UNAVAILABLE`), or too much is going on (`OVERLOADED`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+
+file:
+  x-internal: true
+  parameters:
+    - name: fileId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  get:
+    operationId: getFile
+    tags: [files]
+    x-internal: true
+    summary: Get a file
+    description: "One file. A `READY` one comes with links that are valid for one minute: ask when the user opens it, not before. Allowed for who uploaded it, for the members of a conversation where it was sent, and for every member when it is a picture of a person. Needs `file:read` (every member)."
+    responses:
+      "200":
+        description: "The file."
+        content:
+          application/json:
+            schema: { $ref: "../schemas/files.yaml#/FileWithLinks" }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+  delete:
+    operationId: deleteFile
+    tags: [files]
+    x-internal: true
+    summary: Delete a file that wasn't sent
+    description: "Your own file that no message, person or group uses. A file that was sent goes with its message. Needs `file:create` (every member)."
+    responses:
+      "204":
+        description: "Deleted."
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "It is used (`FILE_IN_USE`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+
+fileContent:
+  x-internal: true
+  parameters:
+    - name: fileId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  get:
+    operationId: getFileContent
+    tags: [files]
+    x-internal: true
+    summary: Show a picture, or play a file
+    description: "For pictures, PDF, and every video and sound, also a voice message. Leads to a new link of the storage, which also answers to ranges. Its own address never changes, so it fits into `src`. The same people as with `getFile`. Needs `file:read` (every member)."
+    parameters:
+      - name: size
+        in: query
+        description: "Only for photos. Without it the largest one."
+        schema: { $ref: "../schemas/files.yaml#/PictureSize" }
+    responses:
+      "302":
+        description: "Go to the link."
+        headers:
+          Location: { $ref: "../openapi.yaml#/components/headers/Location" }
+          Cache-Control:
+            description: "`private`, for 45 seconds, so that the browser keeps the link while it is valid."
+            schema: { type: string }
+      "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
+      "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
+      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
+      "409":
+        description: "It is being checked, or was rejected (`FILE_NOT_READY`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "422":
+        description: "It is another type (`FILE_NOT_VIEWABLE`): download it with `getFile`."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
+      "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }

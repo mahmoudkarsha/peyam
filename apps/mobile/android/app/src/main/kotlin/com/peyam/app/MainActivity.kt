@@ -5,33 +5,21 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var calls: CallChannel? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        // Voice-note waveform, duration and a seekable WAV copy (see AudioDecoder and lib/ui/voice/voice_cache.dart).
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "peyam/audio").setMethodCallHandler(AudioDecoder::handle)
-        // Ongoing-call foreground service (see CallService and lib/core/call_platform.dart).
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "peyam/call_service").setMethodCallHandler { call, result ->
-            when (call.method) {
-                "start" -> {
-                    try {
-                        val wasRunning = CallService.startOrUpdate(
-                            applicationContext,
-                            call.argument<String>("title") ?: "Peyam",
-                            call.argument<String>("text") ?: "",
-                            call.argument<Boolean>("video") ?: false,
-                            call.argument<Boolean>("screen") ?: false,
-                        )
-                        result.success(wasRunning)
-                    } catch (e: Exception) {
-                        result.error("CALL_SERVICE", e.message, null)
-                    }
-                }
-                "stop" -> {
-                    CallService.stop(applicationContext)
-                    result.success(null)
-                }
-                else -> result.notImplemented()
-            }
-        }
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        // The waveform, length and a seekable copy of a voice message.
+        MethodChannel(messenger, "app/audio").setMethodCallHandler(AudioDecoder::handle)
+        // The service, screen and sensor of a call.
+        calls = CallChannel(this)
+        MethodChannel(messenger, "app/call").setMethodCallHandler(calls)
+    }
+
+    override fun onDestroy() {
+        // Without its screen there is no call.
+        if (isFinishing) calls?.callOver()
+        super.onDestroy()
     }
 }

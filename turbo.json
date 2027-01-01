@@ -1,0 +1,27 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": ["contracts/**"],
+  "tasks": {
+    "generate": {
+      "inputs": [
+        "$TURBO_ROOT$/contracts/**",
+        "src/api-fetch.ts",
+        "orval.config.ts"
+      ],
+      "outputs": ["src/generated/**"]
+    },
+    "build": { "dependsOn": ["^build", "generate"], "outputs": ["dist/**"] },
+    "lint": { "dependsOn": ["^build", "generate"] },
+    "test": {
+      "dependsOn": ["^build", "generate"],
+      "outputs": ["coverage/**"],
+      "env": ["DOCKER_HOST"]
+    },
+    "dev": {
+      "dependsOn": ["^build", "generate"],
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

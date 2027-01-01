@@ -1,0 +1,44 @@
+# Adds the relay for calls between two people (ADR 0005). Start it with:
+#   scripts/up.sh relay
+# Two browsers on this computer connect directly, so it is hardly used here. How to send a call through it: infra/README.md,
+# "Trials by hand".
+
+x-with-relay: &with-relay
+  environment:
+    TURN_URLS: turn:127.0.0.1:3478?transport=udp,turn:127.0.0.1:3478?transport=tcp
+    TURN_SECRET: ${TURN_SECRET:?}
+
+services:
+  coturn:
+    logging: { driver: local }
+    image: ${IMAGE_PREFIX}coturn:${IMAGE_TAG}
+    networks: [relay]
+    mem_limit: 256m
+    cpus: 1
+    # It takes packets from strangers, so it can do as little as possible (ACCESS-05).
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    healthcheck:
+      # Asks it for its address, as a browser does.
+      test: ["CMD-SHELL", "turnutils_stunclient $$(sed -n 's/^listening-ip=//p' /tmp/turnserver.conf | head -n 1) | grep -q 'reflexive addr'"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    ports:
+      - "127.0.0.1:3478:3478"
+      - "127.0.0.1:3478:3478/udp"
+      - "127.0.0.1:49160-49239:49160-49239/udp"
+    environment:
+      SERVER_PUBLIC_IP: 127.0.0.1
+      TURN_SECRET: ${TURN_SECRET:?}
+
+  api: *with-relay
+  api-realtime: *with-relay
+  api-worker: *with-relay
+
+networks:
+  relay:

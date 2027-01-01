@@ -1,0 +1,3 @@
+# What the tests make when they run: a certificate, logs, process IDs.
+.certs/
+.run/

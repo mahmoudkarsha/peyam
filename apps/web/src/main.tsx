@@ -1,23 +1,14 @@
-import '@/lib/i18n';
-import '@/lib/theme';
-import '@/styles/app.css';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { RouterProvider } from 'react-router';
-import { router } from '@/app/router';
-import { registerServiceWorker } from '@/lib/push';
+import "./app/zod";
+import "./app/observability";
+import "./app/i18n";
+import "@peyam/ui/theme.css";
+import * as Sentry from "@sentry/react";
+import { createRoot } from "react-dom/client";
+import { App } from "./app/app";
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 15_000 } },
-});
+const root = document.getElementById("root");
+if (root === null) throw new Error("index.html has no #root");
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </StrictMode>,
+createRoot(root, { onUncaughtError: Sentry.reactErrorHandler() }).render(
+  <App />,
 );
-
-registerServiceWorker();

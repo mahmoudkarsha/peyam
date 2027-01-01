@@ -1,0 +1,253 @@
+organizationInvitations:
+  x-internal: true
+  get:
+    operationId: listOrganizationInvitations
+    tags:
+      - organization-invitations
+    x-internal: true
+    summary: List open invitations
+    description: Those that nobody accepted or revoked, the newest first. One whose time is over stays for 30 more days, so that it can be sent again. Needs `member:read` (owners and admins).
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/Limit
+      - $ref: ../openapi.yaml#/components/parameters/Cursor
+    responses:
+      "200":
+        description: One page of invitations.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/organization-invitations.yaml#/OrganizationInvitationList
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+  post:
+    operationId: createOrganizationInvitation
+    tags:
+      - organization-invitations
+    x-internal: true
+    summary: Invite somebody
+    description: "Emails a link that works once, for 7 days. It is in no answer, so whoever has it reads the mailbox. Ends an earlier invitation of the address to this organization. Refused with `MEMBER_EXISTS`, with `ACCOUNT_IN_OTHER_CUSTOMER` when the person is in an organization of another customer, and with `REGISTRATION_DISABLED`. Owners are not invited: a member becomes one with `updateMember`. Needs `invitation:create` (owners and admins)."
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/IdempotencyKey
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organization-invitations.yaml#/NewOrganizationInvitation
+    responses:
+      "201":
+        description: The new invitation.
+        headers:
+          Location:
+            $ref: ../openapi.yaml#/components/headers/Location
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/organization-invitations.yaml#/OrganizationInvitation
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+organizationInvitationRenewal:
+  x-internal: true
+  parameters:
+    - name: invitationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  post:
+    operationId: renewOrganizationInvitation
+    tags:
+      - organization-invitations
+    x-internal: true
+    summary: Send an invitation again
+    description: Emails a new link for 7 more days, also when the time was over. The link before it stops working. Needs `invitation:create` (owners and admins).
+    responses:
+      "200":
+        description: The invitation as it is now.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/organization-invitations.yaml#/OrganizationInvitation
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+organizationInvitationRevocation:
+  x-internal: true
+  parameters:
+    - name: invitationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  post:
+    operationId: revokeOrganizationInvitation
+    tags:
+      - organization-invitations
+    x-internal: true
+    summary: Revoke an invitation
+    description: The link stops working, and the invitation leaves the list. Needs `invitation:cancel` (owners and admins).
+    responses:
+      "204":
+        description: Revoked.
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+organizationInvitationInspection:
+  x-internal: true
+  post:
+    operationId: inspectOrganizationInvitation
+    tags:
+      - organization-invitations
+    x-internal: true
+    security: []
+    summary: Look at an invitation by its link
+    description: "Needs no login, only the token of the link. It is in the body because addresses are written to logs. Also answers for one that was used or revoked, or whose time is over: `status` says so."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organization-invitations.yaml#/OrganizationInvitationToken
+    responses:
+      "200":
+        description: The invitation, for whoever has its link.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/organization-invitations.yaml#/InspectedOrganizationInvitation
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+organizationInvitationAcceptance:
+  x-internal: true
+  post:
+    operationId: acceptOrganizationInvitation
+    tags:
+      - organization-invitations
+    x-internal: true
+    summary: Accept an invitation
+    description: For somebody who has an account with the invited address. They are a member from then on, and work in the organization once the app chose it with `/api/auth/organization/set-active`. Refused with `ORGANIZATION_INVITATION_NOT_PENDING`, `ORGANIZATION_INVITATION_FOR_OTHER_ADDRESS` and `ACCOUNT_IN_OTHER_CUSTOMER`. Needs a login only.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organization-invitations.yaml#/OrganizationInvitationToken
+    responses:
+      "200":
+        description: The organization that they joined.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/organization-invitations.yaml#/JoinedOrganization
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+organizationInvitationSignUp:
+  x-internal: true
+  post:
+    operationId: signUpWithOrganizationInvitation
+    tags:
+      - organization-invitations
+    x-internal: true
+    security: []
+    summary: Accept an invitation with a new account
+    description: "Needs no login, only the token of the link. Makes an account with the invited address, also while registration is closed for everybody, and makes it a member. They log in with the new password afterwards. Refused with `ACCOUNT_EXISTS` when the address has an account: they log in and accept."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organization-invitations.yaml#/OrganizationInvitationSignUp
+    responses:
+      "200":
+        description: The organization that they joined.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/organization-invitations.yaml#/JoinedOrganization
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+organizationLeave:
+  x-internal: true
+  parameters:
+    - name: organizationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  post:
+    operationId: leaveOrganization
+    tags:
+      - organization-invitations
+    x-internal: true
+    summary: Leave the organization
+    description: "Only the active organization, else `404`. Has the same effects as being removed. The only owner is refused with `ORGANIZATION_LAST_OWNER`: they make somebody else an owner first, or delete the organization. Also possible while it is suspended. Needs a login in an organization only."
+    responses:
+      "204":
+        description: No longer a member.
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests

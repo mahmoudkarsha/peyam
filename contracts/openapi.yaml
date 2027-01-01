@@ -1,0 +1,540 @@
+openapi: 3.1.0
+info:
+  title: Peyam API
+  version: 1.0.0
+  summary: Chat, voice and video calls for organizations.
+  description: |
+    The organization always comes from the session, never from the request.
+    Every error is a `Problem`, and its `code` never changes its meaning.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: https://api.example.com
+    description: The address of the installation.
+security:
+  - session: []
+  - bearer: []
+tags:
+  - name: registration
+    description: Who may sign up.
+    x-internal: true
+  - name: profile
+    description: The logged-in user.
+    x-internal: true
+  - name: organizations
+    description: The organization that the user works in.
+    x-internal: true
+  - name: audit-log
+    description: Who changed what.
+    x-internal: true
+  - name: customers
+    description: "For super admins: who owns organizations, and what is switched off."
+    x-internal: true
+  - name: subscriptions
+    description: "The plan of a customer, what it allows, and payments by hand."
+    x-internal: true
+  - name: customer-organizations
+    description: "For super admins: organizations and users."
+    x-internal: true
+  - name: operator-settings
+    description: "For super admins: limits and the mail server."
+    x-internal: true
+  - name: jobs-and-reports
+    description: "For super admins: the audit log of the platform, and failed jobs."
+    x-internal: true
+  - name: members
+    description: "The people of the organization: managing them, and what they see of each other."
+    x-internal: true
+  - name: organization-invitations
+    description: "Inviting people into an organization, joining it with the link, and leaving it."
+    x-internal: true
+  - name: organization-settings
+    description: "What the owners decide for everybody, and the notice about recording."
+    x-internal: true
+  - name: organization-overview
+    description: "The numbers of the organization."
+    x-internal: true
+  - name: organization-export
+    description: "All data of the organization in a file."
+    x-internal: true
+  - name: conversations
+    description: "Direct conversations, groups and channels, with their members."
+    x-internal: true
+  - name: messages
+    description: "Messages, receipts, and what changed while an app was offline."
+    x-internal: true
+  - name: files
+    description: "Files in conversations, and pictures of people and groups."
+    x-internal: true
+  - name: presence
+    description: "Who is online."
+    x-internal: true
+  - name: notifications
+    description: "Notifications in browsers and on phones."
+    x-internal: true
+  - name: live-tickets
+    description: "Tickets for the live connection of `asyncapi.yaml`."
+    x-internal: true
+  - name: calls
+    description: "Calls with voice and video. Offers, answers and what happens in a call go through the live connection."
+    x-internal: true
+  - name: recordings
+    description: "Recordings of calls. Only for owners of the organization."
+    x-internal: true
+paths:
+  # registration
+  /v1/registration:
+    $ref: paths/registration.yaml#/registration
+  /v1/operations/account-invitations:
+    $ref: paths/registration.yaml#/operationsAccountInvitations
+  /v1/operations/account-invitations/{invitationId}/revoke:
+    $ref: paths/registration.yaml#/operationsAccountInvitationRevoke
+  # profile
+  /v1/me:
+    $ref: paths/profile.yaml#/me
+  /v1/me/sessions:
+    $ref: paths/profile.yaml#/meSessions
+  /v1/me/sessions/revoke-others:
+    $ref: paths/profile.yaml#/meSessionsRevokeOthers
+  /v1/me/sessions/{sessionId}:
+    $ref: paths/profile.yaml#/meSession
+  # organizations
+  /v1/organizations:
+    $ref: paths/organizations.yaml#/organizations
+  /v1/organizations/{organizationId}:
+    $ref: paths/organizations.yaml#/organization
+  # audit-log
+  /v1/audit-log-entries:
+    $ref: paths/audit-log.yaml#/auditLogEntries
+  # customers
+  /v1/operations/customers:
+    $ref: paths/customers.yaml#/operationsCustomers
+  /v1/operations/customers/{customerId}:
+    $ref: paths/customers.yaml#/operationsCustomer
+  /v1/operations/customers/{customerId}/send-invitation:
+    $ref: paths/customers.yaml#/operationsCustomerSendInvitation
+  /v1/operations/customers/{customerId}/restore:
+    $ref: paths/customers.yaml#/operationsCustomerRestore
+  /v1/operations/platform-settings:
+    $ref: paths/customers.yaml#/operationsPlatformSettings
+  # subscriptions
+  /v1/subscription: { $ref: "paths/subscriptions.yaml#/subscription" }
+  /v1/plans: { $ref: "paths/subscriptions.yaml#/plans" }
+  /v1/operations/plans: { $ref: "paths/subscriptions.yaml#/operationsPlans" }
+  /v1/operations/plans/{planId}:
+    { $ref: "paths/subscriptions.yaml#/operationsPlan" }
+  /v1/operations/plans/{planId}/retire:
+    { $ref: "paths/subscriptions.yaml#/operationsPlanRetire" }
+  /v1/operations/plans/{planId}/unretire:
+    { $ref: "paths/subscriptions.yaml#/operationsPlanUnretire" }
+  /v1/operations/subscriptions:
+    { $ref: "paths/subscriptions.yaml#/operationsSubscriptions" }
+  /v1/operations/customers/{customerId}/subscription:
+    { $ref: "paths/subscriptions.yaml#/operationsCustomerSubscription" }
+  /v1/operations/payments:
+    { $ref: "paths/subscriptions.yaml#/operationsPayments" }
+  /v1/operations/payments/{paymentId}/cancel:
+    { $ref: "paths/subscriptions.yaml#/operationsPaymentCancel" }
+  # customer-organizations
+  /v1/operations/overview:
+    $ref: paths/customer-organizations.yaml#/operationsOverview
+  /v1/operations/organizations:
+    $ref: paths/customer-organizations.yaml#/operationsOrganizations
+  /v1/operations/organizations/{organizationId}:
+    $ref: paths/customer-organizations.yaml#/operationsOrganization
+  /v1/operations/organizations/{organizationId}/suspend:
+    $ref: paths/customer-organizations.yaml#/operationsOrganizationSuspend
+  /v1/operations/organizations/{organizationId}/unsuspend:
+    $ref: paths/customer-organizations.yaml#/operationsOrganizationUnsuspend
+  /v1/operations/users:
+    $ref: paths/customer-organizations.yaml#/operationsUsers
+  /v1/operations/users/{userId}/ban:
+    $ref: paths/customer-organizations.yaml#/operationsUserBan
+  /v1/operations/users/{userId}/unban:
+    $ref: paths/customer-organizations.yaml#/operationsUserUnban
+  /v1/operations/users/{userId}/sign-out:
+    $ref: paths/customer-organizations.yaml#/operationsUserSignOut
+  # operator-settings
+  /v1/operations/limits:
+    $ref: paths/operator-settings.yaml#/operationsLimits
+  /v1/operations/mail-settings:
+    $ref: paths/operator-settings.yaml#/operationsMailSettings
+  /v1/operations/mail-settings/reset:
+    $ref: paths/operator-settings.yaml#/operationsMailSettingsReset
+  /v1/operations/mail-settings/send-test:
+    $ref: paths/operator-settings.yaml#/operationsMailSettingsSendTest
+  # jobs-and-reports
+  /v1/operations/audit-log-entries:
+    $ref: paths/jobs-and-reports.yaml#/operationsAuditLogEntries
+  /v1/operations/job-queues:
+    $ref: paths/jobs-and-reports.yaml#/operationsJobQueues
+  /v1/operations/failed-jobs:
+    $ref: paths/jobs-and-reports.yaml#/operationsFailedJobs
+  /v1/operations/failed-jobs/{jobId}/retry:
+    $ref: paths/jobs-and-reports.yaml#/operationsFailedJobRetry
+  # chat and calls
+  /v1/members: { $ref: "paths/members.yaml#/members" }
+  /v1/members/{userId}: { $ref: "paths/members.yaml#/member" }
+  /v1/members/{userId}/sessions: { $ref: "paths/members.yaml#/memberSessions" }
+  /v1/member-sessions: { $ref: "paths/members.yaml#/allMemberSessions" }
+  /v1/member-profiles: { $ref: "paths/members.yaml#/memberProfiles" }
+  /v1/me/member-profile: { $ref: "paths/members.yaml#/myMemberProfile" }
+  /v1/me/contacts: { $ref: "paths/members.yaml#/contacts" }
+  /v1/me/contacts/{userId}: { $ref: "paths/members.yaml#/contact" }
+  /v1/organization-invitations:
+    { $ref: "paths/organization-invitations.yaml#/organizationInvitations" }
+  /v1/organization-invitations/{invitationId}/renew:
+    {
+      $ref: "paths/organization-invitations.yaml#/organizationInvitationRenewal",
+    }
+  /v1/organization-invitations/{invitationId}/revoke:
+    {
+      $ref: "paths/organization-invitations.yaml#/organizationInvitationRevocation",
+    }
+  /v1/organization-invitations/inspect:
+    {
+      $ref: "paths/organization-invitations.yaml#/organizationInvitationInspection",
+    }
+  /v1/organization-invitations/accept:
+    {
+      $ref: "paths/organization-invitations.yaml#/organizationInvitationAcceptance",
+    }
+  /v1/organization-invitations/sign-up:
+    {
+      $ref: "paths/organization-invitations.yaml#/organizationInvitationSignUp",
+    }
+  /v1/organizations/{organizationId}/leave:
+    { $ref: "paths/organization-invitations.yaml#/organizationLeave" }
+  /v1/organization-settings:
+    { $ref: "paths/organization-settings.yaml#/organizationSettings" }
+  /v1/recording-notice:
+    { $ref: "paths/organization-settings.yaml#/recordingNotice" }
+  /v1/recording-notice/confirm:
+    { $ref: "paths/organization-settings.yaml#/recordingNoticeConfirmation" }
+  /v1/organization-overview:
+    { $ref: "paths/organization-overview.yaml#/organizationOverview" }
+  /v1/organization-export:
+    { $ref: "paths/organization-export.yaml#/organizationExport" }
+  /v1/conversations: { $ref: "paths/conversations.yaml#/conversations" }
+  /v1/direct-conversations/{userId}:
+    { $ref: "paths/conversations.yaml#/directConversation" }
+  /v1/conversations/{conversationId}:
+    { $ref: "paths/conversations.yaml#/conversation" }
+  /v1/conversations/{conversationId}/members:
+    { $ref: "paths/conversations.yaml#/conversationMembers" }
+  /v1/conversations/{conversationId}/members/{userId}:
+    { $ref: "paths/conversations.yaml#/conversationMember" }
+  /v1/conversations/{conversationId}/messages:
+    { $ref: "paths/messages.yaml#/conversationMessages" }
+  /v1/messages/{messageId}: { $ref: "paths/messages.yaml#/message" }
+  /v1/conversations/{conversationId}/receipt:
+    { $ref: "paths/messages.yaml#/conversationReceipt" }
+  /v1/changes: { $ref: "paths/messages.yaml#/changes" }
+  /v1/files: { $ref: "paths/files.yaml#/files" }
+  /v1/file-uploads: { $ref: "paths/files.yaml#/fileUploads" }
+  /v1/files/{fileId}/complete: { $ref: "paths/files.yaml#/fileCompletion" }
+  /v1/files/{fileId}: { $ref: "paths/files.yaml#/file" }
+  /v1/files/{fileId}/content: { $ref: "paths/files.yaml#/fileContent" }
+  /v1/presences: { $ref: "paths/presence.yaml#/presences" }
+  /v1/push-settings: { $ref: "paths/notifications.yaml#/pushSettings" }
+  /v1/push-subscriptions:
+    { $ref: "paths/notifications.yaml#/pushSubscriptions" }
+  /v1/push-subscriptions/{subscriptionId}:
+    { $ref: "paths/notifications.yaml#/pushSubscription" }
+  /v1/push-devices: { $ref: "paths/notifications.yaml#/pushDevices" }
+  /v1/push-devices/{deviceId}: { $ref: "paths/notifications.yaml#/pushDevice" }
+  /v1/live-tickets: { $ref: "paths/live-tickets.yaml#/liveTickets" }
+  /v1/past-calls: { $ref: "paths/calls.yaml#/pastCalls" }
+  /v1/calls: { $ref: "paths/calls.yaml#/calls" }
+  /v1/calls/{callId}: { $ref: "paths/calls.yaml#/call" }
+  /v1/calls/{callId}/join: { $ref: "paths/calls.yaml#/callJoin" }
+  /v1/calls/{callId}/reject: { $ref: "paths/calls.yaml#/callReject" }
+  /v1/calls/{callId}/mute: { $ref: "paths/calls.yaml#/callMute" }
+  /v1/calls/{callId}/participants/{userId}:
+    { $ref: "paths/calls.yaml#/callParticipant" }
+  /v1/calls/{callId}/end: { $ref: "paths/calls.yaml#/callEnd" }
+  /v1/relay-credentials: { $ref: "paths/calls.yaml#/relayCredentials" }
+  /v1/media-server-events: { $ref: "paths/calls.yaml#/mediaServerEvents" }
+  /v1/recordings: { $ref: "paths/recordings.yaml#/recordings" }
+  /v1/recordings/{recordingId}: { $ref: "paths/recordings.yaml#/recording" }
+  /v1/recordings/{recordingId}/links:
+    { $ref: "paths/recordings.yaml#/recordingLinks" }
+  /v1/recording-accesses: { $ref: "paths/recordings.yaml#/recordingAccesses" }
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: better-auth.session_token
+      description: The login of a person in a browser.
+    bearer:
+      type: http
+      scheme: bearer
+      description: The same login in the apps for phones, which keep no cookies. The token is in the header `set-auth-token` of the answer to the login.
+    mediaServer:
+      type: http
+      scheme: bearer
+      description: A token that the media server signs with its key. It holds the SHA-256 of the body, and is valid for some minutes.
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      description: How many to return.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Cursor:
+      name: cursor
+      in: query
+      description: "`nextCursor` of the page before."
+      schema:
+        type: string
+        maxLength: 500
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      description: The same key within 24 hours gets the first answer again, and nothing is made twice.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+  headers:
+    Location:
+      description: The address of what was made.
+      schema:
+        type: string
+    RetryAfter:
+      description: After how many seconds it makes sense to try again.
+      schema:
+        type: integer
+        minimum: 1
+  responses:
+    BadRequest:
+      description: The request is not valid (`VALIDATION_FAILED`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unauthenticated:
+      description: Not logged in (`UNAUTHENTICATED`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: "The permission is missing (`FORBIDDEN`), or the login can't be used now: `NO_ORGANIZATION`, `PASSWORD_CHANGE_REQUIRED`, `SECOND_STEP_REQUIRED`, `LOGIN_DISABLED` or `ORGANIZATION_SUSPENDED`. A change can be refused with `SUBSCRIPTION_ENDED`."
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: It doesn't exist, belongs to another organization, or the user can't see it.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Conflict:
+      description: Something that exists already is in the way. `code` says what.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    TooLarge:
+      description: The request is too large (`REQUEST_TOO_LARGE`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unprocessable:
+      description: The request is well formed, but breaks a rule. `code` says which.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    TooManyRequests:
+      description: Too many requests (`RATE_LIMITED`), or a limit that `code` names. `Retry-After` says how long to wait.
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Problem:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - code
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          $ref: "#/components/schemas/ErrorCode"
+        detail:
+          type: string
+          description: For developers. Never shown to users.
+        instance:
+          type: string
+        traceId:
+          type: string
+          description: Only with 5xx.
+        errors:
+          type: array
+          description: Only with `VALIDATION_FAILED`, one for each wrong field.
+          items:
+            type: object
+            required:
+              - field
+              - code
+            properties:
+              field:
+                type: string
+                examples:
+                  - ownerEmail
+              code:
+                $ref: "#/components/schemas/FieldErrorCode"
+    ErrorCode:
+      type: string
+      enum:
+        - VALIDATION_FAILED
+        - UNAUTHENTICATED
+        - FORBIDDEN
+        - NO_ORGANIZATION
+        - PASSWORD_CHANGE_REQUIRED
+        - PASSWORD_NEEDED
+        - SAME_PASSWORD
+        - SECOND_FACTOR_NEEDED
+        - CONFIRMATION_FAILED
+        - MAIL_SERVER_MISSING
+        - SECOND_STEP_REQUIRED
+        - LOGIN_DISABLED
+        - NOT_FOUND
+        - CONCURRENT_CHANGE
+        - REQUEST_TOO_LARGE
+        - OVERLOADED
+        - RATE_LIMITED
+        - INTERNAL_ERROR
+        - FILE_STORAGE_UNAVAILABLE
+        - ACCOUNT_EXISTS
+        - ACCOUNT_INVITATION_NOT_FOUND
+        - ACCOUNT_INVITATION_NOT_PENDING
+        - REGISTRATION_DISABLED
+        - IDEMPOTENCY_KEY_REUSED
+        - SESSION_NOT_FOUND
+        - ORGANIZATION_NOT_FOUND
+        - ORGANIZATION_SUSPENDED
+        - ORGANIZATION_LIMIT_REACHED
+        - ORGANIZATION_SLUG_TAKEN
+        - CUSTOMER_NOT_FOUND
+        - CUSTOMER_OWNER_ACTIVE
+        - CUSTOMER_NAME_WRONG
+        - CUSTOMER_DELETED
+        - CUSTOMER_NOT_DELETED
+        - CUSTOMER_ERASED
+        - CUSTOMER_LIMIT_BELOW_ORGANIZATIONS
+        - PLATFORM_USER_NOT_FOUND
+        - PLATFORM_USER_SELF_BAN
+        - MAIL_HOST_NOT_ALLOWED
+        - MAIL_PASSWORD_REQUIRED
+        - MAIL_TEST_FAILED
+        - JOB_NOT_FOUND
+        - JOB_NOT_FAILED
+        - PLAN_LIMIT_REACHED
+        - SUBSCRIPTION_ENDED
+        - FEATURE_NOT_IN_PLAN
+        - PLAN_NOT_FOUND
+        - PLAN_NAME_TAKEN
+        - PLAN_IN_USE
+        - PLAN_IS_DEFAULT
+        - PLAN_RETIRED
+        - CUSTOMER_ABOVE_PLAN
+        - PAYMENT_NOT_FOUND
+        - PAYMENT_NOT_NEWEST
+        - MEMBER_NOT_FOUND
+        - CONTACTS_FULL
+        - MEMBER_EXISTS
+        - MEMBER_IS_SELF
+        - MEMBER_HANDLE_TAKEN
+        - ORGANIZATION_LAST_OWNER
+        - ACCOUNT_IN_OTHER_CUSTOMER
+        - ORGANIZATION_INVITATION_NOT_FOUND
+        - ORGANIZATION_INVITATION_NOT_PENDING
+        - ORGANIZATION_INVITATION_FOR_OTHER_ADDRESS
+        - ORGANIZATION_UPLOAD_LIMIT_TOO_HIGH
+        - CONVERSATION_NOT_FOUND
+        - CONVERSATION_IS_DIRECT
+        - CONVERSATION_WITH_SELF
+        - CONVERSATION_MEMBER_NOT_FOUND
+        - CONVERSATION_LAST_ADMIN
+        - CONVERSATION_READ_ONLY
+        - MESSAGE_NOT_FOUND
+        - MESSAGE_NOT_EDITABLE
+        - MESSAGE_CLIENT_ID_TAKEN
+        - MESSAGE_QUOTE_NOT_FOUND
+        - CHANGES_CURSOR_EXPIRED
+        - FILE_NOT_FOUND
+        - FILE_TOO_LARGE
+        - FILE_TYPE_NOT_SUPPORTED
+        - FILE_PENDING_LIMIT_REACHED
+        - FILE_NOT_READY
+        - FILE_NOT_USABLE
+        - FILE_NOT_VIEWABLE
+        - FILE_IN_USE
+        - PUSH_SUBSCRIPTION_NOT_FOUND
+        - PUSH_DEVICE_NOT_FOUND
+        - LIVE_TICKET_INVALID
+        - LIVE_ORIGIN_NOT_ALLOWED
+        - LIVE_CONNECTION_LIMIT_REACHED
+        - CALL_NOT_FOUND
+        - CALL_NOT_SUPPORTED
+        - CALL_DISABLED
+        - CALL_VIDEO_DISABLED
+        - CALL_GROUP_DISABLED
+        - CALL_SCREEN_SHARING_DISABLED
+        - CALL_IN_PROGRESS
+        - CALL_ALREADY_JOINED
+        - CALL_BUSY
+        - CALL_FULL
+        - CALL_REMOVED
+        - CALL_IS_DIRECT
+        - CALL_NEEDS_MEDIA_SERVER
+        - CALL_NOT_RINGING
+        - CALL_NOT_JOINED
+        - CALL_PARTICIPANT_NOT_FOUND
+        - CALL_PARTICIPANT_IS_SELF
+        - MEDIA_SERVER_UNAVAILABLE
+        - MEDIA_SERVER_SIGNATURE_INVALID
+        - MEDIA_SERVER_EVENT_MISMATCH
+        - RECORDING_UNAVAILABLE
+        - RECORDING_SPACE_FULL
+        - RECORDING_NOT_FOUND
+        - RECORDING_NOT_READY
+    FieldErrorCode:
+      type: string
+      enum:
+        - REQUIRED
+        - WRONG_FORMAT
+        - TOO_SHORT
+        - TOO_LONG
+        - TOO_SMALL
+        - TOO_LARGE
+        - NOT_ALLOWED
+        - UNKNOWN_FIELD
+    Locale:
+      description: "A language of the apps and the emails, as ISO 639 writes it: Kurdish, Arabic, Turkish and English."
+      # Not an enum, whose values are in capital letters here (API-DES-03): these are the standard's.
+      oneOf:
+        - const: ku
+        - const: ar
+        - const: tr
+        - const: en

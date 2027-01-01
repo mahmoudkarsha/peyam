@@ -1,0 +1,109 @@
+{
+  "page": {
+    "loading": "Tê barkirin…",
+    "loadFailed": "Ev nehat barkirin.",
+    "tryAgain": "Dîsa biceribîne",
+    "broken": "Ev rûpel naxebite",
+    "notFound": "Li vir tiştek tune",
+    "home": "Here rûpela destpêkê"
+  },
+  "form": {
+    "saving": "Tê tomarkirin…",
+    "leaveTitle": "Bêyî tomarkirinê derkevî?",
+    "leaveText": "Tiştên ku te nivîsandine dê winda bibin.",
+    "stay": "Bimîne",
+    "leave": "Derkeve"
+  },
+  "list": {
+    "rows_one": "{{count}} rêz",
+    "rows_other": "{{count}} rêz",
+    "nothingFound": "Tiştek nehat dîtin.",
+    "clearFilters": "Parzûnan paqij bike",
+    "pages": "Rûpel",
+    "previous": "Ya berê",
+    "next": "Ya din",
+    "first": "Rûpela yekem"
+  },
+  "fieldErrors": {
+    "REQUIRED": "Vê dagire",
+    "WRONG_FORMAT": "Ev rast xuya nake",
+    "TOO_SHORT": "Ev pir kurt e",
+    "TOO_LONG": "Ev pir dirêj e",
+    "TOO_SMALL": "Ev pir biçûk e",
+    "TOO_LARGE": "Ev pir mezin e",
+    "NOT_ALLOWED": "Yek ji nirxan hilbijêre",
+    "UNKNOWN_FIELD": "Ev nayê tomarkirin"
+  },
+  "errors": {
+    "INTERNAL_ERROR": "Tiştek xelet çû. Ji kerema xwe dîsa biceribîne.",
+    "OVERLOADED": "Em niha pir mijûl in. Ji kerema xwe piştî demeke kurt dîsa biceribîne."
+  },
+  "confirm": {
+    "confirm": "Piştrast bike",
+    "cancel": "Betal bike",
+    "working": "Tê kirin…",
+    "type": "Ji bo piştrastkirinê <code>{{text}}</code> binivîse"
+  },
+  "copy": {
+    "copy": "Kopî bike",
+    "copied": "Hat kopîkirin"
+  },
+  "theme": {
+    "change": "Temayê biguherîne",
+    "light": "Ronî",
+    "dark": "Tarî",
+    "system": "Pergal"
+  },
+  "language": {
+    "change": "Ziman"
+  },
+  "overlay": {
+    "close": "Bigire"
+  },
+  "sidebar": {
+    "title": "Menû",
+    "description": "Menuya sepanê",
+    "toggle": "Darikê kêlekê veke/bigire"
+  },
+  "toaster": {
+    "label": "Agahdarî"
+  },
+  "breadcrumb": {
+    "label": "Rêça rûpelê",
+    "more": "Zêdetir"
+  },
+  "avatar": {
+    "online": "Serhêl"
+  },
+  "code": {
+    "digit": "Reqem {{position}} ji {{length}}"
+  },
+  "recoveryCodes": {
+    "list": "Kodên vegerandinê",
+    "copy": "Hemûyan kopî bike"
+  },
+  "setupKey": {
+    "key": "Mifteya sazkirinê",
+    "copy": "Mifteya sazkirinê kopî bike",
+    "openApp": "Di sepana xwe ya piştrastkirinê de veke",
+    "qrCode": "Koda QR ji bo sepana te ya piştrastkirinê"
+  },
+  "password": {
+    "show": "Şîfreyê nîşan bide",
+    "hide": "Şîfreyê veşêre",
+    "strength": {
+      "empty": "Herî kêm 12 tîp",
+      "tooShort": "Pir kurt e: herî kêm 12 tîp",
+      "isEmail": "Navnîşana xwe ya e-nameyê bi kar neyîne",
+      "fair": "Baş e. Hejmarek wê xurttir dike",
+      "strong": "Xurt e",
+      "veryStrong": "Gelek xurt e"
+    }
+  },
+  "temporaryPassword": {
+    "title": "Şîfreya demkî niha binivîse",
+    "text": "Wê bi rû bi rû an bi telefonê bide {{email}}. Tenê vê carê tê nîşandan.",
+    "copy": "Şîfreyê kopî bike",
+    "noted": "Min nivîsand"
+  }
+}

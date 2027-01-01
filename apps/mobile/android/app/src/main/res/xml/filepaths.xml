@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Takes the place of the list of open_filex, which offers every folder of the
+     phone. Another app is only ever handed a file of the chat's cache. -->
+<paths>
+    <cache-path name="chat" path="chat/"/>
+</paths>

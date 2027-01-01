@@ -1,8 +1,55 @@
 # Changelog
 
-All notable changes to Peyam are listed here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[Semantic Versioning](https://semver.org/).
+What changed in each version, for the people who use it. The newest version is at the top.
+
+## [Unreleased]
+
+**Everybody signs in again after this update.** The phone app of the version before doesn't work with it: install the new one.
+
+### Added
+
+- Customers: each one has its own organization, and the platform can allow more than one.
+- Plans with a limit for people and storage, and with or without recording. Owners and admins see what they use and until when it is paid.
+- After a plan has ended, everything still works for 14 days. Then the organization can read everything, and change nothing, until the next payment.
+- Owners add people by an invitation or with a temporary password, which is changed at the first sign-in.
+- A second step at the sign-in, with an authenticator app. Owners can ask for it from everybody in their organization.
+- Recordings are deleted after a time that the owner chooses. Without one they stay.
+- A list of past calls with the missed ones, also of calls from long ago.
+- Every file is checked for viruses before anybody gets it.
+- Owners get an email when the storage of their plan is nearly full, and when it is full.
+- The phone app for iPhone.
+- Owners get an email when somebody else becomes an owner.
+- Owners can delete their organization. It is closed at once, and erased after 30 days.
+- An operations console of its own for the platform: customers, plans, payments, users, settings, the mail server, jobs and a log of what was changed.
+- People can sign up on their own, when the platform allows it. It is off at first.
+- A call that rings in the browser is also shown as a notification while the app is behind other windows.
+
+### Changed
+
+- A new look, in light and dark.
+- The first language is the one of the browser or phone, when it is Kurmanji, Arabic, Turkish or English. Otherwise it is English.
+- One email address belongs to one customer.
+- A call that must be recorded doesn't start when it can't be recorded.
+- Photos lose their hidden data, such as the place where they were taken, before others see them.
+- A deleted customer is closed at once, and erased after 30 days. Until then it can be brought back.
+- The name of the platform is a setting, also in emails and notifications.
+- A call that nobody answered leaves no recording.
+
+### Removed
+
+- The platform can no longer sign in as somebody else.
+- Office files of the old kind, such as `.doc` and `.xls`, can't be sent any more. The newer ones can.
+
+### Fixed
+
+- After signing out, a browser gets no more notifications.
+- A group always has an admin, also when its last one leaves the organization.
+- With calls in groups switched off, nobody can start one, also when recording is on.
+
+### Security
+
+- Only the owners of an organization reach its recordings. The platform sees how much storage they take, and nothing else.
+- A reply never shows a message from before somebody joined the group.
 
 ## [1.0.0] - 2026-12-10
 

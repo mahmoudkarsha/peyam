@@ -1,0 +1,96 @@
+RecordingStatus:
+  type: string
+  enum: [RECORDING, READY, FAILED]
+  description: "`RECORDING` while the call goes on. Only a `READY` one can be opened."
+Recording:
+  type: object
+  required:
+    [
+      id,
+      callId,
+      conversationId,
+      conversationType,
+      video,
+      startedBy,
+      participants,
+      status,
+      startedAt,
+    ]
+  properties:
+    id: { type: string, format: uuid }
+    callId: { type: string, format: uuid }
+    conversationId: { type: string, format: uuid }
+    conversationType: { $ref: "conversations.yaml#/ConversationType" }
+    conversationName:
+      {
+        type: string,
+        description: "Missing with a direct conversation: take the names of the participants.",
+      }
+    video: { type: boolean }
+    startedBy: { $ref: "members.yaml#/Person" }
+    participants:
+      {
+        type: array,
+        items: { $ref: "members.yaml#/Person" },
+        description: "Everybody who was in the call at any time.",
+      }
+    status: { $ref: "#/RecordingStatus" }
+    startedAt: { type: string, format: date-time }
+    endedAt: { type: string, format: date-time }
+    durationSeconds: { type: integer }
+    contentType: { type: string }
+    sizeBytes: { type: integer }
+    expiresAt:
+      {
+        type: string,
+        format: date-time,
+        description: "When it is deleted by itself. Missing when recordings are kept for ever.",
+      }
+RecordingList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, items: { $ref: "#/Recording" } }
+    nextCursor: { type: string, description: Missing on the last page. }
+RecordingUse:
+  type: string
+  enum: [PLAY, DOWNLOAD]
+NewRecordingLink:
+  type: object
+  additionalProperties: false
+  required: [use]
+  properties:
+    use: { $ref: "#/RecordingUse" }
+RecordingLink:
+  type: object
+  required: [url, expiresAt]
+  properties:
+    url:
+      {
+        type: string,
+        description: "Plays with ranges, or saves the file. Never stored or logged.",
+      }
+    expiresAt:
+      {
+        type: string,
+        format: date-time,
+        description: "After 5 minutes for `PLAY`, and after one for `DOWNLOAD`. A player that needs longer asks for a new link.",
+      }
+RecordingAccessAction:
+  type: string
+  enum: [PLAY, DOWNLOAD, DELETE]
+RecordingAccess:
+  type: object
+  required: [id, recordingId, person, action, createdAt]
+  properties:
+    id: { type: string, format: uuid }
+    recordingId: { type: string, format: uuid }
+    person: { $ref: "members.yaml#/Person" }
+    action: { $ref: "#/RecordingAccessAction" }
+    createdAt: { type: string, format: date-time }
+RecordingAccessList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, items: { $ref: "#/RecordingAccess" } }
+    nextCursor: { type: string, description: Missing on the last page. }

@@ -1,0 +1,158 @@
+InvitedRole:
+  type: string
+  enum:
+    - ADMIN
+    - MEMBER
+OrganizationInvitationStatus:
+  type: string
+  enum:
+    - PENDING
+    - ACCEPTED
+    - EXPIRED
+    - REVOKED
+OrganizationInvitationList:
+  type: object
+  required:
+    - items
+  properties:
+    items:
+      type: array
+      items:
+        $ref: "#/OrganizationInvitation"
+    nextCursor:
+      type: string
+      description: Missing on the last page.
+OrganizationInvitation:
+  type: object
+  required:
+    - id
+    - email
+    - role
+    - locale
+    - status
+    - invitedBy
+    - expiresAt
+    - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    email:
+      type: string
+      format: email
+    role:
+      $ref: "#/InvitedRole"
+    locale:
+      $ref: ../openapi.yaml#/components/schemas/Locale
+    status:
+      $ref: "#/OrganizationInvitationStatus"
+    invitedBy:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+    expiresAt:
+      type: string
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+NewOrganizationInvitation:
+  type: object
+  additionalProperties: false
+  required:
+    - email
+    - role
+  properties:
+    email:
+      type: string
+      format: email
+      maxLength: 320
+    role:
+      $ref: "#/InvitedRole"
+    locale:
+      $ref: ../openapi.yaml#/components/schemas/Locale
+      description: The language of the email. Missing means the one that the request names in `Accept-Language`, else `en`.
+OrganizationInvitationToken:
+  type: object
+  additionalProperties: false
+  required:
+    - token
+  properties:
+    token:
+      type: string
+      minLength: 1
+      maxLength: 200
+      pattern: ^[A-Za-z0-9_-]+$
+      description: The last part of the link in the email.
+InspectedOrganizationInvitation:
+  type: object
+  required:
+    - organizationName
+    - invitedByName
+    - email
+    - role
+    - status
+    - expiresAt
+    - accountExists
+  properties:
+    organizationName:
+      type: string
+    invitedByName:
+      type: string
+    email:
+      type: string
+      format: email
+    role:
+      $ref: "#/InvitedRole"
+    status:
+      $ref: "#/OrganizationInvitationStatus"
+    expiresAt:
+      type: string
+      format: date-time
+    accountExists:
+      type: boolean
+      description: "The address has an account: they log in and accept. Else they sign up with the invitation."
+OrganizationInvitationSignUp:
+  type: object
+  additionalProperties: false
+  required:
+    - token
+    - name
+    - password
+  properties:
+    token:
+      type: string
+      minLength: 1
+      maxLength: 200
+      pattern: ^[A-Za-z0-9_-]+$
+      description: The last part of the link in the email.
+    name:
+      type: string
+      minLength: 1
+      maxLength: 80
+    password:
+      type: string
+      format: password
+      minLength: 12
+      maxLength: 128
+    locale:
+      $ref: ../openapi.yaml#/components/schemas/Locale
+      description: The language of their apps and emails. Missing means the one that the request names in `Accept-Language`, else `en`.
+JoinedOrganization:
+  type: object
+  required:
+    - id
+    - name
+  properties:
+    id:
+      type: string
+      format: uuid
+    name:
+      type: string

@@ -1,0 +1,18 @@
+PlanLimitName:
+  type: string
+  enum: [STORAGE_BYTES, MEMBERS]
+PlanLimit:
+  type: object
+  required: [name, value]
+  properties:
+    name: { $ref: "#/PlanLimitName" }
+    value: { type: integer, description: What the plan allows. }
+PlanLimitProblem:
+  description: "A `Problem`, with the limit of the plan that was reached."
+  allOf:
+    - { $ref: "../openapi.yaml#/components/schemas/Problem" }
+    - type: object
+      properties:
+        planLimit:
+          description: "Only with `PLAN_LIMIT_REACHED`."
+          $ref: "#/PlanLimit"

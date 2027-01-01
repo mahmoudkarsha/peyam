@@ -1,0 +1,38 @@
+auditLogEntries:
+  x-internal: true
+  get:
+    operationId: listAuditLogEntries
+    tags:
+      - audit-log
+    x-internal: true
+    summary: List the audit log
+    description: Needs `auditLog:read`. The newest first.
+    parameters:
+      - $ref: ../openapi.yaml#/components/parameters/Limit
+      - $ref: ../openapi.yaml#/components/parameters/Cursor
+      - name: action
+        in: query
+        description: "One action, such as `organization.deleted`, or only the thing before the dot: `organization` finds everything that happened to the organization. Anything else finds nothing."
+        schema:
+          type: string
+          maxLength: 100
+      - name: actorId
+        in: query
+        schema:
+          type: string
+          maxLength: 100
+    responses:
+      "200":
+        description: One page of entries.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/audit-log.yaml#/AuditLogEntryList
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests

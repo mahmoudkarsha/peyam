@@ -1,29 +1,43 @@
-# dependencies
-node_modules/
+# Settings with real values: never in git (SEC-SECRET-02). The examples are.
+.env
+.env.*
+*.env
+!.env.example
+!.env.*.example
 
-# builds
+# The key that signs an Android app, and its password
+key.properties
+*.keystore
+*.jks
+
+# Dependencies and what the tools make
+node_modules/
+.pnpm-store/
+.venv/
+__pycache__/
+.gradle/
+.dart_tool/
 dist/
 build/
 coverage/
 *.tsbuildinfo
-
-# env (keep examples)
-.env
-.env.*
-!.env.example
-
-# logs
+# Clients that are generated from the contract (API-GEN-03)
+packages/sdk-*/src/generated/
+packages/sdk-*/lib/src/generated/
+src/shared/http/generated/
+lib/shared/http/generated/
+# What Playwright writes
+test-results/
+playwright-report/
+.turbo/
+.vitest/
 *.log
-npm-debug.log*
+.*_cache/
 
-# local docker volumes
-deploy/data/
+# Backups of the local stack (scripts/up.sh)
+.backups/
 
-# editors / OS
+# Editors and systems
+.idea/
 .DS_Store
 Thumbs.db
-.idea/
-
-# test artifacts
-**/test-results/
-**/playwright-report/

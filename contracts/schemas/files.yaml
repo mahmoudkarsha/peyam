@@ -1,0 +1,87 @@
+FilePurpose:
+  type: string
+  enum: [MESSAGE, MEMBER_PICTURE, CONVERSATION_PICTURE]
+  description: "What the file is for. The two pictures are only JPEG, PNG, WebP or AVIF, at most 5 MB."
+FileStatus:
+  type: string
+  enum: [PENDING, READY, REJECTED]
+  description: "Only a `READY` file can be sent, shown or downloaded."
+FileRejectReason:
+  type: string
+  enum: [MISSING, WRONG_TYPE, UNREADABLE, VIRUS]
+  description: "Tell the user only that the file wasn't accepted."
+PictureSize:
+  type: string
+  enum: [SMALL, MEDIUM, LARGE]
+  description: "At most 320, 1024 or 2048 pixels on the longer side."
+File:
+  type: object
+  required: [id, name, contentType, sizeBytes, purpose, status, createdAt]
+  properties:
+    id: { type: string, format: uuid }
+    name: { type: string }
+    contentType:
+      {
+        type: string,
+        description: Read from the content once the file is checked.,
+      }
+    sizeBytes: { type: integer }
+    purpose: { $ref: "#/FilePurpose" }
+    status: { $ref: "#/FileStatus" }
+    rejectReason: { $ref: "#/FileRejectReason" }
+    createdAt: { type: string, format: date-time }
+FileWithLinks:
+  allOf:
+    - { $ref: "#/File" }
+    - type: object
+      properties:
+        downloadUrl:
+          {
+            type: string,
+            description: "Saves the file. Only when it is `READY`.",
+          }
+        viewUrl:
+          {
+            type: string,
+            description: "Opens it in the browser, with ranges. Only for pictures, PDF, MP4 and MP3 that are `READY`. A player takes `getFileContent`, which plays every video and sound.",
+          }
+        urlExpiresAt:
+          { type: string, format: date-time, description: Of both links. }
+NewFile:
+  type: object
+  additionalProperties: false
+  required: [purpose, file]
+  properties:
+    purpose: { $ref: "#/FilePurpose" }
+    file:
+      type: string
+      format: binary
+      maxLength: 20971520
+      description: "PNG, JPEG, GIF, WebP, AVIF, PDF, plain text in UTF-8, MP4, WebM, MOV, MP3, OGG, M4A, WAV, XLSX, DOCX, PPTX, ZIP, RAR or 7Z. The content decides, not the name."
+NewFileUpload:
+  type: object
+  additionalProperties: false
+  required: [name, contentType, sizeBytes]
+  properties:
+    name: { type: string, minLength: 1, maxLength: 255 }
+    contentType:
+      {
+        type: string,
+        minLength: 1,
+        maxLength: 200,
+        description: "One of the types that `createFile` takes.",
+      }
+    sizeBytes:
+      {
+        type: integer,
+        minimum: 1,
+        maximum: 2147483648,
+        description: "At most `maxUploadSizeBytes` of the organization.",
+      }
+FileUpload:
+  type: object
+  required: [file, uploadUrl, uploadExpiresAt]
+  properties:
+    file: { $ref: "#/File" }
+    uploadUrl: { type: string }
+    uploadExpiresAt: { type: string, format: date-time }

@@ -1,0 +1,128 @@
+QueueName:
+  type: string
+  description: Each kind of work has a queue of its own. New ones can be added at any time.
+  pattern: ^[a-z][a-z0-9]*([.-][a-z0-9]+)*$
+  maxLength: 100
+  examples:
+    - api.organizations.remove-organization
+PlatformAuditLogEntryList:
+  type: object
+  required:
+    - items
+  properties:
+    items:
+      type: array
+      items:
+        $ref: "#/PlatformAuditLogEntry"
+    nextCursor:
+      type: string
+      description: Missing on the last page.
+PlatformAuditLogEntry:
+  type: object
+  required:
+    - id
+    - actorType
+    - action
+    - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    organizationId:
+      type: string
+      format: uuid
+      description: Missing for entries of no organization.
+    actorType:
+      type: string
+      enum:
+        - USER
+        - SYSTEM
+    actorId:
+      type: string
+    actorEmail:
+      type: string
+    action:
+      type: string
+      pattern: ^[a-z]+(-[a-z]+)*\.[a-z]+(-[a-z]+)*$
+      examples:
+        - customer.created
+    targetType:
+      type: string
+      pattern: ^[a-z]+(-[a-z]+)*$
+      examples:
+        - customer
+    targetId:
+      type: string
+    metadata:
+      type: object
+      additionalProperties: true
+      description: Only for what was done in the operations console. The rest is the customers' own data.
+    ip:
+      type: string
+    createdAt:
+      type: string
+      format: date-time
+JobQueueList:
+  type: object
+  required:
+    - items
+  properties:
+    items:
+      type: array
+      maxItems: 100
+      items:
+        $ref: "#/JobQueue"
+JobQueue:
+  type: object
+  required:
+    - name
+    - failedJobs
+  properties:
+    name:
+      $ref: "#/QueueName"
+    failedJobs:
+      type: integer
+      minimum: 1
+FailedJobList:
+  type: object
+  required:
+    - items
+  properties:
+    items:
+      type: array
+      items:
+        $ref: "#/FailedJob"
+    nextCursor:
+      type: string
+      description: Missing on the last page.
+FailedJob:
+  type: object
+  description: Without what the job was given and without the error's text, which may hold customers' data.
+  required:
+    - id
+    - queue
+    - name
+    - attemptsMade
+    - createdAt
+  properties:
+    id:
+      type: string
+    queue:
+      $ref: "#/QueueName"
+    name:
+      type: string
+      description: The kind of work.
+    organizationId:
+      type: string
+      format: uuid
+      description: Missing for work of no organization.
+    errorCode:
+      $ref: ../openapi.yaml#/components/schemas/ErrorCode
+    attemptsMade:
+      type: integer
+    createdAt:
+      type: string
+      format: date-time
+    finishedAt:
+      type: string
+      format: date-time

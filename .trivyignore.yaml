@@ -1,0 +1,29 @@
+# Findings of Trivy that can't be repaired yet (SEC-DEP-05): each with the reason and an end date. After it, the scan stops the build again.
+# All of these are in Go, with which LiveKit was built. 1.14.1 is its newest version (looked at on 2027-01-01). A newer one
+# goes into infra/docker/livekit/Dockerfile, and then these lines go.
+vulnerabilities:
+  - id: CVE-2026-97044
+    paths: ["livekit-server"]
+    statement: >-
+      Too much computing for a long host name. LiveKit looks up only the addresses in our own settings.
+    expired_at: 2027-01-31
+  - id: CVE-2026-97048
+    paths: ["livekit-server"]
+    statement: >-
+      Too much memory for a request with a made-up header. Strangers can send one to /rtc. The memory limit of the container keeps the rest of the server safe, but the calls that go through LiveKit could end. Accepted until there is a repaired version.
+    expired_at: 2027-01-31
+  - id: CVE-2026-97049
+    paths: ["livekit-server"]
+    statement: >-
+      The same as CVE-2026-97048, with another header.
+    expired_at: 2027-01-31
+  - id: CVE-2026-97050
+    paths: ["livekit-server"]
+    statement: >-
+      Too much memory for made-up JSON. The addresses that take JSON answer 404 from outside (ADR 0009); only our API reaches them.
+    expired_at: 2027-01-31
+  - id: CVE-2026-97053
+    paths: ["livekit-server"]
+    statement: >-
+      Only with an HTTPS proxy for outgoing requests. LiveKit has none here.
+    expired_at: 2027-01-31

@@ -1,6 +1,2 @@
+# Unix line endings, so shell scripts checked out on Windows still run on Linux (STR-04).
 * text=auto eol=lf
-*.png binary
-*.jpg binary
-*.ttf binary
-*.mp3 binary
-*.wav binary

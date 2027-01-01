@@ -1,0 +1,334 @@
+operationsOverview:
+  x-internal: true
+  get:
+    operationId: getPlatformOverview
+    tags:
+      - customer-organizations
+    x-internal: true
+    summary: Get the numbers of the whole platform
+    description: "Organizations, users, who is online, messages and queues: only totals, and nothing of what an organization writes. Needs `platformOverview:read`."
+    responses:
+      "200":
+        description: The overview.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customer-organizations.yaml#/PlatformOverview
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsOrganizations:
+  x-internal: true
+  get:
+    operationId: listCustomerOrganizations
+    tags:
+      - customer-organizations
+    x-internal: true
+    summary: List the organizations of all customers
+    description: The newest first. Needs `customerOrganization:read`.
+    parameters:
+      - name: search
+        in: query
+        description: A part of the name or slug, whatever the case.
+        schema:
+          type: string
+          maxLength: 100
+      - $ref: ../openapi.yaml#/components/parameters/Limit
+      - $ref: ../openapi.yaml#/components/parameters/Cursor
+    responses:
+      "200":
+        description: One page of organizations.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customer-organizations.yaml#/CustomerOrganizationList
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsOrganization:
+  x-internal: true
+  parameters:
+    - name: organizationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  get:
+    operationId: getCustomerOrganization
+    tags:
+      - customer-organizations
+    x-internal: true
+    summary: Get an organization
+    description: "Members and suspension, and nothing of what is in it: no conversation, file or recording. Needs `customerOrganization:read`. Reading is written to the audit log."
+    responses:
+      "200":
+        description: The organization.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customer-organizations.yaml#/CustomerOrganization
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+  patch:
+    operationId: updateCustomerOrganization
+    tags:
+      - customer-organizations
+    x-internal: true
+    summary: Rename an organization
+    description: "Needs `customerOrganization:update`. Its members see the new name with their next request. The slug stays. It is written to the audit log, with the name before."
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../schemas/customer-organizations.yaml#/CustomerOrganizationChanges
+    responses:
+      "200":
+        description: The organization as it is now.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customer-organizations.yaml#/CustomerOrganizationSummary
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsOrganizationSuspend:
+  x-internal: true
+  parameters:
+    - name: organizationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  post:
+    operationId: suspendCustomerOrganization
+    tags:
+      - customer-organizations
+    x-internal: true
+    summary: Suspend an organization
+    description: Needs `customerOrganization:suspend`. Nobody of the organization gets in until it is lifted, and its open connections end.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/customer-organizations.yaml#/Reason
+    responses:
+      "200":
+        description: Done.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customer-organizations.yaml#/Suspension
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsOrganizationUnsuspend:
+  x-internal: true
+  parameters:
+    - name: organizationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  post:
+    operationId: unsuspendCustomerOrganization
+    tags:
+      - customer-organizations
+    x-internal: true
+    summary: Lift a suspension
+    description: Needs `customerOrganization:suspend`. Nothing starts again by itself.
+    responses:
+      "200":
+        description: Done.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customer-organizations.yaml#/Suspension
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsUsers:
+  x-internal: true
+  get:
+    operationId: listPlatformUsers
+    tags:
+      - customer-organizations
+    x-internal: true
+    summary: List all users
+    description: The newest first. Needs `platformUser:read`.
+    parameters:
+      - name: search
+        in: query
+        description: A part of the email address.
+        schema:
+          type: string
+          maxLength: 320
+      - $ref: ../openapi.yaml#/components/parameters/Limit
+      - $ref: ../openapi.yaml#/components/parameters/Cursor
+    responses:
+      "200":
+        description: One page of users.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customer-organizations.yaml#/PlatformUserList
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsUserBan:
+  x-internal: true
+  parameters:
+    - name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  post:
+    operationId: banPlatformUser
+    tags:
+      - customer-organizations
+    x-internal: true
+    summary: Ban a user
+    description: Needs `platformUser:ban`. The user is signed out everywhere and can't sign in. Without `expiresInSeconds` it is for good. Nobody can ban themselves (`PLATFORM_USER_SELF_BAN`).
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/customer-organizations.yaml#/Ban
+    responses:
+      "200":
+        description: Done.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customer-organizations.yaml#/PlatformUser
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsUserUnban:
+  x-internal: true
+  parameters:
+    - name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  post:
+    operationId: unbanPlatformUser
+    tags:
+      - customer-organizations
+    x-internal: true
+    summary: Lift a ban
+    description: Needs `platformUser:ban`.
+    responses:
+      "200":
+        description: Done.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customer-organizations.yaml#/PlatformUser
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+operationsUserSignOut:
+  x-internal: true
+  parameters:
+    - name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  post:
+    operationId: signOutPlatformUser
+    tags:
+      - customer-organizations
+    x-internal: true
+    summary: Sign a user out everywhere
+    description: Needs `platformUser:signOut`. Ends all their sessions. They can log in again.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/customer-organizations.yaml#/Reason
+    responses:
+      "204":
+        description: Done.
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "409":
+        $ref: ../openapi.yaml#/components/responses/Conflict
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests

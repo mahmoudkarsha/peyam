@@ -1,0 +1,59 @@
+AuditLogEntryList:
+  type: object
+  required:
+    - items
+  properties:
+    items:
+      type: array
+      items:
+        $ref: "#/AuditLogEntry"
+    nextCursor:
+      type: string
+      description: Missing on the last page.
+AuditLogEntry:
+  type: object
+  description: Something that was changed, and by whom. `action` is `<thing>.<what happened>` in the past tense, such as `organization.deleted`. `targetType` is the kind of thing that `targetId` belongs to. Both are in kebab-case, and new ones can be added at any time.
+  required:
+    - id
+    - actorType
+    - action
+    - metadata
+    - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    actorType:
+      type: string
+      enum:
+        - USER
+        - SYSTEM
+        - PLATFORM
+      description: "`PLATFORM` is somebody who runs this platform, in the operations console: `actorId`, `actorEmail` and `ip` are missing then."
+    actorId:
+      type: string
+    actorEmail:
+      type: string
+    action:
+      type: string
+      pattern: ^[a-z]+(-[a-z]+)*\.[a-z]+(-[a-z]+)*$
+      examples:
+        - organization.created
+        - organization.deleted
+    targetType:
+      type: string
+      pattern: ^[a-z]+(-[a-z]+)*$
+      examples:
+        - organization
+    targetId:
+      type: string
+      description: Missing in the operations console when it is a conversation, which is the customer's own.
+    metadata:
+      type: object
+      additionalProperties: true
+      description: What was changed. Depends on the action.
+    ip:
+      type: string
+    createdAt:
+      type: string
+      format: date-time

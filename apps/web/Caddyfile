@@ -1,0 +1,48 @@
+# Serves the files of web (DEP-GW-04). The project's gateway is in front of it, and sets the security headers.
+{
+	admin off
+	persist_config off
+	auto_https off
+}
+
+:8080 {
+	# MONITORING_OFF=true: errors go nowhere, also when the address is still set (OBS-CHOICE-02).
+	map {$MONITORING_OFF:unset} {errors_to} {
+		true ""
+		default "{$GLITCHTIP_DSN}"
+	}
+	# On, but without an address: nobody would notice, so the container never becomes healthy.
+	@silent expression `"{$MONITORING_OFF}" == "false" && "{$GLITCHTIP_DSN}" == ""`
+	handle @silent {
+		respond "GLITCHTIP_DSN is missing. Without monitoring: MONITORING_OFF=true" 503
+	}
+
+	root * /srv
+	encode zstd gzip
+
+	# The settings of this environment, so the same image runs everywhere (DEP-GW-05). Every visitor can read them.
+	handle /config.js {
+		header Content-Type "text/javascript; charset=utf-8"
+		header Cache-Control "no-cache"
+		respond `window.__CONFIG__ = { "platformName": "{$PLATFORM_NAME}", "apiUrl": "{$API_URL}", "environment": "{$ENVIRONMENT}", "glitchtipDsn": "{errors_to}" };
+document.title = window.__CONFIG__.platformName;`
+	}
+	# What makes the app installable, with the platform's name of this environment.
+	handle /manifest.webmanifest {
+		header Content-Type "application/manifest+json; charset=utf-8"
+		header Cache-Control "no-cache"
+		respond `{"name": "{$PLATFORM_NAME}", "short_name": "{$PLATFORM_NAME}", "id": "/", "start_url": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#6b43e0", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}`
+	}
+	# Files with a hash in their name never change.
+	handle /assets/* {
+		@exists file
+		header @exists Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	# Every other path is a page of the app.
+	handle {
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

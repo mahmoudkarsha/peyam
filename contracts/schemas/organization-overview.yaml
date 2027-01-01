@@ -1,0 +1,32 @@
+StorageLevel:
+  type: string
+  enum: [NORMAL, NEARLY_FULL, FULL]
+  description: "`NEARLY_FULL` from 80 % of the plan, `FULL` from 100 %: then new files are refused with `PLAN_LIMIT_REACHED`, and calls are still recorded."
+OrganizationStorage:
+  type: object
+  required: [usedBytes, level]
+  properties:
+    usedBytes:
+      { type: integer, description: "Files, pictures and recordings together." }
+    limitBytes:
+      {
+        type: integer,
+        description: "What the plan allows. Missing when there is no limit.",
+      }
+    level: { $ref: "#/StorageLevel" }
+OrganizationOverview:
+  type: object
+  required:
+    [
+      memberCount,
+      onlineMemberCount,
+      conversationCount,
+      messageCountLastDay,
+      storage,
+    ]
+  properties:
+    memberCount: { type: integer }
+    onlineMemberCount: { type: integer }
+    conversationCount: { type: integer }
+    messageCountLastDay: { type: integer, description: Of the last 24 hours. }
+    storage: { $ref: "#/OrganizationStorage" }

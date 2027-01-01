@@ -1,0 +1,59 @@
+# The checks before every commit (docs/guide/rules/code-quality/pre-commit-hook.md). Written by `guide update` from
+# the apps in project.yml. Needs lefthook, gitleaks and guide on your computer; `lefthook install` turns it on.
+
+pre-commit:
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob: "*.{ts,tsx,js,mjs,cjs,css,json,yaml,yml,md}"
+            # Without the guide, whose many files make the command too long for Windows in the first commit.
+            exclude: "docs/guide/**"
+            run: pnpm exec prettier --write {staged_files}
+            stage_fixed: true
+          - name: dart format
+            glob: "*.dart"
+            run: dart format {staged_files}
+            stage_fixed: true
+
+    # After the formatting, so no two jobs work on the same file at the same time.
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: oxlint apps/api
+            root: apps/api/
+            glob: "*.{ts,tsx}"
+            # The option: oxlint skips generated files, and otherwise fails when a commit has no others.
+            run: pnpm exec oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}
+          - name: oxlint apps/web
+            root: apps/web/
+            glob: "*.{ts,tsx}"
+            run: pnpm exec oxlint --deny-warnings {staged_files}
+          - name: oxlint apps/operations-console
+            root: apps/operations-console/
+            glob: "*.{ts,tsx}"
+            run: pnpm exec oxlint --deny-warnings {staged_files}
+          - name: oxlint packages/authorization
+            root: packages/authorization/
+            glob: "*.{ts,tsx}"
+            run: pnpm exec oxlint --deny-warnings {staged_files}
+          - name: oxlint packages/sdk-api-ts
+            root: packages/sdk-api-ts/
+            glob: "*.{ts,tsx}"
+            run: pnpm exec oxlint --deny-warnings {staged_files}
+          - name: oxlint packages/ui
+            root: packages/ui/
+            glob: "*.{ts,tsx}"
+            run: pnpm exec oxlint --deny-warnings {staged_files}
+          - name: todo comments
+            run: guide check --staged
+          - name: secrets
+            run: gitleaks git --pre-commit --staged --redact --no-banner
+
+commit-msg:
+  jobs:
+    - name: message
+      run: guide check --message {1}

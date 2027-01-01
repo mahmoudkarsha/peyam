@@ -1,0 +1,314 @@
+PlanRef:
+  type: object
+  required: [id, name]
+  properties:
+    id: { type: string, format: uuid }
+    name: { type: string }
+Currency:
+  type: string
+  pattern: "^[A-Z]{3}$"
+  description: "ISO 4217, such as `EUR`."
+Price:
+  type: object
+  additionalProperties: false
+  description: "For one month. It is only shown: nothing is charged or worked out from it."
+  required: [amountMinor, currency]
+  properties:
+    amountMinor:
+      type: integer
+      minimum: 0
+      maximum: 1000000000000
+      description: "In the smallest unit: `1999` is 19.99."
+    currency: { $ref: "#/Currency" }
+PlanLimits:
+  type: object
+  additionalProperties: false
+  required: [members, storageBytes, recording]
+  properties:
+    members:
+      type: [integer, "null"]
+      minimum: 1
+      maximum: 1000000
+      description: "People in all organizations of the customer together. `null` is unlimited."
+    storageBytes:
+      type: [integer, "null"]
+      minimum: 1
+      maximum: 1000000000000000
+      description: "Files, pictures and recordings together. `null` is unlimited."
+    recording:
+      type: boolean
+      description: "Whether owners can switch recording on."
+PlanName:
+  type: string
+  minLength: 1
+  maxLength: 60
+  pattern: "\\S"
+Plan:
+  type: object
+  required:
+    [id, name, trialDays, limits, isVisible, isDefault, customerCount, version]
+  properties:
+    id: { type: string, format: uuid }
+    name: { $ref: "#/PlanName" }
+    description: { type: string }
+    price:
+      $ref: "#/Price"
+      description: "Missing when there is none to show."
+    trialDays: { type: integer }
+    limits: { $ref: "#/PlanLimits" }
+    isVisible: { type: boolean }
+    isDefault: { type: boolean }
+    retiredAt:
+      type: string
+      format: date-time
+      description: "Missing unless it is retired: nobody new gets it, and who has it keeps it."
+    customerCount:
+      type: integer
+      description: "How many customers have it, or get it as their next plan: so many does a change touch."
+    version:
+      type: integer
+      description: "Goes up with every change. Send it back with a change."
+PlanList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, items: { $ref: "#/Plan" } }
+NewPlan:
+  type: object
+  additionalProperties: false
+  required: [name, trialDays, limits, isVisible]
+  properties:
+    name: { $ref: "#/PlanName" }
+    description: { type: string, maxLength: 300 }
+    price: { $ref: "#/Price" }
+    trialDays: { type: integer, minimum: 0, maximum: 365 }
+    limits: { $ref: "#/PlanLimits" }
+    isVisible:
+      type: boolean
+      description: "Whether owners and admins of organizations see it among the plans that they can ask for."
+PlanChanges:
+  type: object
+  additionalProperties: false
+  required: [version]
+  minProperties: 2
+  properties:
+    version:
+      type: integer
+      description: "Of the plan that was changed. An older one is `CONCURRENT_CHANGE`."
+    name: { $ref: "#/PlanName" }
+    description: { type: [string, "null"], maxLength: 300 }
+    price:
+      anyOf: [{ $ref: "#/Price" }, { type: "null" }]
+    trialDays:
+      type: integer
+      minimum: 0
+      maximum: 365
+      description: "Counts for new customers only."
+    limits:
+      $ref: "#/PlanLimits"
+      description: "Takes the place of all limits. It counts at once for everybody who has the plan."
+    isVisible: { type: boolean }
+    isDefault:
+      type: boolean
+      const: true
+      description: "The plan of customers who sign up, or who are made without one. The one before it no longer is."
+OfferedPlan:
+  type: object
+  required: [id, name, limits]
+  properties:
+    id: { type: string, format: uuid }
+    name: { $ref: "#/PlanName" }
+    description: { type: string }
+    price: { $ref: "#/Price" }
+    limits: { $ref: "#/PlanLimits" }
+OfferedPlanList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, items: { $ref: "#/OfferedPlan" } }
+SubscriptionAccess:
+  type: string
+  enum: [FULL, REMINDER, READ_ONLY]
+  description: "`REMINDER`: the paid time is over, and everything works for 14 more days. `READ_ONLY`: changes are refused with `SUBSCRIPTION_ENDED`. Nothing is ever deleted because of it."
+PaidBy:
+  type: string
+  enum: [TRIAL, HAND]
+  description: "`TRIAL`: some days without paying, as the plan says, once for each customer. After a trial there are no 14 more days."
+SubscriptionUsage:
+  type: object
+  required: [members, storageBytes, storageLevel]
+  properties:
+    members: { type: integer }
+    storageBytes: { type: integer }
+    storageLevel: { $ref: "organization-overview.yaml#/StorageLevel" }
+SubscriptionContact:
+  type: object
+  description: "How to reach us for a payment or a larger plan."
+  properties:
+    email: { type: string, format: email }
+    phone: { type: string }
+Subscription:
+  type: object
+  required:
+    [plan, paidBy, access, paidUntil, isCancelled, limits, usage, contact]
+  properties:
+    plan: { $ref: "#/PlanRef" }
+    paidBy: { $ref: "#/PaidBy" }
+    access: { $ref: "#/SubscriptionAccess" }
+    paidUntil: { type: string, format: date-time }
+    readOnlyFrom:
+      type: string
+      format: date-time
+      description: "When it becomes read-only without a payment."
+    isCancelled: { type: boolean }
+    limits: { $ref: "#/PlanLimits" }
+    usage: { $ref: "#/SubscriptionUsage" }
+    contact: { $ref: "#/SubscriptionContact" }
+CustomerRef:
+  type: object
+  required: [id, name]
+  properties:
+    id: { type: string, format: uuid }
+    name: { type: string }
+CustomerSubscription:
+  type: object
+  required:
+    [
+      customer,
+      plan,
+      paidBy,
+      access,
+      paidUntil,
+      readOnlyFrom,
+      isCancelled,
+      limits,
+      extraLimits,
+      usage,
+    ]
+  properties:
+    customer: { $ref: "#/CustomerRef" }
+    plan: { $ref: "#/PlanRef" }
+    nextPlan:
+      $ref: "#/PlanRef"
+      description: "A smaller plan, from `paidUntil` on. Missing when nothing changes."
+    paidBy: { $ref: "#/PaidBy" }
+    access: { $ref: "#/SubscriptionAccess" }
+    paidUntil: { type: string, format: date-time }
+    readOnlyFrom: { type: string, format: date-time }
+    isCancelled: { type: boolean }
+    limits:
+      $ref: "#/PlanLimits"
+      description: "What counts: the plan with `extraLimits`."
+    extraLimits: { $ref: "#/ExtraLimits" }
+    usage: { $ref: "#/SubscriptionUsage" }
+    note: { type: string }
+CustomerSubscriptionList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, items: { $ref: "#/CustomerSubscription" } }
+    nextCursor: { type: string, description: Missing on the last page. }
+SubscriptionFilter:
+  type: string
+  enum: [ENDS_SOON, LATE, STORAGE_NEARLY_FULL]
+ExtraLimits:
+  type: object
+  additionalProperties: false
+  description: "What this customer has instead of the plan's limit. Missing: as in the plan. `null`: unlimited."
+  properties:
+    members: { type: [integer, "null"], minimum: 1, maximum: 1000000 }
+    storageBytes:
+      { type: [integer, "null"], minimum: 1, maximum: 1000000000000000 }
+    recording: { type: boolean }
+CustomerSubscriptionChanges:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    planId: { type: string, format: uuid }
+    paidUntil:
+      type: string
+      format: date-time
+      description: "To correct the day, or for an agreement without a payment. A trial stays a trial."
+    isCancelled:
+      type: boolean
+      description: "`true`: it goes on until `paidUntil`, and is read-only after it at once."
+    extraLimits:
+      $ref: "#/ExtraLimits"
+      description: "Takes the place of all extra limits of this customer."
+    note:
+      type: string
+      maxLength: 500
+      description: "For us only. No bank details."
+Payment:
+  type: object
+  required:
+    [
+      id,
+      customer,
+      plan,
+      months,
+      amountMinor,
+      currency,
+      receivedOn,
+      paidFrom,
+      paidUntil,
+      recordedByName,
+      createdAt,
+    ]
+  properties:
+    id: { type: string, format: uuid }
+    customer: { $ref: "#/CustomerRef" }
+    plan: { $ref: "#/PlanRef" }
+    months: { type: integer }
+    amountMinor:
+      { type: integer, description: "In the smallest unit: `1999` is 19.99." }
+    currency: { $ref: "#/Currency" }
+    receivedOn: { type: string, format: date }
+    paidFrom: { type: string, format: date-time }
+    paidUntil: { type: string, format: date-time }
+    note: { type: string }
+    recordedByName: { type: string }
+    cancelReason:
+      type: string
+      description: "Why it was taken back, when somebody said it."
+    cancelledAt:
+      type: string
+      format: date-time
+      description: "Missing unless it was taken back."
+    createdAt: { type: string, format: date-time }
+PaymentList:
+  type: object
+  required: [items]
+  properties:
+    items: { type: array, items: { $ref: "#/Payment" } }
+    nextCursor: { type: string, description: Missing on the last page. }
+PaymentCancellation:
+  type: object
+  additionalProperties: false
+  properties:
+    reason:
+      type: string
+      maxLength: 500
+      description: "Why it is taken back. No bank details."
+NewPayment:
+  type: object
+  additionalProperties: false
+  required: [customerId, months, amountMinor, currency, receivedOn]
+  properties:
+    customerId: { type: string, format: uuid }
+    planId:
+      type: string
+      format: uuid
+      description: "The plan that was paid for. Missing: the present one. It follows the rules of `updateCustomerSubscription`."
+    months: { type: integer, minimum: 1, maximum: 36 }
+    amountMinor: { type: integer, minimum: 0, maximum: 1000000000000 }
+    currency: { $ref: "#/Currency" }
+    receivedOn:
+      type: string
+      format: date
+      description: "The day on which the money arrived. Not in the future."
+    note:
+      type: string
+      maxLength: 500
+      description: "Such as the number of the invoice. No bank details."

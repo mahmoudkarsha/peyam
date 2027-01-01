@@ -1,0 +1,26 @@
+# What the search for secrets may pass over (SEC-SECRET-03). The project's own file: add paths here, each with
+# the reason. One line is better allowed with a gitleaks:allow comment on that line.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The guide's own pages and checksums: examples that look like keys"
+paths = ['''^(new-version/)?docs/guide/''']
+
+[[allowlists]]
+description = "A comment that names two settings, in one commit of the move"
+condition = "AND"
+commits = ["6804c49d8c333da38f9a0c727424c9b6050a3702"]
+paths = ['''^new-version/infra/docker/seaweedfs/entrypoint\.sh$''']
+
+# Something in one file that looks like a key, while real keys in that file are still found: `targetRules` is needed.
+# Without it, gitleaks passes over the whole file, whatever `condition` says.
+#
+# [[allowlists]]
+# description = "The example orders name their items by an ID, in a field called key"
+# targetRules = ["generic-api-key"]
+# condition = "AND"
+# regexTarget = "line"
+# regexes = ['''"key": "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"''']
+# paths = ['''^apps/api/seeds/orders\.json$''']

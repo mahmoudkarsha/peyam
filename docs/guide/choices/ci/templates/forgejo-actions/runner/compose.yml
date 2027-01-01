@@ -1,0 +1,39 @@
+# A runner for Forgejo Actions, on a machine of its own (DEP-CI-FORGEJO-02). It serves all your projects.
+# Next to it: config.yml, and job-image/ with the Dockerfile.
+#
+#   docker compose up -d --build
+
+name: forgejo-runner
+
+services:
+  # The Docker in which the jobs run. What a job starts or breaks stays in here, away from the machine's own Docker.
+  docker:
+    image: docker:29.10.2-dind
+    privileged: true # Docker inside Docker needs it. That is why nothing else may run on this machine
+    restart: unless-stopped
+    # Without TLS: only the runner and the jobs are in this network.
+    command: ["dockerd", "--host=tcp://0.0.0.0:2375", "--host=unix:///var/run/docker.sock", "--tls=false"]
+    volumes: ["docker-data:/var/lib/docker"]
+    healthcheck: { test: ["CMD", "docker", "info"], interval: 5s, retries: 20 }
+    logging: { driver: local }
+
+  # Builds the image of the jobs inside that Docker, and ends.
+  job-image:
+    image: docker:29.10.2-cli
+    environment: { DOCKER_HOST: "tcp://docker:2375" }
+    volumes: ["./job-image:/job-image:ro"]
+    command: ["docker", "build", "--tag", "ci-job:1", "/job-image"]
+    depends_on: { docker: { condition: service_healthy } }
+
+  runner:
+    image: data.forgejo.org/forgejo/runner:13.3.0
+    restart: unless-stopped
+    environment: { DOCKER_HOST: "tcp://docker:2375" }
+    volumes: ["./config.yml:/config.yml:ro", "runner-data:/data"] # it is the user 1000, who must be able to read the file
+    command: ["forgejo-runner", "--config", "/config.yml", "daemon"]
+    depends_on: { job-image: { condition: service_completed_successfully } }
+    logging: { driver: local }
+
+volumes:
+  docker-data:
+  runner-data:

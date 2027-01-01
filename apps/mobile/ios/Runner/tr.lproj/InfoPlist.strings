@@ -1,0 +1,3 @@
+"NSCameraUsageDescription" = "Görüntülü aramalar ve sohbette göndereceğin fotoğraf veya videoyu çekmek için.";
+"NSMicrophoneUsageDescription" = "Aramalar ve sesli mesaj veya video kaydetmek için.";
+"NSPhotoLibraryUsageDescription" = "Seçtiğiniz fotoğraf ve videoları göndermek için.";

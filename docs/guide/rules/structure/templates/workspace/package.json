@@ -1,0 +1,17 @@
+{
+  "name": "shop",
+  "private": true,
+  "description": "What the project is, in one sentence.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint && knip --no-config-hints",
+    "test": "turbo run test --filter=!e2e",
+    "generate": "bash scripts/generate.sh",
+    "prepare": "lefthook install"
+  }
+}

@@ -1,0 +1,159 @@
+PlatformLimits:
+  type: object
+  required:
+    - addressRequestsPerMinute
+  properties:
+    addressRequestsPerMinute:
+      $ref: "#/PlatformLimit"
+PlatformLimit:
+  type: object
+  description: A whole number that counts for the whole platform.
+  required:
+    - value
+    - defaultValue
+    - minimum
+    - maximum
+    - changed
+  properties:
+    value:
+      type: integer
+      description: What counts now.
+    defaultValue:
+      type: integer
+    minimum:
+      type: integer
+    maximum:
+      type: integer
+    changed:
+      type: boolean
+      description: Whether a super admin set it. If not, a later version may bring another default.
+PlatformLimitChanges:
+  type: object
+  description: "`null` goes back to the default."
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    addressRequestsPerMinute:
+      type:
+        - integer
+        - "null"
+      description: How many requests one address may send in a minute. Everybody in an office can share one address.
+MailSettings:
+  type: object
+  description: The password is never returned.
+  required:
+    - source
+  properties:
+    source:
+      $ref: "#/MailSource"
+    current:
+      description: Missing when there is no mail server.
+      $ref: "#/MailServer"
+    updatedAt:
+      type: string
+      format: date-time
+      description: Missing while nothing is stored in this console.
+MailSource:
+  type: string
+  enum:
+    - CONSOLE
+    - MAIL_CATCHER
+    - NONE
+  description: Where the mail server comes from. `MAIL_CATCHER` is only on a developer's computer.
+MailServer:
+  type: object
+  required:
+    - host
+    - port
+    - sender
+    - passwordSet
+  properties:
+    host:
+      type: string
+    port:
+      type: integer
+    username:
+      type: string
+      description: Missing for a server without a login.
+    sender:
+      type: string
+    passwordSet:
+      type: boolean
+NewMailSettings:
+  type: object
+  additionalProperties: false
+  required:
+    - host
+    - port
+    - sender
+    - confirmation
+  properties:
+    host:
+      type: string
+      minLength: 1
+      maxLength: 253
+      pattern: ^[A-Za-z0-9.:-]+$
+      description: A public name or address, without a protocol.
+    port:
+      type: integer
+      minimum: 1
+      maximum: 65535
+    username:
+      type: string
+      minLength: 1
+      maxLength: 320
+      description: Left out for a server without a login.
+    password:
+      type: string
+      minLength: 1
+      maxLength: 1000
+      description: Stored encrypted. Left out keeps the stored one, as long as host, port and username stay.
+    sender:
+      type: string
+      minLength: 3
+      maxLength: 320
+      description: "Who the emails come from: `hello@example.com` or `Example Chat <hello@example.com>`."
+    confirmation:
+      $ref: "#/Confirmation"
+Confirmation:
+  type: object
+  description: Proves that it is the super admin, and not somebody who sits at their computer.
+  additionalProperties: false
+  required:
+    - password
+    - code
+  properties:
+    password:
+      type: string
+      minLength: 1
+      maxLength: 128
+    code:
+      type: string
+      pattern: ^[0-9]{6}$
+      description: The code that the authenticator app shows now. A backup code isn't accepted.
+Confirmed:
+  type: object
+  additionalProperties: false
+  required:
+    - confirmation
+  properties:
+    confirmation:
+      $ref: "#/Confirmation"
+MailTestProblem:
+  allOf:
+    - $ref: ../openapi.yaml#/components/schemas/Problem
+    - type: object
+      properties:
+        reason:
+          description: Only with `MAIL_TEST_FAILED`.
+          $ref: "#/MailTestReason"
+MailTestReason:
+  type: string
+  enum:
+    - HOST_NOT_FOUND
+    - NO_CONNECTION
+    - TIMEOUT
+    - NO_ENCRYPTION
+    - LOGIN_REFUSED
+    - SENDER_REFUSED
+    - REFUSED

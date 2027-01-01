@@ -1,0 +1,23 @@
+# The settings of the runner (DEP-CI-FORGEJO-02). It holds a secret: only this machine has the filled in file.
+# Everything that isn't here has its default: forgejo-runner generate-config
+
+server:
+  connections:
+    forgejo:
+      url: https://git.example.com/
+      uuid: <printed by "actions register">
+      token: <the secret that you made with openssl rand -hex 20>
+
+runner:
+  capacity: 1 # jobs at the same time. With more, they would see each other's containers and ports
+  timeout: 1h
+  labels: ["docker:docker://ci-job:1"] # runs-on: docker
+  envs:
+    DOCKER_HOST: tcp://127.0.0.1:2375 # for build.sh, up.sh and the tests that start a database
+
+cache:
+  dir: /data/cache
+
+container:
+  network: host # the network of the Docker above, so a test finds the app at localhost
+  docker_host: "-" # the jobs get no socket, only the address above
