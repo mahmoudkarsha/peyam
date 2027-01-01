@@ -166,4 +166,5 @@ Found with version 0.3.0, and worked around here:
 - The page about replacing the old version doesn't say that the hooks belong to the folder in which `pnpm install` ran last
 - Generated texts of Flutter count as code without tests, unless they are in a folder `generated/`. `main.dart` counts too, although the page says that it doesn't
 - The secret scan passes over the guide's pages only in the root, not while the new version is in `new-version/`
+- `guide check` doesn't notice that an app lacks `dependency_validator`, which QUAL-DEAD-01 asks for: only `scripts/verify.sh` fails
 - The runbook for a broken production names payments, the login of other companies and a switch for API keys, also in a project without them
