@@ -1,6 +1,6 @@
 {
   "name": "@peyam/operations-console",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "The web app of the platform's own staff: customers, users, plans and the switches.",
   "license": "UNLICENSED",

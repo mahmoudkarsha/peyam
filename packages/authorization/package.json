@@ -1,6 +1,6 @@
 {
   "name": "@peyam/authorization",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "The roles of people and members, and what each may do.",
   "license": "UNLICENSED",

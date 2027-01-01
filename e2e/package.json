@@ -1,6 +1,6 @@
 {
   "name": "e2e",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Tests of the whole project, in a real browser.",
   "type": "module",

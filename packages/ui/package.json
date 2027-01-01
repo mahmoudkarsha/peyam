@@ -1,6 +1,6 @@
 {
   "name": "@peyam/ui",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "The look of the web apps: the theme, the fonts, the React components and the texts, dates and languages they share.",
   "license": "UNLICENSED",

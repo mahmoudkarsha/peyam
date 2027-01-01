@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Peyam API
-  version: 1.0.0
+  version: 2.0.0
   summary: Chat, voice and video calls for organizations.
   description: |
     The organization always comes from the session, never from the request.

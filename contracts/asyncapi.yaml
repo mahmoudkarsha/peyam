@@ -2,7 +2,7 @@
 asyncapi: 3.0.0
 info:
   title: Live connection of chat and calls
-  version: 1.0.0
+  version: 2.0.0
   description: |
     1. `POST /v1/live-tickets` answers with `url` and `ticket`.
     2. Connect within a minute with a client of Socket.IO 4: `io(url, { path: "/v1/live", auth: { ticket }, reconnection: false, withCredentials: true })`.
