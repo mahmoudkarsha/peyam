@@ -110,11 +110,13 @@ export class DbRecordingRepository extends RecordingRepository {
     );
   }
 
-  async hide(id: string): Promise<void> {
-    await this.uow.query(
-      "update calls.recordings set deleted_at = now(), updated_at = now() where id = $1 and deleted_at is null",
+  async hide(id: string): Promise<number> {
+    const [row] = await this.uow.query<{ bytes: string | null }>(
+      `update calls.recordings set deleted_at = now(), updated_at = now() where id = $1 and deleted_at is null
+       returning case when status = 'READY' then size_bytes end as bytes`,
       [id],
     );
+    return Number(row?.bytes ?? 0);
   }
 
   async keyOfHidden(id: string): Promise<string | undefined> {

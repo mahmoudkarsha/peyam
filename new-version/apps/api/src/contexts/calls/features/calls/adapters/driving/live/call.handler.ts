@@ -1,8 +1,6 @@
 import { Injectable, type OnModuleInit } from "@nestjs/common";
-import {
-  CallClientMessages,
-  type ClientLimit,
-} from "../../../../../shared/client-messages.js";
+import { LiveConnections } from "@/shared/live/connections/live-connections.js";
+import { LiveMessages } from "@/shared/live/messages/live-messages.js";
 import { CallLeavers } from "../../../application/call-leavers.service.js";
 import { CALL_LIMITS } from "../../../application/call-limits.js";
 import { CallParticipation } from "../../../application/call-participation.service.js";
@@ -19,22 +17,13 @@ import {
 
 const needs = "call:create";
 
-const limited = (
-  name: string,
-  count: number,
-  seconds: number,
-): ClientLimit => ({
-  name,
-  count,
-  seconds,
-});
-
 /** What apps send about calls over the live connection, with the limits of `contracts/asyncapi.yaml`. */
 @Injectable()
 export class CallHandler implements OnModuleInit {
   // oxlint-disable-next-line max-params -- Nest gives each by itself
   constructor(
-    private readonly messages: CallClientMessages,
+    private readonly messages: LiveMessages,
+    private readonly connections: LiveConnections,
     private readonly starter: CallStarter,
     private readonly signals: CallSignals,
     private readonly participation: CallParticipation,
@@ -44,7 +33,7 @@ export class CallHandler implements OnModuleInit {
   onModuleInit(): void {
     this.messages.on(
       {
-        type: "CALL_START",
+        type: CALL_LIMITS.start.name,
         needs,
         body: CallStartMessage,
         limit: CALL_LIMITS.start,
@@ -55,18 +44,18 @@ export class CallHandler implements OnModuleInit {
     );
     this.hearSignals();
     this.hearPeople();
-    this.messages.whenLost(async (organizationId, connectionId) =>
-      this.leavers.connectionLost(organizationId, connectionId),
+    this.connections.whenEnded(async ({ id, userId, organizationId }) =>
+      this.leavers.connectionEnded(organizationId, userId, id),
     );
   }
 
   private hearSignals(): void {
     this.messages.on(
       {
-        type: "CALL_OFFER",
+        type: CALL_LIMITS.offer.name,
         needs,
         body: CallOfferMessage,
-        limit: limited("CALL_OFFER", 10, 60),
+        limit: CALL_LIMITS.offer,
       },
       async ({ callId, offer }, source) => {
         await this.signals.offer(source, callId, offer);
@@ -75,10 +64,10 @@ export class CallHandler implements OnModuleInit {
     );
     this.messages.on(
       {
-        type: "CALL_ANSWER",
+        type: CALL_LIMITS.answer.name,
         needs,
         body: CallAnswerMessage,
-        limit: limited("CALL_ANSWER", 20, 60),
+        limit: CALL_LIMITS.answer,
       },
       async ({ callId, answer }, source) => {
         await this.signals.answer(source, callId, answer);
@@ -87,10 +76,10 @@ export class CallHandler implements OnModuleInit {
     );
     this.messages.on(
       {
-        type: "ICE_CANDIDATE_SEND",
+        type: CALL_LIMITS.candidate.name,
         needs,
         body: IceCandidateSendMessage,
-        limit: limited("ICE_CANDIDATE_SEND", 200, 10),
+        limit: CALL_LIMITS.candidate,
       },
       async ({ callId, candidate }, source) => {
         await this.signals.candidate(source, callId, candidate);
@@ -102,7 +91,7 @@ export class CallHandler implements OnModuleInit {
   private hearPeople(): void {
     this.messages.on(
       {
-        type: "CALL_REJECT",
+        type: CALL_LIMITS.reject.name,
         needs,
         body: CallMessage,
         limit: CALL_LIMITS.reject,
@@ -114,10 +103,10 @@ export class CallHandler implements OnModuleInit {
     );
     this.messages.on(
       {
-        type: "CALL_HANG_UP",
+        type: CALL_LIMITS.hangUp.name,
         needs,
         body: CallMessage,
-        limit: limited("CALL_HANG_UP", 30, 60),
+        limit: CALL_LIMITS.hangUp,
       },
       async ({ callId }, { caller }) => {
         await this.participation.hangUp(caller, callId);
@@ -126,10 +115,10 @@ export class CallHandler implements OnModuleInit {
     );
     this.messages.on(
       {
-        type: "SCREEN_SHARING_SEND",
+        type: CALL_LIMITS.shareScreen.name,
         needs,
         body: ScreenSharingSendMessage,
-        limit: limited("SCREEN_SHARING_SEND", 30, 10),
+        limit: CALL_LIMITS.shareScreen,
       },
       async ({ callId, active }, { caller }) => {
         await this.participation.shareScreen(caller, callId, active);

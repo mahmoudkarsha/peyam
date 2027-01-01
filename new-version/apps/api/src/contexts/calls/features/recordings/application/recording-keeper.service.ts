@@ -2,7 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { EachOrganization } from "@/shared/jobs/each-organization.js";
 import { Outbox } from "@/shared/messaging/outbox.js";
-import { CallPolicies } from "../../neighbours/index.js";
+import { CallPolicies, CallStorage } from "../../neighbours/index.js";
 import { RecordingFiles } from "./ports/recording-files.js";
 import { RecordingRepository } from "./ports/recording.repository.js";
 
@@ -23,20 +23,15 @@ export class RecordingKeeper {
     private readonly recordings: RecordingRepository,
     private readonly files: RecordingFiles,
     private readonly policies: CallPolicies,
+    private readonly storage: CallStorage,
     private readonly organizations: EachOrganization,
     private readonly outbox: Outbox,
     private readonly uow: UnitOfWork,
   ) {}
 
   /** From now on nobody finds it, and a job deletes the file. Inside a transaction. */
-  async delete(id: string): Promise<void> {
-    await this.recordings.hide(id);
-    await this.outbox.add({
-      kind: "job",
-      name: DELETE_RECORDING_FILE,
-      subject: id,
-      data: {},
-    });
+  async delete(organizationId: string, id: string): Promise<void> {
+    await this.giveBack(organizationId, await this.hide(id));
   }
 
   /** The file first: as long as the row is there, somebody knows that the file may be too. */
@@ -98,12 +93,32 @@ export class RecordingKeeper {
       // oxlint-disable-next-line no-await-in-loop -- the next ones only when these are hidden
       found = await this.uow.runFor(organizationId, async () => {
         const ids = await this.recordings.endedBefore(before, AT_ONCE);
+        let bytes = 0;
         // oxlint-disable-next-line no-await-in-loop -- one transaction has one connection
-        for (const id of ids) await this.delete(id);
+        for (const id of ids) bytes += await this.hide(id);
+        // Last, because others wait for it from here on, who may hold one of these.
+        await this.giveBack(organizationId, bytes);
         return ids.length;
       });
       deleted += found;
     } while (found === AT_ONCE);
     return deleted;
+  }
+
+  /** @returns How many bytes it took. */
+  private async hide(id: string): Promise<number> {
+    const bytes = await this.recordings.hide(id);
+    await this.outbox.add({
+      kind: "job",
+      name: DELETE_RECORDING_FILE,
+      subject: id,
+      data: {},
+    });
+    return bytes;
+  }
+
+  /** From this moment the room is free for the organization, and the files follow within moments. */
+  private async giveBack(organizationId: string, bytes: number): Promise<void> {
+    if (bytes > 0) await this.storage.count(organizationId, -bytes);
   }
 }

@@ -5,35 +5,34 @@ What calls and recordings ask of others, each behind one small class.
 ## Responsibilities
 
 - Saying what a call needs to know about conversations, people, memberships and settings.
-- Telling connected clients something, and hearing what they send.
+- Telling the area `chat` what stays of a call, and how much a recording takes.
+- Telling connected clients something.
 
-Not responsible for: any rule of a call.
-
-**Still missing:** the code of other branches. Until it is here, these have a stand-in called "unconnected", and no call can start (`CONVERSATION_NOT_FOUND`).
-
-| Class                            | Stand-in does                        | What takes its place                                         |
-| -------------------------------- | ------------------------------------ | ------------------------------------------------------------ |
-| `CallConversations`              | Knows no conversation                | The area `chat`                                              |
-| `CallMessages`                   | Writes nothing                       | The area `chat`: one message for each call                   |
-| `CallPeople`                     | Knows nobody, so names are empty     | `People` of the area `organizations`                         |
-| `CallClients`                    | Tells nobody, says "still connected" | `LiveSender` and `LiveConnections` in `shared/live`          |
-| `CallClientMessages` (`shared/`) | Hears nobody, and counts the limits  | `LiveMessages`, `LiveLimits` and `LiveConnections.whenEnded` |
+Not responsible for: any rule of a call; what clients send (`calls`, from `shared/live`).
 
 ## Public API
 
-| Name                | Kind | Purpose                                                                                                      |
-| ------------------- | ---- | ------------------------------------------------------------------------------------------------------------ |
-| `CallConversations` | Port | Who is in a conversation, and who its admins are                                                             |
-| `CallMessages`      | Port | The message that stays of a call, and its mark "recorded"                                                    |
-| `CallPeople`        | Port | Names and pictures                                                                                           |
-| `CallPolicies`      | Port | What the organization allows. "May this organization record?" is asked only here: a plan can say no here too |
-| `CallMembers`       | Port | Owners, admins, addresses for emails, and who lost the right to be here                                      |
-| `CallClients`       | Port | Tells people, a conversation, an organization or one connection                                              |
+| Name                | Kind | Purpose                                                                                       | Who answers                                                                                         |
+| ------------------- | ---- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `CallConversations` | Port | Who is in a conversation, and who its admins are                                              | `ConversationAccess` of `chat`                                                                      |
+| `CallMessages`      | Port | The message that stays of a call, and its mark "recorded"                                     | `CallMessages` of `chat`                                                                            |
+| `CallStorage`       | Port | Counts the bytes of a recording as those of a file                                            | `StorageRoom` of `chat`                                                                             |
+| `CallPeople`        | Port | Names and pictures                                                                            | `People` of `organizations`                                                                         |
+| `CallPolicies`      | Port | What the organization allows                                                                  | `OrganizationPolicies` of `organizations`                                                           |
+| `CallMembers`       | Port | Owners, admins, addresses for emails, and who lost the right to be here                       | `Memberships`, `MailReaders` and `People` of `organizations`, and the check of the live connections |
+| `CallClients`       | Port | Tells people, a conversation, an organization or one connection, and says whether one is open | `LiveSender` and `ConnectionRegister` in `shared/live`                                              |
+
+## Rules
+
+1. "May this organization record?" is asked only in `CallPolicies`. When the plan of an organization has a say, its answer comes in there, inside `OrganizationPolicies`, and nothing here changes.
+2. A direct conversation stays when one of the two leaves the organization. For a call, only who is still a member is in it, so nobody can call them any more.
+3. A place in a call lasts as long as a live connection would: `ConnectionCheck` asks the same about the login as the guards of a request. So a login that changes to another organization leaves the call too.
+4. When Redis is away, a connection counts as open. No call ends because nobody could ask.
 
 ## Data
 
-Reads the tables of the login (`users`, `members`, `sessions`, `organizations`). It has none of its own.
+None of its own.
 
 ## Dependencies
 
-- `organizations`: the settings of the organization.
+- `organizations`, `chat`, `shared/live`.

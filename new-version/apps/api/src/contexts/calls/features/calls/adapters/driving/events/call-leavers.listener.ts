@@ -4,6 +4,10 @@ import {
   SessionsEnded,
 } from "@/contexts/authentication/index.js";
 import {
+  ConversationDeleted,
+  ConversationLeft,
+} from "@/contexts/chat/index.js";
+import {
   MemberLeft,
   OrganizationDeleted,
   OrganizationSuspended,
@@ -19,6 +23,23 @@ export class CallLeaversListener {
   @ListensTo(MemberLeft)
   async memberLeft({ organizationId, userId }: MemberLeft): Promise<void> {
     await this.leavers.left(organizationId, userId);
+  }
+
+  @ListensTo(ConversationLeft)
+  async conversationLeft({
+    organizationId,
+    conversationId,
+    userId,
+  }: ConversationLeft): Promise<void> {
+    await this.leavers.leftConversation(organizationId, conversationId, userId);
+  }
+
+  @ListensTo(ConversationDeleted)
+  async conversationDeleted({
+    organizationId,
+    conversationId,
+  }: ConversationDeleted): Promise<void> {
+    await this.leavers.conversationDeleted(organizationId, conversationId);
   }
 
   @ListensTo(SessionsEnded)

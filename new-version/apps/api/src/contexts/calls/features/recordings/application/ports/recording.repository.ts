@@ -28,8 +28,12 @@ export abstract class RecordingRepository {
   abstract lock(id: string): Promise<Recording | undefined>;
   abstract lockOfCall(callId: string): Promise<Recording | undefined>;
   abstract save(recording: Recording): Promise<void>;
-  /** From now on nobody finds it. `remove` takes the row away when the file is gone. */
-  abstract hide(id: string): Promise<void>;
+  /**
+   * From now on nobody finds it. `remove` takes the row away when the file is gone.
+   *
+   * @returns Its size, or 0 when there was no whole file, or when it was hidden already.
+   */
+  abstract hide(id: string): Promise<number>;
   /** Where the file of a hidden one is. */
   abstract keyOfHidden(id: string): Promise<string | undefined>;
   abstract remove(id: string): Promise<void>;

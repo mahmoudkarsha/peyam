@@ -11,6 +11,7 @@ import {
   CallClients,
   CallMembers,
   CallMessages,
+  CallStorage,
 } from "../../neighbours/index.js";
 import {
   RecordingSpaceFullError,
@@ -64,6 +65,7 @@ export class CallRecorder {
     private readonly clients: CallClients,
     private readonly members: CallMembers,
     private readonly messages: CallMessages,
+    private readonly storage: CallStorage,
     private readonly outbox: Outbox,
     private readonly uow: UnitOfWork,
   ) {}
@@ -153,7 +155,9 @@ export class CallRecorder {
     const reference = await this.uow.runFor(of.organizationId, async () => {
       const recording = await this.recordings.lockOfCall(of.callId);
       if (recording === undefined) return undefined;
-      await this.recordings.hide(recording.state.id);
+      const bytes = await this.recordings.hide(recording.state.id);
+      // The recorder may have been done before anybody gave up waiting.
+      if (bytes > 0) await this.storage.count(of.organizationId, -bytes);
       await this.outbox.add({
         kind: "job",
         name: DELETE_RECORDING_FILE,
@@ -243,6 +247,10 @@ export class CallRecorder {
     const { id, callId, storageKey } = recording.state;
     if (report.state === "DONE" && (await this.files.exists(storageKey))) {
       recording.finish(report, now);
+      await this.storage.count(
+        recording.state.organizationId,
+        recording.state.sizeBytes ?? 0,
+      );
       await this.addJob(MARK_CALL_RECORDED, callId);
       return "READY";
     }

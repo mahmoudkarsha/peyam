@@ -176,6 +176,8 @@ services:
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
       LIVE_CONNECTIONS_PER_ORGANIZATION: ${LIVE_CONNECTIONS_PER_ORGANIZATION:-2000}
       RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      # From here on no call starts that must be recorded. The same limit as for the backups.
+      DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
       TURN_URLS: ${TURN_URLS:-}
       TURN_SECRET: ${TURN_SECRET:-}
       # The mail server is only in the operations console (ADR 0008). MAIL_CATCHER and ALLOW_PRIVATE_NETWORK are for a developer's
@@ -257,6 +259,8 @@ services:
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
       LIVE_CONNECTIONS_PER_ORGANIZATION: ${LIVE_CONNECTIONS_PER_ORGANIZATION:-2000}
       RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      # From here on no call starts that must be recorded. The same limit as for the backups.
+      DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
       TURN_URLS: ${TURN_URLS:-}
       TURN_SECRET: ${TURN_SECRET:-}
     depends_on:
@@ -336,6 +340,8 @@ services:
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
       LIVE_CONNECTIONS_PER_ORGANIZATION: ${LIVE_CONNECTIONS_PER_ORGANIZATION:-2000}
       RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      # From here on no call starts that must be recorded. The same limit as for the backups.
+      DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
       TURN_URLS: ${TURN_URLS:-}
       TURN_SECRET: ${TURN_SECRET:-}
     depends_on:

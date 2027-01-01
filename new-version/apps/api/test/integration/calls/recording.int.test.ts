@@ -161,7 +161,7 @@ describe("the end of a recording", () => {
     const { owner, place, path } = await ongoing();
     await owner.post(`${path}/end`).expect(204);
     const { key, reference } = await recorded.rowOf(place);
-    world.storage.files.add(key);
+    world.storage.film(key);
     world.recorder.reports.set(reference, {
       state: "DONE",
       sizeBytes: 5,

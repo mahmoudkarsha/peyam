@@ -1,7 +1,24 @@
-import type { ClientLimit } from "../../../shared/client-messages.js";
+import type { LiveLimit } from "@/shared/live/messages/live-limits.js";
 
-/** What can be done over HTTP and over the live connection counts together. */
+const MINUTE = 60;
+const MOMENT = 10;
+
+const limited = <Name extends string>(
+  name: Name,
+  count: number,
+  seconds: number,
+) => ({ name, count, seconds }) satisfies LiveLimit;
+
+/**
+ * How often a person may send each message about calls, as `contracts/asyncapi.yaml` says it: the only place for it. What can be done over HTTP
+ * too takes from the same limit there.
+ */
 export const CALL_LIMITS = {
-  start: { name: "CALL_START", count: 20, seconds: 60 },
-  reject: { name: "CALL_REJECT", count: 30, seconds: 60 },
-} as const satisfies Record<string, ClientLimit>;
+  start: limited("CALL_START", 20, MINUTE),
+  offer: limited("CALL_OFFER", 10, MINUTE),
+  answer: limited("CALL_ANSWER", 20, MINUTE),
+  candidate: limited("ICE_CANDIDATE_SEND", 200, MOMENT),
+  reject: limited("CALL_REJECT", 30, MINUTE),
+  hangUp: limited("CALL_HANG_UP", 30, MINUTE),
+  shareScreen: limited("SCREEN_SHARING_SEND", 30, MOMENT),
+} as const;

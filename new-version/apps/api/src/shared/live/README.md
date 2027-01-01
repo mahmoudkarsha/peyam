@@ -45,6 +45,17 @@ sequenceDiagram
 4. **Sending comes after the transaction.** `LiveSender` throws inside one. It never fails otherwise.
 5. **One message after the other** for each connection. A failure is the answer, and the connection stays.
 
+## What a feature can use
+
+| Name                         | For                                                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LiveSender`                 | Telling people, a conversation, the organization, or one connection. A person, a connection or a login can be left out: that is the device that did it itself |
+| `LiveMessages`, `LiveLimits` | Hearing what clients send, and counting the same over HTTP                                                                                                    |
+| `LiveConversations`          | Who is in the room of a conversation                                                                                                                          |
+| `LiveConnections.whenEnded`  | Hearing that a connection is gone. Not when the whole copy of the app died                                                                                    |
+| `ConnectionRegister`         | Who is online (`presencesOf`), and whether one connection is still open on any copy (`isOpen`)                                                                |
+| `ConnectionCheck.look`       | Whether a login still counts, for something that lasts as long as one, such as a place in a call. The same questions as the guards of a request               |
+
 ## Limits
 
 | What                                                   | Limit                                      | Then                                          |

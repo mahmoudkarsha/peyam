@@ -76,7 +76,7 @@ export class RecordedCalls {
   /** The file is in the storage, and the recorder says so. */
   async finish(place: CallPlace): Promise<void> {
     const { key } = await this.rowOf(place);
-    this.world.storage.files.add(key);
+    this.world.storage.film(key);
     await this.report(place, "EGRESS_COMPLETE", [
       { filename: key, size: "4096", duration: "61000000000" },
     ]);

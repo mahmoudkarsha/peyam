@@ -31,7 +31,8 @@ Not responsible for: whether calls are recorded (`organizations/organization-set
 7. Deleted is for good: nobody finds it from that moment, a job takes the file away, and then the row. The list of accesses and the message of the call stay.
 8. Every night, what is older than `recordingRetentionDays` goes. One that is being made never does.
 9. Everybody in an organization gets an email when recording is switched on or off, in their language. When it is switched again before that, only the last one counts.
-10. Names of files and links are never logged. The log doesn't say either which call wasn't recorded.
+10. A finished recording takes room of the organization's storage, as a file does, and gives it back when it is deleted. It counts above 100 % too: nothing here asks whether there is room in the plan.
+11. Names of files and links are never logged. The log doesn't say either which call wasn't recorded.
 
 ## The room on the server
 
@@ -51,5 +52,5 @@ Personal data: who was in a call, and their voices and pictures; kept as long as
 
 ## Dependencies
 
-- `media-server`: the recorder. `neighbours`: names, settings, owners, clients.
+- `media-server`: the recorder. `neighbours`: names, settings, owners, clients, and the sum of the storage.
 - `shared/file-storage`, `shared/email`.

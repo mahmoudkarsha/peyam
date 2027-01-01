@@ -9,6 +9,8 @@ import {
   type RecordingUse,
 } from "../../../application/ports/recording-files.js";
 
+const VIDEO = "video/mp4";
+
 /** In the storage of the files, where the recorder writes too. */
 @Injectable()
 export class StoredRecordingFiles extends RecordingFiles {
@@ -31,14 +33,17 @@ export class StoredRecordingFiles extends RecordingFiles {
     await this.storage.delete(key);
   }
 
-  /** A player can use a link that saves the file too, so there is one kind of link. */
   async linkTo(
     key: string,
-    _use: RecordingUse,
+    use: RecordingUse,
     fileName: string,
   ): Promise<RecordingLink> {
     const expiresAt = new Date(Date.now() + LINK_SECONDS * 1000);
-    return { url: await this.storage.downloadUrl(key, fileName), expiresAt };
+    const url =
+      use === "PLAY"
+        ? await this.storage.viewUrl(key, fileName, VIDEO)
+        : await this.storage.downloadUrl(key, fileName, VIDEO);
+    return { url, expiresAt };
   }
 }
 

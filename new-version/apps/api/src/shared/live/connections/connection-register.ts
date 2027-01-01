@@ -251,6 +251,23 @@ export class ConnectionRegister {
   }
 
   /**
+   * Whether this one connection lives, on whatever copy of the app. One whose copy died counts until a minute after its last sign of life.
+   *
+   * @throws Error when Redis is away.
+   */
+  async isOpen({
+    id,
+    organizationId,
+    userId,
+  }: OpenConnection): Promise<boolean> {
+    const ends = await this.redis.zscore(
+      keyOf.person({ organizationId, userId }),
+      id,
+    );
+    return ends !== null && Number(ends) > Date.now();
+  }
+
+  /**
    * Forgets when somebody was seen, because they left the organization.
    *
    * @throws Error when Redis is away.

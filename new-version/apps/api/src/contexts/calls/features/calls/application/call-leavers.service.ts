@@ -48,7 +48,7 @@ export class CallLeavers {
       });
   }
 
-  /** They are out of a group. For the events of the area `chat`. */
+  /** They are out of a group. */
   async leftConversation(
     organizationId: string,
     conversationId: string,
@@ -59,13 +59,30 @@ export class CallLeavers {
     });
   }
 
-  /** A group is gone. For the events of the area `chat`. */
+  /** A group is gone. */
   async conversationDeleted(
     organizationId: string,
     conversationId: string,
   ): Promise<void> {
     await this.forCallOfConversation(organizationId, conversationId, (call) => {
       call.end("ENDED_BY_MODERATOR", new Date());
+    });
+  }
+
+  /**
+   * A live connection ended. Most often an app was closed, and a call through the media server goes on without it. But it is also the first
+   * sign that somebody signed out.
+   */
+  async connectionEnded(
+    organizationId: string,
+    userId: string,
+    connectionId: string,
+  ): Promise<void> {
+    await this.connectionLost(organizationId, connectionId);
+    await this.forCallsOf(organizationId, userId, async (call) => {
+      const logins = call.joined.filter((one) => one.userId === userId);
+      const gone = await this.members.goneAmong(organizationId, logins);
+      if (gone.length > 0) call.leave(userId, new Date());
     });
   }
 
@@ -104,7 +121,7 @@ export class CallLeavers {
   private async forCallsOf(
     organizationId: string,
     userId: string,
-    work: (call: Call) => void,
+    work: (call: Call) => void | Promise<void>,
   ): Promise<void> {
     const ids = await this.changes.inOrganization(organizationId, async () =>
       this.calls.unfinished(userId),

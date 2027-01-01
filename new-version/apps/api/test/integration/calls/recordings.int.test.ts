@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { StorageUsage } from "@/contexts/chat/index.js";
 import { RecordingKeeper } from "@/contexts/calls/features/recordings/index.js";
 import { RecordingUsage } from "@/contexts/calls/index.js";
 import type { TestApp } from "../../support/app.js";
@@ -60,16 +61,17 @@ describe("a link", () => {
       url: string;
       expiresAt: string;
     };
-    expect(url).toMatch(/name=recording-[\d-]+\.mp4$/);
+    expect(url).toMatch(/as=inline&name=recording-[\d-]+\.mp4$/);
     expect(new Date(expiresAt).getTime() - Date.now()).toBeLessThanOrEqual(
       300_000,
     );
-    await Promise.all([
-      link("PLAY"),
-      link("PLAY"),
+    const [download] = await Promise.all([
       link("DOWNLOAD"),
       link("DOWNLOAD"),
+      link("PLAY"),
+      link("PLAY"),
     ]);
+    expect((download.body as { url: string }).url).toContain("as=attachment");
     const { body } = (await owner
       .get(`/v1/recording-accesses?recordingId=${id}`)
       .expect(200)) as { body: unknown };
@@ -113,6 +115,17 @@ describe("deleting", () => {
       .expect(200)) as { body: unknown };
     expect((body as Items).items).toMatchObject([{ action: "DELETE" }]);
     expect(world.messages.written.has(place.callId)).toBe(true);
+  });
+
+  it("gives its room back, which it took like a file", async () => {
+    const { owner, id } = await recorded.recorded();
+    const used = async () =>
+      test.app.get(StorageUsage).usedBytes(owner.organizationId);
+    expect(await used()).toBe(4096);
+    await owner.delete(`/v1/recordings/${id}`).expect(204);
+    expect(await used()).toBe(0);
+    await owner.delete(`/v1/recordings/${id}`).expect(404);
+    expect(await used()).toBe(0);
   });
 
   it("happens by itself when a recording is older than the organization wants", async () => {

@@ -23,4 +23,6 @@ Level 4: it asks `organizations`, `authentication` and `chat`. Only `operations`
 - [media-server](features/media-server/README.md): what we say to LiveKit and Egress, and what they say to us.
 - [neighbours](features/neighbours/README.md): what both ask of conversations, people, settings and connected clients.
 
+Nobody has to confirm the notice about recording to start or to join a call: it stays as in the old version, and everybody sees `recorded` before they answer.
+
 `calls` asks `recordings`, and both ask the other two. Never the other way round.

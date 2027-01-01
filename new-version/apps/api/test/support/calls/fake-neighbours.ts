@@ -1,12 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { validationPipe } from "@/shared/errors/validation.js";
 import type { CallConversation } from "@/contexts/calls/features/neighbours/application/ports/call-conversations.js";
-import {
-  CallClientMessages,
-  type ClientLimit,
-  type ClientMessageKind,
-  type ClientSource,
-} from "@/contexts/calls/shared/client-messages.js";
 import {
   CallClients,
   type ClientConnection,
@@ -203,60 +196,5 @@ export class FakeClients extends CallClients {
     { connectionId }: ClientConnection,
   ): Promise<boolean> {
     return Promise.resolve(!this.closed.has(connectionId));
-  }
-}
-
-/** Lets a test send live messages: they are checked as the live connection checks them. */
-export class FakeClientMessages extends CallClientMessages {
-  readonly kinds = new Map<string, ClientMessageKind<object>>();
-  private readonly handlers = new Map<
-    string,
-    (body: never, source: ClientSource) => Promise<object | undefined>
-  >();
-  private readonly listeners: ((
-    organizationId: string,
-    connectionId: string,
-  ) => Promise<void>)[] = [];
-
-  on<Body extends object>(
-    kind: ClientMessageKind<Body>,
-    handle: (body: Body, source: ClientSource) => Promise<object | undefined>,
-  ): void {
-    this.kinds.set(kind.type, kind);
-    this.handlers.set(kind.type, handle);
-  }
-
-  whenLost(
-    listener: (organizationId: string, connectionId: string) => Promise<void>,
-  ): void {
-    this.listeners.push(listener);
-  }
-
-  take(_limit: ClientLimit, _userId: string): Promise<void> {
-    return Promise.resolve();
-  }
-
-  async send(
-    type: string,
-    body: object,
-    source: ClientSource,
-  ): Promise<object | undefined> {
-    const kind = this.kinds.get(type);
-    const handle = this.handlers.get(type);
-    if (kind === undefined || handle === undefined)
-      throw new Error(`Nobody hears ${type}`);
-    const checked: unknown = await validationPipe.transform(body, {
-      type: "body",
-      metatype: kind.body,
-    });
-    return handle(checked as never, source);
-  }
-
-  async lose(organizationId: string, connectionId: string): Promise<void> {
-    await Promise.all(
-      this.listeners.map(async (listener) =>
-        listener(organizationId, connectionId),
-      ),
-    );
   }
 }

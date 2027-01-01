@@ -22,4 +22,5 @@ export {
   CallPolicies,
   type CallPolicy,
 } from "./application/ports/call-policies.js";
+export { CallStorage } from "./application/ports/call-storage.js";
 export { NeighboursModule } from "./neighbours.module.js";

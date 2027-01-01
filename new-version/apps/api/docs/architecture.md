@@ -185,7 +185,7 @@ erDiagram
 - `platform_settings` (one row, with the switches; sign-up is off at first), `platform_limits` and `mail_settings` (at most one row) hold what super admins changed. Every process reads the last two every two seconds.
 
 - `chat.files` has the uploaded files, and `chat.file_pictures` the three sizes of each photo. A message, a conversation and the profile of a member keep the ID of their file without a foreign key, because files are another feature or area: `unused_since_at` says since when nothing uses a file. `chat.content_removals` lists what is still to be deleted from the storage.
-- `chat.storage_usages` (one row for an organization) is the sum of everything stored, and changes in the same transaction as each file. It is counted again every night.
+- `chat.storage_usages` (one row for an organization) is the sum of everything stored, and changes in the same transaction as each file. The files in it are counted again every night; the recordings are told by `calls`.
 
 ### Who deletes what
 

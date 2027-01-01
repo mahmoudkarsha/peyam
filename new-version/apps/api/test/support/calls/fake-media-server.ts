@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { Readable } from "node:stream";
+import type { Readable } from "node:stream";
 import { MediaServerUnavailableError } from "@/contexts/calls/features/media-server/domain/media-server.errors.js";
 import {
   type CallPlace,
@@ -18,7 +18,7 @@ import {
 } from "@/contexts/calls/features/media-server/application/ports/recorder.js";
 import { RecordingSpace } from "@/contexts/calls/features/recordings/application/ports/recording-space.js";
 import type { Space } from "@/contexts/calls/features/recordings/domain/recording-space.js";
-import { FileStorage } from "@/shared/file-storage/file-storage.js";
+import { FakeFileStorage } from "../fakes/fake-file-storage.js";
 
 /** Rooms in memory. */
 export class FakeRooms extends MediaRooms {
@@ -137,28 +137,29 @@ export class FakeSpace extends RecordingSpace {
   }
 }
 
-/** Files in memory. */
-export class FakeStorage extends FileStorage {
-  readonly files = new Set<string>();
-
-  put(key: string): Promise<void> {
-    this.files.add(key);
-    return Promise.resolve();
+/** Files in memory, of which one that isn't there is missing as in the real storage. */
+export class FakeStorage extends FakeFileStorage {
+  /** The recorder has written a film. */
+  film(key: string): void {
+    this.files.set(key, Buffer.from("film"));
   }
 
-  get(key: string): Promise<Readable> {
-    if (this.files.has(key)) return Promise.resolve(Readable.from(["film"]));
+  override downloadUrl(key: string, name?: string): Promise<string> {
+    return Promise.resolve(
+      `http://storage.test/${key}?as=attachment&name=${String(name)}`,
+    );
+  }
+
+  override viewUrl(key: string, name?: string): Promise<string> {
+    return Promise.resolve(
+      `http://storage.test/${key}?as=inline&name=${String(name)}`,
+    );
+  }
+
+  override get(key: string): Promise<Readable> {
+    if (this.files.has(key)) return super.get(key);
     const missing = new Error("There is no such file");
     missing.name = "NoSuchKey";
     return Promise.reject(missing);
-  }
-
-  delete(key: string): Promise<void> {
-    this.files.delete(key);
-    return Promise.resolve();
-  }
-
-  downloadUrl(key: string, fileName: string): Promise<string> {
-    return Promise.resolve(`https://storage.test/${key}?name=${fileName}`);
   }
 }

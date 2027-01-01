@@ -5,6 +5,7 @@
 x-with-recording: &with-recording
   environment:
     RECORDING_ENABLED: "true"
+    DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
 
 services:
   egress:

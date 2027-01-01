@@ -30,7 +30,8 @@ The checks at the start, and every code, are in [contract-rules.md](../../../../
 7. Somebody who was removed has a token for some minutes more. When they connect with it, they are sent out again.
 8. The media server says who is there. An event about an older connection of somebody doesn't count, and the same event counts once.
 9. Who is in a call is told once a second at most.
-10. Offer, answer and candidates have addresses of people in them. They are in Redis for as long as it can ring, never in the database, and never in a log.
+10. A direct call ends with either of its two live connections. A call through the media server goes on without them, but when one ends, somebody asks whether its person still has the login with which they joined. So who signs out is out of the call at once.
+11. Offer, answer and candidates have addresses of people in them. They are in Redis for as long as it can ring, never in the database, and never in a log.
 
 ## Data
 
@@ -41,4 +42,5 @@ Personal data: who called whom and when; deleted a day after the call. The messa
 ## Dependencies
 
 - `media-server`, `recordings`, `neighbours`.
-- Events: `MemberLeft`, `OrganizationSuspended`, `OrganizationDeleted` of `organizations`; `SessionsEnded`, `AccountBlocked` of `authentication`.
+- `shared/live`: what apps send, and when a connection is gone. The limits of the messages are in [call-limits.ts](application/call-limits.ts), also for what goes over HTTP.
+- Events: `ConversationLeft`, `ConversationDeleted` of `chat`; `MemberLeft`, `OrganizationSuspended`, `OrganizationDeleted` of `organizations`; `SessionsEnded`, `AccountBlocked` of `authentication`.

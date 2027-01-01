@@ -7,8 +7,8 @@ import { LiveTimes } from "@/shared/live/live-times.js";
 import { statementsOf } from "../../support/count-queries.js";
 import { connect, type LiveClient } from "../../support/live/live-client.js";
 import { type LiveApp, startLiveApp } from "../../support/live/live-app.js";
+import { secondDeviceOf } from "../../support/live/second-device.js";
 import { type Member, PASSWORD, type Person } from "../../support/people.js";
-import { WEB } from "../../support/requests.js";
 
 /* Only the time of the check every minute is longer than a test: whoever is out here heard it from an event. */
 
@@ -39,28 +39,6 @@ beforeAll(async () => {
 afterAll(async () => test.app.close());
 
 const connected = async (who: Member) => connect(test.address, who);
-/** The same person on another device. */
-async function secondDeviceOf(member: Member): Promise<Member> {
-  const stranger = test.stranger({ Origin: WEB });
-  const answer = await stranger
-    .post("/api/auth/sign-in/email", {
-      email: member.email,
-      password: PASSWORD,
-    })
-    .expect(200);
-  const cookie = (answer.get("Set-Cookie") ?? [])
-    .map((line) => line.split(";", 1)[0])
-    .join("; ");
-  const device = {
-    ...member,
-    ...test.stranger({ Origin: WEB, Cookie: cookie }),
-  };
-  const { organizationId } = member;
-  await device
-    .post("/api/auth/organization/set-active", { organizationId })
-    .expect(200);
-  return device;
-}
 const staysIn = async (client: LiveClient) => {
   const answer = await client.send("NOBODY_SEND", {});
   expect(answer.ok).toBe(false);
@@ -75,7 +53,7 @@ describe("a connection ends at once", () => {
     const mia = await test.people.member("member");
     const [here, there] = [
       await connected(mia),
-      await connected(await secondDeviceOf(mia)),
+      await connected(await secondDeviceOf(test, mia)),
     ];
 
     await mia.post("/api/auth/sign-out").expect(200);
@@ -86,7 +64,7 @@ describe("a connection ends at once", () => {
 
   it("when its person ends the login from another device", async () => {
     const mia = await test.people.member("member");
-    const phone = await secondDeviceOf(mia);
+    const phone = await secondDeviceOf(test, mia);
     const [here, there] = [await connected(mia), await connected(phone)];
 
     await mia.post("/v1/me/sessions/revoke-others").expect(204);
@@ -97,7 +75,7 @@ describe("a connection ends at once", () => {
 
   it("when the password is changed: the others for good, and the own one to connect again", async () => {
     const mia = await test.people.member("member");
-    const phone = await secondDeviceOf(mia);
+    const phone = await secondDeviceOf(test, mia);
     const [here, there] = [await connected(mia), await connected(phone)];
 
     await mia

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { CALL_LIMITS } from "@/contexts/calls/features/calls/application/call-limits.js";
 import type { TestApp } from "../../support/app.js";
 import { CallWorld } from "../../support/calls/call-world.js";
 import { MediaCalls } from "../../support/calls/media-calls.js";
@@ -38,8 +39,8 @@ it("has the limits of the contract for every message about calls", () => {
   const ofContract = limitsOfContract().filter(([type]) =>
     /^(?:CALL|ICE|SCREEN)_/.test(type),
   );
-  const ours = [...world.incoming.kinds.values()].map(
-    ({ type, limit }) => [type, [limit.count, limit.seconds]] as const,
+  const ours = Object.values(CALL_LIMITS).map(
+    ({ name, count, seconds }) => [name, [count, seconds]] as const,
   );
   expect(ofContract).toHaveLength(7);
   expect(Object.fromEntries(ours)).toEqual(Object.fromEntries(ofContract));

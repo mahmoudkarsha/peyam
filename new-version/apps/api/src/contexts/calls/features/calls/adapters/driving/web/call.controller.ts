@@ -15,7 +15,7 @@ import { Needs } from "@/shared/authorization/authorization.guard.js";
 import { LocationOf } from "@/shared/http/location-of.js";
 import { type Page, pageOf } from "@/shared/http/page.js";
 import { IdParam } from "@/shared/http/request-values.js";
-import { CallClientMessages } from "../../../../../shared/client-messages.js";
+import { LiveLimits } from "@/shared/live/messages/live-limits.js";
 import { CALL_LIMITS } from "../../../application/call-limits.js";
 import { CallModeration } from "../../../application/call-moderation.service.js";
 import { CallParticipation } from "../../../application/call-participation.service.js";
@@ -45,7 +45,7 @@ export class CallController {
     private readonly participation: CallParticipation,
     private readonly moderation: CallModeration,
     private readonly relay: RelayCredentialsService,
-    private readonly live: CallClientMessages,
+    private readonly limits: LiveLimits,
   ) {}
 
   @Needs("call:read")
@@ -70,7 +70,7 @@ export class CallController {
     @CurrentMember() caller: MemberCaller,
     @Body() { conversationId, video }: NewCallRequest,
   ): Promise<CallConnection & Record<string, unknown>> {
-    await this.live.take(CALL_LIMITS.start, caller.id);
+    await this.limits.take(CALL_LIMITS.start, caller.id);
     return { ...(await this.starter.start(caller, { conversationId, video })) };
   }
 
@@ -101,7 +101,7 @@ export class CallController {
     @CurrentMember() caller: MemberCaller,
     @IdParam("callId") callId: string,
   ): Promise<void> {
-    await this.live.take(CALL_LIMITS.reject, caller.id);
+    await this.limits.take(CALL_LIMITS.reject, caller.id);
     await this.participation.reject(caller, callId);
   }
 

@@ -135,7 +135,7 @@ export class RecordingService {
         userId,
         action: "DELETE",
       });
-      await this.keeper.delete(id);
+      await this.keeper.delete(organizationId, id);
     });
   }
 
