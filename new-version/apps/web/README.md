@@ -55,9 +55,9 @@ A place in the menu is a line of `features/shell/domain/navigation.ts`, with its
 
 ## Not there yet
 
-The chats, calls and recordings are empty pages. The overview and the export of the administration call addresses that the
-API doesn't have yet. The service worker, notifications and working without a
-connection come with a feature `notifications`; until then nothing is kept in the browser but the language and the theme.
+The calls and recordings are empty pages. The overview and the export of the administration call addresses that the API
+doesn't have yet. The service worker and notifications come with a feature `notifications`. The chat works without a
+connection while the app is open: the read history, the drafts and what waits to be sent are in IndexedDB, until the logout.
 
 ## Contributing
 

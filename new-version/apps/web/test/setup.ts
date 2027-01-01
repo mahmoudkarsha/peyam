@@ -4,6 +4,7 @@ import { cleanup, configure } from "@testing-library/react";
 import i18next from "i18next";
 import { afterAll, afterEach } from "vitest";
 import "../src/app/i18n";
+import { localStore } from "../src/shared/live/local-store";
 import { server } from "./support/server";
 
 // jsdom doesn't draw: what the components ask the browser about sizes and scrolling is missing.
@@ -30,6 +31,7 @@ server.listen({ onUnhandledFrame: "error" });
 
 afterEach(async () => {
   cleanup();
+  await localStore.wipe();
   server.resetHandlers();
   localStorage.clear();
   await i18next.changeLanguage("en");
