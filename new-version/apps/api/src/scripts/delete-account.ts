@@ -2,8 +2,7 @@ import { randomUUIDv7 } from "node:crypto";
 import { parseArgs } from "node:util";
 import { Pool, type PoolClient } from "pg";
 import { commandSettings } from "@/config/command.config.js";
-import { PUBLISH_EVENT } from "@/shared/events/emitter-event-publisher.js";
-import { createMessage } from "@/shared/messaging/message.js";
+import { saveEvent } from "./shared/save-event.js";
 
 /** An organization of the person, and who is left in it without them. */
 interface Membership {
@@ -141,7 +140,7 @@ async function switchOff(
     "update invitations set status = 'canceled', updated_at = now() where organization_id = $1 and status = 'pending'",
     [id],
   );
-  await tell(client, id, "OrganizationSuspended", {
+  await saveEvent(client, id, "OrganizationSuspended", {
     organizationId: id,
     suspendedAt: new Date().toISOString(),
   });
@@ -158,7 +157,7 @@ async function leave(
   userId: string,
   { id, member_id: memberId, role }: Membership,
 ): Promise<void> {
-  await tell(client, id, "MemberLeft", {
+  await saveEvent(client, id, "MemberLeft", {
     organizationId: id,
     userId,
     leftAt: new Date().toISOString(),
@@ -169,26 +168,6 @@ async function leave(
     id: memberId,
     after: { userId, role },
   });
-}
-
-/** Saves an event for the app, as its own `publishReliably` does. */
-async function tell(
-  client: PoolClient,
-  organizationId: string,
-  event: string,
-  values: object,
-): Promise<void> {
-  const { id, type, subject, data, time } = createMessage("api", {
-    kind: "job",
-    name: PUBLISH_EVENT,
-    subject: event,
-    data: { event, values },
-  });
-  await client.query(
-    `insert into outbox (id, kind, type, subject, organization_id, payload, created_at, try_at)
-     values ($1, 'job', $2, $3, $4, $5, $6, now())`,
-    [id, type, subject, organizationId, JSON.stringify(data), time],
-  );
 }
 
 async function note(

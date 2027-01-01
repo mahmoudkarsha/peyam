@@ -64,6 +64,8 @@ scripts/with-env.sh api node apps/api/dist/scripts/create-super-admin.js --email
 
 Then log in to the operations console, and switch the second step on under your account: scan the code with an authenticator app, and log in again with both. Without it a super admin reaches nothing. The super admin of the example data has one already ([its key](../apps/api/README.md#local-development)).
 
+`remove-super-admin` takes the role away again ([all commands](../apps/api/README.md#commands-for-an-operator)).
+
 Nobody can sign up in a new installation. A super admin invites people, makes customers, or switches the sign-up on.
 
 ## Test

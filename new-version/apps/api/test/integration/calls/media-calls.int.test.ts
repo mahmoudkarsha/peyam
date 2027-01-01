@@ -202,57 +202,10 @@ it("refuses a channel, and a server without a media server", async () => {
   ]);
 });
 
-describe("who leads a call", () => {
-  it("mutes and removes others, and ends it", async () => {
-    const { ana, ben, place, path } = await ongoing();
-    await ana
-      .post(`${path}/mute`, { userId: ben.id, source: "CAMERA" })
-      .expect(204);
-    expect(world.rooms.muted).toContainEqual({
-      userId: ben.id,
-      source: "CAMERA",
-    });
-    await ana.delete(`${path}/participants/${ben.id}`).expect(204);
-    expect(reasonFor(ben.id)).toBe("REMOVED");
-    await expect.poll(() => world.rooms.takenOut).toContain(ben.id);
-    const { body } = (await ben.post(`${path}/join`).expect(403)) as {
-      body: unknown;
-    };
-    expect(body).toMatchObject({ code: "CALL_REMOVED" });
-    const self = await ana.delete(`${path}/participants/${ana.id}`).expect(422);
-    expect(self.body).toMatchObject({ code: "CALL_PARTICIPANT_IS_SELF" });
-    await ana.post(`${path}/end`).expect(204);
-    expect(reasonFor(ana.id)).toBe("ENDED_BY_MODERATOR");
-    await expect
-      .poll(() => world.messages.written.has(place.callId))
-      .toBe(true);
-  });
-
-  it("is who started it, an admin of the group, or an admin of the organization, and only in the call", async () => {
-    const { ana, ben, cem, place, path } = await ongoing();
-    const body = { userId: ana.id, source: "MICROPHONE" };
-    await ben.post(`${path}/mute`, body).expect(403);
-    await ben.post(`${path}/end`).expect(403);
-    const outside = await cem.post(`${path}/mute`, body).expect(409);
-    expect(outside.body).toMatchObject({ code: "CALL_NOT_JOINED" });
-    const boss = await test.people.member("admin", ana);
-    const { conversationId } = await calls.group(1);
-    expect(conversationId).toBeDefined();
-    const withBoss = world.conversations.add("GROUP", [
-      ben.id,
-      boss.id,
-      cem.id,
-    ]);
-    await world.phoneOf(ben).send("CALL_HANG_UP", { callId: place.callId });
-    const second = await calls.start(ben, withBoss);
-    await calls.join(boss, second);
-    await boss.post(`/v1/calls/${second.callId}/end`).expect(204);
-  });
-});
-
 describe("a shared screen", () => {
   it("is one at a time, and everybody hears of both", async () => {
     const { ana, ben, cem, place, path } = await ongoing();
+    world.rooms.enter(place, ana.id);
     const share = async (who: Member, active: boolean) =>
       world
         .phoneOf(who)

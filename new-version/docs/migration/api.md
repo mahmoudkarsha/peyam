@@ -6,21 +6,23 @@ From `apps/server` and `packages/shared` to `apps/api`. The old server has 58 en
 
 The box "Tests pass on the old version" is about the tests in `e2e/same-as-before/` ([ADR 0001](../adr/0001-new-contract-and-database.md)). "Lines" is the size of the old code.
 
+On 2027-01-01 all 162 tests ran on the new version: 121 passed, and 41 ended in a difference that is decided. Each one is in `e2e/same-as-before/support/new/decided.ts` with the reason and the place that says so. The old version passes all of them.
+
 | Module                            | Old code in `apps/server/src/`                                          | Lines | New code in `apps/api/src/contexts/`                                   | Needs                    | Tests pass on the old version | Moved, the same tests pass |
 | --------------------------------- | ----------------------------------------------------------------------- | ----- | ---------------------------------------------------------------------- | ------------------------ | ----------------------------- | -------------------------- |
-| health, settings, logging, errors | `common`, `config`, `infra`                                             | 900   | `shared`                                                               | –                        | [x]                           | [ ]                        |
-| login, invitations, own account   | `auth`, `orgs/invitations.controller.ts`, `orgs/me.controller.ts`       | 1,100 | `authentication`                                                       | health                   | [x]                           | [ ]                        |
-| organization, members, settings   | `orgs`                                                                  | 900   | `organizations/organization-settings`, `organizations/member-profiles` | login                    | [x]                           | [ ]                        |
-| customers and platform            | `platform`                                                              | 400   | `operations`                                                           | organization             | [x]                           | [ ]                        |
-| live connection, presence         | `realtime`, `presence`                                                  | 800   | `shared/live`, `chat/presence`                                         | organization             | [x]                           | [ ]                        |
-| conversations                     | `conversations/conversations.service.ts`, `conversations.controller.ts` | 900   | `chat/conversations`                                                   | live connection          | [x]                           | [ ]                        |
-| files                             | `files`                                                                 | 500   | `chat/files`                                                           | conversations            | [x]                           | [ ]                        |
-| messages, receipts, typing        | `conversations/messages.service.ts`                                     | 700   | `chat/messages`                                                        | files                    | [x]                           | [ ]                        |
-| push and email notifications      | `push`, `infra` (mail)                                                  | 500   | `chat/notifications`                                                   | messages                 | [x]                           | [ ]                        |
-| calls between two people          | `calls/calls.service.ts`, `calls/p2p-calls.service.ts`                  | 900   | `calls/direct-calls`                                                   | messages                 | [x]                           | [ ]                        |
-| group calls                       | `calls/sfu-calls.service.ts`, `calls/livekit`                           | 900   | `calls/group-calls`                                                    | calls between two people | [x]                           | [ ]                        |
-| recordings                        | `calls/recordings*`, `calls/recording-settings*`                        | 600   | `calls/recordings`                                                     | group calls              | [x]                           | [ ]                        |
-| export, statistics, erasing       | `orgs`, `worker`                                                        | 300   | `organizations/data-deletion` and each area                            | recordings               | [x]                           | [ ]                        |
+| health, settings, logging, errors | `common`, `config`, `infra`                                             | 900   | `shared`                                                               | –                        | [x]                           | [x]                        |
+| login, invitations, own account   | `auth`, `orgs/invitations.controller.ts`, `orgs/me.controller.ts`       | 1,100 | `authentication`                                                       | health                   | [x]                           | [x]                        |
+| organization, members, settings   | `orgs`                                                                  | 900   | `organizations/organization-settings`, `organizations/member-profiles` | login                    | [x]                           | [x]                        |
+| customers and platform            | `platform`                                                              | 400   | `operations`                                                           | organization             | [x]                           | [x]                        |
+| live connection, presence         | `realtime`, `presence`                                                  | 800   | `shared/live`, `chat/presence`                                         | organization             | [x]                           | [x]                        |
+| conversations                     | `conversations/conversations.service.ts`, `conversations.controller.ts` | 900   | `chat/conversations`                                                   | live connection          | [x]                           | [x]                        |
+| files                             | `files`                                                                 | 500   | `chat/files`                                                           | conversations            | [x]                           | [x]                        |
+| messages, receipts, typing        | `conversations/messages.service.ts`                                     | 700   | `chat/messages`                                                        | files                    | [x]                           | [x]                        |
+| push and email notifications      | `push`, `infra` (mail)                                                  | 500   | `chat/notifications`                                                   | messages                 | [x]                           | [x]                        |
+| calls between two people          | `calls/calls.service.ts`, `calls/p2p-calls.service.ts`                  | 900   | `calls/direct-calls`                                                   | messages                 | [x]                           | [x]                        |
+| group calls                       | `calls/sfu-calls.service.ts`, `calls/livekit`                           | 900   | `calls/group-calls`                                                    | calls between two people | [x]                           | [x]                        |
+| recordings                        | `calls/recordings*`, `calls/recording-settings*`                        | 600   | `calls/recordings`                                                     | group calls              | [x]                           | [x]                        |
+| export, statistics, erasing       | `orgs`, `worker`                                                        | 300   | `organizations/data-deletion` and each area                            | recordings               | [x]                           | [x]                        |
 
 ## Good to know
 
@@ -42,4 +44,7 @@ The box "Tests pass on the old version" is about the tests in `e2e/same-as-befor
 
 ### Old tests
 
-`test/e2e.test.ts`, `test/calls.test.ts` and the unit tests next to the code. Every case has a counterpart, or a line here that says why not.
+`test/e2e.test.ts`, `test/calls.test.ts` and the unit tests next to the code. Every case has a counterpart, or a line here that says why not:
+
+- **The phone app lets somebody type the address of the server** (`normalizeServerUrl`): the address is built into the new app, one for each environment.
+- **A new organization's first owner gets a link to set a password**: the owner gets an invitation or a temporary password (plan, question 5).
