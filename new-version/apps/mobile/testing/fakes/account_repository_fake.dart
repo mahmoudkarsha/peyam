@@ -1,5 +1,6 @@
 import 'package:mobile/data/repositories/account/account_repository.dart';
 import 'package:mobile/domain/models/account.dart';
+import 'package:mobile/domain/models/chat.dart';
 
 /// An account in memory.
 class AccountRepositoryFake implements AccountRepository {
@@ -41,7 +42,42 @@ class AccountRepositoryFake implements AccountRepository {
   Future<void> describe(String bio) => _call('describe $bio');
 
   @override
+  Future<String> setPicture(Attachment picture) async {
+    await _call('picture ${picture.name}');
+    return 'picture-1';
+  }
+
+  @override
+  Future<void> removePicture() => _call('noPicture');
+
+  @override
   Future<void> setLanguage(String code) => _call('language $code');
+
+  /// What the setup of a second step answers.
+  ({String totpUri, List<String> backupCodes}) secondStep = (
+    totpUri: 'otpauth://totp/Test:sara?secret=ABCD2345EFGH6789&issuer=Test',
+    backupCodes: ['aaaaa-11111', 'bbbbb-22222'],
+  );
+
+  @override
+  Future<({String totpUri, List<String> backupCodes})> startSecondStep(
+    String password,
+  ) async {
+    await _call('startSecondStep $password');
+    return secondStep;
+  }
+
+  @override
+  Future<void> confirmSecondStep(String code) => _call('confirm $code');
+
+  @override
+  Future<void> disableSecondStep(String password) => _call('disable $password');
+
+  @override
+  Future<List<String>> newBackupCodes(String password) async {
+    await _call('newCodes $password');
+    return secondStep.backupCodes;
+  }
 
   @override
   Future<List<Login>> logins() async {

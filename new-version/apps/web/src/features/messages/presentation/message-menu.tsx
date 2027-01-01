@@ -22,9 +22,10 @@ import { useDeleteMessage } from "../data/message-actions";
 
 /** What may be done with a message. */
 export interface MessageHandlers {
-  /** Missing in a channel, where nobody answers. */
+  /** Missing in a channel, where nobody answers, and while the organization is read-only. */
   onReply?: ((message: Message) => void) | undefined;
-  onEdit: (message: Message) => void;
+  /** Missing while the organization is read-only. */
+  onEdit?: ((message: Message) => void) | undefined;
 }
 
 /** The menu beside a message: reply, copy, edit and delete, as far as the person may. */
@@ -107,7 +108,7 @@ function Items({
           <CopyIcon aria-hidden /> {t("messages.copy")}
         </DropdownMenuItem>
       )}
-      {isOwn && message.type === "TEXT" && (
+      {onEdit && isOwn && message.type === "TEXT" && (
         <DropdownMenuItem
           onClick={() => {
             onEdit(message);

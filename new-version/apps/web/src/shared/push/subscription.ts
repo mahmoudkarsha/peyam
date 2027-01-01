@@ -151,6 +151,15 @@ export async function pausePush(): Promise<void> {
 }
 
 /**
+ * The login goes on as a new one, as after a change of the password or the second step: the server ties the subscription to
+ * it again. Never fails: the next start of the app tells the server too.
+ */
+export async function movePush(): Promise<void> {
+  const value = kept();
+  if (value) await followPush(value.userId).catch(() => {});
+}
+
+/**
  * At each start of the app with somebody signed in: tells the server again about this browser, whose subscription may have
  * changed, and stops what belongs to somebody else.
  */

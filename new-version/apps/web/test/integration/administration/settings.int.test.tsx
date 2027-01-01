@@ -66,7 +66,7 @@ describe("the settings of an organization", () => {
       }),
     );
     const { user } = openApp(ADDRESS);
-    const upload = await screen.findByLabelText("Largest upload (MB)");
+    const upload = await screen.findByLabelText("Largest upload (MiB)");
     await user.clear(upload);
     await user.type(upload, "200");
     await user.click(

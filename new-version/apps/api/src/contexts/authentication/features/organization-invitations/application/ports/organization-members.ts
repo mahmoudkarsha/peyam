@@ -15,6 +15,8 @@ export abstract class OrganizationMembers {
    */
   abstract refuseNewcomer(organizationId: string, email: string): Promise<void>;
   abstract hasAddress(organizationId: string, email: string): Promise<boolean>;
+  /** The open invitations changed: owners and admins hear of it. Inside `change`. */
+  abstract invitationsChanged(organizationId: string): Promise<void>;
   /**
    * Inside `change`.
    *

@@ -153,7 +153,7 @@ void main() {
     await tap(tester, app, 'Create account and join');
 
     expect(app.registration.calls, contains('register abc Sara'));
-    expect(app.session.calls, ['restore']);
+    expect(app.session.calls, ['signIn sara@example.com long-enough-password']);
   });
 
   testWidgets('somebody with an account signs in first', (tester) async {

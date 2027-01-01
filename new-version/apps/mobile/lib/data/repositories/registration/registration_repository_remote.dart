@@ -2,13 +2,22 @@ import 'package:mobile/data/repositories/registration/registration_repository.da
 import 'package:mobile/data/services/account_api.dart';
 import 'package:mobile/domain/models/me.dart';
 import 'package:mobile/domain/models/registration.dart';
+import 'package:sdk_api/sdk_api.dart'
+    hide OrganizationRole, Registration, Session;
 
 /// [RegistrationRepository] against the API.
 class RegistrationRepositoryRemote implements RegistrationRepository {
   /// Emails lead to `webUrl`.
-  RegistrationRepositoryRemote({required this._api, required this._webUrl});
+  RegistrationRepositoryRemote({
+    required this._api,
+    required this._registration,
+    required this._invitations,
+    required this._webUrl,
+  });
 
   final AccountApi _api;
+  final RegistrationApi _registration;
+  final OrganizationInvitationsApi _invitations;
   final String _webUrl;
 
   @override
@@ -16,10 +25,12 @@ class RegistrationRepositoryRemote implements RegistrationRepository {
 
   @override
   Future<SignUpOffer> offer(String? inviteToken) async {
-    final answer = await _api.registration(inviteToken);
+    final answer = (await _registration.getRegistration(
+      inviteToken: inviteToken,
+    )).data!;
     return SignUpOffer(
-      isOpen: answer['registrationEnabled'] == true,
-      invitedEmail: answer['invitedEmail'] as String?,
+      isOpen: answer.registrationEnabled,
+      invitedEmail: answer.invitedEmail,
     );
   }
 
@@ -40,26 +51,39 @@ class RegistrationRepositoryRemote implements RegistrationRepository {
 
   @override
   Future<Invitation> invitation(String token) async {
-    final answer = await _api.invitation(token);
+    final answer = (await _invitations.inspectOrganizationInvitation(
+      organizationInvitationToken: OrganizationInvitationToken(token: token),
+    )).data!;
     return Invitation(
-      organizationName:
-          answer['organizationName'] as String? ??
-          '${(answer['organization'] as Map?)?['name'] ?? ''}',
-      email: answer['email'] as String,
+      organizationName: answer.organizationName,
+      email: answer.email,
       role:
-          OrganizationRole.values.asNameMap()['${answer['role']}'
+          OrganizationRole.values.asNameMap()[answer.role.value
               .toLowerCase()] ??
           OrganizationRole.member,
-      hasAccount: answer['hasAccount'] == true,
+      hasAccount: answer.accountExists,
+      isOpen: answer.status == OrganizationInvitationStatus.PENDING,
     );
   }
 
   @override
-  Future<void> register(String token, String name, String password) =>
-      _api.registerByInvitation(token, name, password);
+  Future<void> register(String token, String name, String password) async {
+    await _invitations.signUpWithOrganizationInvitation(
+      organizationInvitationSignUp: OrganizationInvitationSignUp(
+        token: token,
+        name: name,
+        password: password,
+      ),
+    );
+  }
 
   @override
-  Future<void> accept(String token) => _api.acceptInvitation(token);
+  Future<void> accept(String token) async {
+    final joined = (await _invitations.acceptOrganizationInvitation(
+      organizationInvitationToken: OrganizationInvitationToken(token: token),
+    )).data!;
+    await _api.setActiveOrganization(joined.id);
+  }
 
   @override
   Future<void> requestPasswordReset(String email) =>

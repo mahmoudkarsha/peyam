@@ -11,11 +11,12 @@ Lets a person get in: sign-in, the second step, and new passwords.
 Not responsible for:
 
 - Sign-up and invitations (`ui/registration`)
+- Setting up the second step (`ui/second_step`)
 
 ## Public API
 
-| Name | Kind | Purpose |
-|---|---|---|
+| Name                                                                                                                       | Kind    | Purpose            |
+| -------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------ |
 | `SignInScreen`, `SecondStepScreen`, `ForgotPasswordScreen`, `NewPasswordScreen`, `TemporaryPasswordScreen`, `SplashScreen` | screens | Used by the router |
 
 ## Business rules

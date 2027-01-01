@@ -27,6 +27,8 @@ export interface ConfirmDialogProps {
   destructive?: boolean;
   /** What the user has to type before the button works, such as the name of what is deleted. */
   confirmText?: string;
+  /** A field that goes with the question, such as why. Whoever gives it keeps what was typed, and empties it. */
+  children?: ReactNode;
   /** The dialog is busy until the promise ends. It closes when it succeeds, and stays when it fails. */
   onConfirm: () => unknown;
 }
@@ -79,7 +81,7 @@ type QuestionProps = Omit<
 
 /** The inside of the dialog. It is new each time the dialog opens, so what was typed is gone. */
 function Question(props: QuestionProps) {
-  const { title, description, confirmText, busy } = props;
+  const { title, description, confirmText, children, busy } = props;
   const [typed, setTyped] = useState("");
   const { t } = useTranslation();
 
@@ -91,6 +93,7 @@ function Question(props: QuestionProps) {
           <AlertDialogDescription>{description}</AlertDialogDescription>
         )}
       </AlertDialogHeader>
+      {children}
       {confirmText !== undefined && (
         <TypeToConfirm text={confirmText} typed={typed} onType={setTyped} />
       )}

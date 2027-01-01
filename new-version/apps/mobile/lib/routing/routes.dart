@@ -9,6 +9,9 @@ abstract final class Routes {
   /// The code of the authenticator app.
   static const secondStep = '/sign-in/second-step';
 
+  /// Where `SECOND_STEP_REQUIRED` leads: setting one up.
+  static const secondStepSetup = '/second-step';
+
   /// Asks for the link to a new password.
   static const forgotPassword = '/sign-in/forgot';
 
@@ -34,6 +37,15 @@ abstract final class Routes {
   /// The chats.
   static const chats = '/chats';
 
+  /// One conversation.
+  static String conversation(String id) => '$chats/${Uri.encodeComponent(id)}';
+
+  /// Everything about a conversation.
+  static String conversationInfo(String id) => '${conversation(id)}/info';
+
+  /// A new group, or with `?type=channel` a new channel.
+  static const newGroup = '/chats/new-group';
+
   /// The contacts.
   static const contacts = '/contacts';
 
@@ -45,6 +57,9 @@ abstract final class Routes {
 
   /// The own account.
   static const account = '/settings/account';
+
+  /// Turning the second step on and off.
+  static const secondStepSettings = '/settings/second-step';
 
   /// Where the person is signed in.
   static const logins = '/settings/logins';

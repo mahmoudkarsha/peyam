@@ -472,6 +472,9 @@ importers:
 
   e2e:
     devDependencies:
+      '@aws-sdk/client-s3':
+        specifier: ^3.1175.0
+        version: 3.1197.0
       '@axe-core/playwright':
         specifier: ^4.14.1
         version: 4.14.1(playwright-core@1.66.1)
@@ -481,6 +484,12 @@ importers:
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
+      livekit-server-sdk:
+        specifier: ^2.21.0
+        version: 2.21.0
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
 
   packages/authorization:
     dependencies:

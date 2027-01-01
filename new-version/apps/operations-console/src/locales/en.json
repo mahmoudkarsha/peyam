@@ -492,7 +492,10 @@
     "cancel": "Take back",
     "cancelTitle": "Take back this payment?",
     "cancelText": "{{amount}} of {{name}}, arrived on {{date}}. Only a payment recorded by mistake, and only the newest one. It stays in the list.",
-    "cancelledDone": "The payment is taken back"
+    "cancelledDone": "The payment is taken back",
+    "reason": "Why it is taken back (optional)",
+    "reasonHint": "Stays with the payment. No bank details.",
+    "reasonLine": "Reason:"
   },
   "deletion": {
     "title": "Delete this customer",

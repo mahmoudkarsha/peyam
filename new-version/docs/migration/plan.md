@@ -88,13 +88,13 @@ These follow from the guide and from the answers above, so the lead decided them
 ## Parts
 
 - [x] The new folder and its choices
-- [ ] The contract describes the API
-- [ ] Shared code from Hevkar: settings, logging, errors, login, organizations, customers. The empty API starts
-- [ ] The tests for both versions can run: one passes on the old version
-- [ ] `packages/ui`, and the empty web app and console with the look of Hevseng
-- [ ] The API's modules ([api.md](api.md))
-- [ ] The web app ([web.md](web.md)) and the console ([operations-console.md](operations-console.md))
-- [ ] The phone app ([mobile.md](mobile.md))
+- [x] The contract describes the API
+- [x] Shared code from Hevkar: settings, logging, errors, login, organizations, customers. The empty API starts
+- [x] The tests for both versions can run: one passes on the old version
+- [x] `packages/ui`, and the empty web app and console with the look of Hevseng
+- [x] The API's modules ([api.md](api.md))
+- [x] The web app ([web.md](web.md)) and the console ([operations-console.md](operations-console.md))
+- [x] The phone app ([mobile.md](mobile.md))
 - [ ] New features, each with its tests: customers, members with a password, plans and payments, second step, sign-up, virus check, deletion that can be undone
 - [ ] Images, deployment and backups: everything runs from its images
 
@@ -126,13 +126,13 @@ Found while reading the old version. The first four are about security: the new 
 
 ## Before the replacement
 
-- [ ] A platform admin can't work without the second step. The console's sign-in page says so already, but the API only offers it until that feature is built
+- [x] A platform admin can't work without the second step: the API answers `SECOND_STEP_REQUIRED` to everything else
 - [ ] The driver of the old version is gone from `e2e/same-as-before/`, with its packages that `knip.json` lets pass: they come from the old version
 - [ ] The old local services are gone: they have the same Compose project name, `peyam-dev`, as those of the new version. The owner says when their data may go
 - [ ] Every module, and every fix in the old version, is in the new one
 - [ ] `new-version/.gitignore` hides what the old one hid
 - [ ] All tests in `e2e/same-as-before/` passed on both versions, on: <!-- date -->
-- [ ] A super admin can't reach a recording by any endpoint: the test of ADR 0006 passes
+- [x] A super admin can't reach a recording by any endpoint: the test of ADR 0006 passes (`e2e/recordings-stay-closed.test.ts`, 2027-01-01)
 - [ ] `guide check` finds nothing, except the open lines of `docs/go-live.md`
 - [ ] A real call: two people, a group, and one with recording
 - [ ] The owner has used the new version, and said yes: <!-- name, date -->
@@ -152,3 +152,5 @@ Found with version 0.3.0, and worked around here:
 - The restore runbook names a table without its schema, and a script that doesn't exist here
 - Errors of the files backup can put names of files into the log. The mask of Caddy's log covers only what is behind the `?`
 - Plans are only possible in a file of the code (PAY-PLAN-01), not in the console
+- `scripts/e2e.sh` can't start the stack with more Compose files, and `scripts/down.sh` leaves the networks and volumes of those behind. Here `e2e.sh` passes its arguments on to `up.sh`
+- The right `Write` of SeaweedFS lets somebody delete too: a login that may only write needs a policy

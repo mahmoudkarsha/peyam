@@ -4,7 +4,10 @@ import type { MemberCaller } from "@/shared/authentication/caller.js";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { ForbiddenError } from "@/shared/errors/shared-errors.js";
 import { EventPublisher } from "@/shared/events/event-publisher.js";
-import { MemberLeft } from "../../../shared/integration-events.js";
+import {
+  ManagedListChanged,
+  MemberLeft,
+} from "../../../shared/integration-events.js";
 import type { MemberRole } from "../../../shared/member-role.js";
 import { OrganizationNotFoundError } from "../../../shared/organization.errors.js";
 import { OneCustomer } from "../../customers/index.js";
@@ -154,6 +157,7 @@ export class Memberships {
     if (member === undefined) throw new MemberNotFoundError();
     if (member.role === "OWNER")
       await this.ownerMail.tellOwners({ organizationId, newOwnerId: userId });
+    await this.listChanged(organizationId, "MEMBERS");
     return member;
   }
 
@@ -190,5 +194,20 @@ export class Memberships {
         target: { type: "invitation", id },
         metadata: { invitedBy: userId },
       });
+    if (ids.length > 0) await this.invitationsChanged(organizationId);
+  }
+
+  /** The open invitations aren't what they were: owners and admins hear of it. Inside `change`. */
+  async invitationsChanged(organizationId: string): Promise<void> {
+    await this.listChanged(organizationId, "INVITATIONS");
+  }
+
+  private async listChanged(
+    organizationId: string,
+    list: ManagedListChanged["list"],
+  ): Promise<void> {
+    await this.events.publishReliably([
+      new ManagedListChanged(organizationId, list, new Date().toISOString()),
+    ]);
   }
 }

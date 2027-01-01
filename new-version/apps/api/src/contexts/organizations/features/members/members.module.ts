@@ -9,9 +9,13 @@ import { OutboxOwnerMail } from "./adapters/driven/persistence/outbox-owner-mail
 import { SendNewOwnerEmailConsumer } from "./adapters/driving/messaging/send-new-owner-email.consumer.js";
 import { MemberController } from "./adapters/driving/web/member.controller.js";
 import { OwnMembershipController } from "./adapters/driving/web/own-membership.controller.js";
+import { LiveListNews } from "./adapters/driven/live/live-list-news.js";
+import { ManagedListsListener } from "./adapters/driving/events/managed-lists.listener.js";
 import { MailReaders } from "./application/mail-readers.js";
 import { MemberDirectory } from "./application/member-directory.js";
+import { ManagerNews } from "./application/manager-news.js";
 import { MemberService } from "./application/member.service.js";
+import { ListNews } from "./application/ports/list-news.js";
 import { Memberships } from "./application/memberships.js";
 import { MailReaderRepository } from "./application/ports/mail-reader.repository.js";
 import { MemberRepository } from "./application/ports/member.repository.js";
@@ -33,6 +37,9 @@ import { OwnerMail } from "./application/ports/owner-mail.js";
     MemberDirectory,
     SendNewOwnerEmailConsumer,
     { provide: OwnerMail, useClass: OutboxOwnerMail },
+    ManagerNews,
+    ManagedListsListener,
+    { provide: ListNews, useClass: LiveListNews },
     { provide: MailReaderRepository, useClass: DbMailReaderRepository },
     { provide: MemberRepository, useClass: DbMemberRepository },
   ],

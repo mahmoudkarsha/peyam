@@ -47,6 +47,7 @@ AuditLogEntry:
         - organization
     targetId:
       type: string
+      description: Missing in the operations console when it is a conversation, which is the customer's own.
     metadata:
       type: object
       additionalProperties: true

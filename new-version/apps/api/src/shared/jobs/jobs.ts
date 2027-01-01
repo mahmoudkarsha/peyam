@@ -47,7 +47,7 @@ export class Jobs {
    * organization of the job. So it is for work that takes seconds.
    */
   receive(name: string, work: Handler, options: JobOptions = {}): void {
-    this.queues.add(name);
+    this.claim(name);
     if (!this.parts.receives) return;
     this.parts.inbox.subscribe(
       { kind: "job", receiver: name, types: [`api.${name}`], ...options },
@@ -63,7 +63,7 @@ export class Jobs {
    */
   receiveLong(name: string, work: Handler, options: JobOptions = {}): void {
     const { broker, watch, receives } = this.parts;
-    this.queues.add(name);
+    this.claim(name);
     if (!receives) return;
     broker.subscribe(
       { kind: "job", receiver: name, types: [`api.${name}`], ...options },
@@ -79,6 +79,17 @@ export class Jobs {
           async () => traced(`jobs.${name}`, async () => work(message)),
         ),
     );
+  }
+
+  /**
+   * A queue has one kind of work. With two, each would get about half of the other's jobs, and no test of one feature alone shows it.
+   *
+   * @throws Error when a feature does jobs of this name already, so that the app doesn't start.
+   */
+  private claim(name: string): void {
+    if (this.queues.has(name))
+      throw new Error(`Two features do the job ${name}. Each needs its own.`);
+    this.queues.add(name);
   }
 
   /** Does work at fixed times. It opens its own transactions. */

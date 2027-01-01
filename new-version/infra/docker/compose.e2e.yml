@@ -1,0 +1,71 @@
+# What the browser tests in e2e/ change. They need the media server too:
+#   scripts/up.sh calls e2e
+# The images and their limits stay the same, except for these three:
+# - FILE_SCAN=test instead of ClamAV, which needs more than 1 GB of memory. It finds only the EICAR test text.
+# - A stand-in for LiveKit Egress, which needs four processors and 4 GB. It opens no browser and records nothing, and everything
+#   after that is real: its file goes into the storage with the key of Egress, and it tells the API as Egress does.
+# - The gateway believes the address that the caller names, as on a server, where Coolify's proxy names it. So each person of
+#   the tests has an address of their own, and the limits for one address (SEC-HTTP-07) stay as they are.
+
+x-tested: &tested
+  environment:
+    FILE_SCAN: test
+    RECORDING_ENABLED: "true"
+    LIVEKIT_URL: http://recorder:7880
+
+services:
+  caddy:
+    environment:
+      TRUSTED_PROXIES: private_ranges
+
+  api: *tested
+  api-realtime: *tested
+  api-worker: *tested
+
+  clamav:
+    profiles: [clamav]
+
+  recorder:
+    logging: { driver: local }
+    image: ${IMAGE_PREFIX}e2e-recorder:${IMAGE_TAG}
+    pull_policy: build
+    build:
+      context: ../../e2e/recorder
+      # The libraries of the API: the ones for LiveKit and for the storage.
+      dockerfile_inline: |
+        FROM ${IMAGE_PREFIX}api:${IMAGE_TAG}
+        COPY recorder.ts try-key.ts ./
+    command: ["sh", "-c", "exec node recorder.ts \"$$S3_BUCKET\""]
+    networks: [default, calls]
+    mem_limit: 128m
+    init: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7880/"]
+      interval: 10s
+      timeout: 3s
+      start_period: 15s
+      retries: 3
+    environment:
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?}
+      S3_BUCKET: ${S3_BUCKET:?}
+      AWS_ACCESS_KEY_ID: ${RECORDING_S3_ACCESS_KEY:?}
+      AWS_SECRET_ACCESS_KEY: ${RECORDING_S3_SECRET_KEY:?}
+    depends_on:
+      livekit: { condition: service_healthy }
+      storage-init: { condition: service_completed_successfully }
+
+  seaweedfs:
+    environment:
+      RECORDING_S3_ACCESS_KEY: ${RECORDING_S3_ACCESS_KEY:?}
+      RECORDING_S3_SECRET_KEY: ${RECORDING_S3_SECRET_KEY:?}
+      RECORDING_S3_PATH: ${S3_BUCKET:?}/recordings
+
+  # The backups run, and keep what they save in Docker instead of .backups/.
+  postgres-backup: &into-docker
+    volumes: ["backups:/backups"]
+  redis-store-backup: *into-docker
+  files-backup: *into-docker
+
+volumes:
+  backups:

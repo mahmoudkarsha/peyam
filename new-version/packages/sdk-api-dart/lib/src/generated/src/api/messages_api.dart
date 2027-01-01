@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:sdk_api/src/generated/src/deserialize.dart';
 import 'package:dio/dio.dart';
+import 'package:sdk_api/src/unreadable.dart';
 
 import 'package:sdk_api/src/generated/src/model/change_list.dart';
 import 'package:sdk_api/src/generated/src/model/conversation_receipt.dart';
@@ -64,6 +65,7 @@ class MessagesApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -118,6 +120,7 @@ class MessagesApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -150,7 +153,7 @@ class MessagesApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -217,6 +220,7 @@ class MessagesApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -250,7 +254,7 @@ class MessagesApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -313,6 +317,7 @@ class MessagesApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -325,7 +330,7 @@ class MessagesApi {
     try {
       _bodyData = jsonEncode(newMessage);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -350,7 +355,7 @@ class MessagesApi {
           ? null
           : deserialize<Message, Message>(rawData, 'Message', growable: true);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -413,6 +418,7 @@ class MessagesApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -425,7 +431,7 @@ class MessagesApi {
     try {
       _bodyData = jsonEncode(messageChanges);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -450,7 +456,7 @@ class MessagesApi {
           ? null
           : deserialize<Message, Message>(rawData, 'Message', growable: true);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
@@ -513,6 +519,7 @@ class MessagesApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -525,7 +532,7 @@ class MessagesApi {
     try {
       _bodyData = jsonEncode(receipt);
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _options.compose(_dio.options, _path),
         type: DioExceptionType.unknown,
         error: error,
@@ -554,7 +561,7 @@ class MessagesApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,

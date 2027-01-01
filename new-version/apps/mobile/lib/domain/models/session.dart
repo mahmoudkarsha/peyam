@@ -44,6 +44,16 @@ final class NewPasswordNeeded extends Session {
   const NewPasswordNeeded();
 }
 
+/// The organization asks for a second step, and this login can't be used until
+/// there is one.
+final class SecondStepSetupNeeded extends Session {
+  /// Only the setup, another organization and the way out are open.
+  const SecondStepSetupNeeded(this.me);
+
+  /// Who it is. With `me.hasSecondStep` the login was made without it.
+  final Me me;
+}
+
 /// The person is in.
 final class SignedIn extends Session {
   /// Everything is known.

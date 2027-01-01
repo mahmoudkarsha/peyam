@@ -55,8 +55,8 @@ Not responsible for: whether a super admin asks and may (`operations`); counting
 14. Super admins get an email 30 and 7 days before the end, and the owners 7 days before. A trial that is shorter than 30 days doesn't begin with the first one.
 15. Nothing is ever deleted or hidden because of a plan. A limit that is lowered only keeps new things out. Recording goes off when a plan doesn't have it, the recordings stay.
 16. Owners and admins see their own customer: numbers, never our note. Members see nothing of it, only that the organization is read-only.
-17. Everything that changes is in the audit log, from what to what: `plan.created`, `plan.updated`, `plan.retired`, `plan.unretired`, `plan.deleted`, `subscription.created`, `subscription.updated`, `subscription.next-plan-began`, `payment.recorded`, `payment.cancelled`. Notes are left out.
-18. When a customer is erased, its payments stay with its name, without the note and without who recorded them.
+17. Everything that changes is in the audit log, from what to what: `plan.created`, `plan.updated`, `plan.retired`, `plan.unretired`, `plan.deleted`, `subscription.created`, `subscription.updated`, `subscription.next-plan-began`, `payment.recorded`, `payment.cancelled`. What somebody wrote is left out: a note, and why a payment was taken back. That is kept with the payment, and the log says only whether there is a reason.
+18. When a customer is erased, its payments stay with its name, without the note, without why it was taken back and without who recorded them.
 
 ## Schedules
 

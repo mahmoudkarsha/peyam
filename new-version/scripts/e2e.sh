@@ -3,6 +3,7 @@
 # stack again, also when a test fails (TEST-RUN-02).
 #
 #   scripts/e2e.sh
+#   scripts/e2e.sh calls e2e    starts the stack with these parts, as scripts/up.sh does. The tests of this project need both
 #
 # It uses the images that scripts/build.sh made. A project without e2e/ has nothing to run.
 
@@ -22,6 +23,6 @@ say "The browser"
 PLAYWRIGHT_SKIP_BROWSER_GC=1 pnpm --dir e2e exec playwright install chromium
 trap 'say "Stopping the stack"; bash scripts/down.sh' EXIT
 say "Starting the stack"
-bash scripts/up.sh
+bash scripts/up.sh ${ARGUMENTS[@]+"${ARGUMENTS[@]}"}
 say "E2E tests"
 pnpm --dir e2e test

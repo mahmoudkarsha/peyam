@@ -16,6 +16,7 @@ services:
     image: ${IMAGE_PREFIX}caddy:${IMAGE_TAG}
     networks:
       - default
+      - websites
       - calls
     mem_limit: 160m
     healthcheck:
@@ -50,6 +51,12 @@ services:
     logging: # at most 100 MB per container (DEP-SRV-08)
       driver: local
     image: ${IMAGE_PREFIX}web:${IMAGE_TAG}
+    networks:
+      - websites
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
     mem_limit: 96m # a web server with static files
     healthcheck:
       test:
@@ -74,6 +81,12 @@ services:
     logging: # at most 100 MB per container (DEP-SRV-08)
       driver: local
     image: ${IMAGE_PREFIX}operations-console:${IMAGE_TAG}
+    networks:
+      - websites
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
     mem_limit: 96m # a web server with static files
     healthcheck:
       test:
@@ -115,7 +128,12 @@ services:
     image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
     networks:
       - default
+      - virus-scan
       - calls
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
     mem_limit: 512m
     stop_grace_period: 30s # the app finishes open requests for up to 20 (PROD-STOP-02)
     init: true # without it, Node doesn't stop until Docker kills it, when the app forgets protectApp()
@@ -207,7 +225,12 @@ services:
     image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
     networks:
       - default
+      - virus-scan
       - calls
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
     mem_limit: 512m
     stop_grace_period: 30s
     init: true
@@ -295,7 +318,12 @@ services:
     image: ${IMAGE_PREFIX}api:${IMAGE_TAG}
     networks:
       - default
+      - virus-scan
       - calls
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
     mem_limit: 512m
     stop_grace_period: 30s
     init: true
@@ -505,6 +533,8 @@ services:
     logging: # at most 100 MB per container (DEP-SRV-08)
       driver: local
     image: clamav/clamav:1.5.5
+    networks:
+      - virus-scan
     mem_limit: 3g # what ClamAV's makers advise as the least (DEP-CLAMAV-02)
     healthcheck:
       test:
@@ -519,7 +549,7 @@ services:
     environment:
       CLAMD_CONF_StreamMaxLength: ${MAX_UPLOAD_MIB:-100}M
       CLAMD_CONF_MaxFileSize: ${MAX_UPLOAD_MIB:-100}M
-      CLAMD_CONF_MaxScanSize: 400M   # never less than MAX_UPLOAD_MIB
+      CLAMD_CONF_MaxScanSize: 400M # never less than MAX_UPLOAD_MIB
       CLAMD_CONF_AlertExceedsMax: "yes"
       CLAMD_CONF_ConcurrentDatabaseReload: "no"
 
@@ -848,7 +878,10 @@ services:
 
 networks:
   default:
-  # So that the media server, the relay and Egress reach only what they need. Coolify adds one more network that all services share.
+  # So that the websites, ClamAV, the media server, the relay and Egress reach only what they need. Coolify adds one more network
+  # that all services share (infra/README.md#networks).
+  websites:
+  virus-scan:
   calls:
   relay:
   recording:

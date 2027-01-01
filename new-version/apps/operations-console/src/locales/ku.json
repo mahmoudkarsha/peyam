@@ -492,7 +492,10 @@
     "cancel": "Paşve bistîne",
     "cancelTitle": "Ev dayîn were paşvegirtin?",
     "cancelText": "{{amount}} ji {{name}}, {{date}} gihîşt. Tenê dayîneke ku bi şaşî hatiye tomarkirin, û tenê ya herî dawî. Di lîsteyê de dimîne.",
-    "cancelledDone": "Dayîn hat paşvegirtin"
+    "cancelledDone": "Dayîn hat paşvegirtin",
+    "reason": "Çima tê vegerandin (ne mecbûrî ye)",
+    "reasonHint": "Bi dayînê re dimîne. Agahiyên bankê nenivîse.",
+    "reasonLine": "Sedem:"
   },
   "deletion": {
     "title": "Vî xerîdarî jê bibe",

@@ -8,6 +8,7 @@ import { Switch } from "@peyam/ui/primitives/switch";
 import { PhoneIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
+import { ReadOnlyHint, useIsReadOnly } from "@/features/plan";
 import { useCallHistory } from "../data/call-queries";
 import { useMe } from "../data/use-call";
 import { OngoingCalls } from "./ongoing-calls";
@@ -16,12 +17,14 @@ import { PastCallRow } from "./past-call-row";
 /** `/calls`: what goes on now, and the calls that are over. */
 export function CallsPage() {
   const { t } = useTranslation();
+  const isReadOnly = useIsReadOnly();
   return (
     <>
       <PageHeader
         title={t("calls.title")}
         description={t("calls.description")}
       />
+      {isReadOnly && <ReadOnlyHint className="mb-4 text-sm" />}
       <OngoingCalls />
       <PastCalls />
     </>

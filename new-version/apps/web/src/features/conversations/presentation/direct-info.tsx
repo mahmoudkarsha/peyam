@@ -2,6 +2,7 @@ import { Button } from "@peyam/ui/primitives/button";
 import { UserRoundPlusIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { ReadOnlyHint, useIsReadOnly } from "@/features/plan";
 import type { Conversation, MemberProfile } from "../data/types";
 import { useContactActions, useContacts } from "../data/contacts";
 import { usePresences, useProfile } from "../data/member-queries";
@@ -43,8 +44,10 @@ function KeepContact({ profile }: { profile: MemberProfile }) {
   const { t } = useTranslation();
   const contacts = useContacts();
   const { keep } = useContactActions(useSayError());
+  const isReadOnly = useIsReadOnly();
   if (contacts.data?.some(({ userId }) => userId === profile.userId))
     return null;
+  if (isReadOnly) return <ReadOnlyHint />;
   const { userId, name, handle, pictureFileId } = profile;
   return (
     <Button

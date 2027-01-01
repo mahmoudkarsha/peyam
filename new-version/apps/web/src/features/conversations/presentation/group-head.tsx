@@ -3,6 +3,7 @@ import { Input } from "@peyam/ui/primitives/input";
 import { CameraIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useIsReadOnly } from "@/features/plan";
 import { errorText } from "@/shared/errors/error-text";
 import type { Conversation } from "../data/types";
 import { useChangeConversation } from "../data/conversation-actions";
@@ -17,7 +18,8 @@ export function GroupHead({ conversation }: { conversation: Conversation }) {
   const { t } = useTranslation();
   const title = useTitle()(conversation);
   const change = useChangeConversation(conversation.id);
-  const isAdmin = conversation.myRole === "ADMIN";
+  const isReadOnly = useIsReadOnly();
+  const isAdmin = conversation.myRole === "ADMIN" && !isReadOnly;
   const [tooLarge, setTooLarge] = useState(false);
   return (
     <div className="grid justify-items-center gap-2 text-center">

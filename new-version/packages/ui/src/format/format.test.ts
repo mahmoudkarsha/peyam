@@ -9,7 +9,8 @@ import {
   formatRelative,
   formatTime,
 } from "./date.ts";
-import { formatBytes, formatMoney, formatNumber } from "./number.ts";
+import { formatMoney, formatNumber } from "./number.ts";
+import { formatStorage } from "./storage.ts";
 import { useFormat } from "./use-format.ts";
 
 const MOMENT = "2026-09-30T21:05:00Z";
@@ -110,13 +111,14 @@ describe("numbers", () => {
   });
 
   it.each([
-    [0, "0 bytes"],
-    [512, "512 bytes"],
-    [2_400_000, "2.4 MB"],
-    [48_000_000_000, "48 GB"],
-    [5_000_000_000_000_000, "5,000 TB"],
-  ])("say how big %d bytes are", (bytes, text) => {
-    expect(formatBytes(bytes, "en")).toBe(text);
+    [0, "0 B"],
+    [512, "512 B"],
+    [2_400_000, "2.3 MiB"],
+    [100 * 1024 * 1024, "100 MiB"],
+    [48 * 1024 ** 3, "48 GiB"],
+    [5_000 * 1024 ** 4, "5,000 TiB"],
+  ])("say how big %d bytes are, in steps of 1,024", (bytes, text) => {
+    expect(formatStorage(bytes, "en")).toBe(text);
   });
 });
 
@@ -135,5 +137,5 @@ it("follows the language that is shown", async () => {
   );
   expect(result.current.relative(new Date())).toBe("niha");
   expect(result.current.money("5", "EUR")).toContain("5,00");
-  expect(result.current.bytes(2000)).toBe("2 kB");
+  expect(result.current.bytes(2048)).toBe("2 KiB");
 });

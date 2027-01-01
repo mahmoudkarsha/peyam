@@ -2,7 +2,10 @@ import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 import { Avatar, AvatarFallback, AvatarImage } from "../primitives/avatar";
 
-/** Pale grounds with letters in the deep shade of the same colour. */
+/**
+ * Pale grounds with letters in the deep shade of the same colour. They lie on the colour of the page, whatever is around them:
+ * on a chosen row, the letters would have too little contrast.
+ */
 const TINTS = [
   "bg-primary/10 text-primary",
   "bg-success/10 text-success",
@@ -44,7 +47,7 @@ export function UserAvatar({
   const corner = shape === "tile" ? "rounded-lg after:rounded-lg" : "";
   return (
     <span className="relative inline-flex shrink-0">
-      <Avatar aria-hidden className={cn(SIZES[size], corner)}>
+      <Avatar aria-hidden className={cn("bg-background", SIZES[size], corner)}>
         {image !== undefined && (
           <AvatarImage src={image} alt="" className="rounded-[inherit]" />
         )}

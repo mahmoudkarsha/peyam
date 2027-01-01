@@ -36,6 +36,7 @@ String? redirectFor(Session session, Uri uri, {String? pendingInvitation}) {
     SignedOut() => isPublic ? null : Routes.signIn,
     SecondStepNeeded() => only(Routes.secondStep),
     NewPasswordNeeded() => only(Routes.changePassword),
+    SecondStepSetupNeeded() => only(Routes.secondStepSetup),
     SignedIn(:final me) =>
       isInvitation || path == Routes.resetPassword
           ? null
@@ -46,6 +47,7 @@ String? redirectFor(Session session, Uri uri, {String? pendingInvitation}) {
           : isPublic ||
                 path == Routes.splash ||
                 path == Routes.secondStep ||
+                path == Routes.secondStepSetup ||
                 path == Routes.changePassword ||
                 path == Routes.organizations ||
                 path == '/'

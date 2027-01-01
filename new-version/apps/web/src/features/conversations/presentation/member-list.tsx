@@ -13,6 +13,7 @@ import { EllipsisIcon, ShieldCheckIcon, UserMinusIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { useIsReadOnly } from "@/features/plan";
 import { errorText } from "@/shared/errors/error-text";
 import type { Conversation, ConversationMember } from "../data/types";
 import { useMembershipActions } from "../data/conversation-actions";
@@ -104,6 +105,7 @@ function MemberMenu({
 }) {
   const { t } = useTranslation();
   const { setRole, remove } = useMembershipActions(conversationId);
+  const isReadOnly = useIsReadOnly();
   const [removing, setRemoving] = useState(false);
   const isAdmin = member.role === "ADMIN";
   const fail = (error: unknown) => toast.error(errorText(t, error));
@@ -121,10 +123,7 @@ function MemberMenu({
           <EllipsisIcon aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-48">
-          <DropdownMenuItem onClick={toggleRole}>
-            <ShieldCheckIcon aria-hidden />{" "}
-            {t(isAdmin ? "groups.demote" : "groups.promote")}
-          </DropdownMenuItem>
+          {!isReadOnly && <RoleItem isAdmin={isAdmin} onClick={toggleRole} />}
           <DropdownMenuItem
             variant="destructive"
             onClick={() => {
@@ -143,6 +142,22 @@ function MemberMenu({
         onFail={fail}
       />
     </>
+  );
+}
+
+function RoleItem({
+  isAdmin,
+  onClick,
+}: {
+  isAdmin: boolean;
+  onClick: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <DropdownMenuItem onClick={onClick}>
+      <ShieldCheckIcon aria-hidden />{" "}
+      {t(isAdmin ? "groups.demote" : "groups.promote")}
+    </DropdownMenuItem>
   );
 }
 

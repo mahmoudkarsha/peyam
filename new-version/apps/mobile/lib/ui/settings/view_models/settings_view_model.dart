@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/data/repositories/account/account_repository.dart';
+import 'package:mobile/data/repositories/notifications/notification_repository.dart';
 import 'package:mobile/data/repositories/session/session_repository.dart';
 import 'package:mobile/domain/models/me.dart';
+import 'package:mobile/domain/models/push.dart';
 import 'package:mobile/domain/models/session.dart';
 import 'package:mobile/shared/errors/api_error.dart';
 import 'package:mobile/shared/i18n/locale_controller.dart';
@@ -25,9 +27,20 @@ class SettingsViewModel extends Notifier<Me?> {
     }
   }
 
+  /// Switches notifications. Throws an `ApiError`.
+  Future<void> setNotifications({required bool on}) {
+    final notifications = ref.read(notificationRepositoryProvider);
+    return on ? notifications.enable() : notifications.disable();
+  }
+
   /// Ends the login of this phone.
   Future<void> signOut() => ref.read(sessionRepositoryProvider).signOut();
 }
+
+/// Where notifications stand.
+final settingsPushProvider = Provider<PushStatus>(
+  (ref) => ref.watch(pushStatusProvider),
+);
 
 /// The view model of the settings.
 final settingsViewModelProvider = NotifierProvider<SettingsViewModel, Me?>(

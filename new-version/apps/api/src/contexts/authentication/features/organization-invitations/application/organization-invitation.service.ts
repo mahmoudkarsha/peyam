@@ -108,6 +108,7 @@ export class OrganizationInvitationService {
       });
       await this.record("invitation.renewed", id, { role: invitation.role });
       await this.mail.send(id, token);
+      await this.members.invitationsChanged(organizationId);
       return invitation;
     });
   }
@@ -120,6 +121,7 @@ export class OrganizationInvitationService {
       const { role } = await this.findOpen(organizationId, id);
       await this.invitations.setStatus(organizationId, id, "REVOKED");
       await this.record("invitation.revoked", id, { role });
+      await this.members.invitationsChanged(organizationId);
     });
   }
 
@@ -165,6 +167,7 @@ export class OrganizationInvitationService {
     });
     await this.record("invitation.created", id, { role });
     await this.mail.send(id, token);
+    await this.members.invitationsChanged(organizationId);
     return this.findOpen(organizationId, id);
   }
 
