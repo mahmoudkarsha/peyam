@@ -7,9 +7,13 @@ export interface RelayCredentials {
   readonly expiresAt: string;
 }
 
-const LIFETIME_MS = 60 * 60_000;
+/**
+ * Both apps ask when a call begins, and use the login in the same moment. The relay looks at the time only then: a call that goes on keeps its
+ * place for as long as it lasts (coturn, "TURN REST API": the password "is never expiring" within a session).
+ */
+const LIFETIME_MS = 2 * 60_000;
 
-/** Lets one person use the relay for an hour. */
+/** Lets one person begin to use the relay within two minutes. */
 @Injectable()
 export class RelayCredentialsService {
   constructor(private readonly relay: Relay) {}

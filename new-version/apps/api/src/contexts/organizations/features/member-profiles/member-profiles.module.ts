@@ -33,6 +33,6 @@ import { ProfileRepository } from "./application/ports/profile.repository.js";
     { provide: ContactRepository, useClass: DbContactRepository },
     { provide: PeopleRepository, useClass: DbPeopleRepository },
   ],
-  exports: [MemberProfiles, MemberPictures, People],
+  exports: [MemberProfiles, MemberPictures, People, Presences],
 })
 export class MemberProfilesModule {}

@@ -10,6 +10,9 @@ interface Kind {
 
 const OFFICE = "application/vnd.openxmlformats-officedocument";
 
+/** Only text that is UTF-8 is taken, and a browser that isn't told so takes it for something else. */
+export const PLAIN_TEXT = "text/plain; charset=utf-8";
+
 /** What people can send (rule 1). Each name is the one that reading the content gives. */
 const KINDS = {
   "image/jpeg": { endings: ["jpg", "jpeg"], aliases: ["image/jpg"] },
@@ -18,7 +21,7 @@ const KINDS = {
   "image/avif": { endings: ["avif"] },
   "image/gif": { endings: ["gif"] },
   "application/pdf": { endings: ["pdf"] },
-  "text/plain": { endings: ["txt"] },
+  [PLAIN_TEXT]: { endings: ["txt"], aliases: ["text/plain"] },
   "video/mp4": {
     endings: ["mp4", "m4v"],
     family: "ISO_MEDIA",
@@ -96,6 +99,10 @@ export const isPhoto = (type: string): boolean => PHOTOS.has(type);
 /** Whether a picture, PDF, video or sound can be shown or played. Everything else is only downloaded. */
 export const isViewable = (type: string): boolean =>
   /^(image|video|audio)\//.test(type) || type === "application/pdf";
+
+/** Whether a player reads it piece by piece, for as long as somebody listens or watches. */
+export const isPlayed = (type: string): boolean =>
+  /^(video|audio)\//.test(type);
 
 /** Whether the content is what was announced. Within a family, the content decides which of them it is. */
 export function isSameKind(announced: string, found: string): boolean {

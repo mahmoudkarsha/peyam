@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/domain/models/chat.dart';
@@ -79,7 +80,8 @@ class PictureScreen extends ConsumerWidget {
   }
 }
 
-/// Plays a video from a link of its own.
+/// Plays a video from a link of its own. The link works for some minutes: when
+/// the player can't go on after that, it gets a new one and goes on where it was.
 class VideoScreen extends ConsumerStatefulWidget {
   /// Of a video.
   const VideoScreen({required this.file, super.key});
@@ -95,18 +97,55 @@ class _VideoScreenState extends ConsumerState<VideoScreen> {
   VideoPlayerController? _player;
   String? _link;
   bool _failed = false;
+  bool _wasPlaying = true;
+  Duration _position = Duration.zero;
+  DateTime _openedAt = clock.now();
+
+  /// A player that fails earlier has a broken file, not an old link.
+  static const _linkWorks = Duration(minutes: 1);
 
   Future<void> _open(String link) async {
     _link = link;
+    _openedAt = clock.now();
+    final before = _player;
     final player = VideoPlayerController.networkUrl(Uri.parse(link));
     _player = player;
+    unawaited(before?.dispose());
     try {
       await player.initialize();
-      await player.play();
+      if (_position > Duration.zero) await player.seekTo(_position);
+      if (_wasPlaying) await player.play();
+      player.addListener(_follow);
     } on Exception {
       _failed = true;
     }
     if (mounted) setState(() {});
+  }
+
+  /// An error resets what the player says, so where it was is kept here.
+  void _follow() {
+    final value = _player?.value;
+    if (value == null) return;
+    if (!value.hasError) {
+      _position = value.position;
+      _wasPlaying = value.isPlaying;
+      return;
+    }
+    _player?.removeListener(_follow);
+    if (clock.now().difference(_openedAt) < _linkWorks) {
+      setState(() => _failed = true);
+    } else {
+      unawaited(_renew());
+    }
+  }
+
+  Future<void> _renew() async {
+    try {
+      final link = await ref.refresh(videoLinkProvider(widget.file.id).future);
+      if (mounted) await _open(link);
+    } on Exception {
+      if (mounted) setState(() => _failed = true);
+    }
   }
 
   @override

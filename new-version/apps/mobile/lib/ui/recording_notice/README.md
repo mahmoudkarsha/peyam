@@ -12,8 +12,8 @@ Not responsible for:
 
 ## Public API
 
-| Name | Kind | Purpose |
-|---|---|---|
+| Name                  | Kind   | Purpose                              |
+| --------------------- | ------ | ------------------------------------ |
 | `RecordingNoticeGate` | widget | Around the signed-in part of the app |
 
 ## Business rules

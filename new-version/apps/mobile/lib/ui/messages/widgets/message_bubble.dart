@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/domain/models/chat.dart';
 import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/shared/files/file_opening.dart';
 import 'package:mobile/shared/links.dart';
 import 'package:mobile/ui/core/themes/app_sizes.dart';
 import 'package:mobile/ui/core/themes/app_theme.dart';
 import 'package:mobile/ui/core/ui/chat_texts.dart';
+import 'package:mobile/ui/core/ui/error_texts.dart';
 import 'package:mobile/ui/core/ui/voice_scope.dart';
 import 'package:mobile/ui/messages/view_models/chat_view_model.dart';
 import 'package:mobile/ui/messages/widgets/media_screens.dart';
@@ -151,7 +153,7 @@ class MessageBubble extends StatelessWidget {
               ),
               Flexible(
                 child: Text(
-                  '${callText(l10n, call)} · '
+                  '${callText(l10n, call, isMine: isMine)} · '
                   '${formatTime(context, message.createdAt)}',
                   style: context.texts.bodySmall,
                 ),
@@ -176,7 +178,10 @@ class MessageBubble extends StatelessWidget {
         if (message.isDeleted)
           Text(
             l10n.messageDeleted,
-            style: TextStyle(color: color, fontStyle: FontStyle.italic),
+            style: context.texts.bodyMedium?.copyWith(
+              color: color,
+              fontStyle: FontStyle.italic,
+            ),
           )
         else ...[
           if (file != null) _content(context, file, color),
@@ -184,10 +189,13 @@ class MessageBubble extends StatelessWidget {
             Text(
               '👍',
               semanticsLabel: l10n.likeButton,
-              style: const TextStyle(fontSize: 40),
+              style: context.texts.displaySmall,
             ),
           if (message.type == MessageType.unknown && text == null)
-            Text(l10n.messageUnknown, style: TextStyle(color: color)),
+            Text(
+              l10n.messageUnknown,
+              style: context.texts.bodyMedium?.copyWith(color: color),
+            ),
           if (text != null && text.isNotEmpty) LinkText(text, color: color),
         ],
         Wrap(
@@ -230,12 +238,8 @@ class MessageBubble extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: Space.s,
       children: [
-        Icon(Icons.insert_drive_file_outlined, color: color),
         Flexible(
-          child: Text(
-            '${file.name}\n${formatSize(file.sizeBytes)}',
-            style: TextStyle(color: color),
-          ),
+          child: _FileContent(file: file, color: color),
         ),
         IconButton(
           tooltip: AppLocalizations.of(context).fileActions(file.name),
@@ -244,6 +248,92 @@ class MessageBubble extends StatelessWidget {
           onPressed: onActions,
         ),
       ],
+    );
+  }
+}
+
+/// A file that isn't shown in the chat: a tap loads it and opens it in another
+/// app.
+class _FileContent extends ConsumerStatefulWidget {
+  const _FileContent({required this.file, required this.color});
+
+  final FileRef file;
+  final Color color;
+
+  @override
+  ConsumerState<_FileContent> createState() => _FileContentState();
+}
+
+class _FileContentState extends ConsumerState<_FileContent> {
+  /// How much is loaded; null while nothing is loading.
+  double? _part;
+
+  Future<void> _open() async {
+    if (_part != null) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final files = ref.read(fileActionsProvider);
+    void say(String text) =>
+        messenger.showSnackBar(SnackBar(content: Text(text)));
+    setState(() => _part = 0);
+    try {
+      final String path;
+      try {
+        path = await files.load(
+          widget.file,
+          onProgress: (part) {
+            if (mounted) setState(() => _part = part);
+          },
+        );
+      } finally {
+        if (mounted) setState(() => _part = null);
+      }
+      // The person may have left the chat meanwhile.
+      if (!mounted) return;
+      switch (await files.open(path, widget.file)) {
+        case FileOpening.opened:
+          break;
+        case FileOpening.noApp:
+          say(l10n.fileNoApp);
+        case FileOpening.failed:
+          say(l10n.fileNotOpened);
+      }
+    } on Exception catch (error) {
+      say(failureText(l10n, error));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.texts.bodyMedium?.copyWith(color: widget.color);
+    return InkWell(
+      onTap: _open,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: Sizes.touchTarget),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: Space.s,
+          children: [
+            if (_part case final part?)
+              SizedBox.square(
+                dimension: 24,
+                child: CircularProgressIndicator(
+                  value: part == 0 ? null : part,
+                  color: widget.color,
+                  semanticsLabel: AppLocalizations.of(context).screenLoading,
+                ),
+              )
+            else
+              Icon(Icons.insert_drive_file_outlined, color: widget.color),
+            Flexible(
+              child: Text(
+                '${widget.file.name}\n${formatSize(widget.file.sizeBytes)}',
+                style: style,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -332,7 +422,8 @@ class _LinkTextState extends State<LinkText> {
                 ? TextSpan(text: text)
                 : TextSpan(
                     text: text,
-                    style: const TextStyle(
+                    style: context.texts.bodyLarge?.copyWith(
+                      color: widget.color,
                       decoration: TextDecoration.underline,
                     ),
                     recognizer: (_taps..add(TapGestureRecognizer())).last
@@ -341,7 +432,12 @@ class _LinkTextState extends State<LinkText> {
         ],
       ),
       textDirection: directionOf(widget.text),
-      style: context.texts.bodyLarge?.copyWith(color: widget.color),
+      // A few emoji and nothing else are shown large.
+      style:
+          (isEmojiOnly(widget.text)
+                  ? context.texts.displaySmall
+                  : context.texts.bodyLarge)
+              ?.copyWith(color: widget.color),
     );
   }
 }

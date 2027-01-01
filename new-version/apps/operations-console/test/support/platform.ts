@@ -107,6 +107,7 @@ export function platformAnswers(): HttpHandler[] {
       one({
         organizations: 3,
         users: 12,
+        messageCountLastDay: 4321,
         redis: "DOWN",
         queues: [
           { name: "mail", waiting: 1, active: 0, failed: 2, delayed: 0 },

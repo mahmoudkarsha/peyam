@@ -9,9 +9,9 @@ The question whether the person wants notifications on this phone.
 
 ## Public API
 
-| Name                 | Kind   | Purpose                  |
-| -------------------- | ------ | ------------------------ |
-| `NotificationPrompt` | widget | The question, on top     |
+| Name                 | Kind   | Purpose              |
+| -------------------- | ------ | -------------------- |
+| `NotificationPrompt` | widget | The question, on top |
 
 ## Business rules
 

@@ -203,7 +203,7 @@ callMute:
     tags: [calls]
     x-internal: true
     summary: Mute somebody in a call
-    description: "Switches off their microphone, camera or shared screen. They can switch it on again. Needs `call:create`, and to be in the call as who started it, as an admin of the group, or as an owner or admin of the organization."
+    description: "Switches off their microphone, camera or shared screen. They can switch it on again. When it is off already, nothing happens and the answer is the same. Needs `call:create`, and to be in the call as who started it, as an admin of the group, or as an owner or admin of the organization."
     requestBody:
       required: true
       content:
@@ -216,7 +216,7 @@ callMute:
       "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
       "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
       "404":
-        description: "`CALL_NOT_FOUND`, or this person isn't in it (`CALL_PARTICIPANT_NOT_FOUND`)."
+        description: "`CALL_NOT_FOUND`, or this person isn't in it, or isn't connected to the media server (`CALL_PARTICIPANT_NOT_FOUND`)."
         content:
           application/problem+json:
             schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
@@ -314,7 +314,7 @@ relayCredentials:
     tags: [calls]
     x-internal: true
     summary: Get credentials for the relay
-    description: "For calls between two people, where a network blocks the direct way. Valid for one hour, and never stored by a cache. Needs `call:create` (every member)."
+    description: "For calls between two people, where a network blocks the direct way. Ask when a call begins: whoever connects within two minutes keeps the relay for the whole call. Never stored by a cache. Needs `call:create` (every member)."
     responses:
       "200":
         description: "The credentials."

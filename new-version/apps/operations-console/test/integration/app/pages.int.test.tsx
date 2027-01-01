@@ -32,6 +32,44 @@ describe("the overview", () => {
   });
 });
 
+describe("the numbers of the overview", () => {
+  it("are who is online, when somebody knows it, and the messages of a day", async () => {
+    openApp("/");
+    expect(await screen.findByText("4,321")).toBeInTheDocument();
+    expect(screen.getByText("Online now")).toBeInTheDocument();
+    expect(screen.getByText("–")).toBeInTheDocument();
+  });
+});
+
+describe("one organization", () => {
+  it("gets another name", async () => {
+    let sent: unknown;
+    server.use(
+      http.patch(
+        "*/v1/operations/organizations/:id",
+        async ({ request, params }) => {
+          sent = [params["id"], await request.json()];
+          return HttpResponse.json({});
+        },
+      ),
+    );
+    const { user } = openApp(`/organizations/${ORGANIZATION_ID}`);
+    await user.click(
+      await screen.findByRole("button", { name: /^Rename.*Sahel/ }),
+    );
+    const asked = await screen.findByRole("dialog");
+    const field = within(asked).getByLabelText("New name");
+    await user.clear(field);
+    await user.click(within(asked).getByRole("button", { name: "Rename" }));
+    expect(sent).toBeUndefined();
+    await user.type(field, " Sahel Nû ");
+    await user.click(within(asked).getByRole("button", { name: "Rename" }));
+    await waitFor(() => {
+      expect(sent).toEqual([ORGANIZATION_ID, { name: "Sahel Nû" }]);
+    });
+  });
+});
+
 describe("a new customer", () => {
   async function fill(access?: string) {
     const opened = openApp("/customers/new");

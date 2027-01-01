@@ -11,9 +11,15 @@ export interface FakePublication {
   videoTrack?: object;
 }
 
-const kinds = { camera: "video", screen_share: "video", microphone: "audio" };
+const kinds = {
+  camera: "video",
+  screen_share: "video",
+  screen_share_audio: "audio",
+  microphone: "audio",
+};
 
-function track(source: keyof typeof kinds) {
+/** What arrives of somebody. */
+export function track(source: keyof typeof kinds) {
   return {
     sid: `track-${source}`,
     kind: kinds[source],
@@ -37,6 +43,8 @@ export function person(identity: string, kind = 0) {
       sent.set(source, { source, isMuted, track: made, videoTrack: made });
       return made;
     },
+    /** Takes it back. */
+    stops: (source: "camera" | "screen_share") => sent.delete(source),
   };
 }
 
@@ -122,6 +130,7 @@ export const mediaServerLibrary = {
       Microphone: "microphone",
       Camera: "camera",
       ScreenShare: "screen_share",
+      ScreenShareAudio: "screen_share_audio",
     },
     Kind: { Audio: "audio", Video: "video" },
   },

@@ -58,7 +58,12 @@ export class CallSignals {
     const called = conversation?.memberIds.find((id) => id !== userId);
     if (called === undefined) throw new CallNotFoundError();
     await this.changes.change({ organizationId, callId }, async (call) => {
-      if (call.state.status === "PREPARED" && recordingEnabled)
+      const { route, status } = call.state;
+      // Before anybody asks who is busy: in a call through the media server the others are, with this very call.
+      if (
+        route === "MEDIA_SERVER" ||
+        (status === "PREPARED" && recordingEnabled)
+      )
         throw new CallNeedsMediaServerError();
       await this.calls.hold(state.conversationId, [userId, called]);
       if ((await this.calls.busy([called])).size > 0) throw new CallBusyError();

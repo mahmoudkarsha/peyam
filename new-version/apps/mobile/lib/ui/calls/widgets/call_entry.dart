@@ -78,10 +78,13 @@ class CallBanner extends ConsumerWidget {
               child: Text(
                 [
                   l10n.callRunning,
+                  l10n.callPeopleCount(call.participants.length),
                   // Said before the way in.
                   if (call.recorded) l10n.callRecordedTitle,
                 ].join(' · '),
-                style: TextStyle(color: context.colors.onSecondaryContainer),
+                style: context.texts.bodyMedium?.copyWith(
+                  color: context.colors.onSecondaryContainer,
+                ),
               ),
             ),
             FilledButton(

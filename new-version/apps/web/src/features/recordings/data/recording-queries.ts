@@ -1,7 +1,12 @@
-import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQueries,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { reportIfUnexpected } from "@/shared/errors/report-if-unexpected";
 import {
   createRecordingLink,
+  getGetRecordingQueryOptions,
   getListRecordingsQueryKey,
   useDeleteRecording,
   useListMembers,
@@ -11,8 +16,9 @@ import {
 import { periodOf } from "../domain/period";
 import type { RecordingLink } from "../domain/link";
 
+import type { Recording } from "@/shared/http";
+
 export type {
-  Member,
   Recording,
   RecordingAccess,
   RecordingStatus,
@@ -65,6 +71,20 @@ export function useDelete() {
       onSettled: () =>
         queries.invalidateQueries({ queryKey: getListRecordingsQueryKey() }),
     },
+  });
+}
+
+/**
+ * The recordings with these IDs, as far as they are still there: a deleted one is not in the map. Asking for one writes
+ * nothing down; only a link does.
+ */
+export function useRecordingsById(
+  ids: readonly string[],
+): ReadonlyMap<string, Recording> {
+  return useQueries({
+    queries: [...new Set(ids)].map((id) => getGetRecordingQueryOptions(id)),
+    combine: (answers) =>
+      new Map(answers.flatMap(({ data }) => (data ? [[data.id, data]] : []))),
   });
 }
 

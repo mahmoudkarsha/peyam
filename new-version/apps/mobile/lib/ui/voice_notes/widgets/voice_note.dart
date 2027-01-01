@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/domain/models/media.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/ui/core/themes/app_sizes.dart';
+import 'package:mobile/ui/core/themes/app_theme.dart';
 import 'package:mobile/ui/core/ui/chat_texts.dart';
 import 'package:mobile/ui/voice_notes/view_models/voice_view_model.dart';
 import 'package:mobile/ui/voice_notes/widgets/waveform.dart';
@@ -136,7 +137,7 @@ class VoicePlayerRow extends ConsumerWidget {
               position > Duration.zero ? position : duration ?? Duration.zero,
             ),
             maxLines: 1,
-            style: TextStyle(color: color),
+            style: context.texts.bodyMedium?.copyWith(color: color),
           ),
         ),
         TextButton(

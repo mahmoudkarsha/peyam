@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { permissionsOfMember } from "@peyam/authorization";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import { type Login, OpenLogins } from "@/contexts/authentication/index.js";
 import { startApp, type TestApp } from "../../support/app.js";
@@ -32,7 +33,7 @@ it("names the language of who may be in the organization", async () => {
   const stranger = await loginOf(await test.people.member("owner"));
 
   expect(await logins.reaching(mia.organizationId, [login, stranger])).toEqual([
-    { ...login, locale: "ku" },
+    { ...login, locale: "ku", permissions: permissionsOfMember("member") },
   ]);
   expect(await logins.reaching(mia.organizationId, [])).toEqual([]);
 });
@@ -70,6 +71,33 @@ it.each([
 
   expect(await logins.reaching(mia.organizationId, [login])).toEqual([]);
   expect(await logins.endedAmong([login])).toEqual([]);
+});
+
+it("hears nothing without the second step that an owner asks for, and isn't over", async () => {
+  const login = await loginOf(mia);
+  const { organizationId } = mia;
+  await ask(
+    "update organizations set second_step_required = true where id = $1",
+    [organizationId],
+  );
+
+  expect(await logins.reaching(organizationId, [login])).toEqual([]);
+  expect(await logins.endedAmong([login])).toEqual([]);
+
+  await ask("update users set two_factor_enabled = true where id = $1", [
+    mia.id,
+  ]);
+  await ask(
+    "insert into two_factors (id, user_id, secret, backup_codes, verified) values ($1, $2, 'x', 'x', true)",
+    [randomUUID(), mia.id],
+  );
+  // The factor alone isn't enough: this login was made without it.
+  expect(await logins.reaching(organizationId, [login])).toEqual([]);
+
+  await ask("update sessions set second_step = true where id = $1", [
+    login.sessionId,
+  ]);
+  expect(await logins.reaching(organizationId, [login])).toHaveLength(1);
 });
 
 it("hears nothing while the login of the customer is off, or of a deleted organization", async () => {

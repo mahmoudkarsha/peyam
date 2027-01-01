@@ -27,12 +27,8 @@ export class LoginChangesListener implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.changes.whenChanged(async ({ userId, renewedSessionId }) =>
-      this.relay.order({
-        kind: "CHECK_PEOPLE",
-        userIds: [userId],
-        ...(renewedSessionId === undefined ? {} : { renewedSessionId }),
-      }),
+    this.changes.whenChanged(async ({ userId, ...known }) =>
+      this.relay.order({ kind: "CHECK_PEOPLE", userIds: [userId], ...known }),
     );
   }
 

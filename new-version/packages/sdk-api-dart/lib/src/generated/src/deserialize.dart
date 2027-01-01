@@ -25,6 +25,7 @@ import 'package:sdk_api/src/generated/src/model/customer.dart';
 import 'package:sdk_api/src/generated/src/model/customer_changes.dart';
 import 'package:sdk_api/src/generated/src/model/customer_list.dart';
 import 'package:sdk_api/src/generated/src/model/customer_organization.dart';
+import 'package:sdk_api/src/generated/src/model/customer_organization_changes.dart';
 import 'package:sdk_api/src/generated/src/model/customer_organization_list.dart';
 import 'package:sdk_api/src/generated/src/model/customer_organization_ref.dart';
 import 'package:sdk_api/src/generated/src/model/customer_organization_summary.dart';
@@ -247,6 +248,9 @@ ReturnType deserialize<ReturnType, BaseType>(
       return CustomerList.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'CustomerOrganization':
       return CustomerOrganization.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'CustomerOrganizationChanges':
+      return CustomerOrganizationChanges.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'CustomerOrganizationList':
       return CustomerOrganizationList.fromJson(value as Map<String, dynamic>)

@@ -27,7 +27,7 @@ Not responsible for: whether calls are recorded (`organizations/organization-set
 3. When the recorder fails later, the call goes on. Everybody in the conversation hears that it isn't recorded any more, and the owners get a message and an email. It counts as failed too when the file isn't in the storage, is empty, when the recorder doesn't know it any more, or when it isn't in the room with the people any more.
 4. The recorder says by itself how it goes. Once a minute during a call, and every 10 minutes after it, a job asks in case that got lost. After 6 hours it has failed.
 5. A call that nobody answered leaves no recording.
-6. A link is for 5 minutes. Each one is written down with the person and the use, before they get it. The same person who plays the same one again within 10 minutes is written down once. Downloads and deletions always.
+6. A link to play is for 5 minutes, and the player asks for a new one when it goes on after that. A link to download is for one minute. Until then it works also for who isn't an owner any more. Each one is written down with the person and the use, before they get it. The same person who plays the same one again within 10 minutes is written down once. Downloads and deletions always.
 7. Deleted is for good: nobody finds it from that moment, a job takes the file away, and then the row. The list of accesses and the message of the call stay.
 8. Every night, what is older than `recordingRetentionDays` goes. One that is being made never does.
 9. Everybody in an organization gets an email when recording is switched on or off, in their language. When it is switched again before that, only the last one counts.

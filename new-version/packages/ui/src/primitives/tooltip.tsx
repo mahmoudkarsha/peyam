@@ -1,5 +1,6 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { cn } from "cn";
+import type { ReactElement, ReactNode } from "react";
 
 function TooltipProvider({
   delay = 0,
@@ -60,4 +61,41 @@ function TooltipContent({
   );
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+/**
+ * A dialog puts the focus on its first button by itself, and no tooltip opens for that: nobody asked for it. Escape
+ * closes a tooltip and also what stands around it, so that it never takes the press that was meant for a dialog.
+ */
+function keepOutOfTheWay(
+  _open: boolean,
+  details: TooltipPrimitive.Root.ChangeEventDetails,
+) {
+  details.allowPropagation();
+  if (details.reason !== "trigger-focus") return;
+  const { target, relatedTarget } = details.event;
+  const dialog = (target as Element).closest(
+    '[role="dialog"], [role="alertdialog"]',
+  );
+  if (dialog && !dialog.contains(relatedTarget as Node | null))
+    details.cancel();
+}
+
+/**
+ * Says what a button with only an icon does, to the pointer and to the keyboard. Screen readers have the button's own
+ * name, so the text adds nothing to it.
+ */
+function Hinted({
+  text,
+  children,
+}: {
+  text: ReactNode;
+  children: ReactElement;
+}) {
+  return (
+    <Tooltip onOpenChange={keepOutOfTheWay}>
+      <TooltipTrigger render={children} />
+      <TooltipContent>{text}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+export { Hinted, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };

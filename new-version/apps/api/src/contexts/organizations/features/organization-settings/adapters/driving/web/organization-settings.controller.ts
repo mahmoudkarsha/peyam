@@ -12,15 +12,15 @@ import { CurrentMember } from "@/shared/authentication/current-caller.js";
 import { AnyUser, Needs } from "@/shared/authorization/authorization.guard.js";
 import { OrganizationSettingsService } from "../../../application/organization-settings.service.js";
 import { RecordingNoticeService } from "../../../application/recording-notice.service.js";
+import {
+  type OrganizationSettingsResponse,
+  toSettingsResponse,
+} from "../../../application/settings-response.js";
 import type { RecordingNotice } from "../../../domain/recording-notice.js";
 import {
   OrganizationSettingsRequest,
   RecordingNoticeConfirmationRequest,
 } from "./organization-settings.requests.js";
-import {
-  type OrganizationSettingsResponse,
-  toSettingsResponse,
-} from "./organization-settings.response.js";
 
 /** What counts for everybody in the active organization, and what they are told of it. A time is written as ISO 8601. */
 @Controller("v1")

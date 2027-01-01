@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 import { fileTypeFromBuffer, fileTypeFromStream } from "file-type";
-import { isNamedText, supportedType } from "../domain/file-type.js";
+import { isNamedText, PLAIN_TEXT, supportedType } from "../domain/file-type.js";
 
 /**
  * The type of a content, read from its first bytes and never from its name (SEC-IO-05b). Only plain text has none: it is text when it is
@@ -15,7 +15,7 @@ export async function typeOfBuffer(
   const found = await detected(async () => fileTypeFromBuffer(content));
   if (found !== "NONE") return supportedType(found);
   return isNamedText(name) && (await isText([content]))
-    ? "text/plain"
+    ? PLAIN_TEXT
     : undefined;
 }
 
@@ -34,7 +34,7 @@ export async function typeOfStream(
   if (broken !== undefined) throw broken as Error;
   if (found !== "NONE") return supportedType(found);
   if (!isNamedText(name)) return undefined;
-  return (await isText(await open())) ? "text/plain" : undefined;
+  return (await isText(await open())) ? PLAIN_TEXT : undefined;
 }
 
 async function detected(

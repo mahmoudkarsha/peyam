@@ -111,6 +111,64 @@ describe("looking at an organization", () => {
   });
 });
 
+describe("renaming an organization", () => {
+  const rename = async (id: string, name: unknown) =>
+    admin.patch(`${ORGANIZATIONS}/${id}`, { name });
+  const renamesOf = async (id: string) =>
+    (await entriesAbout(id))
+      .filter(({ action }) => action === "organization.renamed")
+      .map(({ before, after }) => [before?.["name"], after?.["name"]]);
+
+  it("shows its members the new name at their next request, and nobody else", async () => {
+    const mia = await test.people.member("owner");
+    const other = await test.people.member("owner");
+
+    const answer = await rename(mia.organizationId, "  Yekîtî  ");
+
+    expect(answer.status).toBe(200);
+    expect(answer.body).toMatchObject({
+      id: mia.organizationId,
+      name: "Yekîtî",
+      slug: `acme-${mia.organizationId}`,
+      members: 1,
+    });
+    const nameFor = async ({ get }: Member) => {
+      const answer = await get("/v1/me").expect(200);
+      const me = answer.body as { organizations: { name: string }[] };
+      return me.organizations[0]?.name;
+    };
+    expect(await nameFor(mia)).toBe("Yekîtî");
+    expect(await nameFor(other)).toBe("Acme");
+  });
+
+  it("is written down with the name before, also when two do it at once, and not when nothing changes", async () => {
+    const { organizationId } = await test.people.member("owner");
+
+    await Promise.all([
+      rename(organizationId, "One"),
+      rename(organizationId, "Two"),
+    ]);
+    const [first, second, ...more] = await renamesOf(organizationId);
+    await rename(organizationId, String(second?.[1]));
+
+    expect(more).toEqual([]);
+    expect(first?.[0]).toBe("Acme");
+    expect(second?.[0]).toBe(first?.[1]);
+    expect(await renamesOf(organizationId)).toHaveLength(2);
+  });
+
+  it("needs a name of 1 to 120 characters, and an organization", async () => {
+    const { organizationId } = owner;
+
+    for (const name of ["   ", "a".repeat(121), undefined, null])
+      // oxlint-disable-next-line no-await-in-loop -- one after the other
+      expect((await rename(organizationId, name)).status).toBe(400);
+    expect(codeOf(await rename(randomUUID(), "x"))).toBe(
+      "ORGANIZATION_NOT_FOUND",
+    );
+  });
+});
+
 describe("the organizations of all customers", () => {
   it("are found by a part of the name or slug, with % as a letter", async () => {
     const [row] = (await list(`search=${owner.organizationId}`)).items;

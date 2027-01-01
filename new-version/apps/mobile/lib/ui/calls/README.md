@@ -10,12 +10,12 @@ Voice and video calls between two people and in groups.
 
 ## Public API
 
-| Name          | Kind   | Purpose                                                 |
-| ------------- | ------ | ------------------------------------------------------- |
-| `CallsScreen` | screen | A part of the bar                                       |
-| `CallOverlay` | widget | Around the app: the call above it                       |
-| `CallButtons` | widget | Voice and video in the bar of a conversation            |
-| `CallBanner`  | widget | The way into a call that goes on in a conversation      |
+| Name          | Kind   | Purpose                                            |
+| ------------- | ------ | -------------------------------------------------- |
+| `CallsScreen` | screen | A part of the bar                                  |
+| `CallOverlay` | widget | Around the app: the call above it                  |
+| `CallButtons` | widget | Voice and video in the bar of a conversation       |
+| `CallBanner`  | widget | The way into a call that goes on in a conversation |
 
 ## Business rules
 

@@ -168,6 +168,43 @@ describe("somebody with an account", () => {
 
     expect((await accept(member, token)).status).toBe(200);
   });
+
+  it("sees both organizations of the customer then, and goes from one to the other and back", async () => {
+    const member = await test.people.member("member", owner);
+    const home = owner.organizationId;
+    const sister = await sisterOrganization(home, owner.id);
+    const goTo = async (who: Member, organizationId: string) =>
+      who
+        .post("/api/auth/organization/set-active", { organizationId })
+        .expect(200);
+    const me = async () =>
+      (await member.get("/v1/me").expect(200)).body as {
+        organizations: { id: string; name: string; role: string }[];
+        activeOrganizationId: string;
+      };
+    await goTo(owner, sister);
+    const { token } = await invited(member.email, owner, "ADMIN");
+    expect((await accept(member, token)).status).toBe(200);
+
+    const { organizations } = await me();
+    expect(organizations).toHaveLength(2);
+    expect(organizations).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: home, name: "Acme", role: "MEMBER" }),
+        expect.objectContaining({ id: sister, name: "Sister", role: "ADMIN" }),
+      ]),
+    );
+    // Only an admin reads the audit log: the role goes with the organization.
+    for (const [organizationId, status] of [
+      [sister, 200],
+      [home, 403],
+      [sister, 200],
+    ] as const) {
+      await goTo(member, organizationId);
+      expect((await me()).activeOrganizationId).toBe(organizationId);
+      await member.get("/v1/audit-log-entries").expect(status);
+    }
+  });
 });
 
 describe("one address belongs to one customer", () => {

@@ -5,6 +5,7 @@ import {
   getOrganizationSettings,
   listMessages,
   updateMessage,
+  type Conversation,
   type Message,
 } from "@/shared/http";
 import { sendLive } from "@/shared/live/live";
@@ -105,34 +106,48 @@ async function everything(conversationId: string): Promise<Message[]> {
   return all;
 }
 
+/** What the file of an export holds. */
+function exportOf(
+  { id, type }: Conversation,
+  title: string,
+  messages: readonly Message[],
+) {
+  return {
+    exportedAt: new Date().toISOString(),
+    conversation: { id, type, title },
+    messages: messages.map((message) => ({
+      at: message.createdAt,
+      from: message.sender.name,
+      type: message.type,
+      text: message.text,
+      file: message.file?.name,
+      deleted: message.deletedAt !== undefined,
+      edited: message.editedAt !== undefined,
+    })),
+  };
+}
+
+/** Hands the browser a file to save, named after the conversation and the day. */
+function saveAsFile(data: ReturnType<typeof exportOf>): void {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  const name = data.conversation.title.replaceAll(/[^\p{L}\p{N}._-]+/gu, "_");
+  link.download = `${name || "chat"}-${data.exportedAt.slice(0, 10)}.json`;
+  link.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 1_000);
+}
+
 /** Saves a conversation as a file of the person's own. */
-export function useExport(conversationId: string, title: string) {
+export function useExport(conversation: Conversation, title: string) {
   return useMutation({
     mutationFn: async () => {
-      const messages = await everything(conversationId);
-      const data = {
-        exportedAt: new Date().toISOString(),
-        title,
-        messages: messages.map((message) => ({
-          at: message.createdAt,
-          from: message.sender.name,
-          type: message.type,
-          text: message.text,
-          file: message.file?.name,
-          deleted: message.deletedAt !== undefined,
-          edited: message.editedAt !== undefined,
-        })),
-      };
-      const url = URL.createObjectURL(
-        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-      );
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${title.replaceAll(/[^\p{L}\p{N}._-]+/gu, "_") || "chat"}.json`;
-      link.click();
-      setTimeout(() => {
-        URL.revokeObjectURL(url);
-      }, 1_000);
+      const messages = await everything(conversation.id);
+      saveAsFile(exportOf(conversation, title, messages));
     },
   });
 }

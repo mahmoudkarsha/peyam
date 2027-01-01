@@ -1,6 +1,7 @@
 import 'package:mobile/data/repositories/media/media_repository.dart';
 import 'package:mobile/domain/models/chat.dart';
 import 'package:mobile/shared/files/attachment_source.dart';
+import 'package:mobile/shared/files/file_opening.dart';
 
 /// Files in memory.
 class MediaRepositoryFake implements MediaRepository {
@@ -33,8 +34,20 @@ class MediaRepositoryFake implements MediaRepository {
   @override
   Future<String> link(String fileId) async => 'https://files.example/$fileId';
 
+  /// What [open] answers.
+  FileOpening opening = FileOpening.opened;
+
   @override
-  Future<String> download(FileRef file) async => 'missing/${file.id}';
+  Future<String> download(
+    FileRef file, {
+    void Function(double part)? onProgress,
+  }) async => 'missing/${file.id}';
+
+  @override
+  Future<FileOpening> open(String path, String contentType) async {
+    calls.add('open $path $contentType');
+    return opening;
+  }
 
   @override
   Future<void> share(FileRef file) async => calls.add('share ${file.id}');

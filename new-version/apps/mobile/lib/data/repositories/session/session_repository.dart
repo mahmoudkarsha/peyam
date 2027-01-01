@@ -15,6 +15,12 @@ abstract interface class SessionRepository {
   /// Every new state.
   Stream<Session> get changes;
 
+  /// Why the server ended the login last, as it said it; null when it didn't.
+  String? get endReason;
+
+  /// The server says why it ended the login.
+  void endedBecause(String reason);
+
   /// Looks at the stored login, or loads the person again.
   Future<void> restore();
 

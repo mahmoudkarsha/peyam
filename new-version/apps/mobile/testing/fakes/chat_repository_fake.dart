@@ -109,4 +109,8 @@ class ChatRepositoryFake implements ChatRepository {
 
   @override
   Future<void> dispose() async {}
+
+  @override
+  Future<void> watchPresence(Iterable<String> userIds) =>
+      _call('watch ${userIds.join(',')}');
 }

@@ -17,7 +17,7 @@ class MyMemberProfileChanges {
   /// Returns a new [MyMemberProfileChanges] instance.
   MyMemberProfileChanges({this.bio, this.pictureFileId});
 
-  /// `null` removes it.
+  /// `null` removes it, and so does an empty text.
   @JsonKey(name: r'bio', required: false, includeIfNull: false)
   final String? bio;
 

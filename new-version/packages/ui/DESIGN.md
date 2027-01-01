@@ -77,7 +77,8 @@ organizations and groups are tiles.
 ## Do's and Don'ts
 
 - **Do** look at each page in Arabic, in the dark theme and on a phone
-- **Do** give a button with only an icon an `aria-label`
+- **Do** give a button with only an icon an `aria-label`: `Button` and `ButtonLink` show it as the tooltip. A reason why a
+  button is disabled stands beside it, not in a tooltip
 - **Don't** use colour as the only sign of a state
 - **Don't** restyle a component from outside: add a variant to it
 - **Don't** write the platform's name in a page: it is a setting

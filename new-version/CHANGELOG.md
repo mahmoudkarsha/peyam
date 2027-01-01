@@ -18,8 +18,11 @@ What changed in each version, for the people who use it. The newest version is a
 - Every file is checked for viruses before anybody gets it.
 - Owners get an email when the storage of their plan is nearly full, and when it is full.
 - The phone app for iPhone.
+- Owners get an email when somebody else becomes an owner.
+- Owners can delete their organization. It is closed at once, and erased after 30 days.
 - An operations console of its own for the platform: customers, plans, payments, users, settings, the mail server, jobs and a log of what was changed.
 - People can sign up on their own, when the platform allows it. It is off at first.
+- A call that rings in the browser is also shown as a notification while the app is behind other windows.
 
 ### Changed
 
@@ -30,6 +33,7 @@ What changed in each version, for the people who use it. The newest version is a
 - Photos lose their hidden data, such as the place where they were taken, before others see them.
 - A deleted customer is closed at once, and erased after 30 days. Until then it can be brought back.
 - The name of the platform is a setting, also in emails and notifications.
+- A call that nobody answered leaves no recording.
 
 ### Removed
 

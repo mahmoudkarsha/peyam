@@ -13,7 +13,9 @@ import 'package:sdk_api/src/unreadable.dart';
 
 import 'package:sdk_api/src/generated/src/model/ban.dart';
 import 'package:sdk_api/src/generated/src/model/customer_organization.dart';
+import 'package:sdk_api/src/generated/src/model/customer_organization_changes.dart';
 import 'package:sdk_api/src/generated/src/model/customer_organization_list.dart';
+import 'package:sdk_api/src/generated/src/model/customer_organization_summary.dart';
 import 'package:sdk_api/src/generated/src/model/platform_overview.dart';
 import 'package:sdk_api/src/generated/src/model/platform_user.dart';
 import 'package:sdk_api/src/generated/src/model/platform_user_list.dart';
@@ -220,7 +222,7 @@ class CustomerOrganizationsApi {
   }
 
   /// Get the numbers of the whole platform
-  /// Organizations, users and queues. Needs &#x60;platformOverview:read&#x60;.
+  /// Organizations, users, who is online, messages and queues: only totals, and nothing of what an organization writes. Needs &#x60;platformOverview:read&#x60;.
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -835,6 +837,110 @@ class CustomerOrganizationsApi {
     }
 
     return Response<Suspension>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Rename an organization
+  /// Needs &#x60;customerOrganization:update&#x60;. Its members see the new name with their next request. The slug stays. It is written to the audit log, with the name before.
+  ///
+  /// Parameters:
+  /// * [organizationId]
+  /// * [customerOrganizationChanges]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [CustomerOrganizationSummary] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<CustomerOrganizationSummary>> updateCustomerOrganization({
+    required String organizationId,
+    required CustomerOrganizationChanges customerOrganizationChanges,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/operations/organizations/{organizationId}'.replaceAll(
+      '{'
+      r'organizationId'
+      '}',
+      Uri.encodeComponent(organizationId.toString()),
+    );
+    final _options = Options(
+      method: r'PATCH',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'apiKey',
+            'name': 'session',
+            'keyName': 'better-auth.session_token',
+            'where': '',
+          },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
+        ],
+        ...?extra,
+      },
+      contentType: 'application/merge-patch+json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(customerOrganizationChanges);
+    } catch (error, stackTrace) {
+      throw unreadableAnswer(
+        requestOptions: _options.compose(_dio.options, _path),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    CustomerOrganizationSummary? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<
+              CustomerOrganizationSummary,
+              CustomerOrganizationSummary
+            >(rawData, 'CustomerOrganizationSummary', growable: true);
+    } catch (error, stackTrace) {
+      throw unreadableAnswer(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<CustomerOrganizationSummary>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

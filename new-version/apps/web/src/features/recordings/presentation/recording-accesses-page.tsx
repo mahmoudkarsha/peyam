@@ -6,7 +6,13 @@ import { useFormat } from "@peyam/ui/format/use-format";
 import { Button } from "@peyam/ui/primitives/button";
 import { ScrollTextIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { type RecordingAccess, useAccesses } from "../data/recording-queries";
+import {
+  type Recording,
+  type RecordingAccess,
+  useAccesses,
+  useRecordingsById,
+} from "../data/recording-queries";
+import { namesOf } from "../domain/recording";
 import { useListAddress } from "./list-address";
 import { Chosen } from "./recording-filters";
 
@@ -16,7 +22,10 @@ export function RecordingAccessesPage() {
   const { value, change } = useListAddress();
   const recordingId = value("recordingId");
   const accesses = useAccesses({ recordingId, cursor: value("cursor") });
-  const columns = useColumns((id) => {
+  const recordings = useRecordingsById(
+    (accesses.data?.items ?? []).map((access) => access.recordingId),
+  );
+  const columns = useColumns(recordings, (id) => {
     change("recordingId", id);
   });
   return (
@@ -53,6 +62,7 @@ export function RecordingAccessesPage() {
 }
 
 function useColumns(
+  recordings: ReadonlyMap<string, Recording>,
   onRecording: (recordingId: string) => void,
 ): Column<RecordingAccess>[] {
   const { t } = useTranslation();
@@ -74,23 +84,48 @@ function useColumns(
     },
     {
       title: t("recordings.recording"),
-      cell: ({ recordingId }) => {
-        // A deleted recording has nothing but its ID.
-        const short = recordingId.slice(0, 8);
-        return (
-          <Button
-            variant="link"
-            aria-label={t("recordings.onlyThis", { id: short })}
-            onClick={() => {
-              onRecording(recordingId);
-            }}
-          >
-            <code dir="ltr" className="font-mono text-xs">
-              {short}
-            </code>
-          </Button>
-        );
-      },
+      className: "whitespace-normal break-words",
+      cell: ({ recordingId }) => (
+        <WhichRecording
+          recordingId={recordingId}
+          recording={recordings.get(recordingId)}
+          onChoose={onRecording}
+        />
+      ),
     },
   ];
+}
+
+/** The conversation and the time of the call. A deleted recording has nothing but its ID. */
+function WhichRecording({
+  recordingId,
+  recording,
+  onChoose,
+}: {
+  recordingId: string;
+  recording: Recording | undefined;
+  onChoose: (recordingId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const format = useFormat();
+  const short = recordingId.slice(0, 8);
+  const name = recording
+    ? `${namesOf(recording).join(", ")} · ${format.dateTime(recording.startedAt)}`
+    : undefined;
+  return (
+    <>
+      {name !== undefined && <bdi className="block break-words">{name}</bdi>}
+      <Button
+        variant="link"
+        aria-label={t("recordings.onlyThis", { id: name ?? short })}
+        onClick={() => {
+          onChoose(recordingId);
+        }}
+      >
+        <code dir="ltr" className="font-mono text-xs">
+          {short}
+        </code>
+      </Button>
+    </>
+  );
 }

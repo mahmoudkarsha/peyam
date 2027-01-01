@@ -108,6 +108,44 @@ describe("adding somebody with a temporary password", () => {
     ]);
   });
 
+  it("doesn't tell for many addresses whether they have an account, in whatever way somebody asks", async () => {
+    const other = await test.people.member("member");
+    const ways = [
+      async () => add(admin, person({ email: other.email })),
+      async () =>
+        admin.post("/v1/organization-invitations", {
+          email: other.email,
+          role: "MEMBER",
+        }),
+    ];
+    const answers: string[] = [];
+    for (let time = 0; time < 10; time += 1)
+      // oxlint-disable-next-line no-await-in-loop -- one after the other
+      answers.push(outcomeOf((await ways[time % 2]?.()) as never));
+    expect(new Set(answers)).toEqual(
+      new Set(["409 ACCOUNT_IN_OTHER_CUSTOMER"]),
+    );
+
+    // Also an address without an account: otherwise the refusal would be the answer.
+    const [known, unknown, invited] = [
+      await ways[0]?.(),
+      await add(admin, person()),
+      await ways[1]?.(),
+    ];
+
+    expect(
+      [known, unknown, invited].map((one) => outcomeOf(one as never)),
+    ).toEqual(Array(3).fill("429 RATE_LIMITED"));
+    expect(Number(unknown.get("Retry-After"))).toBeGreaterThan(60);
+    // A colleague goes on, and the organization has a limit of its own.
+    expect(outcomeOf(await add(owner, person()))).toBe("201");
+    for (let time = 0; time < 10; time += 1)
+      // oxlint-disable-next-line no-await-in-loop
+      await add(owner, person({ email: other.email }));
+    const third = await test.people.member("admin", owner);
+    expect(outcomeOf(await add(third, person()))).toBe("429 RATE_LIMITED");
+  });
+
   it("makes no account when the handle is taken", async () => {
     await withHandle(owner.organizationId, admin.id, "Dilan");
     const body = person({ handle: "dilan" });

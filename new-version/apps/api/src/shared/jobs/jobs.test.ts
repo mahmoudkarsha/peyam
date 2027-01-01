@@ -41,19 +41,25 @@ describe("Jobs", () => {
     expect(add).toHaveBeenCalledOnce();
   });
 
+  it.each([true, false])(
+    "lets no two features do jobs of the same name: receives %s",
+    (receives) => {
+      const { jobs } = jobsOf(receives);
+
+      expect(() => {
+        jobs.receiveLong("ring-bell", work);
+      }).toThrow("ring-bell");
+      expect(() => {
+        jobs.receive("walk-around", work);
+      }).toThrow("walk-around");
+    },
+  );
+
   it("does nothing in a process that leaves them to another one", () => {
     const { subscribe, subscribeLong, add } = jobsOf(false);
 
     expect(subscribe).not.toHaveBeenCalled();
     expect(subscribeLong).not.toHaveBeenCalled();
     expect(add).not.toHaveBeenCalled();
-  });
-
-  it("refuses a second feature that does the same job", () => {
-    const { jobs } = jobsOf(false);
-
-    expect(() => {
-      jobs.receive("walk-around", work);
-    }).toThrow("Two features do the job walk-around.");
   });
 });

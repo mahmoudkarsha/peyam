@@ -12,8 +12,8 @@ Not responsible for:
 
 ## Public API
 
-| Name | Kind | Purpose |
-|---|---|---|
+| Name             | Kind   | Purpose            |
+| ---------------- | ------ | ------------------ |
 | `ContactsScreen` | screen | Used by the router |
 
 ## Business rules

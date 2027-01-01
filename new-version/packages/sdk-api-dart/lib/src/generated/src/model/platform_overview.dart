@@ -21,6 +21,10 @@ class PlatformOverview {
 
     required this.users,
 
+    this.onlineUsers,
+
+    required this.messageCountLastDay,
+
     required this.redis,
 
     required this.queues,
@@ -31,6 +35,14 @@ class PlatformOverview {
 
   @JsonKey(name: r'users', required: true, includeIfNull: false)
   final int users;
+
+  /// Who has the app open now, on the whole platform. Somebody who is connected in two organizations counts twice. Missing while Redis doesn't answer.
+  @JsonKey(name: r'onlineUsers', required: false, includeIfNull: false)
+  final int? onlineUsers;
+
+  /// Messages of the last 24 hours, on the whole platform. There is no number for an organization, a conversation or a person.
+  @JsonKey(name: r'messageCountLastDay', required: true, includeIfNull: false)
+  final int messageCountLastDay;
 
   /// `DOWN`: `queues` is empty.
   @JsonKey(
@@ -50,6 +62,8 @@ class PlatformOverview {
       other is PlatformOverview &&
           other.organizations == organizations &&
           other.users == users &&
+          other.onlineUsers == onlineUsers &&
+          other.messageCountLastDay == messageCountLastDay &&
           other.redis == redis &&
           other.queues == queues;
 
@@ -57,6 +71,8 @@ class PlatformOverview {
   int get hashCode =>
       organizations.hashCode +
       users.hashCode +
+      onlineUsers.hashCode +
+      messageCountLastDay.hashCode +
       redis.hashCode +
       queues.hashCode;
 

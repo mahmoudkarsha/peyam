@@ -4,17 +4,18 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { errorText } from "@/shared/errors/error-text";
 import { useExport } from "../data/message-actions";
+import type { Conversation } from "../data/types";
 
 /** Saves the messages of a conversation as a file. */
 export function ExportButton({
-  conversationId,
+  conversation,
   title,
 }: {
-  conversationId: string;
+  conversation: Conversation;
   title: string;
 }) {
   const { t } = useTranslation();
-  const save = useExport(conversationId, title);
+  const save = useExport(conversation, title);
   return (
     <Button
       variant="outline"

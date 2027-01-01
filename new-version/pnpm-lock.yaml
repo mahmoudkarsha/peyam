@@ -484,9 +484,24 @@ importers:
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+      bullmq:
+        specifier: ^6.9.0
+        version: 6.9.1(ioredis@6.2.0)(pg@8.23.1)
+      ioredis:
+        specifier: ^6.2.0
+        version: 6.2.0
       livekit-server-sdk:
         specifier: ^2.21.0
         version: 2.21.0
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+      socket.io-client:
+        specifier: ^4.8.4
+        version: 4.8.4
       yaml:
         specifier: ^2.9.1
         version: 2.9.1

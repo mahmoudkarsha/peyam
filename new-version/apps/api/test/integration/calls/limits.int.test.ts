@@ -66,7 +66,7 @@ it("tells who is in a call once a second at most, and the last state for sure", 
   expect(told().length).toBeLessThan(5);
 });
 
-it("gives a login for the relay only where there is one", async () => {
+it("gives a login for the relay only where there is one, and only to begin with", async () => {
   const ana = await test.people.member("member");
   const answer = await ana.get("/v1/relay-credentials").expect(200);
   const { iceServers, expiresAt } = answer.body as {
@@ -74,6 +74,8 @@ it("gives a login for the relay only where there is one", async () => {
     expiresAt: string;
   };
   expect(iceServers).toEqual([]);
-  expect(Date.parse(expiresAt)).toBeGreaterThan(Date.now() + 59 * 60_000);
+  const left = Date.parse(expiresAt) - Date.now();
+  expect(left).toBeGreaterThan(60_000);
+  expect(left).toBeLessThanOrEqual(120_000);
   expect(answer.headers["cache-control"]).toContain("no-store");
 });

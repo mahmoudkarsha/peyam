@@ -57,6 +57,9 @@ In the container of the API:
 # the first super admin: prints a link that works for one hour. After choosing the password, log in to the console, switch the
 # second step on under your account, and log in again with the code. Until then everything else there is refused
 node dist/scripts/create-super-admin.js --email somebody@example.test
+# takes the role away from a super admin, logs them out everywhere and blocks the account. Not for the last one who can log in: make another
+# one first, with create-super-admin and --additional. For the same address again, delete the account before
+node dist/scripts/remove-super-admin.js --email somebody@example.test
 # deletes the account of a person who asks for it, not of the only owner of an organization
 node dist/scripts/delete-account.js <userId>
 # undoes the deletion of an organization, for 30 days after it
@@ -115,6 +118,8 @@ The values for a developer's computer are in [`.env.example`](../../.env.example
 | `OVERLOAD_MEMORY_PERCENT`, `OVERLOAD_DELAY_MS`, `OVERLOAD_OPEN_REQUESTS` | no            | 85, 500, 200 | Above these it refuses requests                                                                                                          |
 | `STOP_TIMEOUT_SECONDS`                                                   | no            | 20           | How long open requests may take when it stops                                                                                            |
 | `HEAVY_JOB_SECONDS`, `HEAVY_RESULT_ROWS`                                 | no            | 60, 5000     | Above these a job or a query is logged                                                                                                   |
+
+**Guessing a password from many addresses.** After 30 wrong passwords for one account in an hour, the log has the warning `security.account_guessed` (again at 60, 120 and so on: a good reason for an alert, in the Grafana that gets the logs), and every address that the account doesn't know has 3 tries in 15 minutes instead of 5 in a minute. An address that one of the person's logins has, and a browser where they are logged in, have no such limit. Nobody is locked out ([login-guesses.ts](src/shared/authentication/login-guesses.ts)).
 
 ## Contributing
 

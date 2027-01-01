@@ -19,7 +19,7 @@ export class DbMailReaderRepository extends MailReaderRepository {
     { role, userId, after, limit }: MailReaderQuery,
   ): Promise<MailReader[]> {
     return this.uow.query<MailReader>(
-      `select u.id as "userId", u.email, u.locale from members m join users u on u.id = m.user_id
+      `select u.id as "userId", u.name, u.email, u.locale from members m join users u on u.id = m.user_id
        where m.organization_id = $1 and ($2::text is null or m.role = $2) and ($3::uuid is null or u.id = $3)
          and ($4::uuid is null or u.id > $4)
        order by u.id limit $5`,

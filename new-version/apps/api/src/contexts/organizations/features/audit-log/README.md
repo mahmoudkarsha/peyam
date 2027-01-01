@@ -20,6 +20,7 @@ Not responsible for: writing entries (every feature records its own changes, in 
 1. Only admins and owners read it (`auditLog:read`), and only their organization's entries.
 2. An entry says who (a person or the system), what (`<thing>.<what happened>`, such as `organization.suspended`), about what (kind and ID), details that depend on the action, when, and the address that our proxy saw for the request. An address that the client invents doesn't count. Work without a request has none.
 3. A person's entry shows their email address as it is now. After their account is deleted it shows the ID only.
+   What was done in the operations console was done by "the platform" (`PLATFORM`): an organization hears neither who it was nor from where, and can't search for it. The console itself shows it.
 4. Only changes that happened are written: nothing for reading, and nothing for a request that was refused.
 5. Entries can't be changed or deleted by the application, and stay when the organization is deleted.
 6. An entry of a change in our own tables is written in the same transaction: both or neither. For a change that the login library makes, it is written right after; when that fails it is logged and the change stands.

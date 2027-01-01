@@ -10,6 +10,9 @@ import {
   subscribe,
 } from "../../../support/push/push-app.js";
 
+/** The way goes through the outbox and a job. */
+const SOON = { timeout: 10_000 };
+
 let test: PushApp;
 let mia: Member;
 let tom: Member;
@@ -30,7 +33,7 @@ it("tells somebody offline of a message, and somebody online nothing", async () 
   await write(mia, withZoe.id, "Hello Zoe");
   await write(mia, withTom.id, "Hello Tom");
 
-  await expect.poll(() => test.push.sent.length).toBe(1);
+  await expect.poll(() => test.push.sent.length, SOON).toBe(1);
   expect(test.push.takeOf(tom)).toMatchObject([
     { notice: { shown: { title: "Mia Test", body: "Hello Tom" } } },
   ]);
@@ -55,7 +58,7 @@ it("tells every member that recording was switched on, also who is online", asyn
     .expect(200);
 
   // The browser and the phone of Tom, and the browser of Zoe.
-  await expect.poll(() => test.push.sent.length).toBe(3);
+  await expect.poll(() => test.push.sent.length, SOON).toBe(3);
   const sent = test.push.takeOf(tom);
   expect(sent[0]?.notice).toMatchObject({
     data: {

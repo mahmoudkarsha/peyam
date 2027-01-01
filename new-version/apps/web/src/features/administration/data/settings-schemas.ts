@@ -25,8 +25,3 @@ export const recordingSchema = z
       error: "REQUIRED",
     },
   );
-
-/** Checked settings of calls and files. */
-export type CallSettingsValues = z.output<typeof callSettingsSchema>;
-/** Checked settings of the recording. */
-export type RecordingValues = z.output<typeof recordingSchema>;

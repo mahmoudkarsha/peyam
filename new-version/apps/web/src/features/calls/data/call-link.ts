@@ -18,8 +18,12 @@ export interface LinkEvents {
 
 /** The way that sound and pictures take, whether direct or through the media server. */
 export interface CallLink {
-  /** Sends this track, or nothing more of this kind. */
-  send: (source: Source, track: MediaStreamTrack | undefined) => Promise<void>;
+  /** Sends this track, or nothing more of this kind. A screen may have a sound, which comes and goes with it. */
+  send: (
+    source: Source,
+    track: MediaStreamTrack | undefined,
+    sound?: MediaStreamTrack,
+  ) => Promise<void>;
   /** Without closing the microphone, so that it is there again at once. */
   setMicrophone: (isOn: boolean) => Promise<void>;
   end: () => void;

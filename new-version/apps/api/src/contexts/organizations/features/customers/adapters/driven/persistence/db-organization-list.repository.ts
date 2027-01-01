@@ -76,6 +76,30 @@ export class DbOrganizationListRepository extends OrganizationListRepository {
     );
     return row?.count ?? 0;
   }
+
+  async idsInUse(after: string | undefined, limit: number): Promise<string[]> {
+    const rows = await this.uow.query<{ id: string }>(
+      `select id from organizations where deleted_at is null and ($1::uuid is null or id > $1::uuid)
+       order by id limit $2`,
+      [after ?? null, limit],
+    );
+    return rows.map(({ id }) => id);
+  }
+
+  async holdName(id: string): Promise<string | undefined> {
+    const [row] = await this.uow.query<{ name: string }>(
+      "select name from organizations where id = $1 for no key update",
+      [id],
+    );
+    return row?.name;
+  }
+
+  async rename(id: string, name: string): Promise<void> {
+    await this.uow.query(
+      "update organizations set name = $2, updated_at = now() where id = $1",
+      [id, name],
+    );
+  }
 }
 
 function toEntry({ customer_id, created_at, ...row }: Row): OrganizationEntry {

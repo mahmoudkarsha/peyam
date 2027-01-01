@@ -56,5 +56,6 @@ Map<String, dynamic> _$AuditLogEntryToJson(AuditLogEntry instance) =>
 const _$AuditLogEntryActorTypeEnumEnumMap = {
   AuditLogEntryActorTypeEnum.USER: 'USER',
   AuditLogEntryActorTypeEnum.SYSTEM: 'SYSTEM',
+  AuditLogEntryActorTypeEnum.PLATFORM: 'PLATFORM',
   AuditLogEntryActorTypeEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

@@ -25,7 +25,7 @@ class RecordingsApi {
   const RecordingsApi(this._dio);
 
   /// Play or download a recording
-  /// Makes a link that is valid for 5 minutes, and writes down who asked for it and why. Needs &#x60;recording:read&#x60; (owners).
+  /// Makes a link that is valid for 5 minutes to play and for one to download, and writes down who asked for it and why. Needs &#x60;recording:read&#x60; (owners).
   ///
   /// Parameters:
   /// * [recordingId]

@@ -84,6 +84,30 @@ describe("the settings of an organization", () => {
     );
   });
 
+  it("saves that a member may use only one device", async () => {
+    asUser();
+    let sent: unknown;
+    server.use(
+      http.patch("*/v1/organization-settings", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ ...SETTINGS, singleDevice: true });
+      }),
+    );
+    const { user } = openApp(ADDRESS);
+    const one = await screen.findByRole("switch", { name: "One device only" });
+    await user.click(one);
+    await user.click(
+      within(one.closest("form") as HTMLElement).getByRole("button", {
+        name: "Save",
+      }),
+    );
+    await screen.findByText("Settings saved");
+    expect(sent).toMatchObject({ singleDevice: true });
+    expect(
+      screen.getByRole("switch", { name: "One device only" }),
+    ).toBeChecked();
+  });
+
   it("shows the numbers and that the storage is nearly full", async () => {
     asUser();
     openApp("/administration");
@@ -96,5 +120,27 @@ describe("the settings of an organization", () => {
     asUser();
     openApp("/administration/audit-log");
     expect(await screen.findByText("member.removed")).toBeInTheDocument();
+  });
+
+  it("calls a person of the platform only the platform", async () => {
+    asUser();
+    server.use(
+      http.get("*/v1/audit-log-entries", () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: "77777777-7777-4777-8777-777777777777",
+              actorType: "PLATFORM",
+              action: "organization.suspended",
+              metadata: {},
+              createdAt: "2026-12-01T08:00:00Z",
+            },
+          ],
+        }),
+      ),
+    );
+    openApp("/administration/audit-log");
+    expect(await screen.findByText("The platform")).toBeInTheDocument();
+    expect(screen.queryByText("Somebody")).toBeNull();
   });
 });

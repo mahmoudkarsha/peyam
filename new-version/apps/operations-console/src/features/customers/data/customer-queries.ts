@@ -11,7 +11,7 @@ import {
   useUpdateCustomer,
 } from "@/shared/http";
 
-export type { Customer, CustomerChanges, NewCustomer } from "@/shared/http";
+export type { Customer, CustomerChanges } from "@/shared/http";
 
 /** One page of the customers, the newest first. */
 export function useCustomers({

@@ -19,7 +19,10 @@ export default defineConfig({
       "test/integration/**/*.int.test.ts",
     ],
     globalSetup: ["./test/support/containers.ts"],
-    setupFiles: ["./test/support/environment.ts"],
+    setupFiles: [
+      "./test/support/environment.ts",
+      "./test/support/no-jobs-left.ts",
+    ],
     // Each has a database of its own, made before the tests start.
     maxWorkers: 3,
     hookTimeout: 60_000,

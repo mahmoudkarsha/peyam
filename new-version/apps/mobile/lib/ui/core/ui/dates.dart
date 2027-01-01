@@ -17,6 +17,26 @@ const _kurdishMonths = [
   'Berfanbar',
 ];
 
+/// Kurmanji weekdays, from Monday.
+const _kurdishWeekdays = [
+  'Duşem',
+  'Sêşem',
+  'Çarşem',
+  'Pêncşem',
+  'În',
+  'Şemî',
+  'Yekşem',
+];
+
+/// The weekday of a date in the app's language, short where there is a short
+/// one.
+String weekdayName(AppLocalizations l10n, DateTime date) {
+  final local = date.toLocal();
+  return l10n.localeName == 'ku'
+      ? _kurdishWeekdays[local.weekday - 1]
+      : intl.DateFormat.E(l10n.localeName).format(local);
+}
+
 /// A date in the app's language, such as "5 Gulan 2027".
 String formatDate(AppLocalizations l10n, DateTime date) {
   final local = date.toLocal();

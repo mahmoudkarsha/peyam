@@ -379,6 +379,7 @@
   "callRecordedTitle": "Ev bang tê tomarkirin",
   "callContinue": "Tevlî bangê bibe",
   "callRunning": "Bang berdewam e",
+  "callPeopleCount": "{count, plural, other{{count} beşdar}}",
   "callJoin": "Tevlî bibe",
   "callOverEnded": "Bang bi dawî bû",
   "callOverRejected": "Bang hat redkirin",
@@ -445,5 +446,16 @@
   "readOnlyNotice": "Plan qediya. Her tişt dikare were xwendin, lê tiştek nayê guhertin an şandin.",
   "readOnlyHint": "Nabe: plan qediya û her tişt tenê tê xwendin.",
   "planReminder": "Dema dayînê di {date} de qediya. Ji {until} şûnve her tişt tenê tê xwendin.",
-  "chatExport": "Axaftinê derxe"
+  "chatExport": "Axaftinê derxe",
+  "fileNoApp": "Li ser vê telefonê tu sepan vê dosyayê venake.",
+  "fileNotOpened": "Dosya venebû.",
+  "messageNotSent": "Nehat şandin",
+  "uploadPercent": "{percent}%",
+  "removeContactConfirm": "{name} ji têkiliyan bê rakirin?",
+  "peopleSelected": "{count, plural, =1{{count} hat hilbijartin} other{{count} hatin hilbijartin}}",
+  "signedOutPlain": "Tu derketî.",
+  "signedOutElsewhere": "Tu li ser amûreke din têketî.",
+  "signedOutByAdmin": "Rêveberekî tu derxistî.",
+  "signedOutBlocked": "Hesabê te hat astengkirin.",
+  "signedOutMembership": "Tu êdî ne endamê vê rêxistinê yî."
 }

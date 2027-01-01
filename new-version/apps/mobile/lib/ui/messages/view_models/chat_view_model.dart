@@ -7,6 +7,7 @@ import 'package:mobile/data/repositories/media/media_repository.dart';
 import 'package:mobile/domain/models/chat.dart';
 import 'package:mobile/shared/http/retry_failed_load.dart';
 import 'package:mobile/shared/files/attachment_source.dart';
+import 'package:mobile/shared/files/file_opening.dart';
 
 /// One open conversation.
 class ChatState {
@@ -19,6 +20,7 @@ class ChatState {
     required this.typing,
     required this.isOnline,
     required this.isConnected,
+    this.uploads = const {},
     this.lastSeen,
     this.replyTo,
     this.editing,
@@ -44,6 +46,9 @@ class ChatState {
 
   /// The live connection is up.
   final bool isConnected;
+
+  /// How much of a file is sent, by the ID of its waiting message.
+  final Map<String, double> uploads;
 
   /// When the other one was last there.
   final DateTime? lastSeen;
@@ -99,6 +104,7 @@ class ChatViewModel extends Notifier<ChatState> {
       isOnline: chat.online.contains(other),
       lastSeen: chat.lastSeen[other],
       isConnected: chat.isConnected,
+      uploads: chat.uploads,
       replyTo: _replyTo,
       editing: _editing,
     );
@@ -207,6 +213,16 @@ class FileActions {
   const FileActions(this._media);
 
   final MediaRepository _media;
+
+  /// Loads the file to the phone, once. Throws an `ApiError`.
+  Future<String> load(
+    FileRef file, {
+    required void Function(double part) onProgress,
+  }) => _media.download(file, onProgress: onProgress);
+
+  /// Shows a loaded file in another app.
+  Future<FileOpening> open(String path, FileRef file) =>
+      _media.open(path, file.contentType);
 
   /// Opens the share sheet. Throws an `ApiError`.
   Future<void> share(FileRef file) => _media.share(file);

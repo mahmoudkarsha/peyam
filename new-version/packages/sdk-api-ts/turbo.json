@@ -8,6 +8,8 @@
         "src/api-fetch.ts",
         "orval.config.ts"
       ]
-    }
+    },
+    "lint": { "dependsOn": ["^build", "build"] },
+    "test": { "dependsOn": ["^build", "build"] }
   }
 }

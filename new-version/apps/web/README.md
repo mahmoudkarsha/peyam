@@ -53,6 +53,11 @@ A place in the menu is a line of `features/shell/domain/navigation.ts`, with its
 **A text** goes into all four files of `src/locales/`, under the feature's name. A missing one doesn't compile. Kurmanji is informal
 ("tu"). A new text is also listed in [`new-texts.md`](../../docs/migration/new-texts.md) for a native reader.
 
+## Old addresses
+
+`/login`, `/admin/*` and `/c/<id>` of the version before lead to their new pages
+([`src/app/old-addresses.tsx`](src/app/old-addresses.tsx)).
+
 ## Notifications and working without a connection
 
 A service worker (`/sw.js`, built by [`vite.sw.config.ts`](vite.sw.config.ts) after the app) shows notifications and keeps

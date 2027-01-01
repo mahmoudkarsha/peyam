@@ -18,10 +18,10 @@ Not responsible for:
 
 ## Public API
 
-| Name | Kind | Purpose |
-|---|---|---|
-| `ConversationsScreen`, `ConversationInfoScreen`, `NewGroupScreen` | screens | Used by the router |
-| `ChatNoticeListener` | widget | Around the signed-in part of the app |
+| Name                                                              | Kind    | Purpose                              |
+| ----------------------------------------------------------------- | ------- | ------------------------------------ |
+| `ConversationsScreen`, `ConversationInfoScreen`, `NewGroupScreen` | screens | Used by the router                   |
+| `ChatNoticeListener`                                              | widget  | Around the signed-in part of the app |
 
 ## Business rules
 

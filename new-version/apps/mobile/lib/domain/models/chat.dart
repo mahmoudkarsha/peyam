@@ -319,6 +319,21 @@ class ConversationMember {
   final ConversationRole role;
 }
 
+/// What every member may see of another one.
+class MemberProfile {
+  /// Made by the conversation repository.
+  const MemberProfile({this.bio, this.isOnline = false, this.lastSeen});
+
+  /// What they say about themselves.
+  final String? bio;
+
+  /// Whether they were online when it was asked.
+  final bool isOnline;
+
+  /// When they were last there.
+  final DateTime? lastSeen;
+}
+
 /// A file that the person wants to send.
 class Attachment {
   /// [path] is a file on the phone.
@@ -505,6 +520,7 @@ class ChatSnapshot {
     this.conversations = const [],
     this.histories = const {},
     this.outbox = const [],
+    this.uploads = const {},
     this.typing = const {},
     this.online = const {},
     this.lastSeen = const {},
@@ -521,6 +537,10 @@ class ChatSnapshot {
 
   /// What waits to be sent, in the order of the person.
   final List<Outgoing> outbox;
+
+  /// How much of a file is sent, 0 to 1, by the ID of its waiting message.
+  /// Only while it goes out.
+  final Map<String, double> uploads;
 
   /// Who writes, by conversation ID.
   final Map<String, List<Person>> typing;
@@ -552,6 +572,7 @@ class ChatSnapshot {
     List<Conversation>? conversations,
     Map<String, History>? histories,
     List<Outgoing>? outbox,
+    Map<String, double>? uploads,
     Map<String, List<Person>>? typing,
     Set<String>? online,
     Map<String, DateTime>? lastSeen,
@@ -562,6 +583,7 @@ class ChatSnapshot {
     conversations: conversations ?? this.conversations,
     histories: histories ?? this.histories,
     outbox: outbox ?? this.outbox,
+    uploads: uploads ?? this.uploads,
     typing: typing ?? this.typing,
     online: online ?? this.online,
     lastSeen: lastSeen ?? this.lastSeen,

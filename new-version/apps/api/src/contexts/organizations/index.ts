@@ -4,13 +4,8 @@ export {
   OrganizationsOfPlatform,
 } from "./features/customers/index.js";
 export { CustomerDeletion } from "./features/data-deletion/index.js";
+export { MemberPictures, People } from "./features/member-profiles/index.js";
 export {
-  MemberPictures,
-  People,
-  type Person,
-} from "./features/member-profiles/index.js";
-export {
-  type MailReader,
   MailReaders,
   MemberDirectory,
   type MemberResponse,
@@ -33,7 +28,6 @@ export {
 } from "./shared/data-owners.js";
 export {
   MemberLeft,
-  MemberRoleChanged,
   OrganizationDeleted,
   OrganizationSettingsChanged,
   OrganizationSuspended,

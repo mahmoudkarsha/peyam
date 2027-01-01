@@ -165,6 +165,18 @@ class ConversationRepositoryRemote implements ConversationRepository {
   }
 
   @override
+  Future<MemberProfile?> profile(String userId) async {
+    final list = (await _members.listMemberProfiles(userId: [userId])).data!;
+    final found = list.items.firstOrNull;
+    if (found == null) return null;
+    return MemberProfile(
+      bio: found.bio,
+      isOnline: found.online,
+      lastSeen: found.lastSeenAt,
+    );
+  }
+
+  @override
   Future<void> addMembers(String conversationId, List<String> userIds) async =>
       _take(
         (await _conversations.addConversationMembers(

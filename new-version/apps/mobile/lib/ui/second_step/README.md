@@ -10,10 +10,10 @@ Typing the code at the sign-in belongs to `authentication`.
 
 ## Public API
 
-| Name                       | Kind   | Purpose                                        |
-| -------------------------- | ------ | ---------------------------------------------- |
-| `SecondStepSetupScreen`    | screen | Nothing else can be used until it is set up    |
-| `SecondStepSettingsScreen` | screen | Reached from the settings                      |
+| Name                       | Kind   | Purpose                                     |
+| -------------------------- | ------ | ------------------------------------------- |
+| `SecondStepSetupScreen`    | screen | Nothing else can be used until it is set up |
+| `SecondStepSettingsScreen` | screen | Reached from the settings                   |
 
 ## Business rules
 

@@ -1,3 +1,5 @@
+export { OtherOwnersNotice } from "./presentation/other-owners-notice";
+
 /** Loads the tabs around the pages of the administration. */
 export const loadAdministrationLayout = async () => ({
   Component: (await import("./presentation/administration-layout"))

@@ -163,20 +163,67 @@ describe("a failure", () => {
     answers = { DeleteRoom: missing, GetParticipant: missing };
     await rooms.close(PLACE);
     await rooms.takeOut(PLACE, USER);
-    await rooms.mute(PLACE, USER, "CAMERA");
     expect(asked.map(({ path }) => path)).not.toContain("RemoveParticipant");
   });
 });
 
-it("mutes only what was asked for, and doesn't count the recorder as a person", async () => {
-  const tracks = [
-    { sid: "TR_mic", source: "MICROPHONE" },
-    { sid: "TR_screen", source: "SCREEN_SHARE" },
-    { sid: "TR_sound", source: "SCREEN_SHARE_AUDIO" },
-  ];
+describe("muting", () => {
+  const sends = (...tracks: readonly object[]) => ({
+    body: { identity: USER, sid: "PA_1", tracks },
+  });
+  const MICROPHONE = { sid: "TR_mic", source: "MICROPHONE" };
+  const SCREEN = { sid: "TR_screen", source: "SCREEN_SHARE" };
+  const SOUND = { sid: "TR_sound", source: "SCREEN_SHARE_AUDIO" };
+  const done = { body: { track: {} } };
+  const missing = { status: 404, body: { code: "not_found", msg: "no" } };
+  const mutedTracks = () =>
+    asked
+      .filter(({ path }) => path === "MutePublishedTrack")
+      .map(({ body }) => body["trackSid"]);
+
+  it("switches off only what was asked for", async () => {
+    answers = {
+      GetParticipant: sends(MICROPHONE, SCREEN, SOUND),
+      MutePublishedTrack: done,
+    };
+    expect(await rooms.mute(PLACE, USER, "SCREEN")).toBe("MUTED");
+    expect(mutedTracks()).toEqual(["TR_screen", "TR_sound"]);
+  });
+
+  it("says when somebody isn't there", async () => {
+    answers = { GetParticipant: missing };
+    expect(await rooms.mute(PLACE, USER, "CAMERA")).toBe("NOT_THERE");
+    expect(mutedTracks()).toEqual([]);
+  });
+
+  it("leaves alone what is off already, or was never on", async () => {
+    answers = {
+      GetParticipant: sends({ ...MICROPHONE, muted: true }, SCREEN),
+      MutePublishedTrack: done,
+    };
+    expect(await rooms.mute(PLACE, USER, "MICROPHONE")).toBe("WAS_OFF");
+    expect(await rooms.mute(PLACE, USER, "CAMERA")).toBe("WAS_OFF");
+    expect(mutedTracks()).toEqual([]);
+  });
+
+  it("doesn't claim a track that ended in the meantime, or a failure", async () => {
+    answers = {
+      GetParticipant: sends(MICROPHONE),
+      MutePublishedTrack: missing,
+    };
+    expect(await rooms.mute(PLACE, USER, "MICROPHONE")).toBe("WAS_OFF");
+    answers = {
+      GetParticipant: sends(MICROPHONE),
+      MutePublishedTrack: { status: 500, body: { code: "internal", msg: "" } },
+    };
+    await expect(rooms.mute(PLACE, USER, "MICROPHONE")).rejects.toMatchObject({
+      code: "MEDIA_SERVER_UNAVAILABLE",
+    });
+  });
+});
+
+it("doesn't count the recorder as a person", async () => {
   answers = {
-    GetParticipant: { body: { identity: USER, sid: "PA_1", tracks } },
-    MutePublishedTrack: { body: { track: {} } },
     ListRooms: { body: { rooms: [{ name: ROOM }] } },
     ListParticipants: {
       body: {
@@ -187,12 +234,6 @@ it("mutes only what was asked for, and doesn't count the recorder as a person", 
       },
     },
   };
-  await rooms.mute(PLACE, USER, "SCREEN");
-  const muted = asked.filter(({ path }) => path === "MutePublishedTrack");
-  expect(muted.map(({ body }) => body["trackSid"])).toEqual([
-    "TR_screen",
-    "TR_sound",
-  ]);
   expect(await rooms.peopleIn(PLACE)).toEqual([
     { userId: USER, connection: "PA_1" },
   ]);

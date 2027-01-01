@@ -252,7 +252,7 @@ class _ComposerState extends ConsumerState<Composer> {
                 Expanded(
                   child: Text(
                     '${editing == null ? l10n.replyingTo(about.sender.name) : l10n.editingMessage}'
-                    '\n${previewOf(l10n, about)}',
+                    '\n${previewOf(l10n, about, userId: state.userId)}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: context.texts.bodySmall,
@@ -289,10 +289,7 @@ class _ComposerState extends ConsumerState<Composer> {
                     InkWell(
                       onTap: () => _insert(emoji),
                       child: Center(
-                        child: Text(
-                          emoji,
-                          style: const TextStyle(fontSize: 24),
-                        ),
+                        child: Text(emoji, style: context.texts.headlineSmall),
                       ),
                     ),
                 ],

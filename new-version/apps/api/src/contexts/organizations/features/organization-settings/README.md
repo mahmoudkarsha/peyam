@@ -6,6 +6,7 @@ What the owners decide for everybody: calls, recording, uploads and devices.
 
 - The settings, and what of it the server can do.
 - Telling every member that calls are recorded, or no longer are.
+- Sending the settings to everybody who is connected after each change (`ORGANIZATION_SETTINGS_CHANGED`), also when the plan switched something off.
 
 Not responsible for: holding the settings. Each feature asks `OrganizationPolicies` when it does its work.
 
@@ -40,3 +41,4 @@ Personal data: none here. What somebody confirmed is in their [profile](../membe
 ## Dependencies
 
 - [member-profiles](../member-profiles/README.md): since when somebody is here, and what they confirmed.
+- `shared/live`: sending.

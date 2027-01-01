@@ -26,6 +26,7 @@ import {
   MemberRepository,
   type NewMembership,
 } from "./ports/member.repository.js";
+import { OwnerMail } from "./ports/owner-mail.js";
 
 /** How memberships begin and end, also for the area `authentication`, which lets people in. */
 @Injectable()
@@ -36,6 +37,7 @@ export class Memberships {
     private readonly profiles: MemberProfiles,
     private readonly oneCustomer: OneCustomer,
     private readonly peopleLimit: PeopleLimit,
+    private readonly ownerMail: OwnerMail,
     private readonly audit: AuditLog,
     private readonly events: EventPublisher,
     private readonly uow: UnitOfWork,
@@ -153,6 +155,8 @@ export class Memberships {
     await this.profiles.give(organizationId, userId, profile);
     const member = await this.members.find(organizationId, userId);
     if (member === undefined) throw new MemberNotFoundError();
+    if (member.role === "OWNER")
+      await this.ownerMail.tellOwners({ organizationId, newOwnerId: userId });
     await this.listChanged(organizationId, "MEMBERS");
     return member;
   }

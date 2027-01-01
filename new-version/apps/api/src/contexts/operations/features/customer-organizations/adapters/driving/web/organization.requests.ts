@@ -3,6 +3,8 @@ import { PageRequest } from "@/shared/http/page.js";
 import { IfGiven, TypedName } from "@/shared/http/request-fields.js";
 
 const LONGEST_REASON = 1000;
+/** As when it is made. */
+const LONGEST_NAME = 120;
 
 /** Which organizations somebody looks for. */
 export class OrganizationListRequest extends PageRequest {
@@ -10,6 +12,12 @@ export class OrganizationListRequest extends PageRequest {
   @IsString()
   @MaxLength(100)
   search?: string;
+}
+
+/** What a super admin changes about an organization. */
+export class OrganizationChangesRequest {
+  @TypedName(LONGEST_NAME)
+  name!: string;
 }
 
 /** Which users somebody looks for. */

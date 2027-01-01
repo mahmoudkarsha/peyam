@@ -7,6 +7,7 @@ import 'package:mobile/domain/models/session.dart';
 
 import '../../testing/accessibility.dart';
 import '../../testing/app.dart';
+import '../../testing/chats.dart';
 import '../../testing/fakes/call_media_fake.dart';
 import '../../testing/fakes/me.dart';
 
@@ -168,11 +169,29 @@ void main() {
     await app.settle(tester);
 
     expect(find.textContaining('Recording'), findsOneWidget);
-    expect(find.bySemanticsLabel('Hang up'), findsNothing);
+    // The controls of the whole screen are gone; the bar keeps the way out.
+    expect(find.bySemanticsLabel('Mute'), findsNothing);
+    expect(find.bySemanticsLabel('Hang up'), findsOneWidget);
 
     await tester.tap(find.textContaining('Return to the call'));
     await app.settle(tester);
     expect(find.bySemanticsLabel('Hang up'), findsOneWidget);
+    await end(tester, app);
+  });
+
+  testWidgets('the bar of a minimised call counts and hangs up', (
+    tester,
+  ) async {
+    final app = await open(tester, _session(isGroup: true));
+    // How many are in it stands on the button of the list.
+    expect(find.text('2'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Minimize'));
+    await app.settle(tester);
+    expect(find.text('0:00'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Leave call'));
+
+    expect(app.calls.calls, contains('hangUp'));
     await end(tester, app);
   });
 
@@ -244,6 +263,10 @@ void main() {
               video: true,
               recorded: true,
               startedBy: _azad,
+              participants: [
+                _azad,
+                Person(userId: 'user-3', name: 'Dilan'),
+              ],
             ),
           },
         ),
@@ -252,6 +275,7 @@ void main() {
 
       expect(find.textContaining('Missed call'), findsOneWidget);
       expect(find.textContaining('This call is recorded'), findsOneWidget);
+      expect(find.textContaining('2 participants'), findsOneWidget);
       await expectAccessible(tester);
       await app.settle(tester);
 
@@ -263,6 +287,33 @@ void main() {
       );
     });
   }
+
+  testWidgets('a conversation says how many are in its running call', (
+    tester,
+  ) async {
+    final app = TestApp(SignedIn(testMe()));
+    app.chat.current = testChats();
+    await app.pump(tester, route: '/chats/c2');
+    app.calls.emit(
+      const CallSnapshot(
+        running: {
+          'c2': Call(
+            id: 'call-2',
+            conversationId: 'c2',
+            conversationName: 'Team',
+            route: CallRoute.mediaServer,
+            video: false,
+            recorded: false,
+            startedBy: _azad,
+            participants: [_azad],
+          ),
+        },
+      ),
+    );
+    await app.settle(tester);
+
+    expect(find.text('Call in progress · 1 participant'), findsOneWidget);
+  });
 
   testWidgets('a tapped notification opens its conversation', (tester) async {
     final app = TestApp(SignedIn(testMe()));

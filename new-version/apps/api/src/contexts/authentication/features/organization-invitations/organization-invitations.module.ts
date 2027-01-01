@@ -4,6 +4,7 @@ import type { Env } from "@/config/env.schema.js";
 import { OrganizationsAreaModule } from "@/contexts/organizations/index.js";
 import { EmailModule } from "@/shared/email/email.module.js";
 import { AccountsModule } from "../accounts/index.js";
+import { AddressRefusals } from "../../shared/address-refusals.js";
 import { AreaOrganizationMembers } from "./adapters/driven/organizations/area-organization-members.js";
 import { DbOrganizationInvitationRepository } from "./adapters/driven/persistence/db-organization-invitation.repository.js";
 import {
@@ -27,6 +28,7 @@ import { OrganizationMembers } from "./application/ports/organization-members.js
   providers: [
     OrganizationInvitationService,
     InvitationLinkService,
+    AddressRefusals,
     SendOrganizationInvitationConsumer,
     OrganizationInvitationSchedules,
     { provide: OrganizationMembers, useClass: AreaOrganizationMembers },

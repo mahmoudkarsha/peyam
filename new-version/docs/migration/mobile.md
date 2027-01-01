@@ -4,15 +4,15 @@ From `apps/mobile` (Flutter, own classes with `ChangeNotifier`) to `apps/mobile`
 
 ## Modules
 
-| Module                              | Old code in `apps/mobile/lib/`              | Lines | New code in `apps/mobile/lib/`                  | Needs         | Tests pass on the old version | Moved, the same tests pass |
-| ----------------------------------- | ------------------------------------------- | ----- | ----------------------------------------------- | ------------- | ----------------------------- | -------------------------- |
-| shell, theme, languages, API client | `core`, `app.dart`, `ui/theme`, `ui/common` | 1,900 | `ui/core`, `routing`, `shared`, `data/services` | –             | [ ]                           | [ ]                        |
-| sign in, own account                | `ui/auth_screens`, `state/session`          | 700   | `features/authentication`                       | shell         | [ ]                           | [ ]                        |
-| conversations                       | `ui/home_screen`, `ui/conversation_screens` | 1,100 | `features/conversations`                        | sign in       | [ ]                           | [ ]                        |
-| messages                            | `ui/chat_screen`, `state/chat`, `ui/media`  | 2,000 | `features/messages`                             | conversations | [ ]                           | [ ]                        |
-| voice notes                         | `ui/voice`                                  | 1,200 | `features/voice_notes`                          | messages      | [ ]                           | [ ]                        |
-| calls                               | `ui/call_screen`, `state/calls`             | 2,000 | `features/calls`                                | messages      | [ ]                           | [ ]                        |
-| push                                | `push`                                      | 150   | `features/notifications`                        | messages      | [ ]                           | [ ]                        |
+| Module                              | Old code in `apps/mobile/lib/`              | Lines | New code in `apps/mobile/lib/`                        | Needs         | Tests pass on the old version | Moved, the same tests pass |
+| ----------------------------------- | ------------------------------------------- | ----- | ----------------------------------------------------- | ------------- | ----------------------------- | -------------------------- |
+| shell, theme, languages, API client | `core`, `app.dart`, `ui/theme`, `ui/common` | 1,900 | `ui/core`, `routing`, `shared`, `data/services`       | –             | [ ]                           | [ ]                        |
+| sign in, own account                | `ui/auth_screens`, `state/session`          | 700   | `ui/authentication`, `ui/second_step`, `ui/settings`  | shell         | [ ]                           | [ ]                        |
+| conversations                       | `ui/home_screen`, `ui/conversation_screens` | 1,100 | `ui/conversations`, `ui/contacts`                     | sign in       | [ ]                           | [ ]                        |
+| messages                            | `ui/chat_screen`, `state/chat`, `ui/media`  | 2,000 | `ui/messages`, `data/repositories/chat`               | conversations | [ ]                           | [ ]                        |
+| voice notes                         | `ui/voice`                                  | 1,200 | `ui/voice_notes`                                      | messages      | [ ]                           | [ ]                        |
+| calls                               | `ui/call_screen`, `state/calls`             | 2,000 | `ui/calls`, `data/repositories/calls`                 | messages      | [ ]                           | [ ]                        |
+| push                                | `push`                                      | 150   | `ui/notifications`, `data/repositories/notifications` | messages      | [ ]                           | [ ]                        |
 
 ## Good to know
 
@@ -21,7 +21,7 @@ The iPhone version can't be built or tried on this computer. Sharing the screen 
 ### Calls and notifications
 
 - Built, and tested only with stand-ins for the API, the live connection, WebRTC, LiveKit, Firebase and the phone. The old
-  version had no tests, so the columns of the table stay empty.
+  version had only unit tests of its own classes, so no test runs on both and the columns of the table stay empty.
 - The list of past calls comes from `GET /v1/past-calls`, in pages of 20, with a filter for the missed ones. The first
   page of all calls is kept on the phone, encrypted like the chats.
 - Keeping the screen on and the sensor at the ear are the app's own code (`CallChannel.kt`, `AppDelegate.swift`).

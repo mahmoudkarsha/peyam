@@ -37,6 +37,14 @@ none of them into a log. A browser asks only our own server for its address, nev
 **Recordings** belong to the organization, and the product gives nobody of the platform a way to them ([ADR 0006](adr/0006-recordings-belong-to-the-organization.md)). They are files in the storage, not encrypted, below `recordings/`. So whoever has the server
 itself, or its backups with their password, has the recordings too. Who that is stands in [infra/README.md](../infra/README.md#who-can-read-recordings), and the privacy page has to say it.
 
+**Links to files** go on for a short time after somebody may no longer have the file: 1 minute, or 5 for sound, video and recordings that play. This is accepted: the storage knows no logins, and a player needs its link while it plays ([the rules of the files](migration/contract-rules.md#files)).
+
+**Who has an account.** An owner or admin who adds or invites an address hears when it has an account already, or belongs to another customer. The owner of the product wants this clear message. So that nobody asks for whole lists of addresses, it is said 10 times in an hour to one person and 20 times in one organization; after that, nobody is added or invited there until the hour is over.
+
+**An address that somebody else added.** An admin can add an address with a temporary password, and nothing asks its real owner first. Until the admin removes it, that person can't be with another customer. This is accepted: an admin who adds colleagues by hand needs it, the platform sees the account in the console and can help, and the customer can remove it at any time.
+
+**The platform in a customer's audit log.** What a super admin did is there as done by "the platform", without their address or where they were. The platform's own list has both.
+
 ## Third parties
 
 | Service                                                                                | Receives                                                                                                                                                                            | Why                                                             | Stored in (region)                       | How to erase a person                                                             |
@@ -63,4 +71,4 @@ The secret of the second factor and its recovery codes, by Better Auth. The pass
 
 ## When a person asks
 
-An operator deletes an account with `delete-account` ([the commands](../apps/api/README.md#commands-for-an-operator)). The only owner of an organization has to hand it over or delete it first. There is no `export-person` (SEC-PII-06) yet, and nobody can delete their own account yet.
+An operator deletes an account with `delete-account` ([the commands](../apps/api/README.md#commands-for-an-operator)). The only owner of an organization has to hand it over or delete it first; an owner does that in the web app, under the settings of the organization. There is no `export-person` (SEC-PII-06) yet, and nobody can delete their own account yet.

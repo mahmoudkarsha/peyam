@@ -17,16 +17,15 @@ const MAX_NAME = 100;
 export const IfGiven = () =>
   ValidateIf((_, value: unknown) => value !== undefined);
 
+/** Throws the white space around a text away, before its rules are checked. */
+export const Trimmed = () =>
+  Transform(({ value }: { value: unknown }) =>
+    typeof value === "string" ? value.trim() : value,
+  );
+
 /** A name of 1 to 100 characters. White space around it is thrown away first. */
 export const TypedName = (max = MAX_NAME) =>
-  applyDecorators(
-    Transform(({ value }: { value: unknown }) =>
-      typeof value === "string" ? value.trim() : value,
-    ),
-    IsString(),
-    MinLength(1),
-    MaxLength(max),
-  );
+  applyDecorators(Trimmed(), IsString(), MinLength(1), MaxLength(max));
 
 /** One of the languages that people can choose. */
 export const LocaleField = () => IsIn(LOCALES);

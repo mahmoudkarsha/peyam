@@ -5,7 +5,7 @@ import { Pager } from "@peyam/ui/components/pager";
 import { StatusBadge } from "@peyam/ui/components/status-badge";
 import { useFormat } from "@peyam/ui/format/use-format";
 import { Button } from "@peyam/ui/primitives/button";
-import { VideoIcon } from "lucide-react";
+import { PhoneIcon, VideoIcon } from "lucide-react";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { clock } from "@/features/calls";
@@ -153,7 +153,12 @@ function Conversation({ recording }: { recording: Recording }) {
   const { durationSeconds } = recording;
   return (
     <>
-      <Names names={namesOf(recording)} />
+      <span className="flex items-start gap-2">
+        <Kind video={recording.video} />
+        <span>
+          <Names names={namesOf(recording)} />
+        </span>
+      </span>
       <div className="mt-1 grid gap-1 sm:hidden">
         <State recording={recording} />
         {durationSeconds !== undefined && (
@@ -163,6 +168,20 @@ function Conversation({ recording }: { recording: Recording }) {
         )}
       </div>
     </>
+  );
+}
+
+/** Whether the call was by voice or with video. */
+function Kind({ video }: { video: boolean }) {
+  const { t } = useTranslation();
+  const Icon = video ? VideoIcon : PhoneIcon;
+  return (
+    <span className="mt-0.5 shrink-0 text-muted-foreground">
+      <Icon aria-hidden className="size-4" />
+      <span className="sr-only">
+        {t(video ? "calls.video" : "calls.voice")}
+      </span>
+    </span>
   );
 }
 

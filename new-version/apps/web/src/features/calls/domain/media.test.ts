@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vitest";
 import type { CallState } from "./call-state";
-import { mainTile, NO_MEDIA, tilesOf, type Picture } from "./media";
+import {
+  mainTile,
+  NO_MEDIA,
+  speakerView,
+  tilesOf,
+  type Picture,
+} from "./media";
 
 const ME = { userId: "me", name: "Rojda" };
 const DILAN = { userId: "dilan", name: "Dilan" };
@@ -97,4 +103,33 @@ test("the small window shows the screen, who speaks, a camera, or anybody", () =
   expect(mainTile(tilesOf(call({ participants: [ME] }), NO_MEDIA))?.key).toBe(
     "me",
   );
+});
+
+describe("with more than six people", () => {
+  const six = [ME, DILAN, AZAD, ...["a", "b", "c"].map(named)];
+  function named(userId: string) {
+    return { userId, name: userId };
+  }
+  const view = (participants: typeof six, speaking: string[] = []) =>
+    speakerView(
+      tilesOf(call({ participants }), { ...NO_MEDIA, speaking }).people,
+    );
+
+  test("who speaks is large, never the user, and nobody is missing", () => {
+    expect(view(six)).toBeUndefined();
+    const seven = [...six, named("d")];
+    const large = (...speaking: string[]) => view(seven, speaking)?.speaker.key;
+    expect(large()).toBe("dilan");
+    expect(large("b")).toBe("b");
+    expect(large("me")).toBe("dilan");
+    expect(large("me", "azad")).toBe("azad");
+    expect(view(seven, ["b"])?.rest.map(({ key }) => key)).toEqual([
+      "dilan",
+      "azad",
+      "a",
+      "c",
+      "d",
+      "me",
+    ]);
+  });
 });

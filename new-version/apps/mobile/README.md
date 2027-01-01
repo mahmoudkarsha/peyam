@@ -41,6 +41,10 @@ in the app's cache. Android backs nothing of the app up (`allowBackup="false"`).
 The live connection (`data/services/live_connection.dart`) asks for a ticket of its own for every connection.
 `routing/chat_wiring.dart` joins it and the chats to the login and to the app coming to the front.
 
+A tap on a file loads it into that cache and opens it in another app of the phone (`open_filex`). The package asks for
+access to photos, videos and music and offers every folder; `AndroidManifest.xml` takes the permissions away again, and
+`res/xml/filepaths.xml` offers the chat's cache only. Keep both when the package is updated.
+
 The app asks for the microphone at the first recording or call, and for the camera at the first photo or video call.
 
 ## Calls

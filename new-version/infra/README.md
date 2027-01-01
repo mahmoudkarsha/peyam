@@ -131,7 +131,7 @@ Coolify takes `infra/coolify/compose.yml` and gives each address to `caddy`. It 
 | 80, 443 TCP      | Coolify's proxy, `caddy` | Everything else: pages, API, files, joining a call                                       | always  |
 | 7882 UDP         | `livekit`                | Sound and picture of group calls. No web server passes UDP on                            | `calls` |
 | 7881 TCP         | `livekit`                | The same, for networks that block UDP                                                    | `calls` |
-| 3478 UDP and TCP | `coturn`                 | Asking for the relay, with a login of the API that is valid for an hour                  | `relay` |
+| 3478 UDP and TCP | `coturn`                 | Asking for the relay, with a login of the API that is valid for two minutes              | `relay` |
 | 49160–49200 UDP  | `coturn`                 | What the relay passes on: one port for each connection, about ten calls at the same time | `relay` |
 
 - **These ports pass UFW.** Docker opens published ports past it. That is wanted here, and the reason why nothing else may publish one. The firewall of the server's provider comes before Docker: there they have to be opened by hand, UDP and TCP one by one.

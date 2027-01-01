@@ -15,8 +15,8 @@ Not responsible for:
 
 ## Public API
 
-| Name | Kind | Purpose |
-|---|---|---|
+| Name         | Kind   | Purpose            |
+| ------------ | ------ | ------------------ |
 | `ChatScreen` | screen | Used by the router |
 
 ## Business rules

@@ -15,6 +15,7 @@ import {
   useOrganization,
 } from "../data/organization-queries";
 import { OrganizationAccess } from "./organization-access";
+import { RenameOrganization } from "./rename-organization";
 
 /** `/organizations/:organizationId`: members and suspension, and nothing of what is in it (ADR 0006). */
 export function OrganizationPage() {
@@ -48,11 +49,14 @@ function Details({
           date: format.date(createdAt),
         })}
         actions={
-          <OrganizationAccess
-            organizationId={id}
-            name={name}
-            isSuspended={suspendedAt !== undefined}
-          />
+          <>
+            <RenameOrganization organizationId={id} name={name} />
+            <OrganizationAccess
+              organizationId={id}
+              name={name}
+              isSuspended={suspendedAt !== undefined}
+            />
+          </>
         }
       />
       {suspendedReason !== undefined && (

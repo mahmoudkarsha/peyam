@@ -1288,6 +1288,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get callRunning => 'مكالمة جارية';
 
   @override
+  String callPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مشارك',
+      many: '$count مشاركًا',
+      few: '$count مشاركين',
+      two: 'مشاركان',
+      one: 'مشارك واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get callJoin => 'انضمام';
 
   @override
@@ -1505,4 +1519,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatExport => 'تصدير المحادثة';
+
+  @override
+  String get fileNoApp => 'لا يوجد تطبيق على هذا الهاتف يفتح هذا الملف.';
+
+  @override
+  String get fileNotOpened => 'تعذّر فتح الملف.';
+
+  @override
+  String get messageNotSent => 'لم تُرسل';
+
+  @override
+  String uploadPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String removeContactConfirm(String name) {
+    return 'إزالة $name من جهات الاتصال؟';
+  }
+
+  @override
+  String peopleSelected(int count) {
+    return 'تم تحديد $count';
+  }
+
+  @override
+  String get signedOutPlain => 'تم تسجيل خروجك.';
+
+  @override
+  String get signedOutElsewhere => 'سجّلت الدخول على جهاز آخر.';
+
+  @override
+  String get signedOutByAdmin => 'قام أحد المشرفين بتسجيل خروجك.';
+
+  @override
+  String get signedOutBlocked => 'تم حظر حسابك.';
+
+  @override
+  String get signedOutMembership => 'لم تعد عضوًا في هذه المؤسسة.';
 }

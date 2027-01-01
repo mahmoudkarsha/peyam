@@ -33,16 +33,11 @@
     "e2e": {
       "entry": [
         "same-as-before/playwright.config.ts",
+        "same-as-before/new-stack/*.ts",
         "recorder/*.ts",
         "**/*.test.ts"
       ],
-      "ignoreDependencies": [
-        "@aws-sdk/client-s3",
-        "bullmq",
-        "ioredis",
-        "mongodb",
-        "socket.io-client"
-      ]
+      "ignoreDependencies": ["mongodb"]
     }
   }
 }

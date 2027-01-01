@@ -35,3 +35,17 @@ it("keeps nothing secret of an address in the log of the gateway", () => {
   expect(logged("/v1/recordings/one/links")).toBe("/v1/recordings/...");
   expect(logged("/v1/messages")).toBe("/v1/messages");
 });
+
+it("gives nobody the whole relay, and no more places than it has ports", () => {
+  const settings = read("docker/coturn/turnserver.conf");
+  const valueOf = (name: string) =>
+    Number(new RegExp(`^${name}=(\\d+)$`, "m").exec(settings)?.[1]);
+  const ports = valueOf("max-port") - valueOf("min-port") + 1;
+
+  expect(valueOf("total-quota")).toBeLessThanOrEqual(ports);
+  // Ten people at least, each with Wi-Fi, a VPN, and the relay over UDP and TCP.
+  expect(valueOf("user-quota")).toBe(4);
+  expect(valueOf("total-quota") / valueOf("user-quota")).toBeGreaterThanOrEqual(
+    10,
+  );
+});

@@ -2,8 +2,12 @@ import { Inject, Injectable } from "@nestjs/common";
 import { type Permission, permissionsOfMember } from "@peyam/authorization";
 import type { Pool } from "pg";
 import { AUTH_POOL } from "@/shared/authentication/auth.js";
+import {
+  type Barrier,
+  BARRIER_COLUMNS,
+  LOGIN_TABLES,
+} from "@/shared/authentication/login-barriers.js";
 import { OrganizationStandings } from "@/shared/authentication/organization-standings.js";
-import { LACKS_SECOND_STEP } from "@/shared/authentication/second-step.js";
 import type { EndReason, LivePerson } from "../live-message.js";
 
 /** A login in an organization: what a connection was opened with. */
@@ -19,38 +23,39 @@ export type Verdict =
     }
   | { readonly ends: EndReason };
 
-/** What the database knows of a login. */
-export interface LoginFacts {
-  readonly role: string | null;
+/** What the database knows of a login, and whether its organization is suspended. */
+export interface LoginFacts extends Readonly<Record<Barrier, boolean>> {
   readonly emailVerified: boolean;
-  readonly isBanned: boolean;
-  readonly hasSession: boolean;
   /** The organization that the login works in now. */
   readonly activeOrganizationId: string | null;
   readonly memberRole: string | null;
-  readonly mustChangePassword: boolean;
-  /** Whether logging in is on, for everybody and for this customer. */
-  readonly loginIsOn: boolean;
   readonly isSuspended: boolean;
-  /** They must log in with a second step, and didn't. */
-  readonly lacksSecondStep: boolean;
 }
 
 /** One row for each login that was asked for, also when nothing of it is there any more. */
 const FACTS = `
-select w.at::int as "at", u.role, coalesce(u.email_verified, false) as "emailVerified",
-  coalesce(u.banned and (u.ban_expires_at is null or u.ban_expires_at > now()), false) as "isBanned",
-  s.id is not null as "hasSession", s.active_organization_id as "activeOrganizationId", m.role as "memberRole",
-  coalesce(u.must_change_password, false) as "mustChangePassword",
-  coalesce(p.login_enabled and c.login_enabled, false) as "loginIsOn",
-  coalesce(${LACKS_SECOND_STEP}, true) as "lacksSecondStep"
+select w.at::int as "at", coalesce(u.email_verified, false) as "emailVerified",
+  s.active_organization_id as "activeOrganizationId", m.role as "memberRole",
+  ${BARRIER_COLUMNS}
 from unnest($1::uuid[], $2::uuid[], $3::uuid[]) with ordinality as w(user_id, session_id, organization_id, at)
-left join users u on u.id = w.user_id
-left join sessions s on s.id = w.session_id and s.user_id = w.user_id and s.expires_at > now()
-left join members m on m.organization_id = w.organization_id and m.user_id = w.user_id
-left join organizations o on o.id = w.organization_id
-left join customers c on c.id = o.customer_id
-left join platform_settings p on true`;
+${LOGIN_TABLES}`;
+
+/** What the client hears: the first one that holds counts. A new barrier needs its line here. */
+const ENDS = {
+  isBlocked: "ACCOUNT_BLOCKED",
+  isSuspended: "ORGANIZATION_SUSPENDED",
+  isDeleted: "ORGANIZATION_SUSPENDED",
+  isNoMember: "MEMBERSHIP_ENDED",
+  isSignedOut: "SIGNED_OUT",
+  isSuperAdmin: "SIGNED_OUT",
+  worksElsewhere: "ORGANIZATION_CHANGED",
+  mustChangePassword: "SIGNED_OUT_BY_ADMIN",
+  isLoginOff: "SIGNED_OUT_BY_ADMIN",
+  // The login itself goes on: they set up the second step with it, and connect after that.
+  lacksSecondStep: "SECOND_STEP_REQUIRED",
+} as const satisfies Readonly<
+  Record<Barrier | "isSuspended" | "worksElsewhere", EndReason>
+>;
 
 /** So many organizations are asked for at once: each may need a connection to the database. */
 const AT_ONCE = 5;
@@ -105,24 +110,24 @@ export class ConnectionCheck {
   }
 }
 
-/** The first reason that holds is the one that the client hears. */
+/** Whether a login may stay connected, and as what. */
 export function verdictOf(organizationId: string, facts: LoginFacts): Verdict {
-  const reasons: readonly (readonly [boolean, EndReason])[] = [
-    [facts.isBanned, "ACCOUNT_BLOCKED"],
-    [facts.isSuspended, "ORGANIZATION_SUSPENDED"],
-    [facts.memberRole === null, "MEMBERSHIP_ENDED"],
-    // The platform's side sees nothing of customers, also as a member (ADR 0006).
-    [!facts.hasSession || facts.role === "super-admin", "SIGNED_OUT"],
-    [facts.activeOrganizationId !== organizationId, "ORGANIZATION_CHANGED"],
-    [facts.mustChangePassword || !facts.loginIsOn, "SIGNED_OUT_BY_ADMIN"],
-    // The login itself goes on: they set up the second step with it, and connect after that.
-    [facts.lacksSecondStep, "SECOND_STEP_REQUIRED"],
-  ];
-  const ends = reasons.find(([holds]) => holds)?.[1];
-  return ends === undefined
+  const now = {
+    ...facts,
+    worksElsewhere: facts.activeOrganizationId !== organizationId,
+  };
+  const reason = keysOf(ENDS).find((name) => now[name]);
+  return reason === undefined
     ? {
         permissions: permissionsOfMember(facts.memberRole ?? ""),
         emailVerified: facts.emailVerified,
       }
-    : { ends };
+    : { ends: ENDS[reason] };
+}
+
+/** In the order in which they are written. */
+function keysOf<Name extends string>(
+  named: Readonly<Record<Name, unknown>>,
+): Name[] {
+  return Object.keys(named) as Name[];
 }

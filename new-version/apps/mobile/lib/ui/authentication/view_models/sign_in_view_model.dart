@@ -20,3 +20,9 @@ class SignInViewModel extends Notifier<bool> {
 final signInViewModelProvider = NotifierProvider<SignInViewModel, bool>(
   SignInViewModel.new,
 );
+
+/// Why the server ended the login, when it said it.
+final signOutReasonProvider = Provider<String?>((ref) {
+  ref.watch(sessionProvider);
+  return ref.watch(sessionRepositoryProvider).endReason;
+});

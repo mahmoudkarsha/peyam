@@ -64,6 +64,7 @@ export 'src/model/customer.dart';
 export 'src/model/customer_changes.dart';
 export 'src/model/customer_list.dart';
 export 'src/model/customer_organization.dart';
+export 'src/model/customer_organization_changes.dart';
 export 'src/model/customer_organization_list.dart';
 export 'src/model/customer_organization_ref.dart';
 export 'src/model/customer_organization_summary.dart';

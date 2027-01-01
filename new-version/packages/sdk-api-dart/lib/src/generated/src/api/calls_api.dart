@@ -170,7 +170,7 @@ class CallsApi {
   }
 
   /// Get credentials for the relay
-  /// For calls between two people, where a network blocks the direct way. Valid for one hour, and never stored by a cache. Needs &#x60;call:create&#x60; (every member).
+  /// For calls between two people, where a network blocks the direct way. Ask when a call begins: whoever connects within two minutes keeps the relay for the whole call. Never stored by a cache. Needs &#x60;call:create&#x60; (every member).
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -527,7 +527,7 @@ class CallsApi {
   }
 
   /// Mute somebody in a call
-  /// Switches off their microphone, camera or shared screen. They can switch it on again. Needs &#x60;call:create&#x60;, and to be in the call as who started it, as an admin of the group, or as an owner or admin of the organization.
+  /// Switches off their microphone, camera or shared screen. They can switch it on again. When it is off already, nothing happens and the answer is the same. Needs &#x60;call:create&#x60;, and to be in the call as who started it, as an admin of the group, or as an owner or admin of the organization.
   ///
   /// Parameters:
   /// * [callId]

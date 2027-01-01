@@ -165,9 +165,7 @@ function Info(props: {
   return (
     <InfoSheet
       {...props}
-      actions={
-        <ExportButton conversationId={props.conversation.id} title={title} />
-      }
+      actions={<ExportButton conversation={props.conversation} title={title} />}
     />
   );
 }

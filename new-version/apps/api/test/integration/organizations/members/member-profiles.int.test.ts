@@ -42,6 +42,7 @@ describe("looking a colleague up", () => {
       },
     ]);
     expect(await found(mia, "handle=Tom")).toEqual([]);
+    expect(await found(mia, "handle=%20tom.42%20")).toHaveLength(1);
   });
 
   it("works with IDs, and leaves out who isn't here", async () => {
@@ -92,6 +93,20 @@ describe("the own profile", () => {
 
     expect(answer.body).not.toHaveProperty("bio");
   });
+
+  it.each(["", "  "])(
+    "has no text when the person empties it: %j",
+    async (bio) => {
+      await mia.patch(MINE, { bio: "Silav!" }).expect(200);
+
+      const answer = await mia.patch(MINE, { bio }).expect(200);
+
+      expect(answer.body).not.toHaveProperty("bio");
+      expect((await found(tom, `userId=${mia.id}`))[0]).not.toHaveProperty(
+        "bio",
+      );
+    },
+  );
 
   it("takes no picture that isn't a file of the person, and `null` is right when there is none", async () => {
     const answer = await mia.patch(MINE, { pictureFileId: randomUUID() });

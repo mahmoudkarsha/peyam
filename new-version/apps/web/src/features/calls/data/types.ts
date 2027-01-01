@@ -4,5 +4,4 @@ export type {
   Conversation,
   MediaServerAccess,
   Message,
-  OrganizationSettings,
 } from "@/shared/http";

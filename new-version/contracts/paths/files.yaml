@@ -124,7 +124,7 @@ file:
     tags: [files]
     x-internal: true
     summary: Get a file
-    description: "One file. A `READY` one comes with links that are valid for 5 minutes: ask when the user opens it, not before. Allowed for who uploaded it, for the members of a conversation where it was sent, and for every member when it is a picture of a person. Needs `file:read` (every member)."
+    description: "One file. A `READY` one comes with links that are valid for one minute: ask when the user opens it, not before. Allowed for who uploaded it, for the members of a conversation where it was sent, and for every member when it is a picture of a person. Needs `file:read` (every member)."
     responses:
       "200":
         description: "The file."
@@ -182,7 +182,7 @@ fileContent:
         headers:
           Location: { $ref: "../openapi.yaml#/components/headers/Location" }
           Cache-Control:
-            description: "`private`, for 4 minutes, so that the browser keeps the link while it is valid."
+            description: "`private`, for 45 seconds, so that the browser keeps the link while it is valid."
             schema: { type: string }
       "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
       "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }

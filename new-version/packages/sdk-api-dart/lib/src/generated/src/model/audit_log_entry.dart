@@ -40,6 +40,7 @@ class AuditLogEntry {
   @JsonKey(name: r'id', required: true, includeIfNull: false)
   final String id;
 
+  /// `PLATFORM` is somebody who runs this platform, in the operations console: `actorId`, `actorEmail` and `ip` are missing then.
   @JsonKey(
     name: r'actorType',
     required: true,
@@ -60,6 +61,7 @@ class AuditLogEntry {
   @JsonKey(name: r'targetType', required: false, includeIfNull: false)
   final String? targetType;
 
+  /// Missing in the operations console when it is a conversation, which is the customer's own.
   @JsonKey(name: r'targetId', required: false, includeIfNull: false)
   final String? targetId;
 
@@ -112,11 +114,14 @@ class AuditLogEntry {
   }
 }
 
+/// `PLATFORM` is somebody who runs this platform, in the operations console: `actorId`, `actorEmail` and `ip` are missing then.
 enum AuditLogEntryActorTypeEnum {
   @JsonValue(r'USER')
   USER(r'USER'),
   @JsonValue(r'SYSTEM')
   SYSTEM(r'SYSTEM'),
+  @JsonValue(r'PLATFORM')
+  PLATFORM(r'PLATFORM'),
   @JsonValue(r'unknown_default_open_api')
   unknownDefaultOpenApi(r'unknown_default_open_api');
 

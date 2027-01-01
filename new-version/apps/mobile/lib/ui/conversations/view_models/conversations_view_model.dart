@@ -11,12 +11,16 @@ class ConversationsState {
   /// Made from the chat's state.
   const ConversationsState({
     required this.chat,
+    this.userId = '',
     this.query = '',
     this.createsGroups = false,
   });
 
   /// Whether the person may make groups and channels.
   final bool createsGroups;
+
+  /// Who reads the list.
+  final String userId;
 
   /// Everything of the chats.
   final ChatSnapshot chat;
@@ -34,6 +38,12 @@ class ConversationsState {
     ];
   }
 
+  /// Whether a message of this conversation couldn't be sent.
+  bool hasFailed(Conversation conversation) => chat.outbox.any(
+    (o) =>
+        o.conversationId == conversation.id && o.state == OutgoingState.failed,
+  );
+
   /// Whether the other one of a direct conversation is online.
   bool isOnline(Conversation conversation) =>
       chat.online.contains(conversation.otherMember?.userId);
@@ -50,6 +60,7 @@ class ConversationsViewModel extends Notifier<ConversationsState> {
     final session = ref.watch(sessionProvider);
     return ConversationsState(
       chat: ref.watch(chatProvider),
+      userId: session is SignedIn ? session.me.id : '',
       query: _query,
       createsGroups: session is SignedIn && session.me.createsGroups,
     );
@@ -60,6 +71,7 @@ class ConversationsViewModel extends Notifier<ConversationsState> {
     _query = query;
     state = ConversationsState(
       chat: state.chat,
+      userId: state.userId,
       query: query,
       createsGroups: state.createsGroups,
     );

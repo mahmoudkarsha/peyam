@@ -2,6 +2,7 @@ import {
   UserAvatar,
   type UserAvatarProps,
 } from "@peyam/ui/components/user-avatar";
+import { UsersIcon } from "lucide-react";
 import { avatarUrl } from "../data/picture";
 import type { CallPerson, CallTarget } from "../domain/call";
 
@@ -34,6 +35,7 @@ export function CallTargetAvatar({ target }: { target: CallTarget }) {
       seed={target.conversationId}
       size="lg"
       shape="tile"
+      icon={<UsersIcon className="size-1/2" />}
     />
   );
 }

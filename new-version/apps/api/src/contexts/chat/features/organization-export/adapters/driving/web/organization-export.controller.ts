@@ -5,6 +5,7 @@ import type { Response } from "express";
 import type { MemberCaller } from "@/shared/authentication/caller.js";
 import { CurrentMember } from "@/shared/authentication/current-caller.js";
 import { Needs } from "@/shared/authorization/authorization.guard.js";
+import { ForbiddenError } from "@/shared/errors/shared-errors.js";
 import {
   type ExportRecord,
   OrganizationExport,
@@ -23,10 +24,11 @@ export class OrganizationExportController {
   @Needs("organizationExport:read")
   @Get()
   async get(
-    @CurrentMember() { organizationId }: MemberCaller,
+    @CurrentMember() caller: MemberCaller,
     @Res() response: Response,
   ): Promise<void> {
-    const records = await this.exports.start(organizationId);
+    const { organizationId } = caller;
+    const records = await this.exports.start(caller);
     const day = new Date().toISOString().slice(0, 10);
     response.status(200).set({
       "Content-Type": "application/x-ndjson",
@@ -48,6 +50,11 @@ export class OrganizationExportController {
         this.logger.log(
           { organizationId },
           "nobody waited for the whole export",
+        );
+      else if (error instanceof ForbiddenError)
+        this.logger.warn(
+          { organizationId },
+          "an export was stopped: its reader may not have it any more",
         );
       else
         this.logger.error(

@@ -73,6 +73,16 @@ export function asUser(situation: Situation = {}): void {
     ),
     http.post("*/v1/live-tickets", () => problem(503, "OVERLOADED")),
     http.get("*/v1/me/contacts", () => HttpResponse.json({ items: [] })),
+    // What colleagues see of them: a handle, and no picture and no bio yet.
+    http.get("*/v1/me/member-profile", () =>
+      HttpResponse.json({
+        userId: me(situation).user.id,
+        name: me(situation).user.name,
+        handle: "rojda",
+        role: situation.role ?? "OWNER",
+        online: true,
+      }),
+    ),
     http.get("*/v1/push-settings", () =>
       HttpResponse.json({ webPushEnabled: false, phonePushEnabled: false }),
     ),

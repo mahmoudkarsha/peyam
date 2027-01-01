@@ -60,12 +60,18 @@ function linkOf(kit: LiveKit, room: Room): CallLink {
     SCREEN: kit.Track.Source.ScreenShare,
   } as const;
   const me = room.localParticipant;
+  const change = async (source: Track.Source, track?: MediaStreamTrack) => {
+    const sent = me.getTrackPublication(source)?.track;
+    // The devices belong to the call, which stops them.
+    if (sent) await me.unpublishTrack(sent, false);
+    if (track) await me.publishTrack(track, { source });
+  };
   return {
-    async send(source, track) {
-      const sent = me.getTrackPublication(sources[source])?.track;
-      // The devices belong to the call, which stops them.
-      if (sent) await me.unpublishTrack(sent, false);
-      if (track) await me.publishTrack(track, { source: sources[source] });
+    async send(source, track, sound) {
+      await Promise.all([
+        change(sources[source], track),
+        source === "SCREEN" && change(kit.Track.Source.ScreenShareAudio, sound),
+      ]);
     },
     async setMicrophone(isOn) {
       const sent = me.getTrackPublication(sources.MICROPHONE);

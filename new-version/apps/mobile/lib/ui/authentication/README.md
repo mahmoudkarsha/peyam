@@ -15,8 +15,8 @@ Not responsible for:
 
 ## Public API
 
-| Name | Kind | Purpose |
-|---|---|---|
+| Name                                                                                                                       | Kind    | Purpose            |
+| -------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------ |
 | `SignInScreen`, `SecondStepScreen`, `ForgotPasswordScreen`, `NewPasswordScreen`, `TemporaryPasswordScreen`, `SplashScreen` | screens | Used by the router |
 
 ## Business rules

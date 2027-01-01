@@ -38,11 +38,12 @@ export class StoredRecordingFiles extends RecordingFiles {
     use: RecordingUse,
     fileName: string,
   ): Promise<RecordingLink> {
-    const expiresAt = new Date(Date.now() + LINK_SECONDS * 1000);
+    const seconds = use === "PLAY" ? LINK_SECONDS.PLAY : LINK_SECONDS.OPEN;
+    const expiresAt = new Date(Date.now() + seconds * 1000);
     const url =
       use === "PLAY"
-        ? await this.storage.viewUrl(key, fileName, VIDEO)
-        : await this.storage.downloadUrl(key, fileName, VIDEO);
+        ? await this.storage.viewUrl(key, fileName, VIDEO, seconds)
+        : await this.storage.downloadUrl(key, fileName, VIDEO, seconds);
     return { url, expiresAt };
   }
 }

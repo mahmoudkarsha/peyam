@@ -16,9 +16,6 @@ export const invitationSchema = z.object({
   expiresInDays: z.number().int().min(1).max(90),
 });
 
-/** A checked invitation. */
-export type InvitationValues = z.output<typeof invitationSchema>;
-
 /** One page of the invitations, the newest first. */
 export function useInvitations(cursor: string | undefined) {
   return useListAccountInvitations(

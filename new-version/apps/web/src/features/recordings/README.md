@@ -6,7 +6,8 @@ The recorded calls of an organization, for its owners.
 
 - `/recordings`: search by day, state, person and conversation, play, download, delete for good, and what is still being
   recorded or failed.
-- `/recordings/accesses`: who played, downloaded or deleted which recording.
+- `/recordings/accesses`: who played, downloaded or deleted which recording, named by its conversation and time. A
+  deleted one has only its ID.
 
 ## Public API
 
@@ -22,7 +23,8 @@ The loaders of the two pages, and of the tabs around them, for the router.
 
 ## Data
 
-`/v1/recordings`, `/v1/recording-accesses`, and `/v1/members` for the filter. While something is being recorded, the list looks
+`/v1/recordings`, `/v1/recording-accesses`, and `/v1/members` for the filter. The list of accesses has only IDs, so each
+recording of a page is asked for (`GET /v1/recordings/{recordingId}`, which writes nothing down). While something is being recorded, the list looks
 again every 15 seconds.
 
 Personal data: names of the people in a call and of who opened it, shown and never stored.

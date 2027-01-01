@@ -38,6 +38,10 @@ export class OrganizationsOrganizationBook extends OrganizationBook {
     return this.organizations.count();
   }
 
+  async rename(organizationId: string, name: string): Promise<boolean> {
+    return this.organizations.rename(organizationId, name);
+  }
+
   async suspension(organizationId: string): Promise<Suspension> {
     return this.suspensions.get(organizationId);
   }

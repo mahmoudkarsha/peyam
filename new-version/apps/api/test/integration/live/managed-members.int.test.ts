@@ -80,6 +80,35 @@ describe("an open connection", () => {
   });
 });
 
+describe("the members of an organization", () => {
+  it("are online or were here last, for who manages them, and only in their own organization", async () => {
+    const [owner, tom] = await ownerWithAdmin();
+    const client = await connected(tom);
+    const shownTo = async (who: Member) => {
+      const answer = await who.get("/v1/members").expect(200);
+      const { items } = answer.body as {
+        items: { userId: string; online: boolean; lastSeenAt?: string }[];
+      };
+      return items.find(({ userId }) => userId === tom.id);
+    };
+
+    const during = await shownTo(owner);
+    client.leave();
+
+    expect(during).toMatchObject({ online: true });
+    expect(during).not.toHaveProperty("lastSeenAt");
+    await expect
+      .poll(async () => shownTo(owner))
+      .toMatchObject({
+        online: false,
+        lastSeenAt: expect.any(String) as string,
+      });
+    const one = await owner.get(`/v1/members/${tom.id}`).expect(200);
+    expect(one.body).toHaveProperty("lastSeenAt");
+    expect(await shownTo(await test.people.member("owner"))).toBeUndefined();
+  });
+});
+
 describe("the profiles of members", () => {
   it("say who is online", async () => {
     const [owner, tom] = await ownerWithAdmin();

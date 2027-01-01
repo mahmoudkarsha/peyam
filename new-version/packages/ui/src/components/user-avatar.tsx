@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Avatar, AvatarFallback, AvatarImage } from "../primitives/avatar";
 
@@ -30,6 +31,8 @@ export interface UserAvatarProps {
   size?: keyof typeof SIZES;
   /** A person is round, an organization or a group is a tile. */
   shape?: "person" | "tile";
+  /** Stands in the place of the initials while there is no picture, such as for a group. */
+  icon?: ReactNode;
   /** Shows a green dot, and tells screen readers what it means. */
   isOnline?: boolean;
 }
@@ -41,6 +44,7 @@ export function UserAvatar({
   image,
   size = "md",
   shape = "person",
+  icon,
   isOnline = false,
 }: UserAvatarProps) {
   const { t } = useTranslation();
@@ -54,7 +58,7 @@ export function UserAvatar({
         <AvatarFallback
           className={cn("rounded-[inherit] font-medium", tintOf(seed))}
         >
-          {initialsOf(name)}
+          {icon ?? initialsOf(name)}
         </AvatarFallback>
       </Avatar>
       {isOnline && (

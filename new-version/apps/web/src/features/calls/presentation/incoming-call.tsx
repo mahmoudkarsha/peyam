@@ -14,13 +14,15 @@ import type { CallState } from "../domain/call-state";
 import { CallTargetAvatar } from "./call-avatar";
 import { useBorrowedFocus } from "./use-borrowed-focus";
 import { useRingingText } from "./use-call-texts";
+import { useRingingNotice } from "./use-ringing-notice";
 
 /**
  * A call that rings. Microphone and camera stay off until one of its buttons is pressed. It lies above everything, also above
  * an open dialog.
  */
 export function IncomingCall({ call }: { call: CallState }) {
-  const ringingText = useRingingText();
+  const kind = useRingingText()(call);
+  useRingingNotice(call, kind);
   const element = useBorrowedFocus<HTMLElement>({ isPolite: true });
   return createPortal(
     <section
@@ -36,9 +38,7 @@ export function IncomingCall({ call }: { call: CallState }) {
           <span className="truncate font-semibold tracking-tight">
             <bdi>{call.target.title}</bdi>
           </span>
-          <span className="text-sm text-muted-foreground">
-            {ringingText(call)}
-          </span>
+          <span className="text-sm text-muted-foreground">{kind}</span>
         </div>
       </div>
       {call.recorded && <RecordedNotice />}

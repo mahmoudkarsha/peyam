@@ -77,7 +77,8 @@ function tellingChanges(
 ): Pick<NonNullable<DatabaseHooks["session"]>, "update" | "delete"> {
   return {
     update: {
-      after: async ({ userId }) => changes.tell({ userId }),
+      // Another login can be ended by the same request, such as where one device is allowed. Who ends it says why.
+      after: async ({ id, userId }) => changes.tell({ userId, sessionId: id }),
     },
     delete: {
       after: async ({ id, userId }, context) =>

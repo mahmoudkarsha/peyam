@@ -20,7 +20,7 @@ export async function openDevice(
   const wanted = source === "MICROPHONE" ? microphone : camera;
   let track: MediaStreamTrack;
   try {
-    track = await run.media.open(source, wanted);
+    track = await run.media.open(source, { deviceId: wanted });
   } catch (error) {
     const isGone = error instanceof MediaProblem && error.trouble === "MISSING";
     if (wanted === undefined || !isGone) throw error;
@@ -66,7 +66,11 @@ async function change(
     if (run.isOver) return;
     run.media.close(source);
     changeMedia(OFF[source]);
-    if (source === "SCREEN") void tellScreen(false).catch(() => undefined);
+    if (source === "SCREEN") {
+      // Half of it may be on its way already: the picture, or its sound.
+      void run.link?.send(source, undefined).catch(() => undefined);
+      void tellScreen(false).catch(() => undefined);
+    }
     const code = codeOfRefusal(error);
     if (code === undefined) showProblem(source, error);
     else changeMedia({ refusal: code });
@@ -111,11 +115,16 @@ export function toggleScreen(): Promise<void> {
 }
 
 async function share(run: Run): Promise<void> {
-  const track = await run.media.open("SCREEN");
+  // Between two browsers there is a place for one sound only, and that is the voice.
+  const withSound = callStore.get()?.route === "MEDIA_SERVER";
+  const track = await run.media.open("SCREEN", { withSound });
+  const sound = run.media.screenSound();
   // Asked before anything is sent: the organization may not allow it.
   await tellScreen(true);
-  await run.link?.send("SCREEN", track);
-  changeMedia({ screen: pictureOf(track) });
+  await run.link?.send("SCREEN", track, sound);
+  changeMedia({
+    screen: { ...pictureOf(track), hasSound: sound !== undefined },
+  });
 }
 
 /** Stops sharing, also when somebody else's screen took its place. */

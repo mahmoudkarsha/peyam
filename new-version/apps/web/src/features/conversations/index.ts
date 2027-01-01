@@ -11,22 +11,17 @@ export {
   forgetConversation,
   putConversation,
   useConversation,
+  useConversations,
   useUnreadCount,
 } from "./data/conversation-queries";
-export {
-  CHAT_KEY,
-  CONVERSATIONS_KEY,
-  membersKey,
-  PRESENCE_KEY,
-} from "./data/keys";
-export { usePresences } from "./data/member-queries";
+export { CONVERSATIONS_KEY, membersKey, PRESENCE_KEY } from "./data/keys";
+export { forgetShownPeople, usePresences } from "./data/member-queries";
 export { contentUrl } from "./data/picture";
 export { withMessage, withReceipt } from "./domain/conversation";
 export { ConversationAvatar, PersonAvatar } from "./presentation/avatars";
 export { InfoSheet } from "./presentation/info-sheet";
 export { NamedLine } from "./presentation/named-line";
 export {
-  useCallLabel,
   usePresenceLabel,
   usePreviewText,
   useTitle,

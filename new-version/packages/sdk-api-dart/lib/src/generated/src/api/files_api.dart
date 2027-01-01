@@ -353,7 +353,7 @@ class FilesApi {
   }
 
   /// Get a file
-  /// One file. A &#x60;READY&#x60; one comes with links that are valid for 5 minutes: ask when the user opens it, not before. Allowed for who uploaded it, for the members of a conversation where it was sent, and for every member when it is a picture of a person. Needs &#x60;file:read&#x60; (every member).
+  /// One file. A &#x60;READY&#x60; one comes with links that are valid for one minute: ask when the user opens it, not before. Allowed for who uploaded it, for the members of a conversation where it was sent, and for every member when it is a picture of a person. Needs &#x60;file:read&#x60; (every member).
   ///
   /// Parameters:
   /// * [fileId]

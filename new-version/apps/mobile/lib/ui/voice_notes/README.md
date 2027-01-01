@@ -13,8 +13,8 @@ Not responsible for:
 
 ## Public API
 
-| Name | Kind | Purpose |
-|---|---|---|
+| Name                         | Kind    | Purpose                                      |
+| ---------------------------- | ------- | -------------------------------------------- |
 | `VoiceComposer`, `VoiceNote` | widgets | Handed to `ui/messages` through `VoiceScope` |
 
 ## Business rules

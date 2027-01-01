@@ -17,13 +17,14 @@ export abstract class FileStorage {
    */
   abstract deleteFolder(folder: string, limit: number): Promise<number>;
   /**
-   * A link that downloads the file and stops working after {@link LINK_SECONDS}. A player can play from it too.
+   * A link that downloads the file and stops working after `seconds`. A player can play from it too: give it `LINK_SECONDS.PLAY`.
    * Check that the caller may see the file before calling this: whoever has the link can use it.
    */
   abstract downloadUrl(
     key: string,
     fileName: string,
     contentType?: string,
+    seconds?: number,
   ): Promise<string>;
   /**
    * The same, but the browser opens the file (DEP-FILE-14). The answer has this type, whatever was stored with the file.
@@ -34,8 +35,19 @@ export abstract class FileStorage {
     key: string,
     fileName: string,
     contentType: string,
+    seconds?: number,
   ): Promise<string>;
 }
 
-/** How long a link works. */
-export const LINK_SECONDS = 300;
+/**
+ * How long a link works. The storage asks nobody: until then a link works for whoever has it, also after they lost the right to the file. The
+ * time counts for the start of a request only, and a large file is sent to its end.
+ */
+export const LINK_SECONDS = {
+  /** A picture or a download: one request, at once. Used when nothing is said. */
+  OPEN: 60,
+  /** A player asks again when somebody jumps. Shorter would stop a film that plays: the players ask for a new link only after an error. */
+  PLAY: 300,
+  /** An upload begins at once too, but a phone may have to try again. */
+  UPLOAD: 300,
+} as const;

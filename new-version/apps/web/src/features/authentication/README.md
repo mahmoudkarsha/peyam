@@ -17,6 +17,7 @@ Not responsible for: changing the own account (account), and which organization 
 | `useUser`, `User`, `Membership`     | hook, type | Who is logged in, with their organizations           |
 | `useChangeMe`                       | hook       | Changes the own name or language                     |
 | `useLogOut`, `USER_KEY`             | hook, key  | Ending the session; loading the user again           |
+| `useFirstPassword`                  | hook       | Whether a temporary password was replaced just now   |
 | `authClient`                        | client     | Better Auth, for `data/` of other features           |
 | `RequireLogin`, `RequirePermission` | components | The guards of the pages                              |
 | `UserMenu`, `ChangePasswordForm`    | components | The account in the menu; the form for a new password |

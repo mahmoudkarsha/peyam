@@ -1,6 +1,7 @@
-import { screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
+import { member } from "../../support/administration";
 import { login, loginRefuses, problem } from "../../support/answers";
 import { openApp } from "../../support/open-app";
 import { server } from "../../support/server";
@@ -125,6 +126,76 @@ describe("a temporary password", () => {
     expect(
       await screen.findByRole("heading", { name: "Your account" }),
     ).toBeInTheDocument();
+  });
+
+  describe("of an owner", () => {
+    const replaced = async (role: "OWNER" | "ADMIN", others: object[]) => {
+      const asked: string[] = [];
+      server.use(
+        http.post("*/api/auth/change-password", () => {
+          asUser({ role });
+          return HttpResponse.json({});
+        }),
+        http.get("*/v1/members", ({ request }) => {
+          asked.push(new URL(request.url).searchParams.get("role") ?? "");
+          return HttpResponse.json({
+            items: [
+              member({
+                userId: "44444444-4444-4444-8444-444444444444",
+                name: "Rojda Aram",
+                role: "OWNER",
+              }),
+              ...others,
+            ],
+          });
+        }),
+      );
+      const app = openApp("/account");
+      await choose(app.user);
+      await screen.findByRole("heading", { name: "Your account" });
+      return { ...app, asked };
+    };
+
+    it("tells them once who is an owner too, with a way to the members", async () => {
+      const { user, address, asked } = await replaced("OWNER", [
+        member({ role: "OWNER" }),
+      ]);
+
+      const notice = await screen.findByRole("alertdialog", {
+        name: "You aren't the only owner",
+      });
+      expect(asked).toContain("OWNER");
+      expect(within(notice).getByText("Dilan Ferat")).toBeVisible();
+      expect(within(notice).getByText("dilan@example.test")).toBeVisible();
+      expect(within(notice).queryByText("Rojda Aram")).toBeNull();
+      await user.click(
+        within(notice).getByRole("link", { name: "See the members" }),
+      );
+
+      await waitFor(() => {
+        expect(address()).toBe("/administration/members?role=OWNER");
+      });
+      await waitFor(() => {
+        expect(screen.queryByRole("alertdialog")).toBeNull();
+      });
+    });
+
+    it("says nothing to the only owner, or to an admin", async () => {
+      const { asked } = await replaced("OWNER", []);
+      await waitFor(() => {
+        expect(asked).toContain("OWNER");
+      });
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      cleanup();
+      server.use(
+        http.get("*/v1/me", () => problem(403, "PASSWORD_CHANGE_REQUIRED")),
+      );
+
+      const admin = await replaced("ADMIN", [member({ role: "OWNER" })]);
+
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      expect(admin.asked).toEqual([]);
+    });
   });
 
   it.each([

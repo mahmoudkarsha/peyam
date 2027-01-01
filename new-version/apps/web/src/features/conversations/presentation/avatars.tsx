@@ -2,6 +2,7 @@ import {
   UserAvatar,
   type UserAvatarProps,
 } from "@peyam/ui/components/user-avatar";
+import { MegaphoneIcon, UsersIcon } from "lucide-react";
 import type { Conversation, Person } from "../data/types";
 import { contentUrl } from "../data/picture";
 
@@ -57,6 +58,13 @@ export function ConversationAvatar({
       seed={id}
       size={size}
       shape="tile"
+      icon={
+        conversation.type === "CHANNEL" ? (
+          <MegaphoneIcon className="size-1/2" />
+        ) : (
+          <UsersIcon className="size-1/2" />
+        )
+      }
       {...(pictureFileId === undefined
         ? {}
         : { image: contentUrl(pictureFileId, "SMALL") })}

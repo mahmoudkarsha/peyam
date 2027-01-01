@@ -5,6 +5,7 @@ import type { Conversation, Message, Presence } from "../data/types";
 import { durationParts } from "../domain/duration";
 import { previewOf } from "../domain/preview";
 import { titleOf } from "../domain/conversation";
+import { ageOf } from "../domain/age";
 
 /** The name of a conversation, also when it has none. */
 export function useTitle() {
@@ -65,14 +66,17 @@ export function usePreviewText() {
   );
 }
 
-/** The time in the list: of today the time, else the day. */
+/** The time in the list: of today the time, of the six days before the weekday, else the day. */
 export function useListTime() {
   const format = useFormat();
   return useCallback(
-    (moment: string) =>
-      new Date(moment).toDateString() === new Date().toDateString()
-        ? format.time(moment)
-        : format.date(moment, "short"),
+    (moment: string) => {
+      const age = ageOf(new Date(moment), new Date());
+      if (age === "today") return format.time(moment);
+      return age === "thisWeek"
+        ? format.weekday(moment)
+        : format.date(moment, "short");
+    },
     [format],
   );
 }

@@ -2376,6 +2376,12 @@ abstract class AppLocalizations {
   /// **'Call in progress'**
   String get callRunning;
 
+  /// No description provided for @callPeopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 participant} other{{count} participants}}'**
+  String callPeopleCount(int count);
+
   /// No description provided for @callJoin.
   ///
   /// In en, this message translates to:
@@ -2777,6 +2783,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export chat'**
   String get chatExport;
+
+  /// No description provided for @fileNoApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No app on this phone can open this file.'**
+  String get fileNoApp;
+
+  /// No description provided for @fileNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'The file couldn\'t be opened.'**
+  String get fileNotOpened;
+
+  /// No description provided for @messageNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get messageNotSent;
+
+  /// No description provided for @uploadPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String uploadPercent(int percent);
+
+  /// No description provided for @removeContactConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from contacts?'**
+  String removeContactConfirm(String name);
+
+  /// No description provided for @peopleSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String peopleSelected(int count);
+
+  /// No description provided for @signedOutPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out.'**
+  String get signedOutPlain;
+
+  /// No description provided for @signedOutElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'You signed in on another device.'**
+  String get signedOutElsewhere;
+
+  /// No description provided for @signedOutByAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'An administrator signed you out.'**
+  String get signedOutByAdmin;
+
+  /// No description provided for @signedOutBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was blocked.'**
+  String get signedOutBlocked;
+
+  /// No description provided for @signedOutMembership.
+  ///
+  /// In en, this message translates to:
+  /// **'You are no longer a member of this organization.'**
+  String get signedOutMembership;
 }
 
 class _AppLocalizationsDelegate

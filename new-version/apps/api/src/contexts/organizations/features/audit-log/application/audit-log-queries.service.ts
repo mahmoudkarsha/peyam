@@ -4,7 +4,8 @@ import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { mapPage, type Page } from "@/shared/http/page.js";
 import {
   asSeenByTheConsole,
-  type AuditLogEntry,
+  asSeenByTheOrganization,
+  type OrganizationEntry,
   type PlatformEntry,
 } from "../domain/audit-log-entry.js";
 import {
@@ -24,9 +25,12 @@ export class AuditLogQueries {
   async list(
     { organizationId }: MemberCaller,
     filter: AuditLogFilter,
-  ): Promise<Page<AuditLogEntry>> {
+  ): Promise<Page<OrganizationEntry>> {
     return this.uow.runFor(organizationId, async () =>
-      this.reader.listOfOrganization(organizationId, filter),
+      mapPage(
+        await this.reader.listOfOrganization(organizationId, filter),
+        asSeenByTheOrganization,
+      ),
     );
   }
 

@@ -6,7 +6,7 @@ import {
   useRecordPayment,
 } from "@/shared/http";
 
-export type { NewPayment, Payment } from "@/shared/http";
+export type { Payment } from "@/shared/http";
 
 /** One page of the payments, the newest first: all, or those of one customer. */
 export function usePayments({

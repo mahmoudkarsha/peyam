@@ -51,7 +51,7 @@ describe("the list of recordings", () => {
 });
 
 describe("a link", () => {
-  it("is for five minutes, and written down: playing once in ten minutes, downloading always", async () => {
+  it("is for five minutes to play and one to download, and written down: playing once in ten minutes, downloading always", async () => {
     const { owner, id } = await recorded.recorded();
     const link = async (use: string) =>
       owner.post(`/v1/recordings/${id}/links`, { use }).expect(200);
@@ -71,7 +71,11 @@ describe("a link", () => {
       link("PLAY"),
       link("PLAY"),
     ]);
-    expect((download.body as { url: string }).url).toContain("as=attachment");
+    const saved = download.body as { url: string; expiresAt: string };
+    expect(saved.url).toContain("as=attachment");
+    expect(
+      new Date(saved.expiresAt).getTime() - Date.now(),
+    ).toBeLessThanOrEqual(60_000);
     const { body } = (await owner
       .get(`/v1/recording-accesses?recordingId=${id}`)
       .expect(200)) as { body: unknown };

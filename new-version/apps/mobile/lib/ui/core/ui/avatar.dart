@@ -53,7 +53,7 @@ class _AvatarState extends State<Avatar> {
       child: Text(
         letter,
         textScaler: TextScaler.noScaling,
-        style: TextStyle(
+        style: context.texts.bodyMedium?.copyWith(
           color: context.colors.onSecondaryContainer,
           fontSize: widget.radius * 0.8,
           fontWeight: FontWeight.w600,

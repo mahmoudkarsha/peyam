@@ -65,6 +65,9 @@ abstract interface class ChatRepository {
   /// Says that the person writes, or stopped.
   void typing(String conversationId, {required bool isTyping});
 
+  /// Who of these is online, besides the others of the direct conversations.
+  Future<void> watchPresence(Iterable<String> userIds);
+
   /// Asks the other one for attention; false when it couldn't be sent.
   Future<bool> poke(String conversationId);
 

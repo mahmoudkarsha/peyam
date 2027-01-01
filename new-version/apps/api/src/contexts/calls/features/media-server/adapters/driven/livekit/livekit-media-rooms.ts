@@ -8,6 +8,7 @@ import {
 import {
   type CallSource,
   MediaRooms,
+  type MuteOutcome,
   type RoomAccess,
   type RoomPerson,
 } from "../../../application/ports/media-rooms.js";
@@ -127,18 +128,29 @@ export class LiveKitMediaRooms extends MediaRooms {
     place: CallPlace,
     userId: string,
     source: CallSource,
-  ): Promise<void> {
+  ): Promise<MuteOutcome> {
     const person = await this.find(place, userId);
-    const tracks = (person?.tracks ?? []).filter((track) =>
-      SOURCES[source].includes(track.source),
+    if (person === undefined) return "NOT_THERE";
+    const tracks = person.tracks.filter(
+      (track) => !track.muted && SOURCES[source].includes(track.source),
     );
-    await this.ask(async (rooms) =>
-      Promise.all(
-        tracks.map(async ({ sid }) =>
-          rooms.mutePublishedTrack(roomNameOf(place), userId, sid, true),
-        ),
-      ),
+    const muted = await Promise.all(
+      tracks.map(async ({ sid }) => this.muteTrack(place, userId, sid)),
     );
+    return muted.includes(true) ? "MUTED" : "WAS_OFF";
+  }
+
+  /** False when it ended in the meantime. */
+  private async muteTrack(
+    place: CallPlace,
+    userId: string,
+    track: string,
+  ): Promise<boolean> {
+    const done = await this.ask(async (rooms) => {
+      await rooms.mutePublishedTrack(roomNameOf(place), userId, track, true);
+      return true;
+    });
+    return done === true;
   }
 
   /** LiveKit answers `503` when it is asked to do something with somebody who isn't connected, so look first. */
