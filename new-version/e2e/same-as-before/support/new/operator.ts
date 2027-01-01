@@ -70,13 +70,18 @@ function readingOf(session: Session) {
       (await session.all<Organization>(`${AT}/organizations`)).map(customer),
     customer: async (id) => customer(await organization(session, id)),
     statistics: async () => {
-      type Overview = { organizations: number; users: number };
+      type Overview = {
+        organizations: number;
+        users: number;
+        onlineUsers?: number;
+        messageCountLastDay: number;
+      };
       const said = await session.call<Overview>("GET", `${AT}/overview`);
       return {
         organizations: said.organizations,
         people: said.users,
-        online: shape.notSaid,
-        messagesToday: shape.notSaid,
+        online: said.onlineUsers ?? shape.notSaid,
+        messagesToday: said.messageCountLastDay,
       };
     },
   } satisfies Partial<W.Operator>;
@@ -96,12 +101,15 @@ function changingOf(session: Session, ownerOf: OwnerOf) {
       });
       const [first] = made.organizations;
       if (first === undefined) throw new Error("a customer without any");
+      // The old version had no plans. A new customer has a trial of the smallest one, with room for ten people.
+      await session.call("PATCH", `${AT}/customers/${made.id}/subscription`, {
+        extraLimits: { members: null },
+      });
       return customer({ ...first, createdAt: made.createdAt });
     },
     changeCustomer: async (id, { name, suspended, maxUploadMB }) => {
-      if (name !== undefined)
-        throw new Error("the new operator can't rename an organization");
       const at = `${AT}/organizations/${idOf(id)}`;
+      if (name !== undefined) await session.call("PATCH", at, { name });
       if (suspended === true)
         await session.call("POST", `${at}/suspend`, { reason: "A test" });
       if (suspended === false) await session.call("POST", `${at}/unsuspend`);

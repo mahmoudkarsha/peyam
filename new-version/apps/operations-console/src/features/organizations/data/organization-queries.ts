@@ -7,6 +7,7 @@ import {
   useListCustomerOrganizations,
   useSuspendCustomerOrganization,
   useUnsuspendCustomerOrganization,
+  useUpdateCustomerOrganization,
 } from "@/shared/http";
 
 export type {
@@ -58,6 +59,8 @@ function useReload() {
   };
 }
 
+/** Gives an organization another name. */
+export const useRename = () => useUpdateCustomerOrganization(useReload());
 /** Closes an organization until the suspension is lifted. */
 export const useSuspend = () => useSuspendCustomerOrganization(useReload());
 /** Lifts a suspension. */

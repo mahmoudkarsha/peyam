@@ -58,7 +58,7 @@ describe("the handle and the right to make groups", () => {
   it("can't be one that a colleague has, whatever the case", async () => {
     await withHandle(owner.organizationId, admin.id, "Şêro");
 
-    const answer = await change(owner, member, { handle: "şêRO" });
+    const answer = await change(owner, member, { handle: " şêRO " });
 
     expect(outcomeOf(answer)).toBe("409 MEMBER_HANDLE_TAKEN");
     expect((await change(owner, admin, { handle: "ŞÊRO" })).body).toMatchObject(

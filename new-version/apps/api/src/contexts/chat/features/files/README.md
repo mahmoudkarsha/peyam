@@ -52,7 +52,7 @@ Whoever uses a file keeps its ID, and knows when the last use ends. Files only k
 
 ## Business rules
 
-1. The first bytes say what a file is, never its name (`FILE_TYPE_NOT_SUPPORTED`). Plain text has no such bytes: it has to be UTF-8 and be called `.txt`. The list is in `domain/file-type.ts`.
+1. The first bytes say what a file is, never its name (`FILE_TYPE_NOT_SUPPORTED`). Plain text has no such bytes: it has to be UTF-8 and be called `.txt`. The list is in `domain/file-type.ts`. It is kept and served with `charset=utf-8`, so that no browser guesses.
 2. JPEG, PNG, WebP and AVIF are saved again as WebP, at most 2048, 1024 and 320 pixels wide or high. Place, camera and everything else in the file are gone, and the original isn't kept. More than 50 million pixels are refused before the picture is opened.
 3. Everything else, also a GIF, waits for ClamAV. While that is away, the file stays `PENDING` and is tried again after 1, 2, 4 … and at most 60 minutes. It is never let through unchecked.
 4. A file of exactly the largest size is allowed. Largest is the least of: 20 MiB through the API, the setting of the organization, `MAX_UPLOAD_MIB`, and 5 MiB for a picture of a person or group.

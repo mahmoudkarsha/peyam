@@ -22,7 +22,7 @@ export interface Wanted {
   readonly cursor?: string | undefined;
 }
 
-/** What somebody changes about themselves. `null` removes it. */
+/** What somebody changes about themselves. `null` removes it, and so does an empty text. */
 export interface OwnChanges {
   readonly bio?: string | null | undefined;
   readonly pictureFileId?: string | null | undefined;
@@ -95,7 +95,9 @@ export class MemberLookupService {
           pictureFileId,
         );
       if (bio !== undefined)
-        await this.changes.change(caller.organizationId, caller.id, { bio });
+        await this.changes.change(caller.organizationId, caller.id, {
+          bio: bio === "" ? null : bio,
+        });
       const fields = [
         ...(bio === undefined ? [] : ["bio"]),
         ...(pictureFileId === undefined ? [] : ["pictureFileId"]),

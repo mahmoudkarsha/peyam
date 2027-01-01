@@ -19,7 +19,7 @@ import { PushChannels } from "./push-channels.js";
 /** The job that lets phones ring. The subject of all three jobs is the call. Those that wake a phone have a queue of their own, so that no large group is before them. */
 export const RING_PHONES = "ring-phones";
 /** The job that ends the ringing. */
-export const STOP_RINGING = "stop-ringing";
+export const STOP_PHONES = "stop-phones";
 /** The job that tells of a call for which nothing rings. */
 export const NOTIFY_OF_CALL = "notify-of-call";
 
@@ -98,7 +98,7 @@ export class CallNotifications {
   ): Promise<void> {
     if (!this.channels.hasPhones || userIds.length === 0) return;
     await this.jobs.start(organizationId, {
-      name: STOP_RINGING,
+      name: STOP_PHONES,
       subject: callId,
       data: { userIds, until: inSeconds(RINGS_SECONDS) } satisfies StopJob,
     });
@@ -162,7 +162,7 @@ export class CallNotifications {
     await this.repeat(organizationId, RING_PHONES, { callId, data }, failed);
   }
 
-  /** The job {@link STOP_RINGING}. */
+  /** The job {@link STOP_PHONES}. */
   async sendStop(
     organizationId: string,
     callId: string,
@@ -179,7 +179,7 @@ export class CallNotifications {
         ...urgent(callId, data),
       }),
     });
-    await this.repeat(organizationId, STOP_RINGING, { callId, data }, failed);
+    await this.repeat(organizationId, STOP_PHONES, { callId, data }, failed);
   }
 
   /** The job {@link NOTIFY_OF_CALL}: one part of the people who are in the conversation now. */

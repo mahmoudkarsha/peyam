@@ -31,4 +31,12 @@ export abstract class OrganizationListRepository {
   abstract people(organizationId: string): Promise<OrganizationPerson[]>;
   /** Without the deleted ones. */
   abstract count(): Promise<number>;
+  /** The IDs of those that are counted, in their order. */
+  abstract idsInUse(
+    after: string | undefined,
+    limit: number,
+  ): Promise<string[]>;
+  /** Its name now. Nobody else changes it until the transaction ends. Undefined when it isn't there. */
+  abstract holdName(id: string): Promise<string | undefined>;
+  abstract rename(id: string, name: string): Promise<void>;
 }

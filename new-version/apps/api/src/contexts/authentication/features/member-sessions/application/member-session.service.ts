@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { AuditLog } from "@/shared/audit/audit-log.js";
 import type { MemberCaller } from "@/shared/authentication/caller.js";
+import { LoginChanges } from "@/shared/authentication/login-changes.js";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { EventPublisher } from "@/shared/events/event-publisher.js";
 import { SessionsEnded } from "../../../shared/integration-events.js";
@@ -17,6 +18,7 @@ export class MemberSessionService {
   constructor(
     private readonly sessions: MemberSessionRepository,
     private readonly members: ManagedMembers,
+    private readonly logins: LoginChanges,
     private readonly audit: AuditLog,
     private readonly events: EventPublisher,
     private readonly uow: UnitOfWork,
@@ -65,10 +67,10 @@ export class MemberSessionService {
     sessionId: string,
   ): Promise<void> {
     if (!(await this.members.hasSingleDevice(organizationId))) return;
-    await this.uow.runFor(organizationId, async () => {
+    const ended = await this.uow.runFor(organizationId, async () => {
       await this.sessions.hold(userId);
-      const ended = await this.sessions.endOthers(userId, sessionId);
-      if (ended === 0) return;
+      const count = await this.sessions.endOthers(userId, sessionId);
+      if (count === 0) return count;
       await this.events.publishReliably([
         new SessionsEnded(
           [userId],
@@ -77,7 +79,11 @@ export class MemberSessionService {
           sessionId,
         ),
       ]);
+      return count;
     });
+    // The event does it too, but as a job. Until then any other check would find the login gone, and call it signed out.
+    if (ended > 0)
+      await this.logins.tell({ userId, reason: "SIGNED_IN_ELSEWHERE" });
   }
 
   private async tellByAdmin(userIds: readonly string[]): Promise<void> {

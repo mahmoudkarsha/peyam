@@ -42,6 +42,8 @@ export abstract class OrganizationBook {
   abstract members(organizationId: string): Promise<readonly MemberEntry[]>;
   /** Those that are in use. */
   abstract count(): Promise<number>;
+  /** False when it isn't there. It writes its own entry of the audit log. */
+  abstract rename(organizationId: string, name: string): Promise<boolean>;
   abstract suspension(organizationId: string): Promise<Suspension>;
   /** Everybody of the organization is refused from the next request, and its work ends. It writes its own entry of the audit log. */
   abstract suspend(organizationId: string, reason: string): Promise<Suspension>;

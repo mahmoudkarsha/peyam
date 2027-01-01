@@ -1,4 +1,5 @@
 // The test of this folder: it has a `world`, spoken through the driver of the version that is asked.
+import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { test as base, type TestInfo } from "@playwright/test";
 import { VERSION } from "../version.config.ts";
@@ -40,10 +41,23 @@ function expectDecided(testInfo: TestInfo): void {
   const plain = (text = ""): string => text.replaceAll(/\u001B\[\d+m/g, "");
   if (!errors.every(({ message }) => decided.differs.test(plain(message))))
     return;
+  const { after } = decided;
+  if (
+    after !== undefined &&
+    !errors.every(({ stack }) => lineBefore(file, stack) === after)
+  )
+    return;
   testInfo.expectedStatus = "failed";
   const description = `${decided.why} (${decided.where})`;
   testInfo.annotations.push({ type: "decided difference", description });
   process.stdout.write(`  decided difference: ${title}: ${description}\n`);
+}
+
+/** The line of the test before the one that an error came from. */
+function lineBefore(file: string, stack = ""): string | undefined {
+  const at = new RegExp(`${basename(file).replaceAll(".", "\\.")}:(\\d+):`);
+  const line = Number(at.exec(stack)?.[1]);
+  return readFileSync(file, "utf8").split("\n")[line - 2]?.trim();
 }
 
 export { expect } from "@playwright/test";

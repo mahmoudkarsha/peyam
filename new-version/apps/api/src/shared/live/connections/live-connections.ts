@@ -109,11 +109,15 @@ export class LiveConnections {
 
   private async checkPeople({
     userIds,
+    sessionId: only,
     reason,
     renewedSessionId,
   }: Extract<LiveOrder, { kind: "CHECK_PEOPLE" }>): Promise<void> {
     const people = new Set(userIds);
-    const concerned = this.all().filter(({ userId }) => people.has(userId));
+    const concerned = this.all().filter(
+      ({ userId, sessionId }) =>
+        people.has(userId) && (only === undefined || only === sessionId),
+    );
     await this.look(concerned, ({ sessionId }) =>
       sessionId === renewedSessionId ? "SERVER_STOPPING" : reason,
     );

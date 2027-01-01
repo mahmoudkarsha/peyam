@@ -7,7 +7,7 @@ import {
   MinLength,
 } from "class-validator";
 import { KeysetPageRequest } from "@/shared/http/page.js";
-import { IfGiven } from "@/shared/http/request-fields.js";
+import { IfGiven, Trimmed } from "@/shared/http/request-fields.js";
 import {
   MEMBER_ROLES,
   type MemberRole,
@@ -34,6 +34,7 @@ export class MemberListQuery extends KeysetPageRequest {
 /** What an owner or admin changes about somebody. */
 export class MemberChangesRequest {
   @IfGiven()
+  @Trimmed()
   @IsString()
   @MinLength(MIN_HANDLE)
   @MaxLength(MAX_HANDLE)

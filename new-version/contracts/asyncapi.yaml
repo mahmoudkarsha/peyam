@@ -159,7 +159,7 @@ operations:
     security: [{ $ref: "#/components/securitySchemes/ticket" }]
     channel: { $ref: "#/channels/liveConnection" }
     summary: "Makes a direct call ring."
-    description: "At most 10 in a minute. This connection is then the caller: when it is lost, the call ends. Refused with `CALL_NOT_FOUND`, `CALL_BUSY`, or `CALL_NEEDS_MEDIA_SERVER` when recording was switched on in between."
+    description: "At most 10 in a minute. This connection is then the caller: when it is lost, the call ends. Refused with `CALL_NOT_FOUND`, `CALL_BUSY`, or `CALL_NEEDS_MEDIA_SERVER` when the call has the route `MEDIA_SERVER`, or recording was switched on in between."
     messages:
       - { $ref: "#/channels/liveConnection/messages/callOffer" }
     reply:

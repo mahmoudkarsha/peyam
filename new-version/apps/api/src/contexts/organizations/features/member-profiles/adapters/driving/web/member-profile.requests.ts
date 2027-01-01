@@ -9,7 +9,7 @@ import {
   ValidateIf,
 } from "class-validator";
 import { PageRequest } from "@/shared/http/page.js";
-import { IfGiven } from "@/shared/http/request-fields.js";
+import { IfGiven, Trimmed } from "@/shared/http/request-fields.js";
 import { MAX_HANDLE, MIN_HANDLE } from "../../../../../shared/handle-format.js";
 
 const MAX_PEOPLE = 100;
@@ -21,6 +21,7 @@ const IfNotNull = () =>
 /** Whom somebody looks up. */
 export class MemberProfileQuery extends PageRequest {
   @IfGiven()
+  @Trimmed()
   @IsString()
   @MinLength(MIN_HANDLE)
   @MaxLength(MAX_HANDLE)
@@ -40,6 +41,7 @@ export class MemberProfileQuery extends PageRequest {
 /** What somebody changes about themselves in this organization. */
 export class MyMemberProfileRequest {
   @IfNotNull()
+  @Trimmed()
   @IsString()
   @MaxLength(280)
   bio?: string | null;

@@ -34,6 +34,7 @@ import { PresenceModule } from "./features/presence/index.js";
     FilesModule,
     ExportModule,
     NotificationsModule,
+    OverviewModule,
   ],
 })
 export class ChatAreaModule {}

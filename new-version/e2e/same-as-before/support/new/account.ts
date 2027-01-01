@@ -1,4 +1,5 @@
 // What a signed-in person of the new version does with accounts, members and the organization.
+import { setTimeout as sleep } from "node:timers/promises";
 import { Refused } from "../world.ts";
 import type * as W from "../world.ts";
 import type { Session } from "./http.ts";
@@ -250,10 +251,41 @@ function nobody(): never {
   throw new Refused("not-found", "200 an empty list");
 }
 
+/** How long a job may take to take somebody out of their groups. */
+const PATIENCE = 10_000;
+
+/**
+ * The access of somebody who is removed ends with the request. The lists of their groups follow by a job, so this waits for it, and fails
+ * when they are still there after {@link PATIENCE}.
+ */
+async function outOfGroups(session: Session, person: string): Promise<void> {
+  const deadline = Date.now() + PATIENCE;
+  while (await isInGroup(session, person)) {
+    if (Date.now() > deadline)
+      throw new Error("the removed member is still in a group");
+    await sleep(100);
+  }
+}
+
+async function isInGroup(session: Session, person: string): Promise<boolean> {
+  const all = await session.all<shape.NewConversation>("/v1/conversations");
+  const people = await Promise.all(
+    all
+      .filter(({ type }) => type !== "DIRECT")
+      .map(({ id }) =>
+        session.all<shape.NewConversationMember>(
+          `/v1/conversations/${id}/members`,
+        ),
+      ),
+  );
+  return people.flat().some(({ userId }) => userId === person);
+}
+
 function managementOf(session: Session) {
   return {
     removeMember: async (person: string) => {
       await session.call("DELETE", `/v1/members/${person}`);
+      await outOfGroups(session, person);
     },
     signOutMember: async (person: string): Promise<number> => {
       await session.call("DELETE", `/v1/members/${person}/sessions`);

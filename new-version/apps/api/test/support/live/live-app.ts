@@ -17,12 +17,14 @@ export interface LiveApp extends TestApp {
   readonly address: string;
 }
 
-/** Starts the app with the example area, and listens. */
+/** Starts the app with the example area, and listens. Without `receives` it does no jobs, so that a test sees what happens before them. */
 export async function startLiveApp(
   times?: LiveTimes,
   fakes: readonly Fake[] = [],
+  receives = true,
 ): Promise<LiveApp> {
   const test = await startApp({
+    receives,
     imports: [ExampleAreaModule],
     fakes: [
       ...fakes,

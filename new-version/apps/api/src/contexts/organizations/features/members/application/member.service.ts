@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { AuditLog } from "@/shared/audit/audit-log.js";
 import type { MemberCaller } from "@/shared/authentication/caller.js";
+import { LoginChanges } from "@/shared/authentication/login-changes.js";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import {
   ForbiddenError,
@@ -43,6 +44,7 @@ export class MemberService {
     private readonly members: MemberRepository,
     private readonly memberships: Memberships,
     private readonly profiles: MemberProfiles,
+    private readonly logins: LoginChanges,
     private readonly audit: AuditLog,
     private readonly events: EventPublisher,
     private readonly uow: UnitOfWork,
@@ -129,6 +131,7 @@ export class MemberService {
       await this.keepAnOwner(organizationId, member.role);
       await this.memberships.end(organizationId, member, "member.removed");
     });
+    await this.shutOut(userId);
   }
 
   /**
@@ -143,6 +146,12 @@ export class MemberService {
       await this.keepAnOwner(id, own.role);
       await this.memberships.end(id, own, "member.left");
     });
+    await this.shutOut(caller.id);
+  }
+
+  /** `MemberLeft` does it too, but as a job, and until then an open connection would still hear everything. */
+  private async shutOut(userId: string): Promise<void> {
+    await this.logins.tell({ userId });
   }
 
   private async changeRole(

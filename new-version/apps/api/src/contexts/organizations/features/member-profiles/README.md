@@ -19,6 +19,7 @@ Not responsible for: the name and the language (`authentication`, they are the s
 | `MemberProfiles.change`                                   | Service | The handle and the right to make groups                                  |
 | `MemberProfiles.noticeReader`, `confirmRecording`         | Service | What somebody knows about recording                                      |
 | `People.mayMakeGroups`                                    | Service | The right to make groups, and the role that has it anyway                |
+| `Presences.of`                                            | Service | Who is online, and when the others were here last                        |
 | `People.of`, `membersAmong`, `createsGroups`              | Service | Names and handles for other areas, who is a member, and who makes groups |
 
 ## Business rules
@@ -44,4 +45,4 @@ Personal data: handle, text, picture, and which notice they confirmed; kept unti
 
 ## Dependencies
 
-None. The area `chat` keeps the files and comes later, so it answers `MemberPictures` when the app starts.
+`shared/live` knows who is online. The area `chat` keeps the files and comes later, so it answers `MemberPictures` when the app starts.

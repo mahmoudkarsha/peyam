@@ -42,12 +42,19 @@ export class Jobs {
     return this.queues.has(queue);
   }
 
+  /** @throws Error when two features do jobs of the same name: each would get some of the other one's. The app doesn't start then. */
+  private claim(name: string): void {
+    if (this.queues.has(name))
+      throw new Error(`The job ${name} is done by two features`);
+    this.queues.add(name);
+  }
+
   /**
    * Does the jobs of this name. What `work` writes is saved together with the note that the job is done, in a transaction for the
    * organization of the job. So it is for work that takes seconds.
    */
   receive(name: string, work: Handler, options: JobOptions = {}): void {
-    this.queues.add(name);
+    this.claim(name);
     if (!this.parts.receives) return;
     this.parts.inbox.subscribe(
       { kind: "job", receiver: name, types: [`api.${name}`], ...options },
@@ -63,7 +70,7 @@ export class Jobs {
    */
   receiveLong(name: string, work: Handler, options: JobOptions = {}): void {
     const { broker, watch, receives } = this.parts;
-    this.queues.add(name);
+    this.claim(name);
     if (!receives) return;
     broker.subscribe(
       { kind: "job", receiver: name, types: [`api.${name}`], ...options },

@@ -31,7 +31,7 @@ export class MemberDirectory {
     );
   }
 
-  /** With everything that owners and admins see. An empty part is the end. */
+  /** With everything that owners and admins see, except who is online: this is for a file. An empty part is the end. */
   async describe(
     organizationId: string,
     { after, limit }: MemberPart,
@@ -39,7 +39,7 @@ export class MemberDirectory {
     const found = await this.uow.runFor(organizationId, async () =>
       this.members.listAfter(organizationId, after, limit),
     );
-    return found.map(toMemberResponse);
+    return found.map((member) => toMemberResponse(member));
   }
 
   /** Undefined when the organization is deleted. */

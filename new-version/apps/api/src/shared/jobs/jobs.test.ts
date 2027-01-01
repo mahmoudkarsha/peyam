@@ -21,7 +21,7 @@ function jobsOf(receives: boolean) {
   jobs.receive("ring-bell", work, { concurrency: 2 });
   jobs.schedule({ name: "tick", pattern: "* * * * *" }, work);
   jobs.receiveLong("walk-around", work);
-  return { subscribe, subscribeLong, add };
+  return { jobs, subscribe, subscribeLong, add };
 }
 
 describe("Jobs", () => {
@@ -40,6 +40,20 @@ describe("Jobs", () => {
     expect(subscribeLong).toHaveBeenCalledOnce();
     expect(add).toHaveBeenCalledOnce();
   });
+
+  it.each([true, false])(
+    "lets no two features do jobs of the same name: receives %s",
+    (receives) => {
+      const { jobs } = jobsOf(receives);
+
+      expect(() => {
+        jobs.receiveLong("ring-bell", work);
+      }).toThrow("ring-bell");
+      expect(() => {
+        jobs.receive("walk-around", work);
+      }).toThrow("walk-around");
+    },
+  );
 
   it("does nothing in a process that leaves them to another one", () => {
     const { subscribe, subscribeLong, add } = jobsOf(false);

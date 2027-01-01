@@ -24,7 +24,9 @@ import {
   type OrganizationPolicy,
 } from "./organization-policies.js";
 import { ServerSettings } from "./ports/server-settings.js";
+import { SettingsNews } from "./ports/settings-news.js";
 import { SettingsRepository } from "./ports/settings.repository.js";
+import { toSettingsResponse } from "./settings-response.js";
 
 /** What the owners of an organization decide for everybody in it. */
 @Injectable()
@@ -36,6 +38,7 @@ export class OrganizationSettingsService {
     private readonly server: ServerSettings,
     private readonly plans: OrganizationPlan,
     private readonly letters: PlanLetters,
+    private readonly news: SettingsNews,
     private readonly reauthentication: Reauthentication,
     private readonly audit: AuditLog,
     private readonly events: EventPublisher,
@@ -104,6 +107,15 @@ export class OrganizationSettingsService {
       });
       await this.letters.recordingSwitchedOff(organizationId);
     });
+  }
+
+  /** As they are now, and not as they were when the event was written: of two changes, nobody is left with the older one. */
+  async tellEverybody(organizationId: string): Promise<void> {
+    const settings = toSettingsResponse(await this.policies.of(organizationId));
+    // The change was saved long ago, and nothing is sent from inside a transaction.
+    await this.uow.outside(async () =>
+      this.news.changed(organizationId, settings),
+    );
   }
 
   private async tell(

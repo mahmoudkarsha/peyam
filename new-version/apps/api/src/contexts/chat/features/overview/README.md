@@ -10,14 +10,17 @@ Not responsible for: counting what is stored ([files](../files/README.md)), and 
 
 ## Public API
 
-None.
+| Name                  | Kind    | Purpose                                                                         |
+| --------------------- | ------- | ------------------------------------------------------------------------------- |
+| `MessageTotals.since` | Service | One sum of the messages in many organizations, for the overview of the platform |
 
 ## Business rules
 
 1. Owners and admins see it.
 2. Files, pictures and recordings are one sum. It isn't split, because recordings are only for owners ([ADR 0006](../../../../../../../docs/adr/0006-recordings-belong-to-the-organization.md)).
 3. From 80 % of the limit the storage is `NEARLY_FULL`, and from 100 % `FULL`. Without a limit it is always `NORMAL`, and the limit is missing.
-4. While Redis is away nobody counts as online. The other numbers still come.
+4. The platform gets one sum over all organizations, and never the number of one. Each is counted in its own transaction, so row-level security holds here too.
+5. While Redis is away nobody counts as online. The other numbers still come.
 
 ## Data
 

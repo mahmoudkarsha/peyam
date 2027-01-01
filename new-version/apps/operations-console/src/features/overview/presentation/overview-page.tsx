@@ -35,7 +35,6 @@ export function OverviewPage() {
 
 function Numbers({ overview }: { overview: ReturnType<typeof useOverview> }) {
   const { t } = useTranslation();
-  const format = useFormat();
   const { data } = overview;
   const columns = useQueueColumns();
   return (
@@ -45,18 +44,7 @@ function Numbers({ overview }: { overview: ReturnType<typeof useOverview> }) {
           {t("overview.redisDown")}
         </Notice>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <StatTile
-          label={t("menu.organizations")}
-          value={format.number(data?.organizations ?? 0)}
-          isLoading={data === undefined}
-        />
-        <StatTile
-          label={t("menu.users")}
-          value={format.number(data?.users ?? 0)}
-          isLoading={data === undefined}
-        />
-      </div>
+      <Totals data={data} />
       <section className="grid gap-2">
         <h2 className="font-medium">{t("overview.queues")}</h2>
         <DataTable
@@ -67,6 +55,39 @@ function Numbers({ overview }: { overview: ReturnType<typeof useOverview> }) {
           empty={<EmptyState title={t("overview.noQueues")} />}
         />
       </section>
+    </div>
+  );
+}
+
+function Totals({ data }: Pick<ReturnType<typeof useOverview>, "data">) {
+  const { t } = useTranslation();
+  const format = useFormat();
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StatTile
+        label={t("menu.organizations")}
+        value={format.number(data?.organizations ?? 0)}
+        isLoading={data === undefined}
+      />
+      <StatTile
+        label={t("menu.users")}
+        value={format.number(data?.users ?? 0)}
+        isLoading={data === undefined}
+      />
+      <StatTile
+        label={t("overview.online")}
+        value={
+          data?.onlineUsers === undefined
+            ? "–"
+            : format.number(data.onlineUsers)
+        }
+        isLoading={data === undefined}
+      />
+      <StatTile
+        label={t("overview.messages")}
+        value={format.number(data?.messageCountLastDay ?? 0)}
+        isLoading={data === undefined}
+      />
     </div>
   );
 }

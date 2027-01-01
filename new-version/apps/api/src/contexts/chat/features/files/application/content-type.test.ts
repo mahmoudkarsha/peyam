@@ -18,7 +18,7 @@ const both = async (content: Buffer, name: string) => {
 describe("the type of a content", () => {
   it.each([
     ["a PDF that is called a page", PDF, "page.html", "application/pdf"],
-    ["a text", KURDISH, "silav.TXT", "text/plain"],
+    ["a text", KURDISH, "silav.TXT", "text/plain; charset=utf-8"],
     ["a text under another name", KURDISH, "silav.html", undefined],
     ["a page", Buffer.from("<!doctype html><p>"), "a.pdf", undefined],
     [

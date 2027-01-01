@@ -11,19 +11,20 @@ import {
 import type { MemberCaller } from "@/shared/authentication/caller.js";
 import { CurrentMember } from "@/shared/authentication/current-caller.js";
 import { Needs } from "@/shared/authorization/authorization.guard.js";
-import { mapPage, type Page } from "@/shared/http/page.js";
+import type { Page } from "@/shared/http/page.js";
 import { IdParam } from "@/shared/http/request-values.js";
-import {
-  type MemberResponse,
-  toMemberResponse,
-} from "../../../application/member-response.js";
+import type { MemberResponse } from "../../../application/member-response.js";
+import { MemberViews } from "../../../application/member-views.js";
 import { MemberService } from "../../../application/member.service.js";
 import { MemberChangesRequest, MemberListQuery } from "./member.requests.js";
 
 /** `/v1/members`: the people of the active organization, for those who manage them. */
 @Controller("v1/members")
 export class MemberController {
-  constructor(private readonly members: MemberService) {}
+  constructor(
+    private readonly members: MemberService,
+    private readonly views: MemberViews,
+  ) {}
 
   @Needs("member:read")
   @Get()
@@ -31,10 +32,14 @@ export class MemberController {
     @CurrentMember() caller: MemberCaller,
     @Query() { query: search, role, limit, cursor }: MemberListQuery,
   ): Promise<Page<MemberResponse>> {
-    return mapPage(
-      await this.members.list(caller, { search, role, limit, cursor }),
-      toMemberResponse,
-    );
+    const { items, ...rest } = await this.members.list(caller, {
+      search,
+      role,
+      limit,
+      cursor,
+    });
+    const { organizationId } = caller;
+    return { ...rest, items: await this.views.ofAll(organizationId, items) };
   }
 
   @Needs("member:read")
@@ -43,7 +48,10 @@ export class MemberController {
     @CurrentMember() caller: MemberCaller,
     @IdParam("userId") userId: string,
   ): Promise<MemberResponse> {
-    return toMemberResponse(await this.members.get(caller, userId));
+    return this.views.of(
+      caller.organizationId,
+      await this.members.get(caller, userId),
+    );
   }
 
   @Needs("member:update")
@@ -53,7 +61,10 @@ export class MemberController {
     @IdParam("userId") userId: string,
     @Body() changes: MemberChangesRequest,
   ): Promise<MemberResponse> {
-    return toMemberResponse(await this.members.change(caller, userId, changes));
+    return this.views.of(
+      caller.organizationId,
+      await this.members.change(caller, userId, changes),
+    );
   }
 
   @Needs("member:delete")

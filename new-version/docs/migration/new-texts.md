@@ -45,12 +45,12 @@ One line is a file and the first part of its keys, with the number of new texts 
 | `apps/operations-console/src/locales/` | `brand.*`             | 6   | 6   | 6   |         |
 | `apps/operations-console/src/locales/` | `errors.*`            | 35  | 35  | 35  |         |
 | `apps/operations-console/src/locales/` | `menu.*`              | 11  | 12  | 12  |         |
-| `apps/operations-console/src/locales/` | `overview.*`          | 10  | 10  | 11  |         |
+| `apps/operations-console/src/locales/` | `overview.*`          | 12  | 12  | 13  |         |
 | `apps/operations-console/src/locales/` | `twoFactor.*`         | 26  | 25  | 26  |         |
 | `apps/operations-console/src/locales/` | `list.*`              | 1   | 1   | 1   |         |
 | `apps/operations-console/src/locales/` | `temporaryPassword.*` | 4   | 4   | 4   |         |
 | `apps/operations-console/src/locales/` | `customers.*`         | 31  | 31  | 33  |         |
-| `apps/operations-console/src/locales/` | `organizations.*`     | 15  | 15  | 18  |         |
+| `apps/operations-console/src/locales/` | `organizations.*`     | 20  | 20  | 23  |         |
 | `apps/operations-console/src/locales/` | `users.*`             | 24  | 24  | 22  |         |
 | `apps/operations-console/src/locales/` | `invitations.*`       | 11  | 13  | 13  |         |
 | `apps/operations-console/src/locales/` | `settings.*`          | 15  | 15  | 15  |         |

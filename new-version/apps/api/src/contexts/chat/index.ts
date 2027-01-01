@@ -14,4 +14,5 @@ export {
   ConversationDeleted,
   ConversationLeft,
 } from "./shared/integration-events.js";
+export { MessageTotals } from "./features/overview/index.js";
 export { StorageRoom, StorageUsage } from "./features/files/index.js";

@@ -7,7 +7,7 @@ import {
   RING_PHONES,
   type RingJob,
   type StartedJob,
-  STOP_RINGING,
+  STOP_PHONES,
   type StopJob,
 } from "../../../application/call-notifications.js";
 import {
@@ -49,7 +49,7 @@ export class NotificationJobsConsumer implements OnModuleInit {
         message.data as RingJob,
       ),
     );
-    this.jobs.receiveLong(STOP_RINGING, async (message) =>
+    this.jobs.receiveLong(STOP_PHONES, async (message) =>
       this.calls.sendStop(
         organizationOf(message),
         message.subject,

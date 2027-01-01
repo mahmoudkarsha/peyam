@@ -6,7 +6,7 @@ operationsOverview:
       - customer-organizations
     x-internal: true
     summary: Get the numbers of the whole platform
-    description: Organizations, users and queues. Needs `platformOverview:read`.
+    description: "Organizations, users, who is online, messages and queues: only totals, and nothing of what an organization writes. Needs `platformOverview:read`."
     responses:
       "200":
         description: The overview.
@@ -76,6 +76,36 @@ operationsOrganization:
           application/json:
             schema:
               $ref: ../schemas/customer-organizations.yaml#/CustomerOrganization
+      "400":
+        $ref: ../openapi.yaml#/components/responses/BadRequest
+      "401":
+        $ref: ../openapi.yaml#/components/responses/Unauthenticated
+      "403":
+        $ref: ../openapi.yaml#/components/responses/Forbidden
+      "404":
+        $ref: ../openapi.yaml#/components/responses/NotFound
+      "429":
+        $ref: ../openapi.yaml#/components/responses/TooManyRequests
+  patch:
+    operationId: updateCustomerOrganization
+    tags:
+      - customer-organizations
+    x-internal: true
+    summary: Rename an organization
+    description: "Needs `customerOrganization:update`. Its members see the new name with their next request. The slug stays. It is written to the audit log, with the name before."
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../schemas/customer-organizations.yaml#/CustomerOrganizationChanges
+    responses:
+      "200":
+        description: The organization as it is now.
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/customer-organizations.yaml#/CustomerOrganizationSummary
       "400":
         $ref: ../openapi.yaml#/components/responses/BadRequest
       "401":

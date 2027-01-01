@@ -3,6 +3,7 @@ PlatformOverview:
   required:
     - organizations
     - users
+    - messageCountLastDay
     - redis
     - queues
   properties:
@@ -10,6 +11,12 @@ PlatformOverview:
       type: integer
     users:
       type: integer
+    onlineUsers:
+      type: integer
+      description: "Who has the app open now, on the whole platform. Somebody who is connected in two organizations counts twice. Missing while Redis doesn't answer."
+    messageCountLastDay:
+      type: integer
+      description: "Messages of the last 24 hours, on the whole platform. There is no number for an organization, a conversation or a person."
     redis:
       type: string
       enum:
@@ -115,6 +122,16 @@ CustomerOrganization:
       items:
         $ref: "#/OrganizationMember"
       description: The oldest first.
+CustomerOrganizationChanges:
+  type: object
+  additionalProperties: false
+  required:
+    - name
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 120
 OrganizationMember:
   type: object
   required:

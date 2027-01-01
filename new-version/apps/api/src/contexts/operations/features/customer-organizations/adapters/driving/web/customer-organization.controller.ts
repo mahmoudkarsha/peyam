@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Patch,
   Post,
   Query,
 } from "@nestjs/common";
@@ -15,6 +16,7 @@ import { IdParam } from "@/shared/http/request-values.js";
 import { OrganizationMeasures } from "../../../application/organization-measures.js";
 import { CustomerOrganizations } from "../../../application/customer-organizations.js";
 import {
+  OrganizationChangesRequest,
   OrganizationListRequest,
   ReasonRequest,
 } from "./organization.requests.js";
@@ -48,6 +50,15 @@ export class CustomerOrganizationController {
     @IdParam("organizationId") id: string,
   ) {
     return toDetailResponse(await this.organizations.get(caller.id, id));
+  }
+
+  @Needs("customerOrganization:update")
+  @Patch(":organizationId")
+  async rename(
+    @IdParam("organizationId") id: string,
+    @Body() { name }: OrganizationChangesRequest,
+  ) {
+    return toSummaryResponse(await this.measures.rename(id, name));
   }
 
   @Needs("customerOrganization:suspend")

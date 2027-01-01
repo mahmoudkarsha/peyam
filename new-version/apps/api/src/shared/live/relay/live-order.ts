@@ -11,6 +11,8 @@ export type LiveOrder =
   | {
       readonly kind: "CHECK_PEOPLE";
       readonly userIds: readonly string[];
+      /** Only the connections of this login. */
+      readonly sessionId?: string;
       /** What to say when their login has ended. `SIGNED_OUT` without it. */
       readonly reason?: EndReason;
       /** A login that goes on under a new ID: its connection is opened again. */

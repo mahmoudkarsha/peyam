@@ -20,6 +20,8 @@ Not responsible for: whether a super admin asks and may, the rules of a change, 
 | `Customers.findAndHold`, `change`                         | Service | A change, for which others wait until the transaction ends |
 | `Customers.madeWith`, `make`                              | Service | A new customer, once for each key                          |
 | `OrganizationsOfPlatform.list`, `find`, `people`, `count` | Service | Organizations across all customers, never what they keep   |
+| `OrganizationsOfPlatform.idsInUse`                        | Service | For work that goes through all of them, one after another  |
+| `OrganizationsOfPlatform.rename`                          | Service | Another name, with its entry in the audit log              |
 | `OneCustomer.enter`, `enterOrganization`                  | Service | Before a membership is made, in the same transaction       |
 | `OneCustomer.refuseAddress`                               | Service | Only looks, before somebody is invited                     |
 

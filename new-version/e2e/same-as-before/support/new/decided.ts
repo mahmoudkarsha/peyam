@@ -7,11 +7,11 @@
 export interface Decided {
   /** What the error must say. */
   differs: RegExp;
+  /** The line of the test just before the one that fails, where the error alone could come from another place too. */
+  after?: string;
   why: string;
   /** Where it was decided. */
   where: string;
-  /** Written from the contract, before the new version had this part. The first run shows whether it is right. */
-  notRunYet?: true;
 }
 
 type OfFile = Readonly<Record<string, Decided>>;
@@ -40,15 +40,34 @@ const HIDDEN_FILE = {
   where: "docs/guide/choices/authorization/index.md, AUTHZ-05",
 };
 
+const NO_SETTINGS = {
+  differs: /-\s+"settings": Object \{[^]*\+\s+"settings": undefined,/,
+  why: "The operator doesn't see the settings of an organization: they belong to its owner",
+  where: 'contract-rules.md, part 2, "customers"',
+};
+
 const conversations: OfFile = {
   "the owner creates a group, and its members hear of it": {
     differs: /400 VALIDATION_FAILED .*"memberUserIds"/,
     why: "The same person twice is an error of the app, not something to overlook",
-    where: "contracts/schemas/conversations.yaml, `uniqueItems`",
+    where: 'contract-rules.md, part 2, "conversations"',
   },
   "a group gets a picture that its organization sees": {
     ...SAVED_AGAIN,
     differs: /toEqual\(expected\)[^]*"type": "Buffer"/,
+  },
+};
+
+const data: OfFile = {
+  "a deleted organization is closed at once and its people are cut off": {
+    differs: /resolved instead of rejected[^]*"suspended": true/,
+    why: "The operator still finds a deleted customer for 30 days, because it can come back",
+    where: 'contract-rules.md, part 2, "customers"',
+  },
+  "deleting an organization leaves the others as they are": {
+    ...SAVED_AGAIN,
+    differs:
+      /toEqual\(expected\)[^]*"data": Array \[\n-\s+137,\n\+\s+82,\n\+\s+73,/,
   },
 };
 
@@ -75,25 +94,30 @@ const live: OfFile = {
 };
 
 const login: OfFile = {
+  "an invited person sees the invitation before joining": {
+    differs: /toContain\(expected\)[^]*Expected substring: "/,
+    why: "The subject of the invitation doesn't name the organization",
+    where: 'contract-rules.md, part 2, "organization-invitations"',
+  },
   "registering through an invitation joins the organization, once": {
     differs: reason("not-found", "no-longer-valid"),
     why: "A link that was used says so",
-    where: "contracts/errors.yaml, ORGANIZATION_INVITATION_NOT_PENDING",
+    where: 'contract-rules.md, part 2, "organization-invitations"',
   },
   "an invitation that was cancelled can't be used": {
     differs: /-\s+"state": "cancelled",[^]*\+ Array \[\]/,
     why: "The list has only open invitations",
-    where: "contracts/paths/organization-invitations.yaml, the list and revoke",
+    where: 'contract-rules.md, part 2, "organization-invitations"',
   },
   "inviting again replaces the first invitation": {
     differs: /resolved instead of rejected[^]*"state": "cancelled"/,
     why: "Looking at a link that no longer works shows its state, not an error",
-    where: "contracts/paths/organization-invitations.yaml, inspect",
+    where: 'contract-rules.md, part 2, "organization-invitations"',
   },
   "an admin invites members, but no owners": {
     differs: reason("not-allowed", "invalid"),
     why: "Nobody is invited as an owner: the contract has no such value",
-    where: "contracts/schemas/organization-invitations.yaml, InvitedRole",
+    where: 'contract-rules.md, part 2, "organization-invitations"',
   },
   "somebody with an account joins a second organization and switches between them":
     ONE_CUSTOMER,
@@ -107,6 +131,11 @@ const organization: OfFile = {
     why: "Somebody who isn't a member is not found",
     where: 'contract-rules.md, part 2 ("doesn\'t exist")',
   },
+  "a member leaves after confirming, the only owner can't": {
+    differs: /the new version has no question before leaving/,
+    why: "Leaving has no confirmation in the API: the apps ask",
+    where: 'contract-rules.md, part 2, "members"',
+  },
   "an admin signs a member out of every device": NO_COUNT,
   "signing everybody out keeps the one who does it": NO_COUNT,
   "a picture is shown to colleagues only, until it is removed": {
@@ -115,7 +144,19 @@ const organization: OfFile = {
   },
 };
 
+const messages: OfFile = {
+  "receipts say how far a message came, and only go up": {
+    differs: /^Error: heard no receipt;/,
+    after: "await theirs.markRead(conversation, 0);",
+    why: "A receipt that changes nothing isn't sent again",
+    where: 'contract-rules.md, part 2, "messages"',
+  },
+};
+
 const platform: OfFile = {
+  "the operator sees a new organization, but nothing inside it": NO_SETTINGS,
+  "the operator renames an organization and changes its upload limit":
+    NO_SETTINGS,
   "a new owner gets an email to set a password, an old one gets the organization":
     {
       differs: /409 ACCOUNT_EXISTS/,
@@ -129,20 +170,22 @@ const directCalls: OfFile = {
     differs: /Expected: 3600\nReceived: undefined/,
     why: "The answer says until when it is valid, not for how long",
     where: 'contract-rules.md, part 1, "Endpoints"',
-    notRunYet: true,
   },
   "a call between two people goes from one to the other": {
     differs: /-\s+"call": "",\n\s*\+\s+"call": "[\da-f-]{36}",/,
     why: "A call between two people has its ID from the start",
     where: "contract-rules.md, part 3, decision 12",
-    notRunYet: true,
+  },
+  "only the callee answers a call, and only once": {
+    differs: reason("no-such-call", "no-longer-valid"),
+    why: "The caller sees the call, and hears that it doesn't ring for them. For everybody outside it doesn't exist",
+    where: "contracts/errors.yaml, CALL_NOT_RINGING",
   },
   "there are no calls in channels, to groups from one device, or for outsiders":
     {
       differs: reason("invalid", "must-go-through-server"),
       why: "A group call can be made, and only then an offer is refused",
       where: "contract-rules.md, part 3, decision 12",
-      notRunYet: true,
     },
 };
 
@@ -151,7 +194,16 @@ const groupCalls: OfFile = {
     differs: /Expected: "already-known"\nReceived: "taken"/,
     why: "An event that comes again does nothing, and gets the same answer",
     where: "contracts/paths/calls.yaml, the events of the media server",
-    notRunYet: true,
+  },
+  "only the host, group admins and organization admins in the call moderate": {
+    differs: reason("not-allowed", "not-in-call"),
+    why: "Who may moderate, but isn't in the call, hears that they have to join it first",
+    where: "contracts/paths/calls.yaml, muteParticipant",
+  },
+  "a call ends when the media server closes it": {
+    differs: /-\s+"reason": "ended",\n\s*\+\s+"reason": "failed",/,
+    why: "Nobody hung up: whoever was in the call lost it, and the app says so",
+    where: "contracts/asyncapi.yaml, CallEndReason",
   },
 };
 
@@ -160,13 +212,11 @@ const notifications: OfFile = {
     differs: /refused \(not-found\)/,
     why: "It is ended by its ID, and the one of somebody else doesn't exist. The old version did nothing, without a word",
     where: 'contract-rules.md, part 1, "Endpoints"',
-    notRunYet: true,
   },
   "a phone registers for push messages and unregisters": {
     differs: reason("invalid", "not-found"),
     why: "It is ended by its ID, so there is no token that could be too short",
     where: 'contract-rules.md, part 1, "Endpoints"',
-    notRunYet: true,
   },
 };
 
@@ -175,16 +225,17 @@ const recordings: OfFile = {
     differs: /-\s+"as": "owner",[^]*\+\s+"as": undefined,/,
     why: "Only owners reach a recording, so the list doesn't say as what",
     where: "ADR 0006",
-    notRunYet: true,
   },
 };
 
 /** By the name of the file, and then of the test. */
 export const DECIDED: Readonly<Record<string, OfFile>> = {
   conversations,
+  data,
   files,
   live,
   login,
+  messages,
   organization,
   platform,
   "direct-calls": directCalls,
@@ -196,6 +247,7 @@ export const DECIDED: Readonly<Record<string, OfFile>> = {
 /*
  * Other ways to the same thing. The tests pass with them, and what they compare is what the new version says.
  *
+ * - There are plans now. The operator gives each customer of the tests room for everybody (plan.md, question 6).
  * - Entering the organization after the login is a request of the app (`docs/architecture.md`, "Logging in").
  * - Somebody who registers by an invitation logs in afterwards (the contract says so).
  * - The operator has a second step, and an address of their own (plan.md, question 9).
@@ -211,4 +263,6 @@ export const DECIDED: Readonly<Record<string, OfFile>> = {
  * - Push registrations and recordings have IDs of their own (decision 13). The driver remembers them by address and call.
  * - A refusal to make a group, or to reach a recording, is `FORBIDDEN`. The driver knows from the request which it was.
  * - Leaving has no question in the API. The apps ask.
+ * - A removed member is out with the request. The lists of their groups follow by a job, so removing somebody waits for it,
+ *   and fails when it takes longer than ten seconds.
  */

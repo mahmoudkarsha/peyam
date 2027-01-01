@@ -113,6 +113,15 @@ export class ConnectionRegister {
   }
 
   /**
+   * How many people are online, over all organizations. Somebody in two of them is two people here.
+   *
+   * @throws Error when Redis is away.
+   */
+  async countOnline(): Promise<number> {
+    return this.redis.zcount(ONLINE, Date.now(), "+inf");
+  }
+
+  /**
    * Notes a new connection. False when there are too many already.
    *
    * @throws Error when Redis is away.

@@ -62,6 +62,16 @@ describe("a group call", () => {
     expect(world.clients.typesFor(ana.id)).toEqual(["CALL_STARTED"]);
   });
 
+  it("takes no offer, and doesn't say that somebody is busy with this very call", async () => {
+    const { members, conversationId } = await calls.group(3);
+    const [ana] = members as [Member, Member, Member];
+    const { callId } = await calls.start(ana, conversationId);
+
+    await expect(
+      world.phoneOf(ana).send("CALL_OFFER", { callId, offer: "sdp" }),
+    ).rejects.toMatchObject({ code: "CALL_NEEDS_MEDIA_SERVER" });
+  });
+
   it("goes on when one rejects it, and stops ringing for the rest after 45 seconds", async () => {
     const { ben, cem, place, path } = await ongoing();
     await cem.post(`${path}/reject`).expect(204);

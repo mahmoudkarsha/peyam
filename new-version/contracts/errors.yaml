@@ -609,7 +609,7 @@ errors:
   CALL_NEEDS_MEDIA_SERVER:
     status: 409
     title: "Start the call again"
-    when: "Recording was switched on between the start of a direct call and its offer."
+    when: "An offer for a call that goes through the media server, or recording was switched on between the start of a direct call and its offer."
     action: "Start the call again: it then goes through the media server."
     feature: calls
   CALL_NOT_RINGING:

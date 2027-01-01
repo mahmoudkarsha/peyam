@@ -71,9 +71,10 @@ export class PlatformOverviewController {
   @Needs("platformOverview:read")
   @Get()
   async get() {
-    const { queues, ...counts } = await this.overview.get();
+    const { queues, onlineUsers, ...counts } = await this.overview.get();
     return {
       ...counts,
+      ...(onlineUsers === undefined ? {} : { onlineUsers }),
       redis: queues === undefined ? "DOWN" : "UP",
       queues: queues ?? [],
     };

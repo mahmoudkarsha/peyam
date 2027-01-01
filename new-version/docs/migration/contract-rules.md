@@ -176,10 +176,20 @@ From `auth/access.ts`, `auth/org-context.ts`. The role in a conversation is anot
 - Removed, or left: out of every group and channel, live connections end with `MEMBERSHIP_ENDED`, the call too, the profile is deleted. Direct conversations and messages stay (`orgs/members.service.ts`).
 - **Fault:** when the removed person was the last admin of a group, nobody became admin. The oldest member does now, as when leaving (`orgs/members.service.ts`).
 - Each group that lost somebody is sent as `CONVERSATION_CHANGED` to those who stay.
+- The request that removes somebody, or with which they leave, ends their access at once: requests, live connections and a direct call. The member lists of their groups, and a call over the media server, follow by a job a moment later.
+- Leaving has no confirmation in the API: the apps ask before they send it (lead, comparison of 2027-01-01).
 - Signing out everywhere ends the live connections with `SIGNED_OUT_BY_ADMIN`, and takes the person out of the call (`auth/auth.hooks.ts`).
 - Signing everybody out leaves out the person who asks, with all their devices (`orgs/members.controller.ts`).
 - With a temporary password, only the password change and logging out work: no ticket, no message, nothing else. New.
 - The temporary password is never in an answer, an email, a log or the audit log. Adding and removing people, and every change of a role, is in the audit log. New.
+
+### organization-invitations
+
+- Nobody is invited as an owner: the contract has no such value. An owner makes a member one (lead, comparison of 2027-01-01).
+- The list has only open invitations. A cancelled one leaves it (lead, comparison of 2027-01-01).
+- Looking at a link that no longer works shows its state, without an error (lead, comparison of 2027-01-01).
+- A link that was used says `ORGANIZATION_INVITATION_NOT_PENDING`, not that it doesn't exist (lead, comparison of 2027-01-01).
+- The subject of the email doesn't name the organization. Its text does (lead, comparison of 2027-01-01).
 
 ### organization-settings
 
@@ -210,6 +220,7 @@ From `auth/access.ts`, `auth/org-context.ts`. The role in a conversation is anot
 
 - Two people have one direct conversation. It can't be renamed, left or deleted, and has no admins: `myRole` is `MEMBER` for both (`conversations/conversations.service.ts`).
 - Who makes a group is its admin. People who aren't in the organization are left out without an error (`conversations/conversations.service.ts`).
+- The same person twice in the request for a new group is refused. The app sends each of them once (lead, comparison of 2027-01-01).
 - Who joins sees only later messages. `unreadCount`, `lastMessage` and the history begin there. Who comes back begins again (`conversations/conversations.service.ts`).
 - The last admin leaves: the oldest member becomes admin. The last member leaves: the group and its messages are deleted (`conversations/conversations.service.ts`).
 - After each change, everybody in it gets `CONVERSATION_CHANGED`, each with their own numbers. **Fault:** with more than 256 members nobody was told. Now a job tells them (`conversations/conversations.service.ts`).
@@ -229,6 +240,7 @@ From `auth/access.ts`, `auth/org-context.ts`. The role in a conversation is anot
 - The sender deletes, and in a group or channel its admins. Text and file are removed for good, and a quote of it shows no text. The row stays, so that numbers have no gap (`conversations/messages.service.ts`).
 - **Fault:** a quote was looked up without the organization, and could show text from before the reader joined. Now it is without text then (`conversations/messages.service.ts`).
 - Receipts only go up, never above the last message, and read means delivered (`conversations/messages.service.ts`).
+- A receipt that changes nothing isn't sent again (lead, comparison of 2027-01-01).
 - With more than 256 members, `RECEIPT_CHANGED` goes only to the person's own devices (`conversations/messages.service.ts`).
 - `CALL` messages are made by the server, with who started the call as the sender. They cause no notification (`calls/calls.service.ts`).
 - When a recording is ready, `recorded` of its message becomes `true`, with `MESSAGE_CHANGED` (`calls/recordings.service.ts`).
@@ -334,6 +346,9 @@ All of it is new. The guide's pages are `docs/guide/choices/payments/`.
 
 - Deleting closes all organizations at once and logs everybody out. For 30 days it can come back; then a job erases everything, and the recordings with it. Email addresses are free again only after that.
 - One that an owner deleted, or that was suspended, stays so when the customer comes back.
+- A super admin can rename an organization, as before. Its members see the new name with their next request.
+- A super admin doesn't see or change the settings of an organization: they belong to its owner (lead, comparison of 2027-01-01).
+- The overview has totals of the whole platform: people online, and messages of the last 24 hours, as before. Never a number of one organization, conversation or person.
 
 ## 3. What was decided, and why
 

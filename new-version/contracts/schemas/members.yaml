@@ -46,7 +46,7 @@ MyMemberProfileChanges:
     bio:
       type: [string, "null"]
       maxLength: 280
-      description: "`null` removes it."
+      description: "`null` removes it, and so does an empty text."
     pictureFileId:
       type: [string, "null"]
       format: uuid

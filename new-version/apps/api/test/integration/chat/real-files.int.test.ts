@@ -82,6 +82,27 @@ describe("a file in a message", () => {
     expect(await look(outside, fileId)).toBe(GONE);
   });
 
+  it("isn't seen any more by who leaves the group, is removed from it or from the organization", async () => {
+    const fileId = await sentPhoto(owner);
+    const gone = await test.people.member("member", owner);
+    const { id } = await group(owner, [member, outside, gone]);
+    await sendWell(id, fileId);
+    for (const who of [member, outside, gone])
+      // oxlint-disable-next-line no-await-in-loop -- one after the other
+      await shown(who, fileId);
+    const out = async (by: Member, { id: userId }: Member) =>
+      by.delete(`/v1/conversations/${id}/members/${userId}`).expect(204);
+
+    await out(member, member);
+    await out(owner, outside);
+    await owner.delete(`/v1/members/${gone.id}`).expect(204);
+
+    expect(await look(member, fileId)).toBe(GONE);
+    expect(await look(outside, fileId)).toBe(GONE);
+    expect(await look(gone, fileId)).toBe("403 NO_ORGANIZATION");
+    await shown(owner, fileId);
+  });
+
   it("has to be one's own, checked, and for messages", async () => {
     const { id } = await direct(owner, member);
     const waiting = await sent(owner, pdf());
