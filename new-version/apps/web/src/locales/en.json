@@ -133,7 +133,17 @@
     "what": "What",
     "from": "From address",
     "system": "The system",
-    "unknownActor": "Somebody"
+    "unknownActor": "Somebody",
+    "secondStepTitle": "Sign-in",
+    "secondStep": "Everybody needs a second step",
+    "secondStepHint": "At every sign-in, a code from an authenticator app.",
+    "secondStepOwnFirst": "Set up your own second step first.",
+    "secondStepOwnLink": "To your account",
+    "secondStepOnTitle": "Ask everybody for a second step?",
+    "secondStepOnText": "Whoever has none sets one up the next time they use the app, before they can go on.",
+    "recordOff": "Switch recording off",
+    "recordOffTitle": "Switch recording off?",
+    "recordOffText": "Nothing new is recorded. What was recorded stays."
   },
   "authentication": {
     "signIn": "Sign in",
@@ -427,6 +437,9 @@
     "FILE_NOT_USABLE": "This file cannot be used.",
     "FILE_PENDING_LIMIT_REACHED": "Too many files are still being uploaded or checked. Wait a moment.",
     "SUBSCRIPTION_ENDED": "The subscription of your organization has ended.",
+    "SECOND_STEP_REQUIRED": "A second step is needed here.",
+    "SECOND_FACTOR_NEEDED": "Turn on your second step first.",
+    "FEATURE_NOT_IN_PLAN": "Your plan doesn't include this.",
     "CALL_NOT_FOUND": "This call has ended.",
     "CALL_NOT_SUPPORTED": "A channel can't be called.",
     "CALL_DISABLED": "Calls are switched off in this organization.",
@@ -700,5 +713,49 @@
     "speed": "Playback speed {{speed}}×",
     "unavailable": "Voice message unavailable",
     "denied": "The microphone is not allowed. Allow it in your browser."
+  },
+  "plan": {
+    "title": "Plan",
+    "description": "What your organization can use, and until when.",
+    "state": {
+      "TRIAL": "Trial",
+      "PAID": "Paid",
+      "NOTICE": "Notice time",
+      "READ_ONLY": "Read-only"
+    },
+    "cancelled": "Cancelled",
+    "until": "Until {{date}}",
+    "readOnlyFrom": "Read-only from {{date}} without a payment",
+    "people": "People",
+    "storage": "Storage",
+    "usedOf": "{{used}} of {{limit}}",
+    "usedNoLimit": "{{used}}, no limit",
+    "recordingOn": "Call recording is included",
+    "recordingOff": "Call recording is not included",
+    "contactTitle": "Pay or change your plan",
+    "contactText": "Nothing is paid in the app. Get in touch with us.",
+    "noContact": "Nothing is paid in the app. Ask whoever set up your account.",
+    "otherPlans": "Other plans",
+    "perMonth": "{{price}} per month",
+    "anyPeople": "As many people as you like",
+    "upToPeople_one": "Up to {{count}} person",
+    "upToPeople_other": "Up to {{count}} people",
+    "anyStorage": "No limit of storage",
+    "someStorage": "{{size}} of storage",
+    "readOnlyNotice": "The plan has ended. Everything can be read, and nothing can be changed or sent.",
+    "reminderNotice": "The paid time ended on {{date}}. From {{until}} everything is read-only.",
+    "storageNearlyFull": "The storage is more than 80 % full.",
+    "storageFull": "The storage is full. No new files can be added.",
+    "link": "See the plan",
+    "readOnlyHint": "Not possible: the plan has ended and everything is read-only."
+  },
+  "secondStep": {
+    "title": "Set up a second step",
+    "text": "Your organization asks everybody for a second step at the sign-in. Set it up to go on.",
+    "againText": "This sign-in was made without your second step. Sign in again with it.",
+    "setUp": "Set it up now",
+    "signInAgain": "Sign in again",
+    "signOut": "Sign out",
+    "workIn": "Work in {{name}}"
   }
 }

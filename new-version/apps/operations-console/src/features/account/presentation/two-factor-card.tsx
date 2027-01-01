@@ -2,27 +2,13 @@ import { StatusBadge } from "@peyam/ui/components/status-badge";
 import { Button } from "@peyam/ui/primitives/button";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ProofDialog } from "./proof-dialog";
-import { RecoveryCodesDialog } from "./recovery-codes-dialog";
 import { SettingsCard } from "./settings-card";
-import { SetupDialog } from "./setup-dialog";
-import { useTwoFactor } from "./use-two-factor";
-
-/** What a button of the card starts, after the password was asked for. */
-type TwoFactorTask = "enable" | "renew" | "disable";
+import { TwoFactorDialogs, type TwoFactorTask } from "./two-factor-dialogs";
 
 /** The second step of the login: whether it is on, and what can be done about it. */
 export function TwoFactorCard({ isOn }: { isOn: boolean }) {
   const { t } = useTranslation();
   const [isAsking, setAsking] = useState<TwoFactorTask>();
-  const steps = useTwoFactor();
-  const close = () => {
-    setAsking(undefined);
-  };
-  const texts = isAsking && {
-    title: t(`twoFactor.${isAsking === "renew" ? "newCodes" : isAsking}`),
-    description: t(`twoFactor.${isAsking}Text`),
-  };
   return (
     <SettingsCard
       title={t("twoFactor.cardTitle")}
@@ -35,30 +21,12 @@ export function TwoFactorCard({ isOn }: { isOn: boolean }) {
       }
     >
       <Actions isOn={isOn} onAsk={setAsking} />
-      {isAsking && texts && (
-        <ProofDialog
-          {...texts}
-          submitLabel={
-            isAsking === "enable" ? t("twoFactor.continue") : texts.title
-          }
-          needsCode={isAsking !== "enable"}
-          onClose={close}
-          onSubmit={async (proof) => {
-            await steps[isAsking](proof);
-            close();
-          }}
-        />
-      )}
-      {steps.setupUri !== undefined && (
-        <SetupDialog
-          uri={steps.setupUri}
-          onConfirmed={steps.confirm}
-          onCancel={steps.cancel}
-        />
-      )}
-      {steps.codes && (
-        <RecoveryCodesDialog codes={steps.codes} onDone={steps.finish} />
-      )}
+      <TwoFactorDialogs
+        task={isAsking}
+        onClose={() => {
+          setAsking(undefined);
+        }}
+      />
     </SettingsCard>
   );
 }

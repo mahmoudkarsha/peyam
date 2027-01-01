@@ -16,6 +16,7 @@ import {
   useSendInvitationAgain,
 } from "../data/member-queries";
 import { InviteDialog } from "./invite-dialog";
+import { ReadOnlyHint, useIsReadOnly } from "@/features/plan";
 import { useListAddress } from "./list-address";
 import { useAttempt } from "./use-attempt";
 
@@ -26,7 +27,10 @@ export function InvitationsPage() {
   const invitations = useOpenInvitations(value("cursor"));
   const columns = useColumns();
   const [isInviting, setInviting] = useState(false);
-  const invite = (
+  const isReadOnly = useIsReadOnly();
+  const invite = isReadOnly ? (
+    <ReadOnlyHint />
+  ) : (
     <Button
       onClick={() => {
         setInviting(true);
@@ -120,24 +124,27 @@ function InvitationActions({
 }) {
   const { t } = useTranslation();
   const attempt = useAttempt();
+  const isReadOnly = useIsReadOnly();
   const again = useSendInvitationAgain();
   const revoke = useRevokeInvitation();
   return (
     <div className="flex flex-wrap justify-end gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={again.isPending}
-        onClick={() => {
-          void attempt(
-            again.mutateAsync({ invitationId }),
-            t("administration.sentAgain", { email }),
-          ).catch(() => {});
-        }}
-      >
-        {t("administration.sendAgain")}
-        <span className="sr-only"> {email}</span>
-      </Button>
+      {!isReadOnly && (
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={again.isPending}
+          onClick={() => {
+            void attempt(
+              again.mutateAsync({ invitationId }),
+              t("administration.sentAgain", { email }),
+            ).catch(() => {});
+          }}
+        >
+          {t("administration.sendAgain")}
+          <span className="sr-only"> {email}</span>
+        </Button>
+      )}
       <ConfirmDialog
         trigger={
           <Button variant="outline" size="sm">

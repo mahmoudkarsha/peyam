@@ -57,6 +57,17 @@ One line is a file and the first part of its keys, with the number of new texts 
 | `apps/operations-console/src/locales/` | `mail.*`              | 30  | 30  | 31  |         |
 | `apps/operations-console/src/locales/` | `jobs.*`              | 8   | 9   | 8   |         |
 | `apps/operations-console/src/locales/` | `auditLog.*`          | 5   | 6   | 6   |         |
+| `apps/web/src/locales/`                | `administration.*`    | 10  | 10  | 10  |         |
+| `apps/web/src/locales/`                | `errors.*`            | 3   | 3   | 3   |         |
+| `apps/web/src/locales/`                | `plan.*`              | 31  | 31  | 35  |         |
+| `apps/web/src/locales/`                | `secondStep.*`        | 7   | 7   | 7   |         |
+| `apps/operations-console/src/locales/` | `deletion.*`          | 15  | 15  | 15  |         |
+| `apps/operations-console/src/locales/` | `errors.*`            | 16  | 16  | 16  |         |
+| `apps/operations-console/src/locales/` | `menu.subscriptions`  | 1   | 1   | 1   |         |
+| `apps/operations-console/src/locales/` | `payments.*`          | 23  | 23  | 27  |         |
+| `apps/operations-console/src/locales/` | `plans.*`             | 51  | 51  | 59  |         |
+| `apps/operations-console/src/locales/` | `secondStep.*`        | 6   | 6   | 6   |         |
+| `apps/operations-console/src/locales/` | `subscriptions.*`     | 39  | 39  | 39  |         |
 
 ## Emails
 

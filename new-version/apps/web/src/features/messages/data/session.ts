@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { clearActivity, setFailed } from "@/features/conversations";
 import { USER_KEY } from "@/features/authentication";
 import { reportIfUnexpected } from "@/shared/errors/report-if-unexpected";
+import { askForSecondStep } from "@/shared/errors/second-step";
 import { ApiError, type Person } from "@/shared/http";
 import { openLiveConnection, type LiveState } from "@/shared/live/connection";
 import { emitLiveEvent, liveState, setLive } from "@/shared/live/live";
@@ -58,6 +59,12 @@ function stateChanged(
   handlers: SessionHandlers,
 ): void {
   liveState.set(state);
+  // Both lead to the page that sets up the second step.
+  if (
+    (state.status === "ended" && state.reason === "SECOND_STEP_REQUIRED") ||
+    (state.status === "refused" && state.code === "SECOND_STEP_REQUIRED")
+  )
+    askForSecondStep(client);
   if (state.status === "ended") ended(client, state.reason, handlers);
   if (state.status === "refused")
     void client.invalidateQueries({ queryKey: USER_KEY });

@@ -27,6 +27,7 @@ export function AdministrationLayout() {
             to: "/administration/settings",
             label: t("administration.settingsTitle"),
           },
+          { to: "/administration/plan", label: t("plan.title") },
           {
             to: "/administration/audit-log",
             label: t("administration.auditTitle"),

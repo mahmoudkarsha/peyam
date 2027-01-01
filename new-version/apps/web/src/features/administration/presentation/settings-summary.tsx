@@ -28,6 +28,7 @@ export function SettingsSummary({
     [t("administration.singleDevice"), onOff(settings.singleDevice)],
     [t("administration.maxUpload"), format.bytes(settings.maxUploadSizeBytes)],
     [t("administration.recording"), onOff(settings.recordingEnabled)],
+    [t("administration.secondStep"), onOff(settings.secondStepRequired)],
   ];
   return (
     <SettingsCard title={t("administration.callsTitle")}>

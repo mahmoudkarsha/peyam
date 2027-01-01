@@ -133,7 +133,17 @@
     "what": "Ne",
     "from": "Adres",
     "system": "Sistem",
-    "unknownActor": "Biri"
+    "unknownActor": "Biri",
+    "secondStepTitle": "Giriş",
+    "secondStep": "Herkesin ikinci adıma ihtiyacı var",
+    "secondStepHint": "Her girişte doğrulama uygulamasından bir kod.",
+    "secondStepOwnFirst": "Önce kendi ikinci adımınızı kurun.",
+    "secondStepOwnLink": "Hesabınıza gidin",
+    "secondStepOnTitle": "Herkesten ikinci adım istensin mi?",
+    "secondStepOnText": "İkinci adımı olmayan, uygulamayı bir sonraki kullanışında devam etmeden önce kurar.",
+    "recordOff": "Kaydı kapat",
+    "recordOffTitle": "Kayıt kapatılsın mı?",
+    "recordOffText": "Yeni kayıt yapılmaz. Önceki kayıtlar kalır."
   },
   "authentication": {
     "signIn": "Giriş yap",
@@ -427,6 +437,9 @@
     "FILE_NOT_USABLE": "Bu dosya kullanılamıyor.",
     "FILE_PENDING_LIMIT_REACHED": "Hâlâ yüklenen veya taranan çok fazla dosya var. Biraz bekleyin.",
     "SUBSCRIPTION_ENDED": "Kuruluşunuzun aboneliği sona erdi.",
+    "SECOND_STEP_REQUIRED": "Burada ikinci adım gerekli.",
+    "SECOND_FACTOR_NEEDED": "Önce ikinci adımınızı açın.",
+    "FEATURE_NOT_IN_PLAN": "Planınız bunu içermiyor.",
     "CALL_NOT_FOUND": "Bu arama sona erdi.",
     "CALL_NOT_SUPPORTED": "Bir kanal aranamaz.",
     "CALL_DISABLED": "Bu kuruluşta aramalar kapalı.",
@@ -700,5 +713,49 @@
     "speed": "Oynatma hızı {{speed}}×",
     "unavailable": "Sesli mesaj kullanılamıyor",
     "denied": "Mikrofon izni yok. Tarayıcınızdan izin verin."
+  },
+  "plan": {
+    "title": "Plan",
+    "description": "Kuruluşunuzun neleri, ne zamana kadar kullanabileceği.",
+    "state": {
+      "TRIAL": "Deneme",
+      "PAID": "Ödendi",
+      "NOTICE": "Uyarı süresi",
+      "READ_ONLY": "Salt okunur"
+    },
+    "cancelled": "İptal edildi",
+    "until": "{{date}} tarihine kadar",
+    "readOnlyFrom": "Ödeme olmazsa {{date}} tarihinden itibaren salt okunur",
+    "people": "Kişi",
+    "storage": "Depolama",
+    "usedOf": "{{used}} / {{limit}}",
+    "usedNoLimit": "{{used}}, sınırsız",
+    "recordingOn": "Arama kaydı dahil",
+    "recordingOff": "Arama kaydı dahil değil",
+    "contactTitle": "Ödeme veya plan değişikliği",
+    "contactText": "Uygulama içinde ödeme yapılmaz. Bizimle iletişime geçin.",
+    "noContact": "Uygulama içinde ödeme yapılmaz. Hesabınızı kuran kişiye sorun.",
+    "otherPlans": "Diğer planlar",
+    "perMonth": "Aylık {{price}}",
+    "anyPeople": "İstediğiniz kadar kişi",
+    "upToPeople_one": "En fazla {{count}} kişi",
+    "upToPeople_other": "En fazla {{count}} kişi",
+    "anyStorage": "Sınırsız depolama",
+    "someStorage": "{{size}} depolama",
+    "readOnlyNotice": "Plan sona erdi. Her şey okunabilir ama hiçbir şey değiştirilemez veya gönderilemez.",
+    "reminderNotice": "Ödenen süre {{date}} tarihinde bitti. {{until}} tarihinden itibaren her şey salt okunur olur.",
+    "storageNearlyFull": "Depolamanın %80'inden fazlası dolu.",
+    "storageFull": "Depolama dolu. Yeni dosya eklenemez.",
+    "link": "Planı gör",
+    "readOnlyHint": "Mümkün değil: plan sona erdi, her şey salt okunur."
+  },
+  "secondStep": {
+    "title": "İkinci adımı kurun",
+    "text": "Kuruluşunuz girişte herkesten ikinci adım istiyor. Devam etmek için kurun.",
+    "againText": "Bu giriş ikinci adımınız olmadan yapıldı. Onunla yeniden giriş yapın.",
+    "setUp": "Şimdi kur",
+    "signInAgain": "Yeniden giriş yap",
+    "signOut": "Çıkış yap",
+    "workIn": "{{name}} içinde çalış"
   }
 }

@@ -34,6 +34,10 @@ const PAGES = [
   "/mail",
   "/jobs",
   "/audit-log",
+  "/plans",
+  "/subscriptions",
+  "/payments",
+  "/second-step",
 ];
 
 /** Light, dark, and from right to left. What only a real browser can see, such as contrast, is tested in `e2e/`. */

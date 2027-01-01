@@ -24,6 +24,8 @@ export interface TwoFactorDialogsProps {
   /** Nothing when no task is open. */
   task: TwoFactorTask | undefined;
   onClose: () => void;
+  /** The recovery codes were noted down. */
+  onFinished?: () => void;
 }
 
 interface Setup {
@@ -32,7 +34,11 @@ interface Setup {
 }
 
 /** What follows a button of the card: the password, then the authenticator or the codes. */
-export function TwoFactorDialogs({ task, onClose }: TwoFactorDialogsProps) {
+export function TwoFactorDialogs({
+  task,
+  onClose,
+  onFinished,
+}: TwoFactorDialogsProps) {
   const { t } = useTranslation();
   const [setup, setSetup] = useState<Setup>();
   const [codes, setCodes] = useState<string[]>();
@@ -44,6 +50,7 @@ export function TwoFactorDialogs({ task, onClose }: TwoFactorDialogsProps) {
         codes={codes}
         onDone={() => {
           setCodes(undefined);
+          onFinished?.();
         }}
       />
     );

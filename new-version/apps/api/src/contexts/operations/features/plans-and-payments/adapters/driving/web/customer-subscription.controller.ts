@@ -1,8 +1,5 @@
 import { Body, Controller, Get, Patch, Query } from "@nestjs/common";
-import {
-  Needs,
-  NeedsAsSuperAdmin,
-} from "@/shared/authorization/authorization.guard.js";
+import { Needs } from "@/shared/authorization/authorization.guard.js";
 import { mapPage, readCursor } from "@/shared/http/page.js";
 import { IdParam } from "@/shared/http/request-values.js";
 import { sentFields } from "../../../../../shared/sent-fields.js";
@@ -13,12 +10,12 @@ import {
   UpdateSubscriptionRequest,
 } from "./subscription.requests.js";
 
-/** What each customer has, for super admins. An owner has a permission with the same name, for their own customer only. */
+/** What each customer has, for super admins. */
 @Controller("v1/operations")
 export class CustomerSubscriptionController {
   constructor(private readonly subscriptions: SubscriptionBook) {}
 
-  @NeedsAsSuperAdmin("subscription:read")
+  @Needs("customerSubscription:read")
   @Get("subscriptions")
   async list(@Query() { filter, limit, cursor }: SubscriptionListRequest) {
     const after =
@@ -29,13 +26,13 @@ export class CustomerSubscriptionController {
     );
   }
 
-  @NeedsAsSuperAdmin("subscription:read")
+  @Needs("customerSubscription:read")
   @Get("customers/:customerId/subscription")
   async get(@IdParam("customerId") id: string) {
     return toSubscriptionResponse(await this.subscriptions.get(id));
   }
 
-  @Needs("subscription:update")
+  @Needs("customerSubscription:update")
   @Patch("customers/:customerId/subscription")
   async change(
     @IdParam("customerId") id: string,
