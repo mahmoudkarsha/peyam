@@ -10,7 +10,9 @@ export function firebaseMessage(
   { platform, address }: PushRegistration,
   notice: PushNotice,
 ): Record<string, unknown> {
-  const { data, shown } = notice;
+  const isApple = platform === "IOS";
+  const shown = notice.shown ?? (isApple ? notice.shownOnIphone : undefined);
+  const { data } = notice;
   return {
     token: address,
     // Firebase takes only texts.
@@ -18,8 +20,8 @@ export function firebaseMessage(
       Object.entries(data).map(([name, value]) => [name, String(value)]),
     ),
     ...(shown !== undefined && { notification: shown }),
-    ...(platform === "IOS"
-      ? { apns: forApple(notice) }
+    ...(isApple
+      ? { apns: forApple({ ...notice, ...(shown !== undefined && { shown }) }) }
       : { android: forAndroid(notice) }),
   };
 }

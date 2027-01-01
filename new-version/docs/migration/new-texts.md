@@ -111,6 +111,7 @@ One line is a file and the first part of its keys, with the number of new texts 
 | Notification | `ATTACHMENTS.AUDIO` | Pela dengî                                                                              | Ses dosyası                                                                                         | ملف صوتي                                                                       |         |
 | Notification | `ATTACHMENTS.VOICE` | Peyama dengî                                                                            | Sesli mesaj                                                                                         | رسالة صوتية                                                                    |         |
 | Notification | `ATTACHMENTS.VIDEO` | Vîdyo                                                                                   | Video                                                                                               | فيديو                                                                          |         |
+| Notification | `CALL`              | Bang                                                                                    | Arama                                                                                               | مكالمة                                                                         |         |
 
 ## Phone app
 

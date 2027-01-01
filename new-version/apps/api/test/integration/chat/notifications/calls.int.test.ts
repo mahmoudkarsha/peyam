@@ -80,6 +80,7 @@ it("lets only phones ring, also of who is online, and only of who is still there
     data: { type: "CALL_RINGING", ...withoutCaller(), callerName: "Mia Test" },
     tag: `call-${callId}`,
     isUrgent: true,
+    shownOnIphone: { title: "Mia Test", body: "📞 Call" },
   });
   expect(sent[0]?.notice).not.toHaveProperty("shown");
 });
