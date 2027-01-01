@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 
 import '../themes/app_sizes.dart';
 import 'app_text_field.dart';

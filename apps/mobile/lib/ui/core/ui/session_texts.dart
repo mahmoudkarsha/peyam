@@ -1,4 +1,4 @@
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 
 /// Why the server ended the login, in words; null for a reason that has none.
 String? signedOutText(AppLocalizations l10n, String? reason) =>

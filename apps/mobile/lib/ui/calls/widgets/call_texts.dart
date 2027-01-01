@@ -1,5 +1,5 @@
 import 'package:mobile/domain/models/call.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 
 /// Why a call is over, in words.
 String callOverText(AppLocalizations l10n, CallEndReason reason) =>

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/ui/authentication/view_models/temporary_password_view_model.dart';
 import 'package:mobile/ui/core/ui/app_form.dart';
 import 'package:mobile/ui/core/ui/app_screen.dart';

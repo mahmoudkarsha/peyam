@@ -1,5 +1,5 @@
 import 'package:intl/intl.dart' as intl;
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 
 /// Kurmanji has no date data in `intl`, so its months are here.
 const _kurdishMonths = [

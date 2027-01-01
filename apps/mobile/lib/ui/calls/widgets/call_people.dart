@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/domain/models/call.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/ui/calls/view_models/call_view_model.dart';
 import 'package:mobile/ui/calls/widgets/call_picture.dart';
 import 'package:mobile/ui/core/ui/avatar.dart';

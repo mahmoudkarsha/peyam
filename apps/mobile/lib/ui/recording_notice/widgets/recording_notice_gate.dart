@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/domain/models/notice.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/ui/core/themes/app_sizes.dart';
 import 'package:mobile/ui/core/themes/app_theme.dart';
 import 'package:mobile/ui/core/ui/error_box.dart';

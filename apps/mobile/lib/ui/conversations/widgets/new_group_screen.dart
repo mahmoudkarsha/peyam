@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/domain/models/chat.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/routing/routes.dart';
 import 'package:mobile/ui/conversations/view_models/new_group_view_model.dart';
 import 'package:mobile/ui/conversations/widgets/people_picker.dart';

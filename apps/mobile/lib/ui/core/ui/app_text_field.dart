@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 
 import 'app_form.dart';
 import 'field_checks.dart';
