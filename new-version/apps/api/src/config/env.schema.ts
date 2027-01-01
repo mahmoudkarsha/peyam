@@ -1,6 +1,7 @@
 import { plainToInstance, Transform, Type } from "class-transformer";
 import {
   IsBoolean,
+  IsEmail,
   IsBooleanString,
   IsIn,
   IsInt,
@@ -95,6 +96,17 @@ export class Env {
   /** What the platform is called. People read it in emails and in the app for codes. */
   @IsNotEmpty()
   PLATFORM_NAME!: string;
+
+  /** How a customer reaches us for a payment or a larger plan. Their owners and admins see both next to the plan. */
+  @EmptyIsMissing()
+  @IsOptional()
+  @IsEmail()
+  CONTACT_EMAIL?: string;
+
+  @EmptyIsMissing()
+  @IsOptional()
+  @Matches(/^\+?[\d ()/-]{4,30}$/)
+  CONTACT_PHONE?: string;
 
   /** Where the app reaches the file storage, and where browsers do: links are signed for that one (DEP-FILE-02). */
   @IsUrl(WEB_ADDRESS)

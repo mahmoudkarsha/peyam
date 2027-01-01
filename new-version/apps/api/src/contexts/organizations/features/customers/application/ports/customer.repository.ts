@@ -30,6 +30,10 @@ export interface CustomerRecord extends CustomerTerms {
   readonly name: string;
   readonly organizationCount: number;
   readonly createdAt: Date;
+  /** Since then it is closed. It can come back until its data is erased. */
+  readonly deletedAt?: Date | undefined;
+  /** Missing unless it is deleted. */
+  readonly erasedFrom?: Date | undefined;
   /** Missing when the account is gone. */
   readonly owner?: CustomerOwner | undefined;
   /** The oldest first. */

@@ -3,6 +3,7 @@ export {
   Customers,
   OrganizationsOfPlatform,
 } from "./features/customers/index.js";
+export { CustomerDeletion } from "./features/data-deletion/index.js";
 export {
   MemberPictures,
   People,
@@ -15,6 +16,12 @@ export {
 } from "./features/members/index.js";
 export { OrganizationPolicies } from "./features/organization-settings/index.js";
 export { OrganizationSuspensions } from "./features/organization-standing/index.js";
+export {
+  CustomerStorage,
+  Payments,
+  Plans,
+  Subscriptions,
+} from "./features/subscriptions/index.js";
 export { OrganizationsAreaModule } from "./organizations.module.js";
 export {
   type DataOwner,
@@ -28,5 +35,6 @@ export {
   OrganizationDeleted,
   OrganizationSettingsChanged,
   OrganizationSuspended,
+  PeopleLeftBehind,
   RecordingSwitched,
 } from "./shared/integration-events.js";

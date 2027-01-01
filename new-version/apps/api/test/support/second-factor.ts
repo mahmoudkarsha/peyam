@@ -1,10 +1,11 @@
 import { createHmac } from "node:crypto";
 import type { TestApp } from "./app.js";
-import { PASSWORD, type Person } from "./people.js";
+import type { Person } from "./people.js";
 import { WEB, type Requests } from "./requests.js";
+import { LOGIN_PASSWORD as PASSWORD } from "./test-password.js";
 
 /** Switches the second factor on, and returns the app on their phone: it tells the code of the moment. */
-export async function addSecondFactor(person: Person): Promise<() => string> {
+export async function addSecondFactor(person: Requests): Promise<() => string> {
   const enabled = await person
     .post("/api/auth/two-factor/enable", { password: PASSWORD })
     .expect(200);
@@ -20,14 +21,16 @@ export async function logInWithBoth(
   { stranger }: Pick<TestApp, "stranger">,
   { email }: Pick<Person, "email">,
   code: () => string,
-): Promise<Requests> {
+): Promise<Requests & { session: string }> {
   const first = await stranger({ Origin: WEB })
     .post("/api/auth/sign-in/email", { email, password: PASSWORD })
     .expect(200);
   const second = await stranger({ Origin: WEB, Cookie: cookiesOf(first) })
     .post("/api/auth/two-factor/verify-totp", { code: code() })
     .expect(200);
-  return stranger({ Origin: WEB, Cookie: cookiesOf(second) });
+  const Cookie = cookiesOf(second);
+  const session = /session_token=([^;]+)/.exec(Cookie)?.[1] ?? "";
+  return { session, ...stranger({ Origin: WEB, Cookie }) };
 }
 
 function cookiesOf(answer: {
@@ -39,7 +42,7 @@ function cookiesOf(answer: {
 }
 
 /** What an app on a phone shows (RFC 6238). */
-function codeNow(secret: string): string {
+export function codeNow(secret: string): string {
   const counter = Buffer.alloc(8);
   counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
   const hash = createHmac("sha1", fromBase32(secret)).update(counter).digest();

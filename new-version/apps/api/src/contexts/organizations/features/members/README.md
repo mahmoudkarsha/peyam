@@ -33,6 +33,7 @@ Not responsible for: what colleagues see of each other ([member-profiles](../mem
 7. Somebody of another organization is `MEMBER_NOT_FOUND`, before anything else is said about the request.
 8. An account is in the organizations of one customer only ([customers](../customers/README.md)). `join` holds this, whoever calls it.
 9. Owners and admins always make groups. The right is stored for the day when they become members.
+10. `join` is the only way in, and takes a place of the customer's plan first (`PLAN_LIMIT_REACHED`, [subscriptions](../subscriptions/README.md)). When the plan has ended, nobody new comes (`SUBSCRIPTION_ENDED`).
 
 ## Data
 

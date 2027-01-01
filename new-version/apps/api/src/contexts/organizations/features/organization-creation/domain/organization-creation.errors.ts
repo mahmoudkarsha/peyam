@@ -14,6 +14,16 @@ export class OrganizationLimitReachedError extends DomainError {
   }
 }
 
+/** Nobody can become a customer by themselves now. */
+export class RegistrationDisabledError extends DomainError {
+  constructor() {
+    super(
+      ErrorCode.REGISTRATION_DISABLED,
+      "Nobody can sign up at the moment. Ask support.",
+    );
+  }
+}
+
 /** A new organization would undo the suspension of one that they own. */
 export class OwnsSuspendedOrganizationError extends DomainError {
   constructor() {

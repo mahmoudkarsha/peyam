@@ -11,7 +11,7 @@ beforeAll(async () => {
 afterAll(async () => test.app.close());
 
 const FACTOR = "/api/auth/two-factor";
-const CHANGES = ["disable", "get-totp-uri", "generate-backup-codes"] as const;
+const CHANGES = ["get-totp-uri", "generate-backup-codes"] as const;
 
 const withFactor = async (person: Person) => {
   const code = await addSecondFactor(person);
@@ -27,7 +27,7 @@ describe("the second factor of a super admin", () => {
   it.each(CHANGES)(
     "isn't given away for the password alone: %s",
     async (change) => {
-      const [admin] = await withFactor(await test.people.superAdmin());
+      const [admin] = await withFactor(await test.people.person("super-admin"));
 
       const without = await admin.post(`${FACTOR}/${change}`, {
         password: PASSWORD,
@@ -48,7 +48,9 @@ describe("the second factor of a super admin", () => {
   );
 
   it("can't be replaced by switching on another one", async () => {
-    const [admin, code] = await withFactor(await test.people.superAdmin());
+    const [admin, code] = await withFactor(
+      await test.people.person("super-admin"),
+    );
 
     const again = await admin.post(`${FACTOR}/enable`, { password: PASSWORD });
 
@@ -57,8 +59,10 @@ describe("the second factor of a super admin", () => {
     await logInWithBoth(test, admin, code);
   });
 
-  it("is changed with a code of the phone, and switched off with a backup code that works once", async () => {
-    const [admin, code] = await withFactor(await test.people.superAdmin());
+  it("is changed with a code of the phone, or a backup code that works once, and never switched off", async () => {
+    const [admin, code] = await withFactor(
+      await test.people.person("super-admin"),
+    );
 
     const made = await admin
       .post(`${FACTOR}/generate-backup-codes`, {
@@ -70,22 +74,24 @@ describe("the second factor of a super admin", () => {
     await admin
       .post(`${FACTOR}/get-totp-uri`, { password: PASSWORD, code: first })
       .expect(200);
-    const again = await admin.post(`${FACTOR}/disable`, {
+    const again = await admin.post(`${FACTOR}/get-totp-uri`, {
       password: PASSWORD,
       code: first,
     });
     expect(again.status).toBe(403);
-    await admin
-      .post(`${FACTOR}/disable`, { password: PASSWORD, code: code() })
-      .expect(200);
+    const off = await admin.post(`${FACTOR}/disable`, {
+      password: PASSWORD,
+      code: code(),
+    });
 
-    expect(await isOn(admin)).toBe(false);
+    expect(off.body).toMatchObject({ code: "SECOND_STEP_REQUIRED" });
+    expect(await isOn(admin)).toBe(true);
   });
 
   it("can be tried only a few times", async () => {
-    const [admin] = await withFactor(await test.people.superAdmin());
+    const [admin] = await withFactor(await test.people.person("super-admin"));
     const guess = async () =>
-      admin.post(`${FACTOR}/disable`, {
+      admin.post(`${FACTOR}/get-totp-uri`, {
         password: PASSWORD,
         code: "wrong-code1",
       });

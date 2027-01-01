@@ -22,6 +22,8 @@ No other feature uses it. `POST /v1/organizations` is `createOrganization` of th
 5. The same `Idempotency-Key` of the same person gives the same organization for 24 hours. Requests at the same moment wait for each other.
 6. A slug belongs to one organization of the platform (`ORGANIZATION_SLUG_TAKEN`).
 7. The new organization isn't the active one until the app chooses it.
+8. Somebody without a customer becomes one: customer, trial of the default plan, organization and owner are made together. Only while signing up is allowed, or when a super admin invited them (`REGISTRATION_DISABLED`), and only with a proven address.
+9. Somebody whose customer is deleted makes none during the 30 days.
 
 ## Data
 

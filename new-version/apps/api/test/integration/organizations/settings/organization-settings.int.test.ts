@@ -26,6 +26,8 @@ const NEW = {
   recordingRetentionDays: null,
   groupCallsAvailable: false,
   recordingAvailable: false,
+  secondStepRequired: false,
+  isReadOnly: false,
 };
 
 /** What the server can do. */

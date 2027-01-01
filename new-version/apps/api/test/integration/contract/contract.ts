@@ -36,6 +36,8 @@ export interface Operation {
   readonly logins: readonly string[];
   /** Undefined when the description doesn't say it in one of the usual sentences. */
   readonly need: Need | undefined;
+  /** For super admins, also when members have a permission of the same name. */
+  readonly ofConsole: boolean;
 }
 
 const read = (name: string) =>
@@ -84,6 +86,7 @@ function toOperation(
     places: [...address.matchAll(/\{(\w+)\}/g)].map(([, name = ""]) => name),
     logins: (written.security ?? []).flatMap(Object.keys),
     need: needIn(written.description),
+    ofConsole: address.startsWith("/v1/operations/"),
   };
 }
 
@@ -100,6 +103,11 @@ function needIn(description: string): Need | undefined {
 const QUERIES: Readonly<Partial<Record<string, string>>> = {
   listMemberProfiles: "?handle=nobody",
   listPresences: `?userId=${NOTHING}`,
+};
+
+/** What a change needs in its address. */
+const WITH_CHANGES: Readonly<Partial<Record<string, string>>> = {
+  deleteCustomer: "?name=Nobody",
 };
 
 /** What an operation needs to look for the thing at all: with an empty body it only says what is missing. */
@@ -137,7 +145,7 @@ export async function call(
   );
   return method === "get"
     ? who.get(`${whole}${await queryOf(who, id)}`)
-    : who[method](whole, BODIES[id] ?? {});
+    : who[method](`${whole}${WITH_CHANGES[id] ?? ""}`, BODIES[id] ?? {});
 }
 
 /** `get /v1/me/sessions/{}`: the same for the contract and for a route, whatever the place in the address is called. */

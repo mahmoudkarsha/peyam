@@ -111,3 +111,4 @@ sequenceDiagram
 - [The tests run on the developer's computer, and Jenkins only builds the images](adr/0007-tests-on-the-developers-computer.md)
 - [The mail server and the limits are set in the operations console, not on the server](adr/0008-the-mail-server-is-set-in-the-console.md)
 - [The media server and the relay have open ports of their own, and recording has its own key](adr/0009-calls-have-ports-of-their-own.md)
+- [Plans are made in the operations console, not in a file of the code](adr/0010-plans-are-made-in-the-console.md)

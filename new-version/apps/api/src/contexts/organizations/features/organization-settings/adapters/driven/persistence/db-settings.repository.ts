@@ -15,9 +15,13 @@ interface Row {
   recording_enabled: boolean;
   recording_changed_at: Date | string | null;
   recording_retention_days: number | null;
+  second_step_required: boolean;
 }
 
-/** `organizations.organization_settings`. An organization gets its row with the first change. */
+/**
+ * `organizations.organization_settings`. An organization gets its row with the first change. The second step is in the table of the login,
+ * because it is asked for before anybody works for an organization.
+ */
 @Injectable()
 export class DbSettingsRepository extends SettingsRepository {
   constructor(private readonly uow: UnitOfWork) {
@@ -33,7 +37,8 @@ export class DbSettingsRepository extends SettingsRepository {
 
   async find(organizationId: string): Promise<SettingsState | undefined> {
     const [row] = await this.uow.query<Row>(
-      "select * from organizations.organization_settings where organization_id = $1",
+      `select s.*, o.second_step_required from organizations.organization_settings s
+       join organizations o on o.id = s.organization_id where s.organization_id = $1`,
       [organizationId],
     );
     return row === undefined ? undefined : toSettings(row);
@@ -67,6 +72,11 @@ export class DbSettingsRepository extends SettingsRepository {
         settings.recordingRetentionDays,
       ],
     );
+    await this.uow.query(
+      `update organizations set second_step_required = $2, updated_at = now()
+       where id = $1 and second_step_required <> $2`,
+      [organizationId, settings.secondStepRequired],
+    );
   }
 }
 
@@ -86,5 +96,6 @@ function toSettings(row: Row): SettingsState {
         ? undefined
         : new Date(row.recording_changed_at),
     recordingRetentionDays: row.recording_retention_days,
+    secondStepRequired: row.second_step_required,
   };
 }

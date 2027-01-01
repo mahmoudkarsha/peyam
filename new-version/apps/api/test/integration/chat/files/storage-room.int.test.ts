@@ -27,6 +27,7 @@ const limits = {
   of: vi.fn(async (): Promise<number | undefined> =>
     Promise.resolve(undefined),
   ),
+  note: async () => Promise.resolve(),
 };
 
 let test: TestApp;

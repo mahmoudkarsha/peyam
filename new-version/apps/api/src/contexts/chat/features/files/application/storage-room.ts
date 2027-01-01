@@ -1,6 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
-import { assertFits, fits, totalOf } from "../domain/storage-room.js";
+import {
+  assertFits,
+  fits,
+  type Stored,
+  totalOf,
+} from "../domain/storage-room.js";
 import { StorageLedger } from "./ports/storage-ledger.js";
 import { StorageLimits } from "./ports/storage-limits.js";
 
@@ -34,7 +39,7 @@ export class StorageRoom {
   async countRecording(organizationId: string, bytes: number): Promise<void> {
     await this.uow.runFor(organizationId, async () => {
       await this.ledger.hold(organizationId);
-      await this.ledger.change(organizationId, { recordings: bytes });
+      await this.change(organizationId, { recordings: bytes });
     });
   }
 
@@ -60,7 +65,7 @@ export class StorageRoom {
   /** @throws StorageFullError when it doesn't fit. */
   async take(organizationId: string, bytes: number): Promise<void> {
     await this.assertStillFits(organizationId, bytes);
-    await this.ledger.change(organizationId, { files: bytes });
+    await this.change(organizationId, { files: bytes });
   }
 
   /**
@@ -77,7 +82,21 @@ export class StorageRoom {
   async giveBack(organizationId: string, bytes: number): Promise<void> {
     if (bytes === 0) return;
     await this.ledger.hold(organizationId);
-    await this.ledger.change(organizationId, { files: -bytes });
+    await this.change(organizationId, { files: -bytes });
+  }
+
+  /** Puts a wrong sum right. The caller waited for the others with {@link wait}. */
+  async correct(organizationId: string, bytes: number): Promise<void> {
+    await this.change(organizationId, { files: bytes });
+  }
+
+  private async change(
+    organizationId: string,
+    by: Partial<Stored>,
+  ): Promise<void> {
+    await this.ledger.change(organizationId, by);
+    const stored = await this.ledger.find(organizationId);
+    await this.limits.note(organizationId, totalOf(stored));
   }
 }
 

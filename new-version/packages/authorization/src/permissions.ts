@@ -8,14 +8,17 @@ import { finderOf, type NamesOf } from "./roles.js";
 /** What can be done in the operations console, by thing. Never add one that leads to what an organization writes, sends or records (ADR 0006). */
 const operations = {
   accountInvitation: ["read", "create", "delete"],
-  customer: ["read", "create", "update"],
+  customer: ["read", "create", "update", "delete"],
   customerOrganization: ["read", "update", "suspend"],
+  payment: ["read", "create"],
+  plan: ["read", "update"],
   platformAuditLog: ["read"],
   platformJob: ["read", "retry"],
   platformOverview: ["read"],
   platformSettings: ["read", "update"],
   platformUser: ["read", "ban", "signOut"],
   registration: ["read", "update"],
+  subscription: ["read", "update"],
 } as const;
 
 const access = createAccessControl({ ...defaultStatements, ...operations });

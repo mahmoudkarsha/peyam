@@ -8,7 +8,10 @@ import {
 } from "@nestjs/common";
 import type { PersonCaller } from "@/shared/authentication/caller.js";
 import { CurrentUser } from "@/shared/authentication/current-caller.js";
-import { AllowWhenSuspended } from "@/shared/authentication/marks.js";
+import {
+  AllowWhenSuspended,
+  AllowWithoutSecondStep,
+} from "@/shared/authentication/marks.js";
 import { AnyUser } from "@/shared/authorization/authorization.guard.js";
 import { UnauthenticatedError } from "@/shared/errors/shared-errors.js";
 import type { Page } from "@/shared/http/page.js";
@@ -30,6 +33,7 @@ interface SessionResponse {
 /** `/v1/me/sessions`: where somebody is logged in. */
 @AnyUser()
 @AllowWhenSuspended()
+@AllowWithoutSecondStep()
 @Controller("v1/me/sessions")
 export class SessionController {
   constructor(private readonly sessions: SessionService) {}

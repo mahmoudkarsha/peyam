@@ -4,6 +4,7 @@ import {
   Customers,
   OrganizationsOfPlatform,
 } from "@/contexts/organizations/index.js";
+import { actingAs } from "@/shared/security-events/security-events.js";
 import { startApp, type TestApp } from "../../support/app.js";
 import { ask } from "../../support/operations/console.js";
 
@@ -25,10 +26,14 @@ const order = (more: object = {}) => ({
   ...more,
 });
 
+/** As a super admin does it, whom the request names. */
+const make = async (...what: Parameters<Customers["make"]>) =>
+  actingAs({ userId: randomUUID() }, async () => customers.make(...what));
+
 it("makes nothing when the account of the owner can't be made", async () => {
   const wanted = order();
 
-  const failed = customers.make(wanted, async () =>
+  const failed = make(wanted, async () =>
     Promise.reject(new Error("this address has an account")),
   );
 
@@ -42,7 +47,7 @@ it("makes nothing when the account of the owner can't be made", async () => {
 
 it("keeps the owner while their account exists, and the customer after it", async () => {
   const { id: ownerId } = await test.people.person();
-  const { id, organizationId } = await customers.make(order(), async () =>
+  const { id, organizationId } = await make(order(), async () =>
     Promise.resolve(ownerId),
   );
   expect(await customers.find(id)).toMatchObject({
@@ -58,7 +63,7 @@ it("keeps the owner while their account exists, and the customer after it", asyn
 it("gives the customer of a key for 24 hours", async () => {
   const idempotencyKey = randomUUID();
   const { id: ownerId } = await test.people.person();
-  const { id } = await customers.make(order({ idempotencyKey }), async () =>
+  const { id } = await make(order({ idempotencyKey }), async () =>
     Promise.resolve(ownerId),
   );
   expect(await customers.madeWith(idempotencyKey)).toBe(id);

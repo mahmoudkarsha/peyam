@@ -1,8 +1,11 @@
-import { Injectable, type OnModuleInit } from "@nestjs/common";
+import { Inject, Injectable, type OnModuleInit } from "@nestjs/common";
+import type { Pool } from "pg";
 import { ForbiddenError } from "@/shared/errors/shared-errors.js";
+import { AUTH_POOL } from "./auth.js";
 import { LoginLibrary } from "./login-library.js";
 import { LoginPaths } from "./login-paths.js";
 import { Reauthentication } from "./reauthentication.js";
+import { mustKeepFactor, secondStepRequired } from "./second-step.js";
 
 /** What the library lets everybody do who is logged in and knows the password. The second one even tells the secret of the factor. */
 const CHANGES_THE_FACTOR = [
@@ -30,9 +33,16 @@ export class SecondFactorRules implements OnModuleInit {
     private readonly paths: LoginPaths,
     private readonly library: LoginLibrary,
     private readonly reauthentication: Reauthentication,
+    @Inject(AUTH_POOL) private readonly pool: Pool,
   ) {}
 
   onModuleInit(): void {
+    // Before the other rules of this address: no password makes it right.
+    this.paths.before("/two-factor/disable", async ({ userId }) => {
+      if (userId !== undefined && (await mustKeepFactor(this.pool, userId)))
+        throw secondStepRequired();
+      return undefined;
+    });
     for (const path of CHANGES_THE_FACTOR)
       this.paths.before(path, async ({ headers, userId, body }) => {
         if (userId === undefined) return undefined;

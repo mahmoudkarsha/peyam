@@ -112,9 +112,7 @@ function refusalOf(
     ...(suspension === undefined ? [] : [suspension.reason]),
     ...(deletedAt === undefined
       ? []
-      : [
-          `An owner deleted it. Its data is removed on ${removalDayOf(deletedAt)}.`,
-        ]),
+      : [`It was deleted. Its data is removed on ${removalDayOf(deletedAt)}.`]),
   ];
   const since = suspension?.at ?? deletedAt;
   return since === undefined

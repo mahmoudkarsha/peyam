@@ -4,6 +4,7 @@ import { FileScanner } from "@/shared/file-storage/check/file-scanner.js";
 import { EachOrganization } from "@/shared/jobs/each-organization.js";
 import { FileRepository } from "./ports/file.repository.js";
 import { StorageLedger } from "./ports/storage-ledger.js";
+import { StorageRoom } from "./storage-room.js";
 
 const WEEK_MS = 7 * 24 * 60 * 60_000;
 
@@ -16,6 +17,7 @@ export class StorageAudit {
   constructor(
     private readonly files: FileRepository,
     private readonly ledger: StorageLedger,
+    private readonly room: StorageRoom,
     private readonly scanner: FileScanner,
     private readonly organizations: EachOrganization,
     private readonly uow: UnitOfWork,
@@ -38,7 +40,7 @@ export class StorageAudit {
         { organizationId, sum: files, counted },
         "the storage of an organization was counted wrong",
       );
-      await this.ledger.change(organizationId, { files: counted - files });
+      await this.room.correct(organizationId, counted - files);
     });
   }
 

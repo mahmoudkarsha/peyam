@@ -35,12 +35,17 @@ The example data ([seed-data.ts](src/db/seed-data.ts)) is one organization, Exam
 | `member@example.test`      | Member                        |
 | `super-admin@example.test` | Not a member: the super admin |
 
+A super admin always needs a second step, so the example one has it already. Add this key to an authenticator app once, by hand: `NRXWGYLMFVXW43DZFVSXQYLNOBWGKLLTMVRXEZLU`. It gives the code after the password, also after the database was made new. Without an app: `oathtool --totp -b <key>`.
+
+The organization has the default plan, paid for a year.
+
 ### Commands for an operator
 
 In the container of the API:
 
 ```bash
-# the first super admin: prints a link that works for one hour
+# the first super admin: prints a link that works for one hour. After choosing the password, log in to the console, switch the
+# second step on under your account, and log in again with the code. Until then everything else there is refused
 node dist/scripts/create-super-admin.js --email somebody@example.test
 # deletes the account of a person who asks for it, not of the only owner of an organization
 node dist/scripts/delete-account.js <userId>
@@ -66,6 +71,7 @@ The values for a developer's computer are in [`.env.example`](../../.env.example
 | `PII_KEYS`                                                               | yes      |              | What stored secrets are encrypted with: `1:<key>`, and `1:<key>,2:<key>` while a key is changed. `openssl rand -base64 32` makes one |
 | `PII_KEY_CURRENT`                                                        | yes      |              | The number of the key that new values are written with                                                                               |
 | `PLATFORM_NAME`                                                          | yes      |              | What the platform is called, in emails and in authenticator apps                                                                     |
+| `CONTACT_EMAIL`, `CONTACT_PHONE`                                         | no       |              | Whom a customer asks for another plan. Shown to owners and admins                                                                    |
 | `PUBLIC_URL`                                                             | yes      |              | The public address of this backend                                                                                                   |
 | `WEB_ORIGIN`                                                             | yes      |              | The web app. Links in emails lead there                                                                                              |
 | `OPERATIONS_CONSOLE_ORIGIN`                                              | yes      |              | The operations console                                                                                                               |

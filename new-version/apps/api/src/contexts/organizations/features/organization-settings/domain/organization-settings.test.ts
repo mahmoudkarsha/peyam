@@ -3,10 +3,12 @@ import {
   changedIn,
   changedSettings,
   DEFAULT_SETTINGS,
+  isOnlyRecordingOff,
   type SettingsChanges,
   type SettingsState,
 } from "./organization-settings.js";
 import {
+  FeatureNotInPlanError,
   NoRecorderError,
   UploadLimitTooHighError,
 } from "./organization-settings.errors.js";
@@ -17,6 +19,7 @@ const change = (
   changes: SettingsChanges,
   before: SettingsState = DEFAULT_SETTINGS,
   recordingAvailable = true,
+  inPlan = true,
 ) =>
   changedSettings(before, changes, {
     server: {
@@ -24,6 +27,7 @@ const change = (
       recordingAvailable,
       maxUploadSizeBytes: LIMIT,
     },
+    plan: { recording: inPlan },
     now: NOW,
   });
 
@@ -64,6 +68,23 @@ describe("changing the settings", () => {
 
 describe("switching recording", () => {
   const on = change({ recordingEnabled: true });
+
+  it("goes on only when the plan has it, and off always", () => {
+    expect(() =>
+      change({ recordingEnabled: true }, DEFAULT_SETTINGS, true, false),
+    ).toThrow(FeatureNotInPlanError);
+    expect(
+      change({ recordingEnabled: false }, on, true, false).recordingEnabled,
+    ).toBe(false);
+  });
+
+  it("is the one thing that a plan that ended still lets go off", () => {
+    expect(isOnlyRecordingOff({ recordingEnabled: false })).toBe(true);
+    expect(isOnlyRecordingOff({ recordingEnabled: true })).toBe(false);
+    expect(
+      isOnlyRecordingOff({ recordingEnabled: false, callsEnabled: false }),
+    ).toBe(false);
+  });
 
   it("remembers when, and again only when it is switched", () => {
     expect(on.recordingChangedAt).toEqual(NOW);

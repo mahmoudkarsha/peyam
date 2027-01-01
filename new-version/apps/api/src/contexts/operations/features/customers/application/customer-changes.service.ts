@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { ConsoleLog } from "../../../shared/console-log.js";
 import {
+  CustomerDeletedError,
   CustomerNotFoundError,
   CustomerOwnerActiveError,
 } from "../domain/customer.errors.js";
@@ -26,7 +27,7 @@ export class CustomerChangeService {
   /**
    * Changes the number of organizations and the switches. A switch counts from the next request.
    *
-   * @throws CustomerNotFoundError, CustomerLimitBelowOrganizationsError
+   * @throws CustomerNotFoundError, CustomerDeletedError, CustomerLimitBelowOrganizationsError
    */
   async change(id: string, changes: CustomerChanges): Promise<void> {
     await this.uow.run(async () => {
@@ -47,7 +48,7 @@ export class CustomerChangeService {
    * Emails the owner a new link and ends the earlier ones.
    *
    * @throws CustomerNotFoundError also when the owner's account is gone.
-   * @throws CustomerOwnerActiveError
+   * @throws CustomerDeletedError, CustomerOwnerActiveError
    */
   async invite(id: string): Promise<void> {
     await this.uow.run(async () => {
@@ -65,6 +66,7 @@ export class CustomerChangeService {
   private async find(id: string): Promise<CustomerRecord> {
     const customer = await this.customers.findAndHold(id);
     if (customer === undefined) throw new CustomerNotFoundError();
+    if (customer.deletedAt !== undefined) throw new CustomerDeletedError();
     return customer;
   }
 }
