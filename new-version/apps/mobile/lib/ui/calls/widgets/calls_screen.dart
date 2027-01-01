@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/domain/models/call.dart';
-import 'package:mobile/domain/models/chat.dart';
 import 'package:mobile/l10n/app_localizations.dart';
 import 'package:mobile/ui/calls/view_models/call_history_view_model.dart';
 import 'package:mobile/ui/calls/view_models/calls_view_model.dart';
@@ -13,23 +12,6 @@ import 'package:mobile/ui/core/ui/app_screen.dart';
 import 'package:mobile/ui/core/ui/avatar.dart';
 import 'package:mobile/ui/core/ui/chat_texts.dart';
 import 'package:mobile/ui/core/ui/message_view.dart';
-
-/// What a call that is over was, for its line in the list.
-String pastCallText(
-  AppLocalizations l10n,
-  CallRecord call, {
-  required bool isMine,
-}) => [
-  if (call.missed && isMine)
-    call.video ? l10n.callNoAnswerVideo : l10n.callNoAnswerVoice
-  else if (call.missed)
-    '${l10n.callMissed} · ${call.video ? l10n.callVideo : l10n.callVoice}'
-  else ...[
-    call.video ? l10n.callVideo : l10n.callVoice,
-    formatDuration(call.duration),
-  ],
-  if (call.recorded) l10n.callRecorded,
-].join(' · ');
 
 /// The calls that go on, and those that were.
 class CallsScreen extends ConsumerWidget {
@@ -78,6 +60,7 @@ class CallsScreen extends ConsumerWidget {
                 subtitle: Text(
                   [
                     l10n.callRunning,
+                    l10n.callPeopleCount(call.participants.length),
                     if (call.recorded) l10n.callRecordedTitle,
                   ].join(' · '),
                 ),
@@ -216,7 +199,7 @@ class _Past extends StatelessWidget {
       leading: Avatar(name: title, pictureId: pictureId),
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
-        '${pastCallText(l10n, call, isMine: isMine)} · '
+        '${callText(l10n, call, isMine: isMine)} · '
         '${formatMoment(context, past.endedAt)}',
         style: missed
             ? context.texts.bodyMedium?.copyWith(color: context.colors.error)

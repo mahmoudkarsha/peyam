@@ -5,6 +5,7 @@ import 'package:mobile/data/services/device_files.dart';
 import 'package:mobile/data/services/file_transfer.dart';
 import 'package:mobile/domain/models/chat.dart';
 import 'package:mobile/shared/errors/api_error.dart';
+import 'package:mobile/shared/files/file_opening.dart';
 import 'package:mobile/shared/files/file_types.dart';
 import 'package:sdk_api/sdk_api.dart' as api;
 import 'package:mobile/shared/files/attachment_source.dart';
@@ -64,19 +65,22 @@ class MediaRepositoryLocal implements MediaRepository {
   }
 
   /// Loads a file once, also when several places ask for it at the same time.
-  Future<String> _cached(String name, Future<String> Function() link) =>
-      _loading[name] ??= () async {
-        try {
-          final path = '${(await _directory()).path}/$name';
-          if (!File(path).existsSync()) {
-            await _transfer.download(await link(), path);
-          }
-          return path;
-        } finally {
-          // The next one looks at the disk again, which a logout empties.
-          Future<void>.microtask(() => _loading.remove(name));
-        }
-      }();
+  Future<String> _cached(
+    String name,
+    Future<String> Function() link, [
+    void Function(double part)? onProgress,
+  ]) => _loading[name] ??= () async {
+    try {
+      final path = '${(await _directory()).path}/$name';
+      if (!File(path).existsSync()) {
+        await _transfer.download(await link(), path, onProgress: onProgress);
+      }
+      return path;
+    } finally {
+      // The next one looks at the disk again, which a logout empties.
+      Future<void>.microtask(() => _loading.remove(name));
+    }
+  }();
 
   @override
   Future<String> picture(String fileId, {bool isSmall = false}) => _cached(
@@ -88,10 +92,18 @@ class MediaRepositoryLocal implements MediaRepository {
   Future<String> link(String fileId) => _transfer.contentLink(fileId);
 
   @override
-  Future<String> download(FileRef file) => _cached(
+  Future<String> download(
+    FileRef file, {
+    void Function(double part)? onProgress,
+  }) => _cached(
     'files/${safeName(file.id)}/${safeName(file.name)}',
     () => _transfer.downloadLink(file.id),
+    onProgress,
   );
+
+  @override
+  Future<FileOpening> open(String path, String contentType) =>
+      _device.open(path, contentType);
 
   @override
   Future<void> share(FileRef file) async =>

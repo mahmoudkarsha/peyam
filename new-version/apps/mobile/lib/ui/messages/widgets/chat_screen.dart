@@ -171,11 +171,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     } else if (!state.isConnected) {
       status = l10n.connecting;
     } else if (isDirect) {
-      status = state.isOnline
-          ? l10n.online
-          : state.lastSeen == null
-          ? l10n.offline
-          : l10n.lastSeen(timeAgo(l10n, state.lastSeen!));
+      status = presenceText(
+        l10n,
+        isOnline: state.isOnline,
+        lastSeen: state.lastSeen,
+      );
     } else {
       status = l10n.memberCount(conversation.memberCount);
     }
@@ -331,6 +331,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           return _OutgoingBubble(
             key: ValueKey(item.clientMessageId),
             item: item,
+            part: state.uploads[item.clientMessageId],
             onRetry: () => unawaited(_actions.retry(item.clientMessageId)),
             onDiscard: () => unawaited(_actions.discard(item.clientMessageId)),
           );
@@ -418,12 +419,16 @@ class _Pill extends StatelessWidget {
 class _OutgoingBubble extends StatelessWidget {
   const _OutgoingBubble({
     required this.item,
+    required this.part,
     required this.onRetry,
     required this.onDiscard,
     super.key,
   });
 
   final Outgoing item;
+
+  /// How much of its file is sent; null while none goes out.
+  final double? part;
   final VoidCallback onRetry;
   final VoidCallback onDiscard;
 
@@ -479,6 +484,13 @@ class _OutgoingBubble extends StatelessWidget {
             ),
           ],
         ),
+        if (part case final part?) ...[
+          LinearProgressIndicator(value: part, color: color),
+          Text(
+            l10n.uploadPercent((part * 100).round()),
+            style: context.texts.bodySmall?.copyWith(color: color),
+          ),
+        ],
         Wrap(
           children: [
             if (failed)
@@ -487,11 +499,16 @@ class _OutgoingBubble extends StatelessWidget {
                 style: TextButton.styleFrom(foregroundColor: color),
                 child: Text(l10n.screenTryAgain),
               ),
-            if (item.state != OutgoingState.sending)
+            // While the message itself goes out, it can't be taken back.
+            if (item.state != OutgoingState.sending || part != null)
               TextButton(
                 onPressed: onDiscard,
                 style: TextButton.styleFrom(foregroundColor: color),
-                child: Text(l10n.discardMessage),
+                child: Text(
+                  item.state == OutgoingState.sending
+                      ? l10n.cancelButton
+                      : l10n.discardMessage,
+                ),
               ),
           ],
         ),

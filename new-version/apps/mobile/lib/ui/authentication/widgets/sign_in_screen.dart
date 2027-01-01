@@ -12,6 +12,7 @@ import 'package:mobile/ui/core/ui/app_text_field.dart';
 import 'package:mobile/ui/core/ui/error_box.dart';
 import 'package:mobile/ui/core/ui/field_checks.dart';
 import 'package:mobile/ui/core/ui/language_button.dart';
+import 'package:mobile/ui/core/ui/session_texts.dart';
 
 /// Email and password.
 class SignInScreen extends ConsumerStatefulWidget {
@@ -43,7 +44,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             l10n.welcomeTo(ref.watch(envProvider).platformName),
             style: context.texts.headlineSmall,
           ),
-          if (ended) ErrorBox(l10n.sessionEnded),
+          if (ended)
+            ErrorBox(
+              signedOutText(l10n, ref.watch(signOutReasonProvider)) ??
+                  l10n.sessionEnded,
+            ),
           AppTextField(
             name: 'email',
             label: l10n.emailLabel,

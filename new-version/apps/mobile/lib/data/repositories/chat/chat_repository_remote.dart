@@ -67,6 +67,7 @@ class ChatRepositoryRemote implements ChatRepository {
   Timer? _again;
   Future<void>? _syncing;
   bool _sending = false;
+  final _uploads = <String, CancelToken>{};
   bool _sendAgain = false;
   DateTime _typed = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -539,10 +540,20 @@ class ChatRepositoryRemote implements ChatRepository {
     }
   }
 
+  /// Who else is asked for, such as the members of a group that was looked at.
+  final _watched = <String>{};
+
+  @override
+  Future<void> watchPresence(Iterable<String> userIds) async {
+    _watched.addAll(userIds);
+    await _loadPresence();
+  }
+
   Future<void> _loadPresence() async {
-    final ids = [
+    final ids = {
       for (final c in _current.conversations) ?c.otherMember?.userId,
-    ];
+      ..._watched,
+    };
     if (ids.isEmpty) return;
     final online = <String>{};
     final lastSeen = <String, DateTime>{};
@@ -855,22 +866,29 @@ class ChatRepositoryRemote implements ChatRepository {
     var now = item;
     final String fileId;
     var status = 'PENDING';
+    final cancel = _uploads[item.clientMessageId] = CancelToken();
     try {
       if (file.sizeBytes <= _directUpload) {
         final stored = (await _files.createFile(
           purpose: api.FilePurpose.MESSAGE,
           file: await MultipartFile.fromFile(file.path, filename: file.name),
           idempotencyKey: now.clientMessageId,
+          cancelToken: cancel,
+          onSendProgress: (sent, total) =>
+              _progress(item.clientMessageId, sent, total),
         )).data!;
         fileId = stored.id;
         status = stored.status.value;
       } else {
-        (now, fileId) = await _uploadLarge(now, file);
+        (now, fileId) = await _uploadLarge(now, file, cancel);
       }
     } on ApiError {
       rethrow;
     } on DioException catch (error) {
       throw ApiError.from(error);
+    } finally {
+      _uploads.remove(item.clientMessageId);
+      _progress(item.clientMessageId, 0, 0);
     }
     return switch (status) {
       'READY' => now.copyWith(state: OutgoingState.sending, fileId: fileId),
@@ -885,6 +903,7 @@ class ChatRepositoryRemote implements ChatRepository {
   Future<(Outgoing, String)> _uploadLarge(
     Outgoing item,
     Attachment file,
+    CancelToken cancel,
   ) async {
     var now = item;
     if (now.uploadId case final id?) {
@@ -914,17 +933,37 @@ class ChatRepositoryRemote implements ChatRepository {
         sizeBytes: file.sizeBytes,
       ),
       idempotencyKey: key,
+      cancelToken: cancel,
     )).data!;
     final id = upload.file.id;
     now = now.withUpload(key: key, id: id);
     _update(now);
     await _persist();
-    await _transfer.put(upload.uploadUrl, file.path, file.contentType);
+    await _transfer.put(
+      upload.uploadUrl,
+      file.path,
+      file.contentType,
+      cancelToken: cancel,
+      onProgress: (sent, total) => _progress(item.clientMessageId, sent, total),
+    );
     now = now.withUpload(key: key, id: id, isUploaded: true);
     _update(now);
     await _persist();
     await _files.completeFileUpload(fileId: id);
     return (now, id);
+  }
+
+  /// How far the file of a waiting message is; without a [total] it isn't going
+  /// out any more. Nothing of it is kept on the phone.
+  void _progress(String clientMessageId, int sent, int total) {
+    if (_disposed) return;
+    // Whole percents: a large file reports thousands of pieces.
+    final part = total > 0 ? (sent * 100 ~/ total) / 100 : null;
+    if (_current.uploads[clientMessageId] == part) return;
+    final uploads = {..._current.uploads}..remove(clientMessageId);
+    if (part != null) uploads[clientMessageId] = part;
+    _current = _current.copyWith(uploads: uploads);
+    _changes.add(_current);
   }
 
   Outgoing _refused(Outgoing item) {
@@ -989,6 +1028,8 @@ class ChatRepositoryRemote implements ChatRepository {
   Future<void> discard(String clientMessageId) async {
     for (final item in _current.outbox) {
       if (item.clientMessageId != clientMessageId) continue;
+      // A file that is going out stops here.
+      _uploads[clientMessageId]?.cancel();
       _deleteCopy(item);
       // An upload that was begun isn't left at the API.
       if (item.uploadId case final id?) {

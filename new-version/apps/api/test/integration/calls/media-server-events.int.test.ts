@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { CallWatch } from "@/contexts/calls/features/calls/application/call-watch.service.js";
+import { CallRepository } from "@/contexts/calls/features/calls/application/ports/call.repository.js";
 import type { TestApp } from "../../support/app.js";
 import { CallWorld } from "../../support/calls/call-world.js";
 import { MediaCalls } from "../../support/calls/media-calls.js";
@@ -108,6 +109,40 @@ describe("an event of a room", () => {
     await calls.tell(place, { ...screen, event: "track_published" });
     const { body } = (await ana.get(path).expect(200)) as { body: unknown };
     expect(body).not.toHaveProperty("screenSharedByUserId");
+  });
+
+  it("counts when it comes again after it failed", async () => {
+    const { ana, ben, place, path } = await connected();
+    const left = {
+      id: `EV_${randomUUID()}`,
+      event: "participant_left",
+      participant: { identity: ben.id, sid: `PA_${ben.id}` },
+    };
+    const save = vi
+      .spyOn(test.app.get(CallRepository), "save")
+      .mockRejectedValueOnce(new Error("the database is away"));
+
+    expect((await calls.tell(place, left)).status).toBe(500);
+    save.mockRestore();
+    expect(await peopleIn(ana, path)).toEqual([ana.id, ben.id]);
+
+    expect((await calls.tell(place, left)).status).toBe(204);
+    expect(await peopleIn(ana, path)).toEqual([ana.id]);
+  });
+
+  it("about the recorder is about no person: it isn't in the call, and isn't sent out", async () => {
+    const { ana, ben, place, path } = await connected();
+    world.rooms.takenOut.length = 0;
+    const participant = { identity: "EG_1", sid: "PA_EG_1", kind: "EGRESS" };
+
+    for (const event of ["participant_joined", "participant_left"]) {
+      // oxlint-disable-next-line no-await-in-loop -- as they come
+      const { status } = await calls.tell(place, { event, participant });
+      expect(status).toBe(204);
+    }
+
+    expect(await peopleIn(ana, path)).toEqual([ana.id, ben.id]);
+    expect(world.rooms.takenOut).toEqual([]);
   });
 
   it("takes somebody out of the call who lost the connection, and ends it with the last one", async () => {

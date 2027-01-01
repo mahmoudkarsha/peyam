@@ -18,6 +18,9 @@ export interface RoomPerson {
   readonly connection: string;
 }
 
+/** What became of muting somebody. `WAS_OFF`: they are there, and sent nothing from that source. */
+export type MuteOutcome = "MUTED" | "WAS_OFF" | "NOT_THERE";
+
 /**
  * The rooms of the media server. Every call goes over the network, so no transaction is open.
  *
@@ -41,10 +44,10 @@ export abstract class MediaRooms {
   ): Promise<readonly RoomPerson[] | undefined>;
   /** Nothing happens when they aren't connected. */
   abstract takeOut(place: CallPlace, userId: string): Promise<void>;
-  /** Everything that they send from there. Nothing happens when they send nothing. */
+  /** Everything that they send from there. */
   abstract mute(
     place: CallPlace,
     userId: string,
     source: CallSource,
-  ): Promise<void>;
+  ): Promise<MuteOutcome>;
 }

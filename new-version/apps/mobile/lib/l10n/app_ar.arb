@@ -379,6 +379,7 @@
   "callRecordedTitle": "هذه المكالمة مسجّلة",
   "callContinue": "انضم إلى المكالمة",
   "callRunning": "مكالمة جارية",
+  "callPeopleCount": "{count, plural, =1{مشارك واحد} =2{مشاركان} few{{count} مشاركين} many{{count} مشاركًا} other{{count} مشارك}}",
   "callJoin": "انضمام",
   "callOverEnded": "انتهت المكالمة",
   "callOverRejected": "تم رفض المكالمة",
@@ -445,5 +446,16 @@
   "readOnlyNotice": "انتهت الخطة. يمكن قراءة كل شيء، ولا يمكن تغيير أو إرسال شيء.",
   "readOnlyHint": "غير ممكن: انتهت الخطة وكل شيء للقراءة فقط.",
   "planReminder": "انتهت المدة المدفوعة في {date}. ابتداءً من {until} يصبح كل شيء للقراءة فقط.",
-  "chatExport": "تصدير المحادثة"
+  "chatExport": "تصدير المحادثة",
+  "fileNoApp": "لا يوجد تطبيق على هذا الهاتف يفتح هذا الملف.",
+  "fileNotOpened": "تعذّر فتح الملف.",
+  "messageNotSent": "لم تُرسل",
+  "uploadPercent": "{percent}%",
+  "removeContactConfirm": "إزالة {name} من جهات الاتصال؟",
+  "peopleSelected": "تم تحديد {count}",
+  "signedOutPlain": "تم تسجيل خروجك.",
+  "signedOutElsewhere": "سجّلت الدخول على جهاز آخر.",
+  "signedOutByAdmin": "قام أحد المشرفين بتسجيل خروجك.",
+  "signedOutBlocked": "تم حظر حسابك.",
+  "signedOutMembership": "لم تعد عضوًا في هذه المؤسسة."
 }

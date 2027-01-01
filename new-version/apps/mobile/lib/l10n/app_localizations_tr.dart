@@ -1287,6 +1287,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get callRunning => 'Devam eden arama';
 
   @override
+  String callPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count katılımcı',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get callJoin => 'Katıl';
 
   @override
@@ -1505,4 +1515,44 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get chatExport => 'Sohbeti dışa aktar';
+
+  @override
+  String get fileNoApp =>
+      'Bu telefonda bu dosyayı açabilecek bir uygulama yok.';
+
+  @override
+  String get fileNotOpened => 'Dosya açılamadı.';
+
+  @override
+  String get messageNotSent => 'Gönderilemedi';
+
+  @override
+  String uploadPercent(int percent) {
+    return '%$percent';
+  }
+
+  @override
+  String removeContactConfirm(String name) {
+    return '$name kişilerden kaldırılsın mı?';
+  }
+
+  @override
+  String peopleSelected(int count) {
+    return '$count seçildi';
+  }
+
+  @override
+  String get signedOutPlain => 'Oturumunuz kapatıldı.';
+
+  @override
+  String get signedOutElsewhere => 'Başka bir cihazda oturum açtınız.';
+
+  @override
+  String get signedOutByAdmin => 'Bir yönetici oturumunuzu kapattı.';
+
+  @override
+  String get signedOutBlocked => 'Hesabınız engellendi.';
+
+  @override
+  String get signedOutMembership => 'Artık bu kuruluşun üyesi değilsiniz.';
 }

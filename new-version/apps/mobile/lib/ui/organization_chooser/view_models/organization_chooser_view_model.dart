@@ -27,3 +27,9 @@ final organizationChooserViewModelProvider =
     NotifierProvider.autoDispose<OrganizationChooserViewModel, Me?>(
       OrganizationChooserViewModel.new,
     );
+
+/// Why the server ended what the person was in, when it said it.
+final membershipEndedProvider = Provider<bool>((ref) {
+  ref.watch(sessionProvider);
+  return ref.watch(sessionRepositoryProvider).endReason == 'MEMBERSHIP_ENDED';
+});

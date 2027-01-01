@@ -18,10 +18,11 @@ From `apps/web` without its part `platform` to `apps/web`. The look changes to H
 
 ## Good to know
 
+The boxes of the table stay empty: the browser tests of the old app (`apps/web/e2e/` there) click through its own pages, and the new ones look different, so no test runs on both versions. What the apps ask of the server is in `e2e/same-as-before/`. What people see and can do was compared by reading both versions on 2027-01-01, and each app has tests of its own, and those in `e2e/` with the real containers. Each case of the old browser tests was looked up among them.
+
 Messages that are written without a connection wait in the browser, and go out in the order in which they were written. The history that was read before is there without a connection too.
 
 Contacts are kept by the server: they survive a logout, and are the same on the phone.
 
-Notifications are built (`notifications`), but not yet tried with a push from the API, which doesn't send any yet. Unlike the
-old version, a click brings an open window to the conversation without loading it anew, and the worker never keeps a page as
+Notifications were never tried with a real push service (Google, Mozilla, Apple). Unlike the old version, a click brings an open window to the conversation without loading it anew, and the worker never keeps a page as
 a visitor got it.

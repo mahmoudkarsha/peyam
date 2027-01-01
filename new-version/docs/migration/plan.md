@@ -73,6 +73,8 @@ These follow from the guide and from the answers above, so the lead decided them
 | 25  | Jenkins                                                     | Builds, scans and pushes the images. Checks and tests run on the owner's computer, as in Hevkar and Armanc ([ADR 0007](../adr/0007-tests-on-the-developers-computer.md)). The owner was told and didn't object |
 | 26  | Security faults of the old version                          | Closed in the new one, never moved                                                                                                                                                                             |
 | 27  | Questions of [contract-rules.md](contract-rules.md), part 4 | As suggested there. The switch for the second step is `secondStepRequired` in the organization's settings. A read-only organization gets the guide's `SUBSCRIPTION_ENDED` (PAY-03a)                            |
+| 28  | A call that nobody answered                                 | Leaves no recording: only the person who waited alone would be on it. The old version kept it. The owner hears of it with the next report                                                                      |
+| 29  | The technical way of a call that is over                    | Isn't said any more, in messages and in the list of recordings. No app showed it                                                                                                                               |
 
 ## Expected problems
 
@@ -130,7 +132,7 @@ Found while reading the old version. The first four are about security: the new 
 - [ ] The driver of the old version is gone from `e2e/same-as-before/`, with its packages that `knip.json` lets pass: they come from the old version
 - [ ] The old local services are gone: they have the same Compose project name, `peyam-dev`, as those of the new version. The owner says when their data may go
 - [ ] Every module, and every fix in the old version, is in the new one
-- [ ] `new-version/.gitignore` hides what the old one hid
+- [x] `new-version/.gitignore` hides what the old one hid, without `deploy/data/`, which doesn't exist
 - [ ] All tests in `e2e/same-as-before/` passed on both versions, on: <!-- date -->
 - [x] A super admin can't reach a recording by any endpoint: the test of ADR 0006 passes (`e2e/recordings-stay-closed.test.ts`, 2027-01-01)
 - [ ] `guide check` finds nothing, except the open lines of `docs/go-live.md`

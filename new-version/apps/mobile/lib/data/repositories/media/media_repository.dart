@@ -6,6 +6,7 @@ import 'package:mobile/data/services/device_files.dart';
 import 'package:mobile/data/services/file_transfer.dart';
 import 'package:mobile/domain/models/chat.dart';
 import 'package:mobile/shared/files/attachment_source.dart';
+import 'package:mobile/shared/files/file_opening.dart';
 
 /// Files: choosing them, showing pictures, downloading, saving and sharing.
 abstract interface class MediaRepository {
@@ -22,7 +23,13 @@ abstract interface class MediaRepository {
   Future<String> link(String fileId);
 
   /// The file on the phone, loaded once. Throws an `ApiError`.
-  Future<String> download(FileRef file);
+  Future<String> download(
+    FileRef file, {
+    void Function(double part)? onProgress,
+  });
+
+  /// Shows a file of the phone, as [download] gave it, in another app.
+  Future<FileOpening> open(String path, String contentType);
 
   /// Opens the share sheet.
   Future<void> share(FileRef file);

@@ -85,7 +85,7 @@ it("makes our rooms, lets in who has our token, and signs its events", async () 
   expect(await entry()).toBe(200);
   expect(await rooms.peopleIn(place)).toEqual([]);
   await rooms.takeOut(place, userId);
-  await rooms.mute(place, userId, "CAMERA");
+  expect(await rooms.mute(place, userId, "CAMERA")).toBe("NOT_THERE");
   await rooms.close(place);
   await rooms.close(place);
   expect(await rooms.peopleIn(place)).toBeUndefined();

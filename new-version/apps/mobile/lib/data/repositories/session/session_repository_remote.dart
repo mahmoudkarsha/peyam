@@ -51,6 +51,20 @@ class SessionRepositoryRemote implements SessionRepository {
 
   var _asking = false;
 
+  String? _endReason;
+
+  @override
+  String? get endReason => _endReason;
+
+  @override
+  void endedBecause(String reason) {
+    _endReason = reason;
+    // An answer of the API may have signed the person out already: the screen
+    // hears the reason now. Not const, so that it counts as a new state.
+    // ignore: prefer_const_constructors
+    if (_current is SignedOut) _emit(SignedOut(ended: true));
+  }
+
   @override
   Future<void> restore() async {
     // Loading again would open the app only to be refused again. The screen
@@ -206,6 +220,7 @@ class SessionRepositoryRemote implements SessionRepository {
 
   @override
   Future<void> signIn(String email, String password) async {
+    _endReason = null;
     await _store.clear();
     if (await _api.signIn(email, password)) {
       return _emit(const SecondStepNeeded());
@@ -227,12 +242,14 @@ class SessionRepositoryRemote implements SessionRepository {
 
   @override
   Future<void> chooseOrganization(String id) async {
+    _endReason = null;
     await _api.setActiveOrganization(id);
     await _restore();
   }
 
   @override
   Future<void> signOut() async {
+    _endReason = null;
     try {
       if (await _store.read() != null) {
         await _beforeSignOut?.call();

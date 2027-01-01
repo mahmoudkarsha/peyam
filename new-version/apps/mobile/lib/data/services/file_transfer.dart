@@ -62,11 +62,21 @@ class FileTransfer {
   }
 
   /// Saves what is behind [link] at [path]. A half file is never left there.
-  Future<void> download(String link, String path) async {
+  Future<void> download(
+    String link,
+    String path, {
+    void Function(double part)? onProgress,
+  }) async {
     final part = '$path.part';
     await File(path).parent.create(recursive: true);
     try {
-      await _storage.download(link, part);
+      await _storage.download(
+        link,
+        part,
+        onReceiveProgress: (done, total) {
+          if (total > 0) onProgress?.call(done / total);
+        },
+      );
     } on DioException catch (error) {
       // The link is a secret of its own: it goes into no report.
       throw ApiError.from(
@@ -86,12 +96,20 @@ class FileTransfer {
   }
 
   /// Sends a large file to its upload link.
-  Future<void> put(String link, String path, String contentType) async {
+  Future<void> put(
+    String link,
+    String path,
+    String contentType, {
+    void Function(int sent, int total)? onProgress,
+    CancelToken? cancelToken,
+  }) async {
     final file = File(path);
     try {
       await _storage.put<void>(
         link,
         data: file.openRead(),
+        onSendProgress: onProgress,
+        cancelToken: cancelToken,
         options: Options(
           headers: {
             Headers.contentTypeHeader: contentType,
