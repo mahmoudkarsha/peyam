@@ -1,6 +1,6 @@
-import { AuthCard } from "@peyam/ui/components/auth/auth-card";
-import { LanguageMenu } from "@peyam/ui/components/language-menu";
-import { Button } from "@peyam/ui/primitives/button";
+import { AuthCard } from "@newstarters/talk-ui/components/auth/auth-card";
+import { LanguageMenu } from "@newstarters/talk-ui/components/language-menu";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { KeyRoundIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useFirstPassword } from "../data/first-password";

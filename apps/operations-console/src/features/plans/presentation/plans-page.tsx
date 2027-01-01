@@ -1,6 +1,6 @@
-import { EmptyState } from "@peyam/ui/components/empty-state";
-import { PageHeader } from "@peyam/ui/components/page-header";
-import { Button } from "@peyam/ui/primitives/button";
+import { EmptyState } from "@newstarters/talk-ui/components/empty-state";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { PackageIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -4,7 +4,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@peyam/ui/primitives/select";
+} from "@newstarters/talk-ui/primitives/select";
 import { useTranslation } from "react-i18next";
 import type { MemberRole } from "../domain/member-rules";
 

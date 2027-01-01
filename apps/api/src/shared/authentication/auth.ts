@@ -4,7 +4,7 @@ import {
   memberRoles,
   personAc,
   personRoles,
-} from "@peyam/authorization";
+} from "@newstarters/talk-authorization";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { admin, bearer, organization, twoFactor } from "better-auth/plugins";
 import type { Pool } from "pg";

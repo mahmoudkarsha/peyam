@@ -1,5 +1,5 @@
-import type { MemberPermission } from "@peyam/authorization";
-import type { Language } from "@peyam/ui/i18n/languages";
+import type { MemberPermission } from "@newstarters/talk-authorization";
+import type { Language } from "@newstarters/talk-ui/i18n/languages";
 
 /** What somebody is in an organization. */
 export type Role = "owner" | "admin" | "member";

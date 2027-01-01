@@ -1,4 +1,4 @@
-import { EmptyState } from "@peyam/ui/components/empty-state";
+import { EmptyState } from "@newstarters/talk-ui/components/empty-state";
 import { MessageCircleIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

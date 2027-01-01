@@ -1,13 +1,13 @@
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { TextField } from "@peyam/ui/components/text-field";
-import { useLanguage } from "@peyam/ui/i18n/use-language";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
+import { useLanguage } from "@newstarters/talk-ui/i18n/use-language";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { formResolver } from "@/shared/forms/form-resolver";
 import { submitForm } from "@/shared/forms/submit-form";
-import { ChoiceField } from "@peyam/ui/components/choice-field";
-import { FormDialog } from "@peyam/ui/components/form-dialog";
+import { ChoiceField } from "@newstarters/talk-ui/components/choice-field";
+import { FormDialog } from "@newstarters/talk-ui/components/form-dialog";
 import { invitationSchema, useInvite } from "../data/invitation-queries";
 
 // Each language by its own name, whatever the console speaks.

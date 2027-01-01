@@ -1,6 +1,6 @@
-import { FormField } from "@peyam/ui/components/form-field";
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { Textarea } from "@peyam/ui/primitives/textarea";
+import { FormField } from "@newstarters/talk-ui/components/form-field";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { Textarea } from "@newstarters/talk-ui/primitives/textarea";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

@@ -17,7 +17,7 @@
     "types": ["vite/client", "node"],
     "paths": {
       "@/*": ["./src/*"],
-      "@peyam/ui/*": ["../../packages/ui/src/*"]
+      "@newstarters/talk-ui/*": ["../../packages/ui/src/*"]
     }
   },
   "include": ["src", "test", "*.config.ts", "oxlint.design.ts"]

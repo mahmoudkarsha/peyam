@@ -1,4 +1,4 @@
-import { Button } from "@peyam/ui/primitives/button";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { PauseIcon, PlayIcon } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";

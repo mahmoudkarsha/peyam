@@ -1,4 +1,4 @@
-# Guide for peyam
+# Guide for newstarters-talk
 
 The parts of Harness, the software project guide (version 0.3.0) that apply to this project,
 picked by the choices in its `project.yml`. Don't edit this folder: change `project.yml` and run

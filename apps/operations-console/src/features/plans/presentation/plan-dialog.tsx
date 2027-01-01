@@ -1,6 +1,6 @@
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { Notice } from "@peyam/ui/components/notice";
-import { TextField } from "@peyam/ui/components/text-field";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { Notice } from "@newstarters/talk-ui/components/notice";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
 import { InfoIcon, TriangleAlertIcon } from "lucide-react";
 import { useForm, useWatch, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import type * as z from "zod";
 import { formResolver } from "@/shared/forms/form-resolver";
 import { submitForm } from "@/shared/forms/submit-form";
-import { FormDialog } from "@peyam/ui/components/form-dialog";
+import { FormDialog } from "@newstarters/talk-ui/components/form-dialog";
 import { SwitchField } from "@/shared/ui/switch-field";
 import { type Plan, useChangePlan, useNewPlan } from "../data/plan-queries";
 import { planSchema, type PlanValues } from "../data/plan-schema";

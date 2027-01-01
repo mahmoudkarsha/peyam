@@ -1,18 +1,18 @@
-import { LoadError } from "@peyam/ui/components/load-error";
-import { LoadingView } from "@peyam/ui/components/loading-view";
-import { PageHeader } from "@peyam/ui/components/page-header";
+import { LoadError } from "@newstarters/talk-ui/components/load-error";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
 import {
   StatusBadge,
   type StatusTone,
-} from "@peyam/ui/components/status-badge";
-import { useFormat } from "@peyam/ui/format/use-format";
+} from "@newstarters/talk-ui/components/status-badge";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@peyam/ui/primitives/card";
+} from "@newstarters/talk-ui/primitives/card";
 import { useTranslation } from "react-i18next";
 import { type Subscription, useSubscription } from "../data/plan-queries";
 import { Contact } from "./contact";

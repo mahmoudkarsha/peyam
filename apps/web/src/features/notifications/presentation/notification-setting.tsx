@@ -1,7 +1,7 @@
-import { LoadError } from "@peyam/ui/components/load-error";
-import { LoadingView } from "@peyam/ui/components/loading-view";
-import { Label } from "@peyam/ui/primitives/label";
-import { Switch } from "@peyam/ui/primitives/switch";
+import { LoadError } from "@newstarters/talk-ui/components/load-error";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
+import { Label } from "@newstarters/talk-ui/primitives/label";
+import { Switch } from "@newstarters/talk-ui/primitives/switch";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

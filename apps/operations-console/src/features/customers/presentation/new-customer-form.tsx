@@ -1,7 +1,7 @@
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { TextField } from "@peyam/ui/components/text-field";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
 import { useTranslation } from "react-i18next";
-import { ChoiceField } from "@peyam/ui/components/choice-field";
+import { ChoiceField } from "@newstarters/talk-ui/components/choice-field";
 import type { Customer } from "../data/customer-queries";
 import { LANGUAGE_CHOICES } from "../domain/language-choices";
 import { useNewCustomerForm } from "./use-new-customer-form";

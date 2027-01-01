@@ -1,5 +1,5 @@
-import { Notice } from "@peyam/ui/components/notice";
-import { useFormat } from "@peyam/ui/format/use-format";
+import { Notice } from "@newstarters/talk-ui/components/notice";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
 import { CalendarClockIcon, HardDriveIcon, LockIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

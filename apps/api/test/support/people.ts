@@ -1,5 +1,5 @@
 import { randomUUID, randomUUIDv7 } from "node:crypto";
-import type { memberRoles } from "@peyam/authorization";
+import type { memberRoles } from "@newstarters/talk-authorization";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import type { Pool } from "pg";
 import { AUTH_POOL } from "@/shared/authentication/auth.js";

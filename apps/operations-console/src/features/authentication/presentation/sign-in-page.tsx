@@ -1,4 +1,4 @@
-import { AuthCard } from "@peyam/ui/components/auth/auth-card";
+import { AuthCard } from "@newstarters/talk-ui/components/auth/auth-card";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { nextPage } from "../domain/next-page";

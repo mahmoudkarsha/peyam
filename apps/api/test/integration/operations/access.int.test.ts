@@ -1,4 +1,7 @@
-import { permissionsOfMember, permissionsOfPerson } from "@peyam/authorization";
+import {
+  permissionsOfMember,
+  permissionsOfPerson,
+} from "@newstarters/talk-authorization";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { CallerFinder } from "@/shared/authentication/caller-finder.js";
 import { startApp, type TestApp } from "../../support/app.js";

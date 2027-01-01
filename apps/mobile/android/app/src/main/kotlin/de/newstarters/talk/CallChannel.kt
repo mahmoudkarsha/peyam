@@ -1,4 +1,4 @@
-package com.peyam.app
+package de.newstarters.talk
 
 import android.app.Activity
 import android.app.NotificationChannel

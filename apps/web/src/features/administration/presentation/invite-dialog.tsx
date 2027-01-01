@@ -1,6 +1,6 @@
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { TextField } from "@peyam/ui/components/text-field";
-import { useLanguage } from "@peyam/ui/i18n/use-language";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
+import { useLanguage } from "@newstarters/talk-ui/i18n/use-language";
 import { LANGUAGE_CHOICES } from "../domain/language-choices";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -9,8 +9,8 @@ import { formResolver } from "@/shared/forms/form-resolver";
 import { submitForm } from "@/shared/forms/submit-form";
 import { useInvite } from "../data/member-queries";
 import { type InviteValues, inviteSchema } from "../data/member-schemas";
-import { ChoiceField } from "@peyam/ui/components/choice-field";
-import { FormDialog } from "@peyam/ui/components/form-dialog";
+import { ChoiceField } from "@newstarters/talk-ui/components/choice-field";
+import { FormDialog } from "@newstarters/talk-ui/components/form-dialog";
 
 /** Emails a link that the person joins with. */
 export function InviteDialog({ onClose }: { onClose: () => void }) {

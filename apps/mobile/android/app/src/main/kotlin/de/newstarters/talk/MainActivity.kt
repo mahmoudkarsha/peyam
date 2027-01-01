@@ -1,4 +1,4 @@
-package com.peyam.app
+package de.newstarters.talk
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine

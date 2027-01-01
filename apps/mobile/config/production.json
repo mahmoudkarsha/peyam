@@ -1,7 +1,7 @@
 {
   "API_URL": "https://api.example.com",
   "WEB_URL": "https://chat.example.com",
-  "PLATFORM_NAME": "Newstarters Communication",
+  "PLATFORM_NAME": "Newstarters Talk",
   "ENVIRONMENT": "production",
   "GLITCHTIP_DSN": ""
 }

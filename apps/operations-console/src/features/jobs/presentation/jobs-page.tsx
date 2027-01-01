@@ -1,7 +1,7 @@
-import { EmptyState } from "@peyam/ui/components/empty-state";
-import { PageHeader } from "@peyam/ui/components/page-header";
-import { useFormat } from "@peyam/ui/format/use-format";
-import { Button } from "@peyam/ui/primitives/button";
+import { EmptyState } from "@newstarters/talk-ui/components/empty-state";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { CircleCheckIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useListAddress } from "@/shared/ui/list-address";

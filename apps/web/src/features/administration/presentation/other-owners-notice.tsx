@@ -1,4 +1,4 @@
-import { ButtonLink } from "@peyam/ui/components/button-link";
+import { ButtonLink } from "@newstarters/talk-ui/components/button-link";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -6,8 +6,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@peyam/ui/primitives/alert-dialog";
-import { Button } from "@peyam/ui/primitives/button";
+} from "@newstarters/talk-ui/primitives/alert-dialog";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { useTranslation } from "react-i18next";
 import {
   type User,

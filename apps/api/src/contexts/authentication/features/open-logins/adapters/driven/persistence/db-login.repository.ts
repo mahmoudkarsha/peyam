@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { permissionsOfMember } from "@peyam/authorization";
+import { permissionsOfMember } from "@newstarters/talk-authorization";
 import {
   LOGIN_TABLES,
   NO_BARRIER,

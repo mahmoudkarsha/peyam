@@ -1,10 +1,10 @@
-import { SearchInput } from "@peyam/ui/components/search-input";
-import { Button } from "@peyam/ui/primitives/button";
+import { SearchInput } from "@newstarters/talk-ui/components/search-input";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@peyam/ui/primitives/popover";
+} from "@newstarters/talk-ui/primitives/popover";
 import { UserSearchIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

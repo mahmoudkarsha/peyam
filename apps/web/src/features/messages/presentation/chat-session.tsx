@@ -1,4 +1,4 @@
-import { LoadingView } from "@peyam/ui/components/loading-view";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

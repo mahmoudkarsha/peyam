@@ -1,13 +1,13 @@
-import { useFormat } from "@peyam/ui/format/use-format";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@peyam/ui/primitives/dialog";
-import { FieldError } from "@peyam/ui/primitives/field";
-import { Spinner } from "@peyam/ui/primitives/spinner";
+} from "@newstarters/talk-ui/primitives/dialog";
+import { FieldError } from "@newstarters/talk-ui/primitives/field";
+import { Spinner } from "@newstarters/talk-ui/primitives/spinner";
 import { useTranslation } from "react-i18next";
 import { errorText } from "@/shared/errors/error-text";
 import type { Recording } from "../data/recording-queries";

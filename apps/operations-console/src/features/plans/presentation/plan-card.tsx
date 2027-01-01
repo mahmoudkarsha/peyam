@@ -1,9 +1,9 @@
-import { StatusBadge } from "@peyam/ui/components/status-badge";
-import { toDecimal } from "@peyam/ui/format/money";
-import { formatStorage } from "@peyam/ui/format/storage";
-import { useFormat } from "@peyam/ui/format/use-format";
-import { useLanguage } from "@peyam/ui/i18n/use-language";
-import { Button } from "@peyam/ui/primitives/button";
+import { StatusBadge } from "@newstarters/talk-ui/components/status-badge";
+import { toDecimal } from "@newstarters/talk-ui/format/money";
+import { formatStorage } from "@newstarters/talk-ui/format/storage";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { useLanguage } from "@newstarters/talk-ui/i18n/use-language";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import {
   Card,
   CardContent,
@@ -11,7 +11,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@peyam/ui/primitives/card";
+} from "@newstarters/talk-ui/primitives/card";
 import { useTranslation } from "react-i18next";
 import type { Plan } from "../data/plan-queries";
 import { PlanActions } from "./plan-actions";

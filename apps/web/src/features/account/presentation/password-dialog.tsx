@@ -1,4 +1,4 @@
-import { PasswordDialog as AskPassword } from "@peyam/ui/components/password-dialog";
+import { PasswordDialog as AskPassword } from "@newstarters/talk-ui/components/password-dialog";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { formResolver } from "@/shared/forms/form-resolver";

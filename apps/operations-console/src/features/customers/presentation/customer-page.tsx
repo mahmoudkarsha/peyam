@@ -1,5 +1,5 @@
-import { PageHeader } from "@peyam/ui/components/page-header";
-import { StatusBadge } from "@peyam/ui/components/status-badge";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
+import { StatusBadge } from "@newstarters/talk-ui/components/status-badge";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { CustomerPaymentsCard } from "@/features/payments";

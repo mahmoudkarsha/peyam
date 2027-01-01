@@ -1,4 +1,4 @@
-import { permissionsOfMember } from "@peyam/authorization";
+import { permissionsOfMember } from "@newstarters/talk-authorization";
 import type { Me } from "@/shared/http";
 import type { Membership, Role, User } from "../domain/user";
 

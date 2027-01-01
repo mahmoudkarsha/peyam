@@ -78,6 +78,6 @@ scripts/verify.sh    # every check. Run it before a push to main: Jenkins runs n
 
 ## Troubleshooting
 
-| Symptom                                     | Fix                                                |
-| ------------------------------------------- | -------------------------------------------------- |
-| `Cannot find module '@peyam/authorization'` | `pnpm build`: the shared packages aren't built yet |
+| Symptom                                                | Fix                                                |
+| ------------------------------------------------------ | -------------------------------------------------- |
+| `Cannot find module '@newstarters/talk-authorization'` | `pnpm build`: the shared packages aren't built yet |

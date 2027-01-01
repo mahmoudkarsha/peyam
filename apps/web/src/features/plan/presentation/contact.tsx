@@ -4,7 +4,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@peyam/ui/primitives/card";
+} from "@newstarters/talk-ui/primitives/card";
 import { MailIcon, PhoneIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Subscription } from "../data/plan-queries";

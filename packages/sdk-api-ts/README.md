@@ -6,13 +6,13 @@ The TypeScript client of the API for our own web apps, generated from the contra
 
 ```bash
 CI=true pnpm install --ignore-scripts
-pnpm --filter @peyam/sdk-api generate   # writes src/generated/, which isn't in git
+pnpm --filter @newstarters/talk-sdk-api generate   # writes src/generated/, which isn't in git
 ```
 
 ## Usage
 
 ```ts
-import { useGetMe } from "@peyam/sdk-api";
+import { useGetMe } from "@newstarters/talk-sdk-api";
 
 const me = useGetMe(); // me.data, and me.error as an ApiError with `code`, `errors` and `traceId`
 ```
@@ -36,11 +36,11 @@ useInfiniteQuery({
 
 ## API
 
-| Import                   | What it has                                                                                          |
-| ------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `@peyam/sdk-api`         | Types, calls, query keys and hooks of every operation; `ApiError`, `apiFetch`, `apiUrl`, `loadAgain` |
-| `@peyam/sdk-api/schemas` | Zod schemas of the requests and answers, for forms                                                   |
-| `@peyam/sdk-api/mocks`   | MSW handlers with made-up data, for tests. Call `server.listen()` before the first request           |
+| Import                              | What it has                                                                                          |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `@newstarters/talk-sdk-api`         | Types, calls, query keys and hooks of every operation; `ApiError`, `apiFetch`, `apiUrl`, `loadAgain` |
+| `@newstarters/talk-sdk-api/schemas` | Zod schemas of the requests and answers, for forms                                                   |
+| `@newstarters/talk-sdk-api/mocks`   | MSW handlers with made-up data, for tests. Call `server.listen()` before the first request           |
 
 An app's bundle has only the operations that it imports, so the web app doesn't carry those of the console.
 

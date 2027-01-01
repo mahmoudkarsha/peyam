@@ -1,5 +1,5 @@
 import { Injectable, type Type } from "@nestjs/common";
-import type { Permission } from "@peyam/authorization";
+import type { Permission } from "@newstarters/talk-authorization";
 import type { MemberCaller } from "@/shared/authentication/caller.js";
 import { ReadOnlyCheck } from "@/shared/authorization/read-only.js";
 import { describeFailure } from "@/shared/errors/problem-details.filter.js";

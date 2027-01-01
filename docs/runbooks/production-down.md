@@ -4,7 +4,7 @@ last-reviewed: 2027-01-01
 
 # Production is down
 
-Something is wrong with peyam in production. Do these six steps, in this order. First make it work again. Ask why later.
+Something is wrong with Talk in production. Do these six steps, in this order. First make it work again. Ask why later.
 
 | How bad? | What it means                                | When                     |
 | -------- | -------------------------------------------- | ------------------------ |
@@ -17,11 +17,11 @@ delete anything yourself ([PROD-DOWN-04](../guide/rules/production/production-do
 
 **Did somebody break in?** Change nothing here, and go to [server-lost.md](server-lost.md#somebody-broke-in).
 
-**The commands** below that start with `guide` run on your computer, in the project's folder. `peyam/production/peyam` is the place in
+**The commands** below that start with `guide` run on your computer, in the project's folder. `newstarters-talk/production/newstarters-talk` is the place in
 Coolify: project, environment, app. `guide coolify` alone shows all of them, if yours has another name.
 
 For the ones that start with `docker`, log in to the server. Paste this first, with the _Coolify ID_ that
-`guide coolify peyam/production/peyam` shows:
+`guide coolify newstarters-talk/production/newstarters-talk` shows:
 
 ```bash
 app=paste-the-coolify-id-here
@@ -44,7 +44,7 @@ apps() { for part in api api-realtime api-worker; do in_app $part; done; }
 3. See what runs:
 
    ```bash
-   guide coolify peyam/production
+   guide coolify newstarters-talk/production
    ```
 
 4. Open Grafana, dashboard _Services_. It shows since when, and which app.
@@ -58,7 +58,7 @@ Most trouble comes from the last change. Look at these, and compare them with th
 - **A deploy?** This shows the version that runs, and whether it was started again since the last change:
 
   ```bash
-  guide deployments peyam/production
+  guide deployments newstarters-talk/production
   ```
 
 - **What was in it?** [CHANGELOG.md](../../CHANGELOG.md): the newest version is at the top, and the one below it is the way back.
@@ -93,7 +93,7 @@ Go back first, and don't search for the mistake on production. The version to go
 2. Start it. It asks for a yes:
 
    ```bash
-   guide coolify redeploy peyam/production/peyam
+   guide coolify redeploy newstarters-talk/production/newstarters-talk
    ```
 
 - **The phone app** can't go back. Stop the rollout in the store, then send a repaired version with a higher number
@@ -112,7 +112,7 @@ A second container of the same image, such as a `worker`, has a name and logs of
 1. **Save its logs first.** They are gone as soon as the container is replaced:
 
    ```bash
-   guide coolify logs peyam/production/peyam --part api --lines 5000 > api.log
+   guide coolify logs newstarters-talk/production/newstarters-talk --part api --lines 5000 > api.log
    ```
 
 2. **Start it again:**
@@ -122,7 +122,7 @@ A second container of the same image, such as a `worker`, has a name and logs of
    ```
 
    Can't you log in to the server? This starts everything again, not only this app:
-   `guide coolify redeploy peyam/production/peyam`
+   `guide coolify redeploy newstarters-talk/production/newstarters-talk`
 
 3. Wait a minute, and look whether it is healthy (step 1). **It works?** Go to [step 4](#4-check-that-it-works).
 4. **It stops again?** Read the last lines of the saved log:
@@ -144,7 +144,7 @@ Alert: `HighErrorRate`
    ```bash
    for part in api api-realtime api-worker; do
      echo "== $part"
-     guide coolify logs peyam/production/peyam --part $part --lines 2000 | grep '"level":"ERROR"' | tail -n 20
+     guide coolify logs newstarters-talk/production/newstarters-talk --part $part --lines 2000 | grep '"level":"ERROR"' | tail -n 20
    done
    ```
 
@@ -165,7 +165,7 @@ heavy. "We are very busy" also comes when an app doesn't run at all. Then go to 
    ```bash
    for part in api api-realtime api-worker; do
      echo "== $part"
-     guide coolify logs peyam/production/peyam --part $part --lines 5000 | grep app.overloaded | tail -n 3
+     guide coolify logs newstarters-talk/production/newstarters-talk --part $part --lines 5000 | grep app.overloaded | tail -n 3
    done
    ```
 
@@ -183,7 +183,7 @@ How to find heavy tasks: [PROD-HEAVY](../guide/rules/production/heavy-tasks.md).
 Alerts: `DiskFilling` (80%), `DiskAlmostFull` (90%)
 
 At 80% everything still works: clean up this week. When it is full, everything stops that has to write. Even then nothing is lost yet, so **don't delete
-anything in a hurry**. Delete only what belongs to peyam: other projects may be on this server.
+anything in a hurry**. Delete only what belongs to Talk: other projects may be on this server.
 
 1. See how full it is, and what takes the space. Log in to the server:
 
@@ -201,7 +201,7 @@ anything in a hurry**. Delete only what belongs to peyam: other projects may be 
 3. Delete the old ones, one by one, by name. **Keep the version that runs and the one before.** They come back from the registry when somebody needs them:
 
    ```bash
-   docker image rm registry.example.com/peyam/api:1.2.0
+   docker image rm registry.example.com/newstarters-talk/api:1.2.0
    ```
 
    Docker refuses to delete one that is in use. Never add `--force`.
@@ -246,7 +246,7 @@ many failed logins, or when one user asks for many things that aren't theirs.
 
    ```bash
    for part in caddy api api-realtime api-worker; do
-     guide coolify logs peyam/production/peyam --part $part --lines 50000
+     guide coolify logs newstarters-talk/production/newstarters-talk --part $part --lines 50000
    done > ~/attack-$(date +%F).log
    ```
 
@@ -327,7 +327,7 @@ The backups are `postgres-backup`, `redis-store-backup`, `files-backup`.
 1. Read what it says:
 
    ```bash
-   guide coolify logs peyam/production/peyam --part postgres-backup --lines 200 | grep -E 'ERROR|WARN'
+   guide coolify logs newstarters-talk/production/newstarters-talk --part postgres-backup --lines 200 | grep -E 'ERROR|WARN'
    ```
 
    | The log says                                                  | Then                                                                                                                                                 |
@@ -361,11 +361,11 @@ For SEV1 and SEV2. Write early: people forgive a mistake sooner than silence. Pr
 
 At once:
 
-> peyam has a problem right now: _you can't log in_. We are working on it. I write again at _10:30_, also if it isn't solved by then.
+> Talk has a problem right now: _you can't log in_. We are working on it. I write again at _10:30_, also if it isn't solved by then.
 
 When it works again:
 
-> peyam works again since _10:20_. The problem was _a mistake in the new version_, and it lasted _40 minutes_. _Nothing was lost_, and you don't have to
+> Talk works again since _10:20_. The problem was _a mistake in the new version_, and it lasted _40 minutes_. _Nothing was lost_, and you don't have to
 > do anything. If you still see something strange, please write to me.
 
 **Did personal data get out?** Then the owner has to act today. In the EU, the authority must know within 72 hours, and often the people themselves too.

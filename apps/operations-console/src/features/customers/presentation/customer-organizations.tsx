@@ -1,5 +1,5 @@
-import { StatusBadge } from "@peyam/ui/components/status-badge";
-import { useFormat } from "@peyam/ui/format/use-format";
+import { StatusBadge } from "@newstarters/talk-ui/components/status-badge";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { OrganizationAccess } from "@/features/organizations";

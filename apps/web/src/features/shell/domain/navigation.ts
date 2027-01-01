@@ -1,4 +1,4 @@
-import type { MemberPermission } from "@peyam/authorization";
+import type { MemberPermission } from "@newstarters/talk-authorization";
 
 /** One place in the menu. The label is a key of the texts below `menu`. */
 export interface MenuEntry {

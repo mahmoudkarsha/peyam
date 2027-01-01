@@ -1,11 +1,11 @@
-import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
-import { Button } from "@peyam/ui/primitives/button";
+import { ConfirmDialog } from "@newstarters/talk-ui/components/confirm-dialog";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@peyam/ui/primitives/dropdown-menu";
+} from "@newstarters/talk-ui/primitives/dropdown-menu";
 import { EllipsisIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,7 +18,7 @@ import {
 } from "../data/member-queries";
 import { actionsFor, type MemberActions } from "../domain/member-rules";
 import { EditMemberDialog } from "./edit-member-dialog";
-import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { useAttempt } from "@newstarters/talk-ui/hooks/use-attempt";
 import { errorText } from "@/shared/errors/error-text";
 
 type Open = "edit" | "signOut" | "remove" | undefined;

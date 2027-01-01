@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Permission } from "@peyam/authorization";
+import type { Permission } from "@newstarters/talk-authorization";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import type { Response } from "supertest";
 import { parse } from "yaml";

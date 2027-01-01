@@ -26,7 +26,7 @@ finds the files that still wait for their virus check, within two hours. What do
 ## Diagnosis
 
 The commands that start with `docker` run on the server, and `guide` on your computer, in the project's folder. Paste this first on the server, with the _Coolify ID_ that
-`guide coolify peyam/production/peyam` shows:
+`guide coolify newstarters-talk/production/newstarters-talk` shows:
 
 ```bash
 app=paste-the-coolify-id-here
@@ -71,7 +71,7 @@ apps() { for part in api api-realtime api-worker; do in_app $part; done; }
 4. Start everything:
 
    ```bash
-   guide coolify redeploy peyam/production/peyam
+   guide coolify redeploy newstarters-talk/production/newstarters-talk
    ```
 
 It worked when a new text file in a chat can be opened after a moment: a job checked it. In the operations console, the page of the failed jobs shows none that
@@ -79,7 +79,7 @@ weren't there before.
 
 ## Escalation
 
-- The restore fails twice, or no backup is old enough: stop, and change nothing more. Call the person who decides for peyam. Their name
+- The restore fails twice, or no backup is old enough: stop, and change nothing more. Call the person who decides for Talk. Their name
   and number belong here, before you go live.
 - Personal data was changed or read by a stranger: that is a break-in, with steps of its own ([server-lost.md](server-lost.md#somebody-broke-in)).
 

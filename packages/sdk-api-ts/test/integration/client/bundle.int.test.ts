@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { bundle } from "../../support/bundle";
 
 const use = (name: string) =>
-  `import { ${name} } from "@peyam/sdk-api"; console.log(${name});`;
+  `import { ${name} } from "@newstarters/talk-sdk-api"; console.log(${name});`;
 
 describe("an app's bundle", () => {
   it("has only what it imports", async () => {

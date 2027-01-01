@@ -1,4 +1,4 @@
-package com.peyam.app
+package de.newstarters.talk
 
 import android.media.MediaCodec
 import android.media.MediaExtractor

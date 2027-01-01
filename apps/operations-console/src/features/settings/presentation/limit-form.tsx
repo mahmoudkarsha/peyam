@@ -1,14 +1,14 @@
-import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { TextField } from "@peyam/ui/components/text-field";
-import { useFormat } from "@peyam/ui/format/use-format";
-import { Button } from "@peyam/ui/primitives/button";
+import { ConfirmDialog } from "@newstarters/talk-ui/components/confirm-dialog";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { formResolver } from "@/shared/forms/form-resolver";
 import { submitForm } from "@/shared/forms/submit-form";
-import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { useAttempt } from "@newstarters/talk-ui/hooks/use-attempt";
 import { errorText } from "@/shared/errors/error-text";
 import {
   limitSchema,

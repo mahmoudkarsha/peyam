@@ -1,5 +1,5 @@
 {
-  "name": "@peyam/authorization",
+  "name": "@newstarters/talk-authorization",
   "version": "2.0.0",
   "private": true,
   "description": "The roles of people and members, and what each may do.",

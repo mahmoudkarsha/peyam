@@ -1,4 +1,4 @@
-import { Button } from "@peyam/ui/primitives/button";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,7 +7,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@peyam/ui/primitives/dropdown-menu";
+} from "@newstarters/talk-ui/primitives/dropdown-menu";
 import { Settings2Icon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

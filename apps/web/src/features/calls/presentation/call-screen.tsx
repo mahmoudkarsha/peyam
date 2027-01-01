@@ -1,9 +1,9 @@
-import { Button } from "@peyam/ui/primitives/button";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@peyam/ui/primitives/tooltip";
+} from "@newstarters/talk-ui/primitives/tooltip";
 import { MaximizeIcon, Minimize2Icon, type LucideIcon } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";

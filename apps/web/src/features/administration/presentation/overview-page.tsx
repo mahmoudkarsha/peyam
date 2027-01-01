@@ -1,7 +1,7 @@
-import { LoadError } from "@peyam/ui/components/load-error";
-import { PageHeader } from "@peyam/ui/components/page-header";
-import { StatTile } from "@peyam/ui/components/stat-tile";
-import { useFormat } from "@peyam/ui/format/use-format";
+import { LoadError } from "@newstarters/talk-ui/components/load-error";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
+import { StatTile } from "@newstarters/talk-ui/components/stat-tile";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
 import { useTranslation } from "react-i18next";
 import { useUser } from "@/features/authentication";
 import {

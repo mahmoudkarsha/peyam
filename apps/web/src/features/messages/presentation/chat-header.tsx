@@ -1,5 +1,5 @@
-import { ButtonLink } from "@peyam/ui/components/button-link";
-import { Button } from "@peyam/ui/primitives/button";
+import { ButtonLink } from "@newstarters/talk-ui/components/button-link";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { ArrowLeftIcon, BellRingIcon, InfoIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

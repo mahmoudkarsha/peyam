@@ -64,7 +64,7 @@ afterEach(() => {
 const mailServer = (more: object) => ({
   host: "127.0.0.1",
   port: server?.port ?? 1,
-  sender: "Peyam <hello@example.test>",
+  sender: "Talk <hello@example.test>",
   isFromConsole: false,
   ...more,
 });

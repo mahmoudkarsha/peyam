@@ -1,6 +1,6 @@
-import { useFormat } from "@peyam/ui/format/use-format";
-import { Badge } from "@peyam/ui/primitives/badge";
-import { Button } from "@peyam/ui/primitives/button";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { Badge } from "@newstarters/talk-ui/primitives/badge";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { PhoneIcon, VideoIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { PastCall } from "../domain/history";

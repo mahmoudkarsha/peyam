@@ -16,10 +16,10 @@ pnpm build      # also the packages that the app uses
 With the API running (`apps/api`):
 
 ```bash
-pnpm --filter @peyam/operations-console dev      # http://localhost:5174
-pnpm --filter @peyam/operations-console test     # Vitest against a made-up API, with coverage
-pnpm --filter @peyam/operations-console lint     # types and linter
-pnpm --filter @peyam/operations-console build    # into dist/
+pnpm --filter @newstarters/talk-operations-console dev      # http://localhost:5174
+pnpm --filter @newstarters/talk-operations-console test     # Vitest against a made-up API, with coverage
+pnpm --filter @newstarters/talk-operations-console lint     # types and linter
+pnpm --filter @newstarters/talk-operations-console build    # into dist/
 ```
 
 ## Configuration

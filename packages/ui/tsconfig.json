@@ -15,7 +15,7 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "types": ["node"],
-    "paths": { "@peyam/ui/*": ["./src/*"] }
+    "paths": { "@newstarters/talk-ui/*": ["./src/*"] }
   },
   "include": ["src", "test", "*.config.ts", "oxlint.design.ts"]
 }

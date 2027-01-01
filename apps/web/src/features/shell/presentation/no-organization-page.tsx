@@ -1,5 +1,5 @@
-import { AuthCard } from "@peyam/ui/components/auth/auth-card";
-import { Button } from "@peyam/ui/primitives/button";
+import { AuthCard } from "@newstarters/talk-ui/components/auth/auth-card";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { BuildingIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";

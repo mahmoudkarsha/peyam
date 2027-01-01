@@ -1,4 +1,4 @@
-import { toMinor } from "@peyam/ui/format/money";
+import { toMinor } from "@newstarters/talk-ui/format/money";
 import * as z from "zod";
 
 /** A plan as its form takes it. An empty limit means no limit, an empty price none. */

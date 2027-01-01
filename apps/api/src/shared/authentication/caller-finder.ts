@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { permissionsOfPerson } from "@peyam/authorization";
+import { permissionsOfPerson } from "@newstarters/talk-authorization";
 import type { Pool } from "pg";
 import { UnauthenticatedError } from "@/shared/errors/shared-errors.js";
 import { AUTH_POOL } from "./auth.js";

@@ -1,5 +1,5 @@
-import { PasswordField } from "@peyam/ui/components/auth/password-field";
-import { TextField } from "@peyam/ui/components/text-field";
+import { PasswordField } from "@newstarters/talk-ui/components/auth/password-field";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 

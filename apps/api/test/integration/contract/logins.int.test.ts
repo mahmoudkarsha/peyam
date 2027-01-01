@@ -2,7 +2,7 @@ import {
   memberRoles,
   type Permission,
   permissionsOfMember,
-} from "@peyam/authorization";
+} from "@newstarters/talk-authorization";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isForMembers } from "@/shared/authorization/member-permissions.js";
 import { startApp, type TestApp } from "../../support/app.js";

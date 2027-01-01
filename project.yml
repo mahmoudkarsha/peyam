@@ -1,5 +1,5 @@
 # The choices made for this project. Every setting: docs/guide/project-file.md
-name: peyam                             # kebab-case, unique across all projects
+name: newstarters-talk                  # kebab-case, unique across all projects
 tier: production                        # production | prototype
 adopting: yes                           # no | yes
 versioning: single                      # single | manifest

@@ -1,4 +1,4 @@
-import { Button } from "@peyam/ui/primitives/button";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { useTranslation } from "react-i18next";
 import { joinCall } from "../data/call-actions";
 import { forgetLostCall, useLostCall, useMe } from "../data/use-call";

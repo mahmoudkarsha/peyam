@@ -5,8 +5,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@peyam/ui/primitives/alert-dialog";
-import { Button } from "@peyam/ui/primitives/button";
+} from "@newstarters/talk-ui/primitives/alert-dialog";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { useTranslation } from "react-i18next";
 import { agree, dismiss } from "../data/call-actions";
 import type { CallState } from "../domain/call-state";

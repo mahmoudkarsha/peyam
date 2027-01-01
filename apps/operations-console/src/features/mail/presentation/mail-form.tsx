@@ -1,8 +1,8 @@
-import { PasswordField } from "@peyam/ui/components/auth/password-field";
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { Notice } from "@peyam/ui/components/notice";
-import { TextField } from "@peyam/ui/components/text-field";
-import { Button } from "@peyam/ui/primitives/button";
+import { PasswordField } from "@newstarters/talk-ui/components/auth/password-field";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { Notice } from "@newstarters/talk-ui/components/notice";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { TriangleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { MailSettings } from "../data/mail-queries";

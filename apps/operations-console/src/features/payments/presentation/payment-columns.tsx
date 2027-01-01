@@ -1,16 +1,16 @@
-import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
-import type { Column } from "@peyam/ui/components/data-table";
-import { StatusBadge } from "@peyam/ui/components/status-badge";
-import { toDecimal } from "@peyam/ui/format/money";
-import { useFormat } from "@peyam/ui/format/use-format";
-import { Button } from "@peyam/ui/primitives/button";
-import { Label } from "@peyam/ui/primitives/label";
-import { Textarea } from "@peyam/ui/primitives/textarea";
+import { ConfirmDialog } from "@newstarters/talk-ui/components/confirm-dialog";
+import type { Column } from "@newstarters/talk-ui/components/data-table";
+import { StatusBadge } from "@newstarters/talk-ui/components/status-badge";
+import { toDecimal } from "@newstarters/talk-ui/format/money";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { Button } from "@newstarters/talk-ui/primitives/button";
+import { Label } from "@newstarters/talk-ui/primitives/label";
+import { Textarea } from "@newstarters/talk-ui/primitives/textarea";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { errorText } from "@/shared/errors/error-text";
-import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { useAttempt } from "@newstarters/talk-ui/hooks/use-attempt";
 import { type Payment, useTakeBack } from "../data/payment-queries";
 
 /** "1,250.00 €", from the smallest unit. */

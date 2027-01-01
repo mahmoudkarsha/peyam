@@ -1,6 +1,6 @@
-import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
-import { Label } from "@peyam/ui/primitives/label";
-import { Switch } from "@peyam/ui/primitives/switch";
+import { ConfirmDialog } from "@newstarters/talk-ui/components/confirm-dialog";
+import { Label } from "@newstarters/talk-ui/primitives/label";
+import { Switch } from "@newstarters/talk-ui/primitives/switch";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

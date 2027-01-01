@@ -1,5 +1,5 @@
-import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
-import { Button } from "@peyam/ui/primitives/button";
+import { ConfirmDialog } from "@newstarters/talk-ui/components/confirm-dialog";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { useTranslation } from "react-i18next";
 import { ReadOnlyHint } from "@/features/plan";
 import {
@@ -8,7 +8,7 @@ import {
 } from "../data/organization-data-queries";
 import { SettingsSummary } from "./settings-summary";
 import { errorText } from "@/shared/errors/error-text";
-import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { useAttempt } from "@newstarters/talk-ui/hooks/use-attempt";
 
 /** What an owner sees while the organization is read-only: the settings, and the one change that still works. */
 export function ReadOnlySettings({

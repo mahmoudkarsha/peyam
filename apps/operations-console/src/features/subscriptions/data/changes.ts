@@ -1,4 +1,4 @@
-import { GIBIBYTE } from "@peyam/ui/format/storage";
+import { GIBIBYTE } from "@newstarters/talk-ui/format/storage";
 import type {
   CustomerSubscription,
   CustomerSubscriptionChanges,

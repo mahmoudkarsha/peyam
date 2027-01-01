@@ -61,7 +61,7 @@ The list of past calls comes from the API.
 The app runs without them. They come on when the owner adds the files of their own Firebase project; nothing of them is
 in git.
 
-1. Create a project in the Firebase console, with an Android app `com.peyam.app` and an iOS app with the bundle ID of
+1. Create a project in the Firebase console, with an Android app `de.newstarters.talk` and an iOS app with the bundle ID of
    `ios/Runner.xcodeproj`.
 2. Put `google-services.json` into `android/app/`.
 3. Put `GoogleService-Info.plist` into `ios/Runner/` and add it to the Runner target in Xcode.

@@ -1,7 +1,7 @@
 import {
   UserAvatar,
   type UserAvatarProps,
-} from "@peyam/ui/components/user-avatar";
+} from "@newstarters/talk-ui/components/user-avatar";
 import { MegaphoneIcon, UsersIcon } from "lucide-react";
 import type { Conversation, Person } from "../data/types";
 import { contentUrl } from "../data/picture";

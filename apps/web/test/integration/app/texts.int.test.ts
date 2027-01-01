@@ -31,5 +31,5 @@ describe.each(Object.entries({ ku, ar, tr }))("the texts in %s", (_, texts) => {
 
 it("no text names the platform: its name is a setting", () => {
   // Not in Kurmanji, where "peyam" is a message.
-  expect(JSON.stringify([ar, tr, en])).not.toMatch(/peyam/i);
+  expect(JSON.stringify([ar, tr, en])).not.toMatch(/peyam|newstarters/i);
 });

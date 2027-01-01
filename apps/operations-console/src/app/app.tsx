@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/react";
-import { ErrorView } from "@peyam/ui/components/error-view";
+import { ErrorView } from "@newstarters/talk-ui/components/error-view";
 import { RouterProvider } from "react-router/dom";
 import { Providers } from "./providers";
 import { createQueryClient } from "./query-client";

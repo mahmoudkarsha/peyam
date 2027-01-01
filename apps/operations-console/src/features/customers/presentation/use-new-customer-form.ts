@@ -1,4 +1,4 @@
-import { useLanguage } from "@peyam/ui/i18n/use-language";
+import { useLanguage } from "@newstarters/talk-ui/i18n/use-language";
 import { useEffect } from "react";
 import {
   useController,
@@ -15,7 +15,7 @@ import {
   newCustomerSchema,
 } from "../data/customer-schemas";
 import { slugOf } from "../domain/slug";
-import { temporaryPassword } from "@peyam/ui/security/temporary-password";
+import { temporaryPassword } from "@newstarters/talk-ui/security/temporary-password";
 import type { NewCustomerFormProps } from "./new-customer-form";
 
 /** The form of a new customer. The password, when one is needed, is made only as it is sent. */

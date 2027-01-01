@@ -1,15 +1,15 @@
-import { LoadError } from "@peyam/ui/components/load-error";
-import { toDecimal } from "@peyam/ui/format/money";
-import { formatStorage } from "@peyam/ui/format/storage";
-import { useFormat } from "@peyam/ui/format/use-format";
-import { useLanguage } from "@peyam/ui/i18n/use-language";
+import { LoadError } from "@newstarters/talk-ui/components/load-error";
+import { toDecimal } from "@newstarters/talk-ui/format/money";
+import { formatStorage } from "@newstarters/talk-ui/format/storage";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { useLanguage } from "@newstarters/talk-ui/i18n/use-language";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@peyam/ui/primitives/card";
+} from "@newstarters/talk-ui/primitives/card";
 import { useTranslation } from "react-i18next";
 import { type OfferedPlan, useOfferedPlans } from "../data/plan-queries";
 

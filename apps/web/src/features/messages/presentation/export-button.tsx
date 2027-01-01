@@ -1,4 +1,4 @@
-import { Button } from "@peyam/ui/primitives/button";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { DownloadIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

@@ -1,5 +1,5 @@
-import type { Column } from "@peyam/ui/components/data-table";
-import { useFormat } from "@peyam/ui/format/use-format";
+import type { Column } from "@newstarters/talk-ui/components/data-table";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
 import { useTranslation } from "react-i18next";
 import type { Role } from "@/features/authentication";
 import { PersonAvatar } from "@/features/conversations";

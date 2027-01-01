@@ -1,7 +1,7 @@
 import {
   getGetRegistrationMockHandler,
   getListSessionsMockHandler,
-} from "@peyam/sdk-api/mocks";
+} from "@newstarters/talk-sdk-api/mocks";
 import { http, HttpResponse } from "msw";
 import { problem } from "./answers";
 import { server } from "./server";

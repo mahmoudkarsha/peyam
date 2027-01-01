@@ -12,7 +12,7 @@ import {
   turnPushOn,
 } from "@/shared/push/subscription";
 import { tellWorker } from "@/shared/push/worker-settings";
-import type { Language } from "@peyam/ui/i18n/languages";
+import type { Language } from "@newstarters/talk-ui/i18n/languages";
 
 export { isPushSupported };
 

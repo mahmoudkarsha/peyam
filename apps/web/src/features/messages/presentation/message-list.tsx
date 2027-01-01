@@ -1,7 +1,7 @@
-import { LoadError } from "@peyam/ui/components/load-error";
-import { LoadingView } from "@peyam/ui/components/loading-view";
-import { Button } from "@peyam/ui/primitives/button";
-import { Spinner } from "@peyam/ui/primitives/spinner";
+import { LoadError } from "@newstarters/talk-ui/components/load-error";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
+import { Button } from "@newstarters/talk-ui/primitives/button";
+import { Spinner } from "@newstarters/talk-ui/primitives/spinner";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowDownIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo } from "react";

@@ -1,4 +1,4 @@
-import { Badge } from "@peyam/ui/primitives/badge";
+import { Badge } from "@newstarters/talk-ui/primitives/badge";
 import { cn } from "cn";
 import { CircleAlertIcon } from "lucide-react";
 import { memo } from "react";

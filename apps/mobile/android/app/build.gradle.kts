@@ -28,7 +28,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.peyam.app"
+    namespace = "de.newstarters.talk"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -38,7 +38,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.peyam.app"
+        applicationId = "de.newstarters.talk"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

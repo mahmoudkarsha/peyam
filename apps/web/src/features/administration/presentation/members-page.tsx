@@ -1,8 +1,11 @@
-import { type Column, DataTable } from "@peyam/ui/components/data-table";
-import { EmptyState } from "@peyam/ui/components/empty-state";
-import { PageHeader } from "@peyam/ui/components/page-header";
-import { Pager } from "@peyam/ui/components/pager";
-import { SearchInput } from "@peyam/ui/components/search-input";
+import {
+  type Column,
+  DataTable,
+} from "@newstarters/talk-ui/components/data-table";
+import { EmptyState } from "@newstarters/talk-ui/components/empty-state";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
+import { Pager } from "@newstarters/talk-ui/components/pager";
+import { SearchInput } from "@newstarters/talk-ui/components/search-input";
 import { UsersIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

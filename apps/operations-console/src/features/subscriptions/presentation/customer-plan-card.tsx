@@ -1,5 +1,5 @@
-import { useFormat } from "@peyam/ui/format/use-format";
-import { Button } from "@peyam/ui/primitives/button";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loaded } from "@/shared/ui/loaded";

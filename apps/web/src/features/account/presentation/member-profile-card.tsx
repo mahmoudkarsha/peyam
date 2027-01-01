@@ -1,6 +1,6 @@
-import { LoadError } from "@peyam/ui/components/load-error";
-import { LoadingView } from "@peyam/ui/components/loading-view";
-import { CopyButton } from "@peyam/ui/components/copy-button";
+import { LoadError } from "@newstarters/talk-ui/components/load-error";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
+import { CopyButton } from "@newstarters/talk-ui/components/copy-button";
 import { useTranslation } from "react-i18next";
 import { useOwnProfile } from "@/features/authentication";
 import { OwnBio } from "./own-bio";

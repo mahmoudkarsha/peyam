@@ -1,8 +1,8 @@
-import { LoadError } from "@peyam/ui/components/load-error";
-import { LoadingView } from "@peyam/ui/components/loading-view";
-import { StatusBadge } from "@peyam/ui/components/status-badge";
-import { useFormat } from "@peyam/ui/format/use-format";
-import { Button } from "@peyam/ui/primitives/button";
+import { LoadError } from "@newstarters/talk-ui/components/load-error";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
+import { StatusBadge } from "@newstarters/talk-ui/components/status-badge";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { MonitorIcon, SmartphoneIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

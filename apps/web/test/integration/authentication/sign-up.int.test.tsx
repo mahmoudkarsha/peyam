@@ -1,4 +1,4 @@
-import { getGetRegistrationMockHandler } from "@peyam/sdk-api/mocks";
+import { getGetRegistrationMockHandler } from "@newstarters/talk-sdk-api/mocks";
 import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";

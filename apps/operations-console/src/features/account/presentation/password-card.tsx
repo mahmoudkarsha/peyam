@@ -1,5 +1,5 @@
-import { PasswordField } from "@peyam/ui/components/auth/password-field";
-import { FormFooter } from "@peyam/ui/components/form-footer";
+import { PasswordField } from "@newstarters/talk-ui/components/auth/password-field";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

@@ -1,11 +1,14 @@
-import { ButtonLink } from "@peyam/ui/components/button-link";
-import { type Column, DataTable } from "@peyam/ui/components/data-table";
-import { EmptyState } from "@peyam/ui/components/empty-state";
-import { PageHeader } from "@peyam/ui/components/page-header";
-import { Pager } from "@peyam/ui/components/pager";
-import { SearchInput } from "@peyam/ui/components/search-input";
-import { StatusBadge } from "@peyam/ui/components/status-badge";
-import { useFormat } from "@peyam/ui/format/use-format";
+import { ButtonLink } from "@newstarters/talk-ui/components/button-link";
+import {
+  type Column,
+  DataTable,
+} from "@newstarters/talk-ui/components/data-table";
+import { EmptyState } from "@newstarters/talk-ui/components/empty-state";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
+import { Pager } from "@newstarters/talk-ui/components/pager";
+import { SearchInput } from "@newstarters/talk-ui/components/search-input";
+import { StatusBadge } from "@newstarters/talk-ui/components/status-badge";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
 import { ContactIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";

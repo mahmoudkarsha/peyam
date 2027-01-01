@@ -17,7 +17,7 @@ A real one is [`authentication/registration`](../src/contexts/authentication/fea
 
 ```bash
 pnpm install
-pnpm --filter @peyam/authorization build
+pnpm --filter @newstarters/talk-authorization build
 ```
 
 The contract is written first: [contracts/openapi.yaml](../../../contracts/openapi.yaml), with your endpoints in `contracts/paths/`. Then `scripts/generate.sh` makes the types from it.

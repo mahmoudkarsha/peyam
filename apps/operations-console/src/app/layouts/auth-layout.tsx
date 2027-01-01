@@ -1,5 +1,5 @@
-import { AuthLayout as AuthFrame } from "@peyam/ui/components/auth/auth-layout";
-import { BrandPanel } from "@peyam/ui/components/auth/brand-panel";
+import { AuthLayout as AuthFrame } from "@newstarters/talk-ui/components/auth/auth-layout";
+import { BrandPanel } from "@newstarters/talk-ui/components/auth/brand-panel";
 import { useTranslation } from "react-i18next";
 import { Outlet, ScrollRestoration } from "react-router";
 import { appConfig } from "@/shared/config/app-config";

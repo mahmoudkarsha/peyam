@@ -1,6 +1,6 @@
-import { Button } from "@peyam/ui/primitives/button";
-import { Input } from "@peyam/ui/primitives/input";
-import { Label } from "@peyam/ui/primitives/label";
+import { Button } from "@newstarters/talk-ui/primitives/button";
+import { Input } from "@newstarters/talk-ui/primitives/input";
+import { Label } from "@newstarters/talk-ui/primitives/label";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";

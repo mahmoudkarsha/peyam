@@ -1,4 +1,4 @@
-import { useLanguage } from "@peyam/ui/i18n/use-language";
+import { useLanguage } from "@newstarters/talk-ui/i18n/use-language";
 import { useCallback, useEffect } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { useUser } from "@/features/authentication";

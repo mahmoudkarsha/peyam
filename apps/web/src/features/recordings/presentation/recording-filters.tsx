@@ -1,13 +1,13 @@
-import { Button } from "@peyam/ui/primitives/button";
-import { Input } from "@peyam/ui/primitives/input";
-import { Label } from "@peyam/ui/primitives/label";
+import { Button } from "@newstarters/talk-ui/primitives/button";
+import { Input } from "@newstarters/talk-ui/primitives/input";
+import { Label } from "@newstarters/talk-ui/primitives/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@peyam/ui/primitives/select";
+} from "@newstarters/talk-ui/primitives/select";
 import { XIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";

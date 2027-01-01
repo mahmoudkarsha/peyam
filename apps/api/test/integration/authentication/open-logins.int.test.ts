@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { permissionsOfMember } from "@peyam/authorization";
+import { permissionsOfMember } from "@newstarters/talk-authorization";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import { type Login, OpenLogins } from "@/contexts/authentication/index.js";
 import { startApp, type TestApp } from "../../support/app.js";

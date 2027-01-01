@@ -1,5 +1,5 @@
-import { UserAvatar } from "@peyam/ui/components/user-avatar";
-import { Button } from "@peyam/ui/primitives/button";
+import { UserAvatar } from "@newstarters/talk-ui/components/user-avatar";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { CameraIcon, Trash2Icon } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

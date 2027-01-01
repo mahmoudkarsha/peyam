@@ -1,4 +1,4 @@
-# Peyam architecture
+# Talk architecture
 
 The parts of the system, and how they talk to each other. What is inside an app is in its own `docs/architecture.md`.
 
@@ -8,23 +8,23 @@ So far there is the API with the login, organizations, customers and what super 
 
 ```mermaid
 C4Context
-  title Peyam and who uses it
+  title Talk and who uses it
   Person(member, "Member", "Belongs to an organization")
   Person(admin, "Super admin", "Runs the platform")
-  System(peyam, "Peyam", "Chat, voice and video calls for organizations")
+  System(talk, "Newstarters Talk", "Chat, voice and video calls for organizations")
   System_Ext(mail, "Mail server", "SMTP")
-  Rel(member, peyam, "Uses", "HTTPS")
-  Rel(admin, peyam, "Uses", "HTTPS")
-  Rel(peyam, mail, "Sends emails", "SMTP")
+  Rel(member, talk, "Uses", "HTTPS")
+  Rel(admin, talk, "Uses", "HTTPS")
+  Rel(talk, mail, "Sends emails", "SMTP")
 ```
 
 ## Containers
 
 ```mermaid
 C4Container
-  title Peyam: what runs
+  title Talk: what runs
   Person(user, "Member or super admin")
-  Container_Boundary(peyam, "Peyam") {
+  Container_Boundary(talk, "Newstarters Talk") {
     Container(caddy, "caddy", "Caddy", "The only way in")
     Container(api, "api", "NestJS", "Answers requests")
     Container(worker, "api-worker", "The image of api", "Does the jobs")
@@ -113,3 +113,4 @@ sequenceDiagram
 - [The media server and the relay have open ports of their own, and recording has its own key](adr/0009-calls-have-ports-of-their-own.md)
 - [Plans are made in the operations console, not in a file of the code](adr/0010-plans-are-made-in-the-console.md)
 - [More licenses are allowed](adr/0011-more-allowed-licenses.md)
+- [The product is called Talk, and its database keeps the name Peyam](adr/0012-talk-with-the-database-of-peyam.md)

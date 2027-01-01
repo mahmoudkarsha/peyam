@@ -153,7 +153,7 @@ services:
       OTEL_SERVICE_NAME: api
       ENVIRONMENT: ${ENVIRONMENT:?}
       RUNS_RECEIVERS: "false"
-      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=newstarters-talk,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       OTEL_SDK_DISABLED: ${MONITORING_OFF:?}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
@@ -250,7 +250,7 @@ services:
       OTEL_SERVICE_NAME: api-realtime
       ENVIRONMENT: ${ENVIRONMENT:?}
       RUNS_RECEIVERS: "false"
-      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=newstarters-talk,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       OTEL_SDK_DISABLED: ${MONITORING_OFF:?}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
@@ -343,7 +343,7 @@ services:
       OTEL_SERVICE_NAME: api-worker
       RUNS_RECEIVERS: "true"
       ENVIRONMENT: ${ENVIRONMENT:?}
-      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=newstarters-talk,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       OTEL_SDK_DISABLED: ${MONITORING_OFF:?}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
@@ -737,7 +737,7 @@ services:
     image: ${IMAGE_PREFIX}postgres-backup:${IMAGE_TAG}
     volumes:
       # Coolify refuses ${BACKUP_DIR:?} here. With ${BACKUP_DIR} alone, it would make a Docker volume and never use the folder.
-      - "${BACKUP_DIR:-/srv/backups/peyam/default}:/backups"
+      - "${BACKUP_DIR:-/srv/backups/newstarters-talk/default}:/backups"
     environment:
       BACKUP_NAME: postgres
       OTEL_SERVICE_NAME: postgres-backup
@@ -759,7 +759,7 @@ services:
       RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
       DISK_WARN_PERCENT: ${DISK_WARN_PERCENT:-80}
       DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
-      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=newstarters-talk,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
@@ -792,7 +792,7 @@ services:
       - "s3"
     image: ${IMAGE_PREFIX}redis-backup:${IMAGE_TAG}
     volumes:
-      - "${BACKUP_DIR:-/srv/backups/peyam/default}:/backups"
+      - "${BACKUP_DIR:-/srv/backups/newstarters-talk/default}:/backups"
     environment:
       BACKUP_NAME: redis-store
       OTEL_SERVICE_NAME: redis-store-backup
@@ -811,7 +811,7 @@ services:
       RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
       DISK_WARN_PERCENT: ${DISK_WARN_PERCENT:-80}
       DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
-      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=newstarters-talk,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
@@ -845,7 +845,7 @@ services:
       - CHOWN
     image: ${IMAGE_PREFIX}files-backup:${IMAGE_TAG}
     volumes:
-      - "${BACKUP_DIR:-/srv/backups/peyam/default}:/backups"
+      - "${BACKUP_DIR:-/srv/backups/newstarters-talk/default}:/backups"
     environment:
       OTEL_SERVICE_NAME: files-backup
       BACKUP_SOURCE: files
@@ -868,7 +868,7 @@ services:
       RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
       DISK_WARN_PERCENT: ${DISK_WARN_PERCENT:-80}
       DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
-      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=newstarters-talk,deployment.environment.name=${ENVIRONMENT:?},service.version=${IMAGE_TAG}
       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}

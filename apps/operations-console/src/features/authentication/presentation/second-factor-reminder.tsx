@@ -1,5 +1,5 @@
 import { ShieldAlertIcon } from "lucide-react";
-import { Notice } from "@peyam/ui/components/notice";
+import { Notice } from "@newstarters/talk-ui/components/notice";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useUser } from "../data/user-queries";

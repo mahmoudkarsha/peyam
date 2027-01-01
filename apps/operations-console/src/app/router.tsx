@@ -1,6 +1,6 @@
-import { ErrorView } from "@peyam/ui/components/error-view";
-import { LoadingView } from "@peyam/ui/components/loading-view";
-import { NotFoundView } from "@peyam/ui/components/not-found-view";
+import { ErrorView } from "@newstarters/talk-ui/components/error-view";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
+import { NotFoundView } from "@newstarters/talk-ui/components/not-found-view";
 import { createBrowserRouter, type RouteObject } from "react-router";
 import { loadAccountPage, loadSecondStepPage } from "@/features/account";
 import {

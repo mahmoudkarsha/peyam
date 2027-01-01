@@ -1,5 +1,5 @@
-import { RecoveryCodes } from "@peyam/ui/components/auth/recovery-codes";
-import { Button } from "@peyam/ui/primitives/button";
+import { RecoveryCodes } from "@newstarters/talk-ui/components/auth/recovery-codes";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import {
   Dialog,
   DialogContent,
@@ -7,7 +7,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@peyam/ui/primitives/dialog";
+} from "@newstarters/talk-ui/primitives/dialog";
 import { useTranslation } from "react-i18next";
 
 /** The recovery codes, shown once. */

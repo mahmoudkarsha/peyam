@@ -1,4 +1,4 @@
-import { CodeForm } from "@peyam/ui/components/auth/code-form";
+import { CodeForm } from "@newstarters/talk-ui/components/auth/code-form";
 import { useTranslation } from "react-i18next";
 import { errorText } from "@/shared/errors/error-text";
 import { useVerifySecondFactor } from "../data/authentication-queries";

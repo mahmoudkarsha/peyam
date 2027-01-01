@@ -4,7 +4,7 @@ last-reviewed: 2027-01-01
 
 # The server is lost
 
-The server of peyam is gone, or it can't be trusted any more. This page brings everything back on a new one. Take the steps in order: DNS comes
+The server of Talk is gone, or it can't be trusted any more. This page brings everything back on a new one. Take the steps in order: DNS comes
 last, so nobody sees a half-finished server.
 
 **Are you an AI agent?** Prepare the commands and read the answers. A person starts each restore, and changes the DNS
@@ -56,7 +56,7 @@ Write down the time. You need it at the end.
 It needs to be connected to Coolify, and Coolify needs the login of the registry. How to set up a server is not part of this project. Was Coolify itself on
 the lost server? Then install it again first.
 
-In Coolify, make the project `peyam` with the environment `production`, and in it an app from `infra/coolify/compose.yml`.
+In Coolify, make the project `newstarters-talk` with the environment `production`, and in it an app from `infra/coolify/compose.yml`.
 
 ### 3. The settings
 
@@ -68,7 +68,7 @@ stay silent. Does the new server have a firewall? Open the same ports as before 
 ### 4. Only the data, without the apps
 
 Coolify can only start everything. That is fine, because the DNS doesn't lead here yet. Deploy the app, log in to the new server, and stop the apps
-again. `guide coolify peyam/production/peyam` shows the _Coolify ID_:
+again. `guide coolify newstarters-talk/production/newstarters-talk` shows the _Coolify ID_:
 
 ```bash
 app=paste-the-coolify-id-here
@@ -110,7 +110,7 @@ file of your own.
 ### 7. The apps
 
 ```bash
-guide coolify redeploy peyam/production/peyam
+guide coolify redeploy newstarters-talk/production/newstarters-talk
 ```
 
 People who were deleted after the backup are back ([SEC-PII-05g](../guide/rules/security/personal-data.md)), and **no list of them is left**: it was in the database that is
@@ -127,7 +127,7 @@ Did you take an older backup than the newest one, as after a break-in? Then the 
 ### 8. Check, before anybody comes
 
 ```bash
-guide coolify peyam/production/peyam
+guide coolify newstarters-talk/production/newstarters-talk
 ```
 
 It says `running, healthy`. That takes up to ten minutes: ClamAV gets its signatures from the internet first. Everything else works before that.
@@ -155,7 +155,7 @@ Then do [step 4 of production-down.md](production-down.md#4-check-that-it-works)
 - Tell them **what is missing**: everything after the last backup.
 - **After a break-in**, give the backups a new password today:
   1. In the password manager, keep the old `BACKUP_ENCRYPTION_PASSWORD`, with the name of its folder in the bucket. Without it, the old backups can't be opened any more.
-  2. In the settings of production, write a new `BACKUP_ENCRYPTION_PASSWORD` **and** a new folder, such as `BACKUP_S3_PATH=my-backups/peyam/production-2`. One folder
+  2. In the settings of production, write a new `BACKUP_ENCRYPTION_PASSWORD` **and** a new folder, such as `BACKUP_S3_PATH=my-backups/newstarters-talk/production-2`. One folder
      can't have files with two passwords. Then start the new version of the settings, as in the step with the apps.
   3. Take a new backup, as below. Restore it once on your computer or on staging. Then delete the old folder, on the website of the bucket's provider: the key of the server
      can't do it for good. Only now is the old password no longer needed.

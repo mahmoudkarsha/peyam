@@ -1,5 +1,5 @@
-import { Checkbox } from "@peyam/ui/primitives/checkbox";
-import { Input } from "@peyam/ui/primitives/input";
+import { Checkbox } from "@newstarters/talk-ui/primitives/checkbox";
+import { Input } from "@newstarters/talk-ui/primitives/input";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Person } from "../data/types";

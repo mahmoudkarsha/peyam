@@ -1,4 +1,4 @@
-import { Button } from "@peyam/ui/primitives/button";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { PencilIcon, ReplyIcon, XIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Message } from "../data/types";

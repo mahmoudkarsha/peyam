@@ -1,5 +1,5 @@
-import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
-import { Button } from "@peyam/ui/primitives/button";
+import { ConfirmDialog } from "@newstarters/talk-ui/components/confirm-dialog";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { LogOutIcon, Trash2Icon } from "lucide-react";
 import { useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";

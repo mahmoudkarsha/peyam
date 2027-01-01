@@ -1,5 +1,5 @@
-import { toDecimal, toMinor } from "@peyam/ui/format/money";
-import { GIBIBYTE } from "@peyam/ui/format/storage";
+import { toDecimal, toMinor } from "@newstarters/talk-ui/format/money";
+import { GIBIBYTE } from "@newstarters/talk-ui/format/storage";
 import type { NewPlan, Plan, PlanChanges, PlanLimits } from "@/shared/http";
 import type { PlanValues } from "./plan-schema";
 

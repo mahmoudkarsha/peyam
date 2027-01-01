@@ -5,9 +5,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@peyam/ui/primitives/alert-dialog";
-import { Button } from "@peyam/ui/primitives/button";
-import { FieldError } from "@peyam/ui/primitives/field";
+} from "@newstarters/talk-ui/primitives/alert-dialog";
+import { Button } from "@newstarters/talk-ui/primitives/button";
+import { FieldError } from "@newstarters/talk-ui/primitives/field";
 import { useTranslation } from "react-i18next";
 import { errorText } from "@/shared/errors/error-text";
 import {

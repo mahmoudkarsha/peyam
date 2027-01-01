@@ -1,4 +1,4 @@
-import { permissionsOfMember } from "@peyam/authorization";
+import { permissionsOfMember } from "@newstarters/talk-authorization";
 import { describe, expect, it } from "vitest";
 import { isOpen, MENU, menuFor } from "./navigation";
 

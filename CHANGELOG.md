@@ -4,6 +4,10 @@ What changed in each version, for the people who use it. The newest version is a
 
 ## [Unreleased]
 
+### Changed
+
+- The product is called Newstarters Talk. It was called Peyam before.
+
 ## [2.0.0] - 2027-01-01
 
 **Everybody signs in again after this update.** The phone app of the version before doesn't work with it: install the new one.

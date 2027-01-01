@@ -1,5 +1,5 @@
-import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
-import { Button } from "@peyam/ui/primitives/button";
+import { ConfirmDialog } from "@newstarters/talk-ui/components/confirm-dialog";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import {
   Sheet,
   SheetContent,
@@ -8,7 +8,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@peyam/ui/primitives/sheet";
+} from "@newstarters/talk-ui/primitives/sheet";
 import { MicOffIcon, UsersIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

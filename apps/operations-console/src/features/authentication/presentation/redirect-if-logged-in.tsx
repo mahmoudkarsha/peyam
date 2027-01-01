@@ -1,4 +1,4 @@
-import { LoadingView } from "@peyam/ui/components/loading-view";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
 import type { ReactNode } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { useUser } from "../data/user-queries";

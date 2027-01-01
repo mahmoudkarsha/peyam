@@ -1,4 +1,4 @@
-import type { MemberPermission } from "@peyam/authorization";
+import type { MemberPermission } from "@newstarters/talk-authorization";
 import type { Locale } from "@/shared/languages/locale.js";
 
 /** A person on one browser or phone. */

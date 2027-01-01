@@ -1,16 +1,16 @@
-import { Button } from "@peyam/ui/primitives/button";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@peyam/ui/primitives/dialog";
+} from "@newstarters/talk-ui/primitives/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@peyam/ui/primitives/dropdown-menu";
+} from "@newstarters/talk-ui/primitives/dropdown-menu";
 import {
   MegaphoneIcon,
   SquarePenIcon,

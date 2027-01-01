@@ -1,8 +1,8 @@
-import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { Notice } from "@peyam/ui/components/notice";
-import { TextField } from "@peyam/ui/components/text-field";
-import { useFormat } from "@peyam/ui/format/use-format";
+import { ConfirmDialog } from "@newstarters/talk-ui/components/confirm-dialog";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { Notice } from "@newstarters/talk-ui/components/notice";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
 import { TriangleAlertIcon } from "lucide-react";
 import { useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";

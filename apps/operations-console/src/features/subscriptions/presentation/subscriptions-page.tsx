@@ -1,18 +1,21 @@
-import { type Column, DataTable } from "@peyam/ui/components/data-table";
-import { EmptyState } from "@peyam/ui/components/empty-state";
-import { PageHeader } from "@peyam/ui/components/page-header";
-import { Pager } from "@peyam/ui/components/pager";
-import { formatStorage } from "@peyam/ui/format/storage";
-import { useFormat } from "@peyam/ui/format/use-format";
-import { useLanguage } from "@peyam/ui/i18n/use-language";
-import { Label } from "@peyam/ui/primitives/label";
+import {
+  type Column,
+  DataTable,
+} from "@newstarters/talk-ui/components/data-table";
+import { EmptyState } from "@newstarters/talk-ui/components/empty-state";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
+import { Pager } from "@newstarters/talk-ui/components/pager";
+import { formatStorage } from "@newstarters/talk-ui/format/storage";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { useLanguage } from "@newstarters/talk-ui/i18n/use-language";
+import { Label } from "@newstarters/talk-ui/primitives/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@peyam/ui/primitives/select";
+} from "@newstarters/talk-ui/primitives/select";
 import { ReceiptIcon } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";

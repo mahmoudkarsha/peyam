@@ -11,7 +11,7 @@ pnpm install
 ## Usage
 
 ```ts
-import { permissionsOfMember } from "@peyam/authorization";
+import { permissionsOfMember } from "@newstarters/talk-authorization";
 
 permissionsOfMember("member").includes("message:create"); // true
 ```

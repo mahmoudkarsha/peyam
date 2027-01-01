@@ -11,11 +11,11 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "ui": "@peyam/ui/primitives",
-    "components": "@peyam/ui/components",
-    "lib": "@peyam/ui/lib",
-    "utils": "@peyam/ui/cn",
-    "hooks": "@peyam/ui/hooks"
+    "ui": "@newstarters/talk-ui/primitives",
+    "components": "@newstarters/talk-ui/components",
+    "lib": "@newstarters/talk-ui/lib",
+    "utils": "@newstarters/talk-ui/cn",
+    "hooks": "@newstarters/talk-ui/hooks"
   },
   "rtl": true
 }

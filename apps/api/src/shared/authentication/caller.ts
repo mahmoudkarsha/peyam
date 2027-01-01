@@ -1,4 +1,4 @@
-import type { Permission } from "@peyam/authorization";
+import type { Permission } from "@newstarters/talk-authorization";
 
 /** Somebody who is logged in: who sent the request. */
 export interface PersonCaller {

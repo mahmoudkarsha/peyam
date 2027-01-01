@@ -1,4 +1,4 @@
-import { NavTabs } from "@peyam/ui/components/nav-tabs";
+import { NavTabs } from "@newstarters/talk-ui/components/nav-tabs";
 import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 

@@ -1,6 +1,6 @@
-import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
-import { Label } from "@peyam/ui/primitives/label";
-import { Switch } from "@peyam/ui/primitives/switch";
+import { ConfirmDialog } from "@newstarters/talk-ui/components/confirm-dialog";
+import { Label } from "@newstarters/talk-ui/primitives/label";
+import { Switch } from "@newstarters/talk-ui/primitives/switch";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -11,7 +11,7 @@ import {
 } from "../data/organization-data-queries";
 import { SettingsCard } from "./settings-card";
 import { errorText } from "@/shared/errors/error-text";
-import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { useAttempt } from "@newstarters/talk-ui/hooks/use-attempt";
 
 /** Whether everybody here needs a second step at the login. Only somebody who has one can ask it of the others. */
 export function SecondStepCard({

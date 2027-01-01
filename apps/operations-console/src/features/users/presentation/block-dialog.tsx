@@ -1,13 +1,13 @@
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { FormField } from "@peyam/ui/components/form-field";
-import { TextField } from "@peyam/ui/components/text-field";
-import { Textarea } from "@peyam/ui/primitives/textarea";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { FormField } from "@newstarters/talk-ui/components/form-field";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
+import { Textarea } from "@newstarters/talk-ui/primitives/textarea";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { formResolver } from "@/shared/forms/form-resolver";
 import { submitForm } from "@/shared/forms/submit-form";
-import { FormDialog } from "@peyam/ui/components/form-dialog";
+import { FormDialog } from "@newstarters/talk-ui/components/form-dialog";
 import { type PlatformUser, useBlock } from "../data/user-queries";
 import { blockSchema } from "../data/user-schemas";
 

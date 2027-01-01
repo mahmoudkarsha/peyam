@@ -1,12 +1,15 @@
-import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
-import { type Column, DataTable } from "@peyam/ui/components/data-table";
-import { EmptyState } from "@peyam/ui/components/empty-state";
-import { Pager } from "@peyam/ui/components/pager";
-import { useFormat } from "@peyam/ui/format/use-format";
-import { Button } from "@peyam/ui/primitives/button";
+import { ConfirmDialog } from "@newstarters/talk-ui/components/confirm-dialog";
+import {
+  type Column,
+  DataTable,
+} from "@newstarters/talk-ui/components/data-table";
+import { EmptyState } from "@newstarters/talk-ui/components/empty-state";
+import { Pager } from "@newstarters/talk-ui/components/pager";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { useTranslation } from "react-i18next";
 import { useListAddress } from "@/shared/ui/list-address";
-import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { useAttempt } from "@newstarters/talk-ui/hooks/use-attempt";
 import { errorText } from "@/shared/errors/error-text";
 import { type FailedJob, useFailedJobs, useRetry } from "../data/job-queries";
 

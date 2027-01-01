@@ -4,7 +4,7 @@ last-reviewed: 2027-01-01
 
 # Secrets: change one
 
-A secret of peyam leaked, expires, or must change because somebody left ([SEC-SECRET-06 and 07](../guide/rules/security/secrets.md)).
+A secret of Talk leaked, expires, or must change because somebody left ([SEC-SECRET-06 and 07](../guide/rules/security/secrets.md)).
 
 ## Trigger
 
@@ -63,12 +63,12 @@ Every step "set it" below means this:
 3. Start it. A restart of one container keeps the old value, so it has to be this:
 
    ```bash
-   guide coolify redeploy peyam/production/peyam
+   guide coolify redeploy newstarters-talk/production/newstarters-talk
    ```
 
-4. `guide coolify peyam/production/peyam` says `running, healthy`. Then do the check of your secret.
+4. `guide coolify newstarters-talk/production/newstarters-talk` says `running, healthy`. Then do the check of your secret.
 
-The commands with `docker` run on the server. Paste this there first, with the _Coolify ID_ that `guide coolify peyam/production/peyam` shows:
+The commands with `docker` run on the server. Paste this there first, with the _Coolify ID_ that `guide coolify newstarters-talk/production/newstarters-talk` shows:
 
 ```bash
 app=paste-the-coolify-id-here
@@ -125,7 +125,7 @@ It worked when you open an old file and upload a new one, and `docker exec $(in_
 
 Whoever has them can listen to every call that goes through the media server, and record it. So after a leak: now.
 
-1. Set both. A new key is any name, such as `peyam-2`. The secret has at least 32 characters.
+1. Set both. A new key is any name, such as `talk-2`. The secret has at least 32 characters.
 
 **The redeploy ends every group call and every recording that runs.** Calls between two people go on.
 
@@ -302,7 +302,7 @@ It holds the token of the observability stack, as `Authorization=Bearer%20<token
 
 1. In Coolify, under **Keys & Tokens > API tokens**, make a new token with the same permissions.
 2. Put it into `.env.coolify`.
-3. Check: `guide coolify peyam/production` shows the apps.
+3. Check: `guide coolify newstarters-talk/production` shows the apps.
 4. Delete the old token. After a leak of one with `read:sensitive`, **every** secret on this page counts as leaked
    ([DEP-COOLIFY-04a](../guide/choices/deployment/coolify.md)).
 
@@ -311,7 +311,7 @@ The `…_GLITCHTIP_DSN` variables are not secrets: they are in every web page.
 
 ## Escalation
 
-- Data was read or changed by a stranger, or nobody can rule it out: call the person who decides for peyam. Their name and number belong here,
+- Data was read or changed by a stranger, or nobody can rule it out: call the person who decides for Talk. Their name and number belong here,
   before you go live. The authority must know within 72 hours ([SEC-PII-09](../guide/rules/security/personal-data.md)).
 - A change failed and the apps don't start: put the old value back and redeploy. For a database password, change it back in Postgres too.
 

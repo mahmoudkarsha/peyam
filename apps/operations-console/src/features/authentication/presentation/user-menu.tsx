@@ -1,6 +1,6 @@
-import { LanguageRadioItems } from "@peyam/ui/components/language-radio-items";
-import { ThemeRadioItems } from "@peyam/ui/components/theme-radio-items";
-import { UserAvatar } from "@peyam/ui/components/user-avatar";
+import { LanguageRadioItems } from "@newstarters/talk-ui/components/language-radio-items";
+import { ThemeRadioItems } from "@newstarters/talk-ui/components/theme-radio-items";
+import { UserAvatar } from "@newstarters/talk-ui/components/user-avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,13 +11,13 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@peyam/ui/primitives/dropdown-menu";
+} from "@newstarters/talk-ui/primitives/dropdown-menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@peyam/ui/primitives/sidebar";
+} from "@newstarters/talk-ui/primitives/sidebar";
 import {
   ChevronsUpDownIcon,
   LanguagesIcon,

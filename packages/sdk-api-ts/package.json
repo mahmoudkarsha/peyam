@@ -1,5 +1,5 @@
 {
-  "name": "@peyam/sdk-api",
+  "name": "@newstarters/talk-sdk-api",
   "version": "2.0.0",
   "private": true,
   "description": "The TypeScript client of the API for our own web apps, generated from the contract.",

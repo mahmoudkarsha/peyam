@@ -25,7 +25,7 @@ So first ask whether it is needed. Are a few rows wrong, and is the rest fine? T
 ## Diagnosis
 
 The commands that start with `docker` run on the server, and `guide` on your computer, in the project's folder. Paste this first on the server, with the _Coolify ID_ that
-`guide coolify peyam/production/peyam` shows:
+`guide coolify newstarters-talk/production/newstarters-talk` shows:
 
 ```bash
 app=paste-the-coolify-id-here
@@ -79,7 +79,7 @@ apps() { for part in api api-realtime api-worker; do in_app $part; done; }
 5. Start everything. Newer migrations run first, by themselves:
 
    ```bash
-   guide coolify redeploy peyam/production/peyam
+   guide coolify redeploy newstarters-talk/production/newstarters-talk
    ```
 
 6. Delete the people on the saved list again. Each line has the ID of an account first. `there is no such account` means that this one is gone already. Then delete the list.
@@ -102,7 +102,7 @@ It worked when you can log in, and see the data that was missing. Then tell the 
 
 ## Escalation
 
-- The restore fails twice, or no backup is old enough: stop, and change nothing more. Call the person who decides for peyam. Their name
+- The restore fails twice, or no backup is old enough: stop, and change nothing more. Call the person who decides for Talk. Their name
   and number belong here, before you go live.
 - Personal data was changed or read by a stranger: that is a break-in, with steps of its own ([server-lost.md](server-lost.md#somebody-broke-in)).
 

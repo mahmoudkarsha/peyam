@@ -115,7 +115,7 @@ importers:
       '@opentelemetry/sdk-node':
         specifier: ^0.303.0
         version: 0.303.0(@opentelemetry/api@1.10.0)
-      '@peyam/authorization':
+      '@newstarters/talk-authorization':
         specifier: workspace:*
         version: link:../../packages/authorization
       '@socket.io/redis-streams-adapter':
@@ -248,10 +248,10 @@ importers:
       '@hookform/resolvers':
         specifier: ^7.0.8
         version: 7.1.2(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(class-transformer@0.5.1)(class-validator@0.15.1)(react-hook-form@7.95.0(@types/react@19.3.4)(react@19.3.1))(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7)
-      '@peyam/sdk-api':
+      '@newstarters/talk-sdk-api':
         specifier: workspace:*
         version: link:../../packages/sdk-api-ts
-      '@peyam/ui':
+      '@newstarters/talk-ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@sentry/react':
@@ -354,13 +354,13 @@ importers:
       '@hookform/resolvers':
         specifier: ^7.0.8
         version: 7.1.2(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(class-transformer@0.5.1)(class-validator@0.15.1)(react-hook-form@7.95.0(@types/react@19.3.4)(react@19.3.1))(valibot@1.6.0(typescript@7.1.2))(zod@4.6.7)
-      '@peyam/authorization':
+      '@newstarters/talk-authorization':
         specifier: workspace:*
         version: link:../../packages/authorization
-      '@peyam/sdk-api':
+      '@newstarters/talk-sdk-api':
         specifier: workspace:*
         version: link:../../packages/sdk-api-ts
-      '@peyam/ui':
+      '@newstarters/talk-ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@sentry/react':

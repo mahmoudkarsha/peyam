@@ -1,5 +1,5 @@
-import { Notice } from "@peyam/ui/components/notice";
-import { Button } from "@peyam/ui/primitives/button";
+import { Notice } from "@newstarters/talk-ui/components/notice";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { CloudOffIcon, RefreshCwIcon, ShieldAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { LiveState } from "@/shared/live/connection";

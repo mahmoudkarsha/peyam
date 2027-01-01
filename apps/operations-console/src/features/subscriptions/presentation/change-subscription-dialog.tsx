@@ -1,8 +1,8 @@
-import { FormField } from "@peyam/ui/components/form-field";
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { Notice } from "@peyam/ui/components/notice";
-import { TextField } from "@peyam/ui/components/text-field";
-import { Textarea } from "@peyam/ui/primitives/textarea";
+import { FormField } from "@newstarters/talk-ui/components/form-field";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { Notice } from "@newstarters/talk-ui/components/notice";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
+import { Textarea } from "@newstarters/talk-ui/primitives/textarea";
 import { InfoIcon } from "lucide-react";
 import { useForm, useWatch, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -11,8 +11,8 @@ import type * as z from "zod";
 import { usePlans } from "@/features/plans";
 import { formResolver } from "@/shared/forms/form-resolver";
 import { submitForm } from "@/shared/forms/submit-form";
-import { ChoiceField } from "@peyam/ui/components/choice-field";
-import { FormDialog } from "@peyam/ui/components/form-dialog";
+import { ChoiceField } from "@newstarters/talk-ui/components/choice-field";
+import { FormDialog } from "@newstarters/talk-ui/components/form-dialog";
 import { SwitchField } from "@/shared/ui/switch-field";
 import {
   type CustomerSubscription,

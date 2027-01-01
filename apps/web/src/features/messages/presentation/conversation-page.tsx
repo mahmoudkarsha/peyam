@@ -1,6 +1,6 @@
-import { EmptyState } from "@peyam/ui/components/empty-state";
-import { LoadError } from "@peyam/ui/components/load-error";
-import { LoadingView } from "@peyam/ui/components/loading-view";
+import { EmptyState } from "@newstarters/talk-ui/components/empty-state";
+import { LoadError } from "@newstarters/talk-ui/components/load-error";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
 import { MessageCircleIcon, UploadIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";

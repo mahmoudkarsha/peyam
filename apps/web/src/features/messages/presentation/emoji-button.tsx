@@ -1,9 +1,9 @@
-import { Button } from "@peyam/ui/primitives/button";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@peyam/ui/primitives/popover";
+} from "@newstarters/talk-ui/primitives/popover";
 import { SmileIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

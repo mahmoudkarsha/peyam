@@ -1,6 +1,6 @@
 ---
 version: alpha
-name: Peyam
+name: Newstarters Talk
 description: A tool in which organizations chat and call all day. Calm neutral greys, one violet, and room for what people say.
 ---
 

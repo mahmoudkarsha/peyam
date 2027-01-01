@@ -1,6 +1,6 @@
-import { AuthCard } from "@peyam/ui/components/auth/auth-card";
-import { Button } from "@peyam/ui/primitives/button";
-import { FieldError } from "@peyam/ui/primitives/field";
+import { AuthCard } from "@newstarters/talk-ui/components/auth/auth-card";
+import { Button } from "@newstarters/talk-ui/primitives/button";
+import { FieldError } from "@newstarters/talk-ui/primitives/field";
 import { ShieldCheckIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

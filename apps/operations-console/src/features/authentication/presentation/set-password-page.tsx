@@ -1,5 +1,5 @@
-import { AuthCard } from "@peyam/ui/components/auth/auth-card";
-import { ButtonLink } from "@peyam/ui/components/button-link";
+import { AuthCard } from "@newstarters/talk-ui/components/auth/auth-card";
+import { ButtonLink } from "@newstarters/talk-ui/components/button-link";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";

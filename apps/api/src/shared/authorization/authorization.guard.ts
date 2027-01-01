@@ -1,4 +1,4 @@
-import type { Permission } from "@peyam/authorization";
+import type { Permission } from "@newstarters/talk-authorization";
 import {
   type CanActivate,
   type ExecutionContext,

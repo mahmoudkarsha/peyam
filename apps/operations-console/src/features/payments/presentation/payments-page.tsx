@@ -1,7 +1,7 @@
-import { DataTable } from "@peyam/ui/components/data-table";
-import { EmptyState } from "@peyam/ui/components/empty-state";
-import { PageHeader } from "@peyam/ui/components/page-header";
-import { Pager } from "@peyam/ui/components/pager";
+import { DataTable } from "@newstarters/talk-ui/components/data-table";
+import { EmptyState } from "@newstarters/talk-ui/components/empty-state";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
+import { Pager } from "@newstarters/talk-ui/components/pager";
 import { BanknoteIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useListAddress } from "@/shared/ui/list-address";

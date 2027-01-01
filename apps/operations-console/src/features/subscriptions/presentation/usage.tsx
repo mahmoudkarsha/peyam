@@ -1,6 +1,6 @@
-import { formatStorage } from "@peyam/ui/format/storage";
-import { useFormat } from "@peyam/ui/format/use-format";
-import { useLanguage } from "@peyam/ui/i18n/use-language";
+import { formatStorage } from "@newstarters/talk-ui/format/storage";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { useLanguage } from "@newstarters/talk-ui/i18n/use-language";
 import { useTranslation } from "react-i18next";
 import type { CustomerSubscription } from "../data/subscription-queries";
 

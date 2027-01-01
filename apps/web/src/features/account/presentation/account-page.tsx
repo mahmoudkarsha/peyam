@@ -1,4 +1,4 @@
-import { PageHeader } from "@peyam/ui/components/page-header";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
 import { useTranslation } from "react-i18next";
 import { useUser } from "@/features/authentication";
 import { NotificationSetting } from "@/features/notifications";

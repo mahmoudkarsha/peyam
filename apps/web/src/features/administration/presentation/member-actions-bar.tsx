@@ -1,5 +1,5 @@
-import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
-import { Button } from "@peyam/ui/primitives/button";
+import { ConfirmDialog } from "@newstarters/talk-ui/components/confirm-dialog";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Role } from "@/features/authentication";
@@ -7,8 +7,8 @@ import { ReadOnlyHint, useIsReadOnly } from "@/features/plan";
 import { useSignEverybodyOut } from "../data/member-queries";
 import { AddMemberDialog } from "./add-member-dialog";
 import { InviteDialog } from "./invite-dialog";
-import { TemporaryPasswordDialog } from "@peyam/ui/components/temporary-password-dialog";
-import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { TemporaryPasswordDialog } from "@newstarters/talk-ui/components/temporary-password-dialog";
+import { useAttempt } from "@newstarters/talk-ui/hooks/use-attempt";
 import { errorText } from "@/shared/errors/error-text";
 
 /** Adding people, and signing everybody else out. */

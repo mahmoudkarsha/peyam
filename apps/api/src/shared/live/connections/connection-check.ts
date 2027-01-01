@@ -1,5 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { type Permission, permissionsOfMember } from "@peyam/authorization";
+import {
+  type Permission,
+  permissionsOfMember,
+} from "@newstarters/talk-authorization";
 import type { Pool } from "pg";
 import { AUTH_POOL } from "@/shared/authentication/auth.js";
 import {

@@ -1,6 +1,6 @@
 # Going live
 
-The checklist of peyam, before real people use it in production ([why, and how it works](guide/rules/production/going-live.md)).
+The checklist of Talk, before real people use it in production ([why, and how it works](guide/rules/production/going-live.md)).
 
 - Tick a line only after you **did** it, not because it should be fine.
 - A line that doesn't fit is deleted, and the commit says why.

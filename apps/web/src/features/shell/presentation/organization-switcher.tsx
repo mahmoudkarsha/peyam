@@ -5,8 +5,8 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@peyam/ui/primitives/dropdown-menu";
-import { SidebarMenuButton } from "@peyam/ui/primitives/sidebar";
+} from "@newstarters/talk-ui/primitives/dropdown-menu";
+import { SidebarMenuButton } from "@newstarters/talk-ui/primitives/sidebar";
 import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

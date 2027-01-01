@@ -25,7 +25,7 @@ const app = () =>
   showPage(
     <SidebarProvider>
       <Sidebar collapsible="icon">
-        <SidebarHeader>Peyam</SidebarHeader>
+        <SidebarHeader>Talk</SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel>Build</SidebarGroupLabel>

@@ -1,10 +1,10 @@
-import { useFormat } from "@peyam/ui/format/use-format";
-import { Button } from "@peyam/ui/primitives/button";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import {
   Dialog,
   DialogContent,
   DialogTitle,
-} from "@peyam/ui/primitives/dialog";
+} from "@newstarters/talk-ui/primitives/dialog";
 import { DownloadIcon, FileIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";

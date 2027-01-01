@@ -1,7 +1,7 @@
-import { ButtonLink } from "@peyam/ui/components/button-link";
-import { LoadError } from "@peyam/ui/components/load-error";
-import { LoadingView } from "@peyam/ui/components/loading-view";
-import { PageHeader } from "@peyam/ui/components/page-header";
+import { ButtonLink } from "@newstarters/talk-ui/components/button-link";
+import { LoadError } from "@newstarters/talk-ui/components/load-error";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
 import { useTranslation } from "react-i18next";
 import { can, useUser } from "@/features/authentication";
 import { useIsReadOnly } from "@/features/plan";

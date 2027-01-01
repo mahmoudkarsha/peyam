@@ -1,4 +1,7 @@
-import { type Permission, permissionsOfMember } from "@peyam/authorization";
+import {
+  type Permission,
+  permissionsOfMember,
+} from "@newstarters/talk-authorization";
 
 /** An owner has every permission that exists in an organization. */
 const OF_MEMBERS: ReadonlySet<Permission> = new Set(

@@ -1,4 +1,4 @@
-import { StatusBadge } from "@peyam/ui/components/status-badge";
+import { StatusBadge } from "@newstarters/talk-ui/components/status-badge";
 import { useTranslation } from "react-i18next";
 
 /** Says that the call is recorded. It stands wherever such a call is shown. */

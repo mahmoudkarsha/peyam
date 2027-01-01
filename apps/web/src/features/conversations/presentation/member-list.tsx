@@ -1,14 +1,14 @@
-import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
-import { LoadError } from "@peyam/ui/components/load-error";
-import { LoadingView } from "@peyam/ui/components/loading-view";
-import { Badge } from "@peyam/ui/primitives/badge";
-import { Button } from "@peyam/ui/primitives/button";
+import { ConfirmDialog } from "@newstarters/talk-ui/components/confirm-dialog";
+import { LoadError } from "@newstarters/talk-ui/components/load-error";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
+import { Badge } from "@newstarters/talk-ui/primitives/badge";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@peyam/ui/primitives/dropdown-menu";
+} from "@newstarters/talk-ui/primitives/dropdown-menu";
 import { EllipsisIcon, ShieldCheckIcon, UserMinusIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

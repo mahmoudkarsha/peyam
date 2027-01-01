@@ -1,13 +1,13 @@
-import { EmptyState } from "@peyam/ui/components/empty-state";
-import { LoadError } from "@peyam/ui/components/load-error";
-import { LoadingView } from "@peyam/ui/components/loading-view";
-import { Input } from "@peyam/ui/primitives/input";
+import { EmptyState } from "@newstarters/talk-ui/components/empty-state";
+import { LoadError } from "@newstarters/talk-ui/components/load-error";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
+import { Input } from "@newstarters/talk-ui/primitives/input";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@peyam/ui/primitives/tabs";
+} from "@newstarters/talk-ui/primitives/tabs";
 import { MessagesSquareIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

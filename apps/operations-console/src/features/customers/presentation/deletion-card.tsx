@@ -1,12 +1,12 @@
-import { ConfirmDialog } from "@peyam/ui/components/confirm-dialog";
-import { Notice } from "@peyam/ui/components/notice";
-import { useFormat } from "@peyam/ui/format/use-format";
-import { Button } from "@peyam/ui/primitives/button";
+import { ConfirmDialog } from "@newstarters/talk-ui/components/confirm-dialog";
+import { Notice } from "@newstarters/talk-ui/components/notice";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { TriangleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SectionCard } from "@/shared/ui/section-card";
 import { errorText } from "@/shared/errors/error-text";
-import { useAttempt } from "@peyam/ui/hooks/use-attempt";
+import { useAttempt } from "@newstarters/talk-ui/hooks/use-attempt";
 import {
   type Customer,
   useBringCustomerBack,

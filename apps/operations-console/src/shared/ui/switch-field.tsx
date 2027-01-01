@@ -1,5 +1,5 @@
-import { Label } from "@peyam/ui/primitives/label";
-import { Switch } from "@peyam/ui/primitives/switch";
+import { Label } from "@newstarters/talk-ui/primitives/label";
+import { Switch } from "@newstarters/talk-ui/primitives/switch";
 import { useId } from "react";
 import {
   Controller,

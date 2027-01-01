@@ -1,12 +1,12 @@
-import { CodeForm } from "@peyam/ui/components/auth/code-form";
-import { SetupKey } from "@peyam/ui/components/auth/setup-key";
+import { CodeForm } from "@newstarters/talk-ui/components/auth/code-form";
+import { SetupKey } from "@newstarters/talk-ui/components/auth/setup-key";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@peyam/ui/primitives/dialog";
+} from "@newstarters/talk-ui/primitives/dialog";
 import { useTranslation } from "react-i18next";
 import { errorText } from "@/shared/errors/error-text";
 import { useConfirmTwoFactor } from "../data/two-factor-queries";

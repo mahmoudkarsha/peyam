@@ -1,4 +1,4 @@
-import { GIBIBYTE } from "@peyam/ui/format/storage";
+import { GIBIBYTE } from "@newstarters/talk-ui/format/storage";
 import { describe, expect, it } from "vitest";
 import type { Plan } from "@/shared/http";
 import { changesOf, lowers, newPlanOf, valuesOf } from "./plan-values";

@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { useFormat } from "@peyam/ui/format/use-format";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
 import { useSettings } from "../data/message-actions";
 import { enqueue } from "../data/outbox";
 import { typeForFile, type OutboxItem } from "../domain/outbox";

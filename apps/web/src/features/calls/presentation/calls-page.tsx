@@ -1,10 +1,10 @@
-import { EmptyState } from "@peyam/ui/components/empty-state";
-import { LoadError } from "@peyam/ui/components/load-error";
-import { PageHeader } from "@peyam/ui/components/page-header";
-import { Button } from "@peyam/ui/primitives/button";
-import { Label } from "@peyam/ui/primitives/label";
-import { Skeleton } from "@peyam/ui/primitives/skeleton";
-import { Switch } from "@peyam/ui/primitives/switch";
+import { EmptyState } from "@newstarters/talk-ui/components/empty-state";
+import { LoadError } from "@newstarters/talk-ui/components/load-error";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
+import { Button } from "@newstarters/talk-ui/primitives/button";
+import { Label } from "@newstarters/talk-ui/primitives/label";
+import { Skeleton } from "@newstarters/talk-ui/primitives/skeleton";
+import { Switch } from "@newstarters/talk-ui/primitives/switch";
 import { PhoneIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";

@@ -1,7 +1,7 @@
 import {
   type MemberPermission,
   permissionsOfMember,
-} from "@peyam/authorization";
+} from "@newstarters/talk-authorization";
 import type { DBAdapter } from "better-auth";
 
 type Adapter = Pick<DBAdapter, "findOne">;

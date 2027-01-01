@@ -1,4 +1,7 @@
-import { hasChosenLanguage, toLanguage } from "@peyam/ui/i18n/languages";
+import {
+  hasChosenLanguage,
+  toLanguage,
+} from "@newstarters/talk-ui/i18n/languages";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import type { User } from "../domain/user";

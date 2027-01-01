@@ -1,5 +1,5 @@
-import { Button } from "@peyam/ui/primitives/button";
-import { Input } from "@peyam/ui/primitives/input";
+import { Button } from "@newstarters/talk-ui/primitives/button";
+import { Input } from "@newstarters/talk-ui/primitives/input";
 import { CameraIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

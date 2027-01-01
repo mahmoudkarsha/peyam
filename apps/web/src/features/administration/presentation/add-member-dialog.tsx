@@ -1,5 +1,5 @@
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { TextField } from "@peyam/ui/components/text-field";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { Role } from "@/features/authentication";
@@ -8,9 +8,9 @@ import { submitForm } from "@/shared/forms/submit-form";
 import { useAddMember } from "../data/member-queries";
 import { newMemberSchema } from "../data/member-schemas";
 import { type MemberRole, rolesFor } from "../domain/member-rules";
-import { temporaryPassword } from "@peyam/ui/security/temporary-password";
-import { ChoiceField } from "@peyam/ui/components/choice-field";
-import { FormDialog } from "@peyam/ui/components/form-dialog";
+import { temporaryPassword } from "@newstarters/talk-ui/security/temporary-password";
+import { ChoiceField } from "@newstarters/talk-ui/components/choice-field";
+import { FormDialog } from "@newstarters/talk-ui/components/form-dialog";
 import { SwitchField } from "./switch-field";
 
 /** For somebody who gets no email: the account is made here, with a password that works once. */

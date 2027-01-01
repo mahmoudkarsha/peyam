@@ -4,7 +4,7 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@peyam/ui/primitives/sheet";
+} from "@newstarters/talk-ui/primitives/sheet";
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import type { Conversation } from "../data/types";

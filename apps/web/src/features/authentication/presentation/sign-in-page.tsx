@@ -1,5 +1,5 @@
-import { AuthCard } from "@peyam/ui/components/auth/auth-card";
-import { LoadingView } from "@peyam/ui/components/loading-view";
+import { AuthCard } from "@newstarters/talk-ui/components/auth/auth-card";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { useRegistration } from "../data/authentication-queries";

@@ -1,9 +1,12 @@
-import { type Column, DataTable } from "@peyam/ui/components/data-table";
-import { EmptyState } from "@peyam/ui/components/empty-state";
-import { Notice } from "@peyam/ui/components/notice";
-import { PageHeader } from "@peyam/ui/components/page-header";
-import { StatusBadge } from "@peyam/ui/components/status-badge";
-import { useFormat } from "@peyam/ui/format/use-format";
+import {
+  type Column,
+  DataTable,
+} from "@newstarters/talk-ui/components/data-table";
+import { EmptyState } from "@newstarters/talk-ui/components/empty-state";
+import { Notice } from "@newstarters/talk-ui/components/notice";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
+import { StatusBadge } from "@newstarters/talk-ui/components/status-badge";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
 import { TriangleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";

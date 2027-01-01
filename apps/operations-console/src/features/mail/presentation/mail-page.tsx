@@ -1,4 +1,4 @@
-import { PageHeader } from "@peyam/ui/components/page-header";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
 import { useTranslation } from "react-i18next";
 import { Loaded } from "@/shared/ui/loaded";
 import { SectionCard } from "@/shared/ui/section-card";

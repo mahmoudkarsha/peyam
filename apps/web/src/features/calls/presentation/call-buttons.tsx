@@ -1,10 +1,10 @@
-import { Button } from "@peyam/ui/primitives/button";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@peyam/ui/primitives/dropdown-menu";
+} from "@newstarters/talk-ui/primitives/dropdown-menu";
 import { PhoneIcon, VideoIcon, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCallSettings } from "../data/call-queries";

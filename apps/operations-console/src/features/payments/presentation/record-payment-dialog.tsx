@@ -1,9 +1,9 @@
-import { FormField } from "@peyam/ui/components/form-field";
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { TextField } from "@peyam/ui/components/text-field";
-import { toMinor } from "@peyam/ui/format/money";
-import { useFormat } from "@peyam/ui/format/use-format";
-import { Textarea } from "@peyam/ui/primitives/textarea";
+import { FormField } from "@newstarters/talk-ui/components/form-field";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
+import { toMinor } from "@newstarters/talk-ui/format/money";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
+import { Textarea } from "@newstarters/talk-ui/primitives/textarea";
 import { useForm, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -11,8 +11,8 @@ import type * as z from "zod";
 import { usePlans } from "@/features/plans";
 import { formResolver } from "@/shared/forms/form-resolver";
 import { submitForm } from "@/shared/forms/submit-form";
-import { ChoiceField } from "@peyam/ui/components/choice-field";
-import { FormDialog } from "@peyam/ui/components/form-dialog";
+import { ChoiceField } from "@newstarters/talk-ui/components/choice-field";
+import { FormDialog } from "@newstarters/talk-ui/components/form-dialog";
 import { useNewPayment } from "../data/payment-queries";
 import { newPaymentValues, paymentSchema } from "../data/payment-schema";
 

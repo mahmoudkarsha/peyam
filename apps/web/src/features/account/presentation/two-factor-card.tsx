@@ -1,5 +1,5 @@
-import { StatusBadge } from "@peyam/ui/components/status-badge";
-import { Button } from "@peyam/ui/primitives/button";
+import { StatusBadge } from "@newstarters/talk-ui/components/status-badge";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsCard } from "./settings-card";

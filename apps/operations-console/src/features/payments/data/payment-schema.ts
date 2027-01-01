@@ -1,4 +1,4 @@
-import { toMinor } from "@peyam/ui/format/money";
+import { toMinor } from "@newstarters/talk-ui/format/money";
 import * as z from "zod";
 
 /** A payment that arrived. The amount stays a text until it is sent, in the smallest unit of its currency. */

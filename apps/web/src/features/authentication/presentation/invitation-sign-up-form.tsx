@@ -1,7 +1,7 @@
-import { PasswordField } from "@peyam/ui/components/auth/password-field";
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { TextField } from "@peyam/ui/components/text-field";
-import { useLanguage } from "@peyam/ui/i18n/use-language";
+import { PasswordField } from "@newstarters/talk-ui/components/auth/password-field";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
+import { useLanguage } from "@newstarters/talk-ui/i18n/use-language";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";

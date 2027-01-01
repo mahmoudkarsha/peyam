@@ -1,5 +1,5 @@
-import { LoadError } from "@peyam/ui/components/load-error";
-import { LoadingView } from "@peyam/ui/components/loading-view";
+import { LoadError } from "@newstarters/talk-ui/components/load-error";
+import { LoadingView } from "@newstarters/talk-ui/components/loading-view";
 import { Navigate, Outlet, useLocation } from "react-router";
 import {
   secondStepAddress,

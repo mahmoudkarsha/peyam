@@ -54,7 +54,7 @@ describe("the password", () => {
 describe("an order", () => {
   it.each([
     "hello@example.com",
-    "Peyam <hello@example.com>",
+    "Talk <hello@example.com>",
     "Ármanc & Co. <hello@mail.example.com>",
   ])("may come from %s", (sender) => {
     expect(checkedOrder({ ...ORDER, sender }).sender).toBe(sender);

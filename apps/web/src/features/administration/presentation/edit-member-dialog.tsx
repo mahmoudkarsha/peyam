@@ -1,5 +1,5 @@
-import { FormFooter } from "@peyam/ui/components/form-footer";
-import { TextField } from "@peyam/ui/components/text-field";
+import { FormFooter } from "@newstarters/talk-ui/components/form-footer";
+import { TextField } from "@newstarters/talk-ui/components/text-field";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -9,8 +9,8 @@ import { submitForm } from "@/shared/forms/submit-form";
 import { type Member, useChangeMember } from "../data/member-queries";
 import { memberChangesSchema } from "../data/member-schemas";
 import { rolesFor } from "../domain/member-rules";
-import { ChoiceField } from "@peyam/ui/components/choice-field";
-import { FormDialog } from "@peyam/ui/components/form-dialog";
+import { ChoiceField } from "@newstarters/talk-ui/components/choice-field";
+import { FormDialog } from "@newstarters/talk-ui/components/form-dialog";
 import { SwitchField } from "./switch-field";
 
 interface EditProps {

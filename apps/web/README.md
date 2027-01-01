@@ -16,10 +16,10 @@ pnpm build      # also the packages that the app uses
 With the API running (`apps/api`):
 
 ```bash
-pnpm --filter @peyam/web dev      # http://localhost:5173
-pnpm --filter @peyam/web test     # Vitest against a made-up API, with coverage
-pnpm --filter @peyam/web lint     # types and linter
-pnpm --filter @peyam/web build    # into dist/
+pnpm --filter @newstarters/talk-web dev      # http://localhost:5173
+pnpm --filter @newstarters/talk-web test     # Vitest against a made-up API, with coverage
+pnpm --filter @newstarters/talk-web lint     # types and linter
+pnpm --filter @newstarters/talk-web build    # into dist/
 ```
 
 ## Configuration

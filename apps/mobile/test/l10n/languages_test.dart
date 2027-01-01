@@ -34,7 +34,7 @@ void main() {
     for (final language in ['en', 'tr', 'ar']) {
       expect(
         arb(language).values.join(' ').toLowerCase(),
-        isNot(contains('peyam')),
+        isNot(matches(RegExp('peyam|newstarters'))),
       );
     }
   });

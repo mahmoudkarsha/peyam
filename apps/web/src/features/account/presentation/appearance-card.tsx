@@ -1,18 +1,21 @@
-import { type Theme, useTheme } from "@peyam/ui/components/theme-provider";
+import {
+  type Theme,
+  useTheme,
+} from "@newstarters/talk-ui/components/theme-provider";
 import {
   type Language,
   LANGUAGE_CODES,
   LANGUAGES,
-} from "@peyam/ui/i18n/languages";
-import { useLanguage } from "@peyam/ui/i18n/use-language";
-import { Label } from "@peyam/ui/primitives/label";
+} from "@newstarters/talk-ui/i18n/languages";
+import { useLanguage } from "@newstarters/talk-ui/i18n/use-language";
+import { Label } from "@newstarters/talk-ui/primitives/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@peyam/ui/primitives/select";
+} from "@newstarters/talk-ui/primitives/select";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { useChangeMe } from "@/features/authentication";

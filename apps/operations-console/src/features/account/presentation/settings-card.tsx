@@ -5,7 +5,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@peyam/ui/primitives/card";
+} from "@newstarters/talk-ui/primitives/card";
 import type { ReactNode } from "react";
 
 /** Props of {@link SettingsCard}. */

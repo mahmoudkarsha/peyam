@@ -5,7 +5,7 @@ name: peyam-new
 
 services:
   postgres:
-    image: local/peyam/postgres:dev
+    image: local/newstarters-talk/postgres:dev
     build: ./postgres
     container_name: peyam-new-postgres
     healthcheck:
@@ -27,7 +27,7 @@ services:
 
   # One for both, the cache and the store, to save memory. A server has two.
   redis:
-    image: local/peyam/redis:dev
+    image: local/newstarters-talk/redis:dev
     build: ./redis
     container_name: peyam-new-redis
     healthcheck:
@@ -48,7 +48,7 @@ services:
       MEMORY_BACKUP_PASSWORD: ${MEMORY_BACKUP_PASSWORD:?}
 
   s3:
-    image: local/peyam/seaweedfs:dev
+    image: local/newstarters-talk/seaweedfs:dev
     build: ./seaweedfs
     container_name: peyam-new-s3
     healthcheck:

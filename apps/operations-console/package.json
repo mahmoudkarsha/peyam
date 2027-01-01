@@ -1,5 +1,5 @@
 {
-  "name": "@peyam/operations-console",
+  "name": "@newstarters/talk-operations-console",
   "version": "2.0.0",
   "private": true,
   "description": "The web app of the platform's own staff: customers, users, plans and the switches.",
@@ -14,8 +14,8 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.8",
-    "@peyam/sdk-api": "workspace:*",
-    "@peyam/ui": "workspace:*",
+    "@newstarters/talk-sdk-api": "workspace:*",
+    "@newstarters/talk-ui": "workspace:*",
     "@sentry/react": "^11.29.0",
     "@tanstack/react-query": "^5.108.0",
     "better-auth": "^1.7.32",

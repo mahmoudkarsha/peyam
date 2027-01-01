@@ -1,4 +1,4 @@
-import { Wordmark } from "@peyam/ui/components/logo";
+import { Wordmark } from "@newstarters/talk-ui/components/logo";
 import {
   Sidebar,
   SidebarContent,
@@ -12,7 +12,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
   useSidebar,
-} from "@peyam/ui/primitives/sidebar";
+} from "@newstarters/talk-ui/primitives/sidebar";
 import { XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

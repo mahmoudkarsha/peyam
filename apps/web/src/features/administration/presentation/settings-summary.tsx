@@ -1,4 +1,4 @@
-import { useFormat } from "@peyam/ui/format/use-format";
+import { useFormat } from "@newstarters/talk-ui/format/use-format";
 import { useTranslation } from "react-i18next";
 import type { OrganizationSettings } from "../data/organization-data-queries";
 import { SettingsCard } from "./settings-card";

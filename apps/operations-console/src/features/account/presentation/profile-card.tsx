@@ -1,4 +1,4 @@
-import { UserAvatar } from "@peyam/ui/components/user-avatar";
+import { UserAvatar } from "@newstarters/talk-ui/components/user-avatar";
 import { useTranslation } from "react-i18next";
 import type { User } from "@/features/authentication";
 import { SettingsCard } from "./settings-card";

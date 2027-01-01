@@ -1,7 +1,7 @@
 import {
   StatusBadge,
   type StatusTone,
-} from "@peyam/ui/components/status-badge";
+} from "@newstarters/talk-ui/components/status-badge";
 import { useTranslation } from "react-i18next";
 import type { CustomerSubscription } from "../data/subscription-queries";
 import { type PlanState, stateOf } from "../data/state";

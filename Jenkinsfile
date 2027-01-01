@@ -15,8 +15,8 @@ pipeline {
     buildDiscarder(logRotator(numToKeepStr: '30'))
   }
   environment {
-    TOOLS = "${env.JENKINS_HOME}/tools/peyam"       // stays between builds
-    PATH = "${env.JENKINS_HOME}/tools/peyam:${env.PATH}"
+    TOOLS = "${env.JENKINS_HOME}/tools/newstarters-talk"       // stays between builds
+    PATH = "${env.JENKINS_HOME}/tools/newstarters-talk:${env.PATH}"
     TRIVY_TIMEOUT = '30m'                           // 5 minutes are too short for its first database and our largest image
   }
   stages {

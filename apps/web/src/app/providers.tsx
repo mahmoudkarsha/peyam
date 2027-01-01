@@ -1,6 +1,6 @@
-import { ThemeProvider } from "@peyam/ui/components/theme-provider";
-import { Toaster } from "@peyam/ui/primitives/sonner";
-import { TooltipProvider } from "@peyam/ui/primitives/tooltip";
+import { ThemeProvider } from "@newstarters/talk-ui/components/theme-provider";
+import { Toaster } from "@newstarters/talk-ui/primitives/sonner";
+import { TooltipProvider } from "@newstarters/talk-ui/primitives/tooltip";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 

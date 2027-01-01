@@ -1,4 +1,4 @@
-import { toLanguage } from "@peyam/ui/i18n/languages";
+import { toLanguage } from "@newstarters/talk-ui/i18n/languages";
 import { notifications as ar } from "@/locales/ar.json";
 import { notifications as en } from "@/locales/en.json";
 import { notifications as ku } from "@/locales/ku.json";

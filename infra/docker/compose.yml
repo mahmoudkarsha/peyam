@@ -121,7 +121,7 @@ services:
     environment: &api-env
       ENVIRONMENT: local
       OTEL_SERVICE_NAME: api
-      OTEL_RESOURCE_ATTRIBUTES: service.namespace=peyam,deployment.environment.name=local
+      OTEL_RESOURCE_ATTRIBUTES: service.namespace=newstarters-talk,deployment.environment.name=local
       OTEL_SDK_DISABLED: "true"
       RUNS_RECEIVERS: "false"
       ALLOW_PRIVATE_NETWORK: ${ALLOW_PRIVATE_NETWORK:-false}

@@ -1,10 +1,10 @@
-import { ThemeToggle } from "@peyam/ui/components/theme-toggle";
-import { Separator } from "@peyam/ui/primitives/separator";
+import { ThemeToggle } from "@newstarters/talk-ui/components/theme-toggle";
+import { Separator } from "@newstarters/talk-ui/primitives/separator";
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
-} from "@peyam/ui/primitives/sidebar";
+} from "@newstarters/talk-ui/primitives/sidebar";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 import {

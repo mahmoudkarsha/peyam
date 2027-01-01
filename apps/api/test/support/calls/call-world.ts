@@ -12,7 +12,7 @@ import { CallMessages } from "@/contexts/calls/features/neighbours/application/p
 import { CallPeople } from "@/contexts/calls/features/neighbours/application/ports/call-people.js";
 import { CallPolicies } from "@/contexts/calls/features/neighbours/application/ports/call-policies.js";
 import { RecordingSpace } from "@/contexts/calls/features/recordings/application/ports/recording-space.js";
-import { permissionsOfMember } from "@peyam/authorization";
+import { permissionsOfMember } from "@newstarters/talk-authorization";
 import { FileStorage } from "@/shared/file-storage/file-storage.js";
 import { LiveMessages } from "@/shared/live/messages/live-messages.js";
 import { type Fake, startApp, type TestApp } from "../app.js";

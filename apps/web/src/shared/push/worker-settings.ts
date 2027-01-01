@@ -1,4 +1,4 @@
-import type { Language } from "@peyam/ui/i18n/languages";
+import type { Language } from "@newstarters/talk-ui/i18n/languages";
 
 // The app writes it, the service worker reads it: a notification comes while no page is open.
 

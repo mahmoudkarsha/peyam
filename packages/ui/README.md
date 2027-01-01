@@ -23,9 +23,9 @@ The package is used as source: the app's Vite build compiles it, so there is not
 
 ```tsx
 // main.tsx of an app
-import "@peyam/ui/theme.css";
-import { PageHeader } from "@peyam/ui/components/page-header";
-import { Button } from "@peyam/ui/primitives/button";
+import "@newstarters/talk-ui/theme.css";
+import { PageHeader } from "@newstarters/talk-ui/components/page-header";
+import { Button } from "@newstarters/talk-ui/primitives/button";
 
 <PageHeader
   title={t("members.title")}
@@ -52,14 +52,14 @@ An app that uses the package needs these, once:
 
 ## API
 
-| Import                             | What it has                                                                                                    |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `@peyam/ui/theme.css`              | Colours, fonts and corner sizes for light and dark. The only place to change them                              |
-| `@peyam/ui/primitives/<name>`      | One control each, from shadcn on Base UI                                                                       |
-| `@peyam/ui/components/<name>`      | Made of primitives: page header, table, pager, forms, states of a page, avatar, logo, theme and language menus |
-| `@peyam/ui/components/auth/<name>` | The login: its frame, card, password field, code boxes, setup key and recovery codes                           |
-| `@peyam/ui/i18n/<name>`            | The languages, `startI18n`, `useLanguage`                                                                      |
-| `@peyam/ui/format/use-format`      | `useFormat()`: dates, times, "5 minutes ago", numbers, money and file sizes in the language that is shown      |
+| Import                                        | What it has                                                                                                    |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `@newstarters/talk-ui/theme.css`              | Colours, fonts and corner sizes for light and dark. The only place to change them                              |
+| `@newstarters/talk-ui/primitives/<name>`      | One control each, from shadcn on Base UI                                                                       |
+| `@newstarters/talk-ui/components/<name>`      | Made of primitives: page header, table, pager, forms, states of a page, avatar, logo, theme and language menus |
+| `@newstarters/talk-ui/components/auth/<name>` | The login: its frame, card, password field, code boxes, setup key and recovery codes                           |
+| `@newstarters/talk-ui/i18n/<name>`            | The languages, `startI18n`, `useLanguage`                                                                      |
+| `@newstarters/talk-ui/format/use-format`      | `useFormat()`: dates, times, "5 minutes ago", numbers, money and file sizes in the language that is shown      |
 
 When to use which: [DESIGN.md](DESIGN.md).
 
