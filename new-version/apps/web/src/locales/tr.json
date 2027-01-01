@@ -260,6 +260,7 @@
     "cameraOf": "{{name}} kamerası",
     "screenOf": "{{name}} ekranı",
     "youShare": "Ekranınızı paylaşıyorsunuz. Aramadaki herkes görebilir.",
+    "youShareSound": "Ekranınızı ve sesini paylaşıyorsunuz. Aramadaki herkes görebilir ve duyabilir.",
     "someoneShares": "{{name}} ekranını paylaşıyor",
     "people": "Aramadakiler",
     "peopleText": "Şu anda aramada olanlar.",

@@ -6,11 +6,9 @@ import { rememberedCall } from "../../../src/features/calls/data/remembered-call
 import { liveState } from "../../../src/shared/live/live";
 import { problem } from "../../support/answers";
 import {
-  call,
   CALL_ID,
   devices,
   DILAN,
-  GROUP_ID,
   lights,
   ME,
   named,
@@ -20,6 +18,13 @@ import {
   withLive,
 } from "../../support/calls";
 import { expectAccessible } from "../../support/expect-accessible";
+import {
+  ACCESS,
+  button,
+  connection,
+  inTheCall,
+  withOngoing,
+} from "../../support/group-call";
 import { FakeRoom, person } from "../../support/media-server";
 import { openApp } from "../../support/open-app";
 import { server } from "../../support/server";
@@ -34,54 +39,6 @@ vi.mock("livekit-client", async () => {
   const { mediaServerLibrary } = await import("../../support/media-server");
   return mediaServerLibrary;
 });
-
-const ACCESS = { url: "wss://calls.test", token: "secret-token" };
-const GROUP_CALL = {
-  conversationId: GROUP_ID,
-  conversationName: "Team",
-  route: "MEDIA_SERVER",
-  status: "ONGOING",
-  myState: "NONE",
-  offer: undefined,
-};
-const connection = (change: object = {}) => ({
-  callId: CALL_ID,
-  conversationId: GROUP_ID,
-  route: "MEDIA_SERVER",
-  video: false,
-  recorded: false,
-  mediaServer: ACCESS,
-  ...change,
-});
-
-/** A call goes on in the group, and the user may enter it. */
-function withOngoing(change: object = {}) {
-  const ongoing = call({ ...GROUP_CALL, ...change });
-  server.use(
-    http.get("*/v1/calls", () => HttpResponse.json({ items: [ongoing] })),
-    http.get(`*/v1/calls/${CALL_ID}`, () => HttpResponse.json(ongoing)),
-    http.post(`*/v1/calls/${CALL_ID}/join`, () =>
-      HttpResponse.json(connection(change)),
-    ),
-  );
-}
-
-const button = (name: string) =>
-  screen.findByRole("button", { name: named(name) });
-
-/** The user is in the call of the group, with Dilan. */
-async function inTheCall(change: object = {}) {
-  const sent = withLive();
-  withOngoing(change);
-  const app = openApp("/calls");
-  await app.user.click(await button("Join the call in Team"));
-  await waitFor(() => {
-    expect(FakeRoom.last.sent.has("microphone")).toBe(true);
-  });
-  const dilan = person(DILAN.userId);
-  FakeRoom.last.tells("ParticipantConnected", dilan);
-  return { ...app, sent, dilan, room: FakeRoom.last };
-}
 
 beforeEach(() => {
   withDevices();

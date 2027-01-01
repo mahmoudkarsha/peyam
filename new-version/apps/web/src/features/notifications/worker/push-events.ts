@@ -11,7 +11,9 @@ import {
 import {
   actionOf,
   addressOf,
+  conversationTag,
   payloadOf,
+  type PageMessage,
   type PushMessage,
   type PushPayload,
   type Target,
@@ -42,14 +44,51 @@ function read(data: PushMessageData | null): PushPayload {
   }
 }
 
+let last: Promise<void> = Promise.resolve();
+
+/** One after the other, so that the end of a call or of a login never overtakes the notification that it takes away. */
+function inTurn(work: () => Promise<void>): Promise<void> {
+  const mine = last.then(work, work);
+  last = mine.catch(() => undefined);
+  return mine;
+}
+
 /** Shows a notification, unless a window of the app is in front: it shows the news itself. */
-export async function onPush(
+export function onPush(
   scope: ServiceWorkerGlobalScope,
   data: PushMessageData | null,
 ): Promise<void> {
+  return inTurn(() => follow(scope, read(data)));
+}
+
+/**
+ * What an open page asks for. The server sends no push to somebody who is connected, so a page behind other windows hands
+ * its news over, and they look and behave like a push.
+ */
+export function onPageMessage(
+  scope: ServiceWorkerGlobalScope,
+  message: PageMessage | undefined,
+): Promise<void> {
+  return inTurn(async () => {
+    if (message?.type === "CONVERSATIONS_READ") {
+      const read = new Set(message.conversationIds.map(conversationTag));
+      for (const shown of await scope.registration.getNotifications())
+        if (read.has(shown.tag)) shown.close();
+    }
+    if (message?.type !== "NOTICE") return;
+    // Gone since the page asked: the person signed out or turned notifications off.
+    if (!(await scope.registration.pushManager.getSubscription())) return;
+    await follow(scope, message.payload);
+  });
+}
+
+async function follow(
+  scope: ServiceWorkerGlobalScope,
+  payload: PushPayload,
+): Promise<void> {
   const { language: kept, platformName = "" } = await settings();
   const language = toLanguage(kept);
-  const action = actionOf(read(data), TEXTS[language], platformName);
+  const action = actionOf(payload, TEXTS[language], platformName);
   const { registration, clients } = scope;
   if ("close" in action) {
     for (const shown of await registration.getNotifications({

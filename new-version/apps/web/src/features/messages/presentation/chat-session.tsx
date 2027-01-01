@@ -1,15 +1,17 @@
 import { LoadingView } from "@peyam/ui/components/loading-view";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 import { toast } from "sonner";
 import { useUser } from "@/features/authentication";
-import { usePreviewText } from "@/features/conversations";
+import { useConversations, usePreviewText } from "@/features/conversations";
+import { forgetRead } from "@/features/notifications";
 import type { Message } from "../data/types";
 import { useStore } from "@/shared/live/external-store";
 import { liveState } from "@/shared/live/live";
 import { localStore } from "@/shared/live/local-store";
+import { noticeMessage } from "../data/message-notice";
 import { isReading } from "../data/receipts";
 import { startSession } from "../data/session";
 import { playSound } from "./sounds";
@@ -39,9 +41,30 @@ export function ChatSession() {
       <p role="status" className="sr-only">
         {announcement}
       </p>
+      {userId !== undefined && <ReadNotices userId={userId} />}
       <Outlet />
     </>
   );
+}
+
+/** Takes the notification of a conversation away once it is read, also when that was on another device. */
+function ReadNotices({ userId }: { userId: string }) {
+  const { data } = useConversations();
+  const before = useRef<readonly string[]>([]);
+  const read = data
+    ?.filter(({ unreadCount }) => unreadCount === 0)
+    .map(({ id }) => id)
+    .toSorted()
+    .join(" ");
+  useEffect(() => {
+    if (read === undefined) return;
+    const ids = read === "" ? [] : read.split(" ");
+    // Only what was read just now: a push may already show a message that this page is still to catch up with.
+    const fresh = ids.filter((id) => !before.current.includes(id));
+    before.current = ids;
+    if (fresh.length > 0) void forgetRead(userId, fresh);
+  }, [userId, read]);
+  return null;
 }
 
 /** Says on every page that the organization was suspended meanwhile; the list of chats keeps saying it. */
@@ -94,15 +117,19 @@ function useSession(
   });
 
   useEffect(() => {
-    if (userId === undefined) return;
+    if (userId === undefined || organizationId === undefined) return;
     return startSession(client, userId, {
       onNewMessage: (message: Message) => {
         const name = message.sender.name;
         const isOpen = isReading(message.conversationId);
-        if (!isOpen) playSound("incoming");
+        const text = handlers.preview(message, userId);
+        if (!isOpen) {
+          playSound("incoming");
+          noticeMessage(client, { userId, organizationId }, message, text);
+        }
         setAnnouncement(
           isOpen
-            ? `${name}: ${handlers.preview(message, userId)}`
+            ? `${name}: ${text}`
             : handlers.t("messages.newFrom", { name }),
         );
       },

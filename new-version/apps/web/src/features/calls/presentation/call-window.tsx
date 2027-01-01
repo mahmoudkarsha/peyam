@@ -1,9 +1,17 @@
 import { Button } from "@peyam/ui/primitives/button";
 import { cn } from "cn";
-import { Maximize2Icon, MicIcon, MicOffIcon, MoveIcon } from "lucide-react";
+import {
+  Maximize2Icon,
+  MicIcon,
+  MicOffIcon,
+  MoveIcon,
+  VideoIcon,
+  VideoOffIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toggleMicrophone } from "../data/own-media";
+import { useCallSettings } from "../data/call-queries";
+import { toggleCamera, toggleMicrophone } from "../data/own-media";
 import type { CallState } from "../domain/call-state";
 import { nextCorner, type Corner } from "../domain/grid";
 import { mainTile, tilesOf, type MediaView } from "../domain/media";
@@ -43,21 +51,24 @@ export function CallWindow({
       aria-label={t("calls.window", { name: call.target.title })}
       aria-keyshortcuts="F6"
       className={cn(
-        "fixed z-40 grid w-64 max-w-[calc(100vw-1rem)] gap-2 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        "fixed z-40 grid w-72 max-w-[calc(100vw-1rem)] gap-2 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         PLACES[corner],
       )}
     >
-      {tile?.picture && <PersonTile tile={tile} className="aspect-video" />}
-      <div className="flex min-w-0 items-center gap-2 px-1">
-        <div className="grid min-w-0 flex-1">
-          <span className="truncate text-sm font-medium">
-            <bdi>{call.target.title}</bdi>
-          </span>
-          <span className="truncate text-xs text-muted-foreground">
-            <CallStatus call={call} />
-          </span>
+      {/* Only a short way for a mouse: everybody else has the button. Two quick clicks on a button below don't count. */}
+      <div className="grid gap-2" onDoubleClick={onEnlarge}>
+        {tile?.picture && <PersonTile tile={tile} className="aspect-video" />}
+        <div className="flex min-w-0 items-center gap-2 px-1">
+          <div className="grid min-w-0 flex-1">
+            <span className="truncate text-sm font-medium">
+              <bdi>{call.target.title}</bdi>
+            </span>
+            <span className="truncate text-xs text-muted-foreground">
+              <CallStatus call={call} />
+            </span>
+          </div>
+          {call.recorded && <RecordedBadge />}
         </div>
-        {call.recorded && <RecordedBadge />}
       </div>
       <CallNotices media={media} />
       <WindowButtons
@@ -81,6 +92,7 @@ function WindowButtons({
   onEnlarge: () => void;
 }) {
   const { t } = useTranslation();
+  const settings = useCallSettings().data;
   return (
     <div className="flex justify-between gap-1">
       <MediaSwitch
@@ -90,6 +102,15 @@ function WindowButtons({
         isBusy={media.opening === "MICROPHONE"}
         onPress={() => void toggleMicrophone()}
       />
+      {settings?.videoEnabled && (
+        <MediaSwitch
+          label={t("calls.camera")}
+          isOn={media.camera !== undefined}
+          icons={[VideoIcon, VideoOffIcon]}
+          isBusy={media.opening === "CAMERA"}
+          onPress={() => void toggleCamera()}
+        />
+      )}
       <Button
         variant="ghost"
         className="size-12"

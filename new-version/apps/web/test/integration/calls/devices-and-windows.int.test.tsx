@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stopAtOnce } from "../../../src/features/calls/data/call-actions";
@@ -165,6 +165,37 @@ describe("the windows of a call", () => {
     expect(
       screen.getByRole("dialog", { name: named("Dilan Ferat") }),
     ).toHaveFocus();
+  });
+
+  it("has the camera in the small window too, and gets large with a double click", async () => {
+    const { user } = await talking();
+    await user.click(await button("Make the call small"));
+    const camera = await button("Camera");
+    await user.click(camera);
+    await waitFor(() => {
+      expect(camera).toHaveAttribute("aria-pressed", "true");
+    });
+    expect(lights()).toBe(2);
+    await user.dblClick(await button("Microphone"));
+    await user.click(camera);
+    await waitFor(() => {
+      expect(lights()).toBe(1);
+    });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.dblClick(
+      within(screen.getByRole("region", { name: /Call with/ })).getByText(
+        "Dilan Ferat",
+      ),
+    );
+    expect(screen.getByRole("dialog")).toHaveFocus();
+  });
+
+  it("has no camera in the small window where video is switched off", async () => {
+    withConversations({ videoEnabled: false });
+    const { user } = await talking();
+    await user.click(await button("Make the call small"));
+    await button("Microphone");
+    expect(screen.queryByRole("button", { name: "Camera" })).toBeNull();
   });
 
   it("shares the screen in place of the camera, and says so to the other side", async () => {

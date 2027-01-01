@@ -28,7 +28,7 @@ One line is a file and the first part of its keys, with the number of new texts 
 | `apps/web/src/locales/`                | `administration.*`    | 70  | 78  | 83  |         |
 | `apps/web/src/locales/`                | `authentication.*`    | 30  | 31  | 30  |         |
 | `apps/web/src/locales/`                | `brand.*`             | 5   | 5   | 5   |         |
-| `apps/web/src/locales/`                | `calls.*`             | 67  | 68  | 67  |         |
+| `apps/web/src/locales/`                | `calls.*`             | 68  | 69  | 68  |         |
 | `apps/web/src/locales/`                | `chats.*`             | 12  | 12  | 13  |         |
 | `apps/web/src/locales/`                | `errors.*`            | 56  | 56  | 56  |         |
 | `apps/web/src/locales/`                | `invitation.*`        | 15  | 14  | 15  |         |

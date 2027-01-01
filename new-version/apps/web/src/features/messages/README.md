@@ -7,6 +7,8 @@ The history of a conversation and writing into it, and the live connection that 
 - History in both directions, days, groups of messages, quotes, editing, deleting, typing, poke, calls as lines.
 - Sending with its states: waiting, sent, delivered, read; files with their upload, virus check and refusal.
 - Working without a connection: what is written waits in the browser and goes out once.
+- A new message while the page is behind other windows is also shown as a notification (`notifications`), until the conversation is
+  read. Of calls, only a missed one.
 - The session: opening the live connection, taking over what arrives, catching up with `listChanges`.
 
 Not responsible for: the list and the members (conversations), recording and playing sound (voice-notes), calls.
@@ -34,4 +36,4 @@ Personal data: messages and files, in the browser of the person. Never in logs o
 
 ## Dependencies
 
-authentication, conversations, voice-notes.
+authentication, conversations, notifications, voice-notes.
