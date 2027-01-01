@@ -23,12 +23,33 @@ const thingsOf = async (owner: Member): Promise<Record<string, string>> => {
       role: "MEMBER",
     })
     .expect(201);
+  const colleague = await test.people.member("member", owner);
+  const opened = await owner
+    .put(`/v1/direct-conversations/${colleague.id}`, {})
+    .expect(200);
+  const conversationId = (opened.body as { id: string }).id;
+  const sent = await owner
+    .post(`/v1/conversations/${conversationId}/messages`, {
+      clientMessageId: randomUUID(),
+      type: "LIKE",
+    })
+    .expect(201);
+  const upload = await owner
+    .post("/v1/file-uploads", {
+      name: "a.pdf",
+      contentType: "application/pdf",
+      sizeBytes: 1,
+    })
+    .expect(201);
   return {
     ...(await callOf(owner)),
     organizationId: owner.organizationId,
+    conversationId,
+    messageId: (sent.body as { id: string }).id,
     sessionId: items[0].id,
     userId: owner.id,
     invitationId: (invited.body as { id: string }).id,
+    fileId: (upload.body as { file: { id: string } }).file.id,
   };
 };
 

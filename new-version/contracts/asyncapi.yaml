@@ -5,7 +5,8 @@ info:
   version: 1.0.0
   description: |
     1. `POST /v1/live-tickets` answers with `url` and `ticket`.
-    2. Connect within a minute with a client of Socket.IO 4: `io(url, { path: "/v1/live", auth: { ticket }, reconnection: false })`.
+    2. Connect within a minute with a client of Socket.IO 4: `io(url, { path: "/v1/live", auth: { ticket }, reconnection: false, withCredentials: true })`.
+       `withCredentials` is for browsers: the gateway may keep a client that can't use WebSockets at the same server with a cookie.
        A ticket works once, and never goes into the address.
     3. Wait for `READY`, then ask `listChanges` for what happened before.
 
@@ -119,7 +120,7 @@ operations:
     security: [{ $ref: "#/components/securitySchemes/ticket" }]
     channel: { $ref: "#/channels/liveConnection" }
     summary: "Says that the person writes, or stopped."
-    description: "At most 40 in 10 seconds. Send `true` again at most every 3 seconds while they write. The others hide it by themselves after 6 seconds. Refused with `CONVERSATION_NOT_FOUND`."
+    description: "At most 40 in 10 seconds. Send `true` again at most every 3 seconds while they write. The others hide it by themselves after 6 seconds. In a channel, nothing happens for members who can't write. Refused with `CONVERSATION_NOT_FOUND`."
     messages:
       - { $ref: "#/channels/liveConnection/messages/typingSend" }
     reply:
@@ -647,4 +648,4 @@ components:
         `SIGNED_OUT`: this login ended, or ran out. `SIGNED_IN_ELSEWHERE`: the organization allows one device. `SIGNED_OUT_BY_ADMIN`:
         an admin of the organization, or the platform, ended the login. `ACCOUNT_BLOCKED`: the platform blocked the person.
         `MEMBERSHIP_ENDED`: they are no longer in this organization. `ORGANIZATION_CHANGED`: this login chose another organization.
-        `ORGANIZATION_SUSPENDED`: the platform suspended it. `TOO_MANY_MESSAGES`: see the limits. `SERVER_STOPPING`: an update.
+        `ORGANIZATION_SUSPENDED`: the platform suspended it. `TOO_MANY_MESSAGES`: see the limits. `SERVER_STOPPING`: an update, or the person has a new login in this app, such as after changing their password.

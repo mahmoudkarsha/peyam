@@ -10,9 +10,12 @@ const menu = () => screen.findByRole("navigation", { name: "Main menu" });
 
 describe("the menu", () => {
   it.each([
-    ["OWNER", ["Chats", "Calls", "Recordings", "Administration"]],
-    ["ADMIN", ["Chats", "Calls", "Administration"]],
-    ["MEMBER", ["Chats", "Calls"]],
+    [
+      "OWNER",
+      ["Chats", "Calls", "Recordings", "Administration", "Organization"],
+    ],
+    ["ADMIN", ["Chats", "Calls", "Administration", "Organization"]],
+    ["MEMBER", ["Chats", "Calls", "Organization"]],
   ] as const)("shows an %s only their places", async (role, names) => {
     asUser({ role });
     openApp("/calls");
@@ -179,7 +182,9 @@ describe("the chats", () => {
 
     await act(() => router.navigate("/chats/7"));
 
-    expect(await screen.findByText("No messages yet")).toBeInTheDocument();
+    expect(
+      await screen.findByText("This conversation is not there"),
+    ).toBeInTheDocument();
     // The bar of the app makes room for the one of the conversation on a phone.
     expect(screen.getAllByRole("banner")[0]).toHaveClass("max-md:hidden");
     await user.click(screen.getByRole("link", { name: "Back to the chats" }));

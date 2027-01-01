@@ -17,6 +17,7 @@ import { AUTH_POOL, type AuthSettings, LIBRARY_POOL } from "./auth.js";
 import { authSettingsIn, ourOriginsIn } from "./auth-settings.js";
 import { OUR_ORIGINS } from "./authentication.guard.js";
 import { CallerFinder } from "./caller-finder.js";
+import { LoginChanges } from "./login-changes.js";
 import { LoginFeatures } from "./login-features.js";
 import { LoginLibrary } from "./login-library.js";
 import { OutboxLoginMail } from "./login-mail.js";
@@ -74,6 +75,7 @@ const logger = new Logger("AuthenticationModule");
     { provide: OUR_ORIGINS, inject: [ConfigService], useFactory: ourOriginsIn },
     SignUps,
     LoginPaths,
+    LoginChanges,
     OrganizationStandings,
     AddressProofs,
     AddressLinks,
@@ -90,6 +92,7 @@ const logger = new Logger("AuthenticationModule");
     OUR_ORIGINS,
     SignUps,
     LoginPaths,
+    LoginChanges,
     OrganizationStandings,
     AddressProofs,
     AddressLinks,

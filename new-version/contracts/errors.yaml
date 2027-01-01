@@ -240,6 +240,12 @@ errors:
     when: "There is no such person in this organization."
     action: "Check the ID."
     feature: members
+  CONTACTS_FULL:
+    status: 409
+    title: "Your contacts are full"
+    when: "Somebody has 1,000 people in their contacts."
+    action: "Remove somebody first."
+    feature: members
   MEMBER_EXISTS:
     status: 409
     title: "Already a member"

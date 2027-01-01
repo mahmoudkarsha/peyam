@@ -14,6 +14,7 @@ C4Component
     Component(uow, "shared/database", "Unit of work", "One transaction, for one organization")
     Component(jobs, "shared/messaging, jobs, events", "Outbox, inbox", "Events and jobs that don't get lost")
     Component(audit, "shared/audit", "Audit log", "Who changed what, saved with the change")
+    Component(live, "shared/live", "Live connections", "Socket.IO: tickets, rooms, who may stay")
     Component(mail, "shared/email", "Emails", "In the language of who gets them")
   }
   ContainerDb(postgres, "postgres", "PostgreSQL")
@@ -24,6 +25,9 @@ C4Component
   Rel(areas, uow, "Reads and writes in", "call")
   Rel(areas, jobs, "Announces, starts jobs", "call")
   Rel(areas, audit, "Records changes in", "call")
+  Rel(apps, live, "Is connected to", "WebSocket, or long polling")
+  Rel(areas, live, "Tells clients something, takes their messages", "call")
+  Rel(live, store, "Reaches the other copies, knows who is online", "RESP")
   Rel(areas, mail, "Writes emails with", "call")
   Rel(uow, postgres, "Uses", "SQL")
   Rel(jobs, postgres, "Keeps waiting messages", "SQL")
@@ -31,7 +35,7 @@ C4Component
   Rel(mail, server, "Sends", "SMTP")
 ```
 
-One image has three roles, which differ only in their settings: `api` answers requests, `api-realtime` is the same for the live connections that come with the chat, and `api-worker` does jobs and schedules (`RUNS_RECEIVERS`). Each of them sends what waits in the outbox, at once or at the time that a message names.
+One image has three roles, which differ only in their settings: `api` answers requests, `api-realtime` is the same for [live connections](../src/shared/live/README.md), and `api-worker` does jobs and schedules (`RUNS_RECEIVERS`). Each of them can hold live connections, and the gateway decides who gets them: everything under `/v1/live`, always the same copy for one client. So a release of `api` ends no connection. Each of them sends what waits in the outbox, at once or at the time that a message names.
 
 A request passes four guards: too many requests from one address, who is it, may they, and may their organization. The second one also refuses when a super admin switched the login off ([OPS-SWITCH](../../../docs/guide/choices/operations-console/index.md)). The last one refuses a suspended or deleted organization.
 
@@ -55,6 +59,8 @@ erDiagram
   users ||--o{ accounts : "has a password in"
   users ||--o| two_factors : "confirms with"
   users ||--o{ invitations : invites
+  conversations ||--o{ conversation_members : "has in it"
+  conversations ||--o{ messages : has
   users ||--o| vouched_accounts : "is vouched for in"
   organizations |o--o{ vouched_accounts : "vouches for"
   users |o--o{ account_invitations : sends
@@ -113,6 +119,31 @@ erDiagram
     text token_hash UK
     text locale
   }
+    conversations {
+    uuid id PK
+    uuid organization_id
+    text direct_key UK
+    int last_number
+    xid8 change_xid
+  }
+  conversation_members {
+    uuid id PK
+    uuid conversation_id FK
+    uuid user_id
+    int joined_number
+  }
+  conversation_removals {
+    uuid id PK
+    uuid conversation_id
+    uuid user_id
+  }
+  messages {
+    uuid id PK
+    uuid conversation_id FK
+    int number UK
+    uuid client_message_id UK
+    uuid sender_user_id
+  }
   platform_settings {
     boolean id PK
     boolean login_enabled
@@ -150,31 +181,38 @@ erDiagram
 - The tables of `calls`: `calls.calls` has `calls.call_participants`, and both are deleted a day after the call. `calls.media_server_events` holds for a day which events of the media server were worked on. `calls.recordings` (one row for each recorded call) and `calls.recording_accesses` (who played, downloaded or deleted one) refer to nothing, so the list stays when a recording is deleted. Only owners get to see either ([recordings](../src/contexts/calls/features/recordings/README.md)).
 - Two unique indexes decide about calls: one call for a conversation, and one call for a person over all their organizations.
 - A person is in the organizations of one customer only. That stands in no constraint, because `members` doesn't know the customer: every feature that makes a membership takes a lock on the person first ([customers](../src/contexts/organizations/features/customers/README.md)).
+- `chat.conversations` holds the newest number, and `chat.messages` the messages, each with its number once in a conversation. `chat.conversation_members` says who is in it and from which number on, and `chat.conversation_removals` who isn't any more. Every one of these rows says which transaction changed it last, so that an app gets all that it missed ([changes](../src/contexts/chat/features/changes/README.md)).
 - `platform_settings` (one row, with the switches; sign-up is off at first), `platform_limits` and `mail_settings` (at most one row) hold what super admins changed. Every process reads the last two every two seconds.
+
+- `chat.files` has the uploaded files, and `chat.file_pictures` the three sizes of each photo. A message, a conversation and the profile of a member keep the ID of their file without a foreign key, because files are another feature or area: `unused_since_at` says since when nothing uses a file. `chat.content_removals` lists what is still to be deleted from the storage.
+- `chat.storage_usages` (one row for an organization) is the sum of everything stored, and changes in the same transaction as each file. It is counted again every night.
 
 ### Who deletes what
 
 A deleted organization is switched off at once (`organizations.deleted_at`), and removed with its data 30 days later ([data-deletion](../src/contexts/organizations/features/data-deletion/README.md)). `organizations` can't ask the areas after it, so each area adds itself to `DataOwners` when the app starts. Every minute, a job asks all owners to remove some of what is left, until nobody finds anything.
 
-| Owner           | After a deletion                                        |
-| --------------- | ------------------------------------------------------- |
-| `organizations` | The profiles of the members, the settings, the standing |
-| `recordings`    | The recordings, each with its file                      |
-| `calls`         | The calls, and who opened a recording                   |
+| Owner           | After a deletion                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------- |
+| `organizations` | The profiles of the members, the settings, the standing                                              |
+| `recordings`    | The recordings, each with its file                                                                   |
+| `calls`         | The calls, and who opened a recording                                                                |
+| `chat`          | The messages, who was in which conversation, the conversations; in Redis, when people were seen last |
+| `chat.files`    | The files, their contents in the storage, the sum of both                                            |
 
 A new table with `organization_id` needs an owner, or a reason to stay: `everything.int.test.ts` fails without one.
 
 ## Context map
 
-Five areas, in this order: `organizations`, `authentication`, `chat`, `calls`, `operations`. `chat` isn't there yet: until then `calls` has stand-ins for it, and no call can start ([neighbours](../src/contexts/calls/features/neighbours/README.md)).
+Five areas, in this order: `organizations`, `authentication`, `chat`, `calls`, `operations`.
 
 An arrow means "asks". An area asks only the areas before it, through what their `index.ts` exports. The other way round it goes by an event: the earlier area announces, and whoever has data of it listens. The linter checks it ([oxlint.config.ts](../oxlint.config.ts)). `operations` may ask all of them, and none of them knows it.
 
 ```mermaid
 flowchart BT
   authentication --> organizations
-  chat["chat (to come)"] -.-> authentication
-  calls -.-> chat
+  chat --> authentication
+  chat --> organizations
+  calls --> chat
   calls --> authentication
   calls --> organizations
   operations -->|"may ask all"| authentication

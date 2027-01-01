@@ -11,10 +11,30 @@ export abstract class FileStorage {
   /** Succeeds when the file is already gone. */
   abstract delete(key: string): Promise<void>;
   /**
-   * A link that downloads the file and stops working after {@link LINK_SECONDS}.
+   * Deletes what is below this folder, such as everything of an organization that is erased.
+   *
+   * @returns How many files were deleted: at most `limit`, so ask again until it is 0.
+   */
+  abstract deleteFolder(folder: string, limit: number): Promise<number>;
+  /**
+   * A link that downloads the file and stops working after {@link LINK_SECONDS}. A player can play from it too.
    * Check that the caller may see the file before calling this: whoever has the link can use it.
    */
-  abstract downloadUrl(key: string, fileName: string): Promise<string>;
+  abstract downloadUrl(
+    key: string,
+    fileName: string,
+    contentType?: string,
+  ): Promise<string>;
+  /**
+   * The same, but the browser opens the file (DEP-FILE-14). The answer has this type, whatever was stored with the file.
+   *
+   * @throws Error for a type that a browser could run as a page.
+   */
+  abstract viewUrl(
+    key: string,
+    fileName: string,
+    contentType: string,
+  ): Promise<string>;
 }
 
 /** How long a link works. */

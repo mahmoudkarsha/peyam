@@ -34,6 +34,7 @@ const EXAMPLE = {
   BETTER_AUTH_SECRET: "local-only-better-auth-secret-for-development",
   ALLOW_PRIVATE_NETWORK: "true",
   MAIL_CATCHER: "localhost:1025",
+  FILE_SCAN: "test",
   PII_KEYS: `1:${DEVELOPMENT_ENCRYPTION_KEY}`,
 };
 
@@ -157,6 +158,8 @@ describe("the settings of the app", () => {
       { MAIL_CATCHER: "localhost:1025" },
       "MAIL_CATCHER",
     ],
+    ["the test scanner in production", { FILE_SCAN: "test" }, "FILE_SCAN"],
+    ["an unknown scanner", { FILE_SCAN: "none" }, "FILE_SCAN"],
     [
       "a mail catcher without a port",
       { MAIL_CATCHER: "localhost", ENVIRONMENT: "local" },

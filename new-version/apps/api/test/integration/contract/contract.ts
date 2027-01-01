@@ -3,6 +3,10 @@ import type { Permission } from "@peyam/authorization";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import type { Response } from "supertest";
 import { parse } from "yaml";
+import {
+  readChangeCursor,
+  writeChangeCursor,
+} from "@/contexts/chat/shared/change-cursor.js";
 import { NOT_BUILT_YET } from "./not-built-yet.js";
 import type { Requests } from "../../support/requests.js";
 
@@ -95,13 +99,31 @@ function needIn(description: string): Need | undefined {
 /** What a list needs to answer at all. */
 const QUERIES: Readonly<Partial<Record<string, string>>> = {
   listMemberProfiles: "?handle=nobody",
+  listPresences: `?userId=${NOTHING}`,
 };
 
-/** What an operation has to be sent before it looks for the thing in its address. */
+/** What an operation needs to look for the thing at all: with an empty body it only says what is missing. */
 const BODIES: Readonly<Partial<Record<string, object>>> = {
+  createConversation: { type: "GROUP", name: "New", memberUserIds: [] },
+  addConversationMembers: { userIds: [NOTHING] },
+  updateConversationMember: { role: "MEMBER" },
+  sendMessage: { clientMessageId: NOTHING, type: "LIKE" },
+  updateMessage: { text: "New" },
   muteParticipant: { userId: NOTHING, source: "MICROPHONE" },
   createRecordingLink: { use: "PLAY" },
 };
+
+/** What a list needs that only a person knows: for the changes, a cursor of this database from before everything. */
+async function queryOf(who: Requests, id: string): Promise<string> {
+  if (id !== "listChanges") return QUERIES[id] ?? "";
+  const list = await who.get("/v1/conversations");
+  const { changesCursor } = list.body as { changesCursor?: string };
+  // Whoever gets no list gets no changes either, whatever they ask with.
+  if (changesCursor === undefined) return "?cursor=none";
+  const since = { xmin: 3n, xmax: 3n, inProgress: [] };
+  const cursor = { ...readChangeCursor(changesCursor), since };
+  return `?cursor=${writeChangeCursor(cursor)}`;
+}
 
 /** Calls an operation with these IDs in its address. What isn't given gets an ID that nothing has. */
 export async function call(
@@ -114,7 +136,7 @@ export async function call(
     (_, name: string) => ids[name] ?? NOTHING,
   );
   return method === "get"
-    ? who.get(`${whole}${QUERIES[id] ?? ""}`)
+    ? who.get(`${whole}${await queryOf(who, id)}`)
     : who[method](whole, BODIES[id] ?? {});
 }
 

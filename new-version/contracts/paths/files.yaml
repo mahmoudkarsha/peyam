@@ -35,6 +35,11 @@ files:
           application/problem+json:
             schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
       "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+      "503":
+        description: "The storage doesn't answer (`FILE_STORAGE_UNAVAILABLE`), or too much is going on (`OVERLOADED`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
 
 fileUploads:
   x-internal: true
@@ -93,9 +98,18 @@ fileCompletion:
         description: "The file is being checked."
       "400": { $ref: "../openapi.yaml#/components/responses/BadRequest" }
       "401": { $ref: "../openapi.yaml#/components/responses/Unauthenticated" }
-      "403": { $ref: "../openapi.yaml#/components/responses/Forbidden" }
+      "403":
+        description: "`FORBIDDEN`, or the storage of the plan is full now (`PLAN_LIMIT_REACHED`, with `planLimit`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../schemas/plan-limits.yaml#/PlanLimitProblem" }
       "404": { $ref: "../openapi.yaml#/components/responses/NotFound" }
       "429": { $ref: "../openapi.yaml#/components/responses/TooManyRequests" }
+      "503":
+        description: "The storage doesn't answer (`FILE_STORAGE_UNAVAILABLE`), or too much is going on (`OVERLOADED`)."
+        content:
+          application/problem+json:
+            schema: { $ref: "../openapi.yaml#/components/schemas/Problem" }
 
 file:
   x-internal: true
