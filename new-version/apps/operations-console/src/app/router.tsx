@@ -10,7 +10,22 @@ import {
   loadTwoFactorPage,
   RequireSuperAdmin,
 } from "@/features/authentication";
-import { loadOverviewPage } from "@/features/shell";
+import { loadAuditLogPage } from "@/features/audit-log";
+import {
+  loadCustomerPage,
+  loadCustomersPage,
+  loadNewCustomerPage,
+} from "@/features/customers";
+import { loadInvitationsPage } from "@/features/invitations";
+import { loadJobsPage } from "@/features/jobs";
+import { loadMailPage } from "@/features/mail";
+import {
+  loadOrganizationPage,
+  loadOrganizationsPage,
+} from "@/features/organizations";
+import { loadOverviewPage } from "@/features/overview";
+import { loadSettingsPage } from "@/features/settings";
+import { loadUsersPage } from "@/features/users";
 import { AppLayout } from "./layouts/app-layout";
 import { AuthLayout } from "./layouts/auth-layout";
 
@@ -26,6 +41,29 @@ const PUBLIC_PAGES: RouteObject[] = [
 const APP_PAGES: RouteObject[] = [
   { index: true, lazy: loadOverviewPage },
   { path: "account", lazy: loadAccountPage },
+  {
+    path: "customers",
+    handle: { crumb: "menu.customers" },
+    children: [
+      { index: true, lazy: loadCustomersPage },
+      { path: "new", lazy: loadNewCustomerPage },
+      { path: ":customerId", lazy: loadCustomerPage },
+    ],
+  },
+  {
+    path: "organizations",
+    handle: { crumb: "menu.organizations" },
+    children: [
+      { index: true, lazy: loadOrganizationsPage },
+      { path: ":organizationId", lazy: loadOrganizationPage },
+    ],
+  },
+  { path: "users", lazy: loadUsersPage },
+  { path: "account-invitations", lazy: loadInvitationsPage },
+  { path: "settings", lazy: loadSettingsPage },
+  { path: "mail", lazy: loadMailPage },
+  { path: "jobs", lazy: loadJobsPage },
+  { path: "audit-log", lazy: loadAuditLogPage },
   { path: "*", Component: NotFoundView },
 ];
 

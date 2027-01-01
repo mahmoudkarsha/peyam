@@ -41,4 +41,5 @@ Personal data: the user's name and email, in memory while the page is open.
 ## Dependencies
 
 - Better Auth for the login, `GET` and `PATCH /v1/me`, `GET /v1/registration`, `packages/authorization` for the permissions.
-- `data/invitation-queries.ts` calls two addresses that the contract doesn't have yet. They are a guess.
+- The invitation to an organization is read, accepted and used for a sign-up with `/v1/organization-invitations/inspect`,
+  `/accept` and `/sign-up`; the token of the link `/invite/<token>` travels in the body.

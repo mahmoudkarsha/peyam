@@ -5,6 +5,7 @@ export interface MenuEntry {
     | "customers"
     | "organizations"
     | "users"
+    | "accountInvitations"
     | "plans"
     | "payments"
     | "settings"
@@ -34,9 +35,10 @@ export const MENU: readonly MenuGroup[] = [
     label: "customersGroup",
     entries: [
       page("overview", "/", true),
-      page("customers", "/customers"),
-      page("organizations", "/organizations"),
-      page("users", "/users"),
+      page("customers", "/customers", true),
+      page("organizations", "/organizations", true),
+      page("users", "/users", true),
+      page("accountInvitations", "/account-invitations", true),
       page("plans", "/plans"),
       page("payments", "/payments"),
     ],
@@ -44,10 +46,10 @@ export const MENU: readonly MenuGroup[] = [
   {
     label: "platformGroup",
     entries: [
-      page("settings", "/settings"),
-      page("mail", "/mail"),
-      page("jobs", "/jobs"),
-      page("auditLog", "/audit-log"),
+      page("settings", "/settings", true),
+      page("mail", "/mail", true),
+      page("jobs", "/jobs", true),
+      page("auditLog", "/audit-log", true),
     ],
   },
 ];
