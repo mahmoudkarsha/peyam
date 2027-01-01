@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/data/repositories/session/session_repository.dart';
+import 'package:mobile/data/repositories/media/media_repository.dart';
 import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/routing/chat_wiring.dart';
 import 'package:mobile/routing/router.dart';
 import 'package:mobile/shared/config/env.dart';
 import 'package:mobile/shared/errors/error_reporting_observer.dart';
@@ -13,6 +15,10 @@ import 'package:mobile/shared/settings/settings_store.dart';
 import 'package:mobile/ui/core/themes/app_theme.dart';
 import 'package:mobile/ui/core/themes/theme_mode_controller.dart';
 import 'package:mobile/ui/core/ui/kurdish_localizations.dart';
+import 'package:mobile/ui/core/ui/picture_scope.dart';
+import 'package:mobile/ui/core/ui/voice_scope.dart';
+import 'package:mobile/ui/voice_notes/widgets/voice_composer.dart';
+import 'package:mobile/ui/voice_notes/widgets/voice_note.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 Future<void> main() async {
@@ -51,10 +57,30 @@ class App extends ConsumerStatefulWidget {
 }
 
 class _AppState extends ConsumerState<App> {
+  AppLifecycleListener? _lifecycle;
+
   @override
   void initState() {
     super.initState();
     unawaited(ref.read(sessionRepositoryProvider).restore());
+    // After the first frame's work: providers aren't changed while building.
+    ref.listenManual(
+      sessionProvider,
+      (_, session) => scheduleMicrotask(() {
+        if (mounted) ref.read(chatWiringProvider).follow(session);
+      }),
+      fireImmediately: true,
+    );
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.read(chatWiringProvider).resume(),
+      onHide: () => ref.read(chatWiringProvider).pause(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    super.dispose();
   }
 
   @override
@@ -75,6 +101,17 @@ class _AppState extends ConsumerState<App> {
         ...GlobalMaterialLocalizations.delegates,
       ],
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => PictureScope(
+        load: (fileId, {required isSmall}) =>
+            ref.read(mediaRepositoryProvider).picture(fileId, isSmall: isSmall),
+        child: VoiceScope(
+          note: (messageId, fileId, color) =>
+              VoiceNote(messageId: messageId, fileId: fileId, color: color),
+          composer: ({required input, required canRecord, required onSend}) =>
+              VoiceComposer(input: input, canRecord: canRecord, onSend: onSend),
+          child: child!,
+        ),
+      ),
     );
   }
 }

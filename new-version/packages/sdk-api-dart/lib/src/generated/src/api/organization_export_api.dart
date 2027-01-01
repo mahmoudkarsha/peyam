@@ -51,6 +51,7 @@ class OrganizationExportApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },

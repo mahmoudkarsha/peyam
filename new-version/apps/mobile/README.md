@@ -29,8 +29,19 @@ build for iPhone, write the launcher name: `tool/ios-name.sh production`.
 
 The structure is [Flutter MVVM](../../docs/guide/choices/architecture/flutter-mvvm/index.md): `lib/ui/<feature>` (screens and
 view models), `lib/data` (repositories and services), `lib/domain/models`, `lib/shared`, `lib/routing`. To add a part, copy
-`lib/ui/settings` with its view models and tests, and its repository in `lib/data/repositories/account`. What isn't in the
-API contract yet is in one class, `lib/data/services/account_api.dart`.
+`lib/ui/settings` with its view models and tests, and its repository in `lib/data/repositories/account`. Better Auth's own addresses, which the contract
+doesn't describe, are in `lib/data/services/account_api.dart`.
+
+## Chats
+
+`lib/data/repositories/chat` is the source of truth. It keeps what was read and what waits to be sent in one encrypted
+file per person and organization (`data/services/chat_store.dart`), with the key in the phone's secure storage; files are
+in the app's cache. Android backs nothing of the app up (`allowBackup="false"`). All of it is deleted at the logout.
+
+The live connection (`data/services/live_connection.dart`) asks for a ticket of its own for every connection.
+`routing/chat_wiring.dart` joins it and the chats to the login and to the app coming to the front.
+
+The app asks for the microphone at the first recording. The camera and the photo picker are the system's own.
 
 ## Configuration
 

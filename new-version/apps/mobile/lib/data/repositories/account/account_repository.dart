@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/data/repositories/account/account_repository_remote.dart';
-import 'package:mobile/data/services/account_api.dart';
 import 'package:mobile/data/services/api_client.dart';
 import 'package:mobile/domain/models/account.dart';
 
@@ -31,7 +30,7 @@ abstract interface class AccountRepository {
 /// The account repository.
 final accountRepositoryProvider = Provider<AccountRepository>(
   (ref) => AccountRepositoryRemote(
-    api: ref.watch(accountApiProvider),
+    own: ref.watch(apiClientProvider).sdk.getProfileApi(),
     members: ref.watch(apiClientProvider).sdk.getMembersApi(),
   ),
 );

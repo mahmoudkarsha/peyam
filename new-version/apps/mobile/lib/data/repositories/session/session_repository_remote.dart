@@ -3,16 +3,20 @@ import 'dart:async';
 import 'package:mobile/data/repositories/session/session_repository.dart';
 import 'package:mobile/data/services/account_api.dart';
 import 'package:mobile/data/services/api_client.dart';
+import 'package:mobile/data/services/chat_store.dart';
 import 'package:mobile/data/services/session_store.dart';
 import 'package:mobile/domain/models/me.dart';
 import 'package:mobile/domain/models/session.dart';
 import 'package:mobile/shared/errors/api_error.dart';
+import 'package:sdk_api/sdk_api.dart' show ProfileApi;
 
 /// [SessionRepository] against the API.
 class SessionRepositoryRemote implements SessionRepository {
   /// [events] are what the API says about the login in any answer.
   SessionRepositoryRemote({
     required this._api,
+    required this._profile,
+    required this._phone,
     required this._store,
     required Stream<SessionEvent> events,
   }) {
@@ -20,6 +24,11 @@ class SessionRepositoryRemote implements SessionRepository {
   }
 
   final AccountApi _api;
+  final ProfileApi _profile;
+
+  /// Who was signed in last, to open the app without a connection. It is
+  /// deleted with everything else at the logout.
+  final ChatStore _phone;
   final SessionStore _store;
   late final StreamSubscription<SessionEvent> _events;
   final _changes = StreamController<Session>.broadcast(sync: true);
@@ -44,6 +53,12 @@ class SessionRepositoryRemote implements SessionRepository {
     } on ApiError catch (error) {
       // A 401 or a temporary password has been handled by the event already.
       if (_current is SignedOut || _current is NewPasswordNeeded) return;
+      // Somebody who is in stays in; the next try says more.
+      if (_current is SignedIn && error.hasNoAnswer) return;
+      if (error.hasNoAnswer) {
+        final me = await _kept();
+        if (me != null) return _emit(SignedIn(me));
+      }
       _emit(
         SessionFailed(noConnection: error.hasNoAnswer, code: error.rawCode),
       );
@@ -59,34 +74,80 @@ class SessionRepositoryRemote implements SessionRepository {
     if (user['mustChangePassword'] == true) {
       return _emit(const NewPasswordNeeded());
     }
-    var me = _meOf(await _api.me());
+    var me = await _me();
     // With one organization there is nothing to choose.
-    if (me.activeOrganization == null && me.organizations.length == 1) {
+    if (me.activeOrganizationId == null && me.organizations.length == 1) {
       await _api.setActiveOrganization(me.organizations.single.id);
-      me = _meOf(await _api.me());
+      me = await _me();
     }
     _emit(SignedIn(me));
   }
 
-  static Me _meOf(Json json) {
-    final user = json['user'] as Json;
-    return Me(
-      id: user['id'] as String,
-      email: user['email'] as String,
-      name: user['name'] as String,
-      activeOrganizationId: json['activeOrganizationId'] as String?,
+  Future<Me> _me() async {
+    final answer = (await _profile.getMe()).data!;
+    final me = Me(
+      id: answer.user.id,
+      email: answer.user.email,
+      name: answer.user.name,
+      activeOrganizationId: answer.activeOrganizationId,
       organizations: [
-        for (final entry in (json['organizations'] as List).cast<Json>())
+        for (final entry in answer.organizations)
           Organization(
-            id: entry['id'] as String,
-            name: entry['name'] as String,
-            role:
-                OrganizationRole.values.asNameMap()['${entry['role']}'
-                    .toLowerCase()] ??
-                OrganizationRole.member,
+            id: entry.id,
+            name: entry.name,
+            role: _roleOf(entry.role.value),
           ),
       ],
     );
+    await _keep(me);
+    return me;
+  }
+
+  static OrganizationRole _roleOf(String value) =>
+      OrganizationRole.values.asNameMap()[value.toLowerCase()] ??
+      OrganizationRole.member;
+
+  static const _document = 'me';
+
+  Future<void> _keep(Me me) async {
+    try {
+      await _phone.write(_document, {
+        'id': me.id,
+        'email': me.email,
+        'name': me.name,
+        'activeOrganizationId': me.activeOrganizationId,
+        'organizations': [
+          for (final o in me.organizations)
+            {'id': o.id, 'name': o.name, 'role': o.role.name},
+        ],
+      });
+    } on Exception {
+      // Without it the app only needs a connection to open.
+    }
+  }
+
+  Future<Me?> _kept() async {
+    try {
+      final json = await _phone.read(_document);
+      if (json == null) return null;
+      return Me(
+        id: json['id'] as String,
+        email: json['email'] as String,
+        name: json['name'] as String,
+        activeOrganizationId: json['activeOrganizationId'] as String?,
+        organizations: [
+          for (final o
+              in (json['organizations'] as List).cast<Map<String, dynamic>>())
+            Organization(
+              id: o['id'] as String,
+              name: o['name'] as String,
+              role: _roleOf(o['role'] as String),
+            ),
+        ],
+      );
+    } on Exception {
+      return null;
+    }
   }
 
   Future<void> _onEvent(SessionEvent event) async {

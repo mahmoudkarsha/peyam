@@ -20,6 +20,7 @@ class Invitation {
     required this.email,
     required this.role,
     required this.hasAccount,
+    this.isOpen = true,
   });
 
   /// Where the person is invited to.
@@ -33,4 +34,7 @@ class Invitation {
 
   /// Whether that address has an account already.
   final bool hasAccount;
+
+  /// False when it was used, withdrawn or is too old.
+  final bool isOpen;
 }

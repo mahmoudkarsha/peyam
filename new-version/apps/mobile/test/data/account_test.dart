@@ -27,11 +27,13 @@ void main() {
     addTearDown(client.close);
     final accountApi = AccountApi(client.dio);
     account = AccountRepositoryRemote(
-      api: accountApi,
+      own: client.sdk.getProfileApi(),
       members: client.sdk.getMembersApi(),
     );
     registration = RegistrationRepositoryRemote(
       api: accountApi,
+      registration: client.sdk.getRegistrationApi(),
+      invitations: client.sdk.getOrganizationInvitationsApi(),
       webUrl: 'https://chat.example.com',
     );
   });
@@ -58,15 +60,24 @@ void main() {
   });
 
   test('name and language are a merge patch', () async {
+    api.answers['PATCH /v1/me'] = const Answer({
+      'user': {
+        'id': 'user-1',
+        'email': 'sara@example.com',
+        'name': 'Sara B',
+        'locale': 'ku',
+      },
+      'organizations': <Object>[],
+      'superAdmin': false,
+      'twoFactorEnabled': false,
+    });
+
     await account.rename('Sara B');
     await account.setLanguage('ku');
 
-    expect(api.requests.first.data, {'name': 'Sara B'});
-    expect(api.requests.last.data, {'locale': 'ku'});
-    expect(
-      api.requests.last.headers['content-type'],
-      'application/merge-patch+json',
-    );
+    expect(jsonDecode(api.requests.first.data as String), {'name': 'Sara B'});
+    expect(jsonDecode(api.requests.last.data as String), {'locale': 'ku'});
+    expect(api.requests.last.contentType, 'application/merge-patch+json');
   });
 
   test('logins are listed and ended', () async {
@@ -75,6 +86,7 @@ void main() {
         {
           'id': 's1',
           'current': true,
+          'createdAt': '2026-12-31T10:00:00Z',
           'updatedAt': '2026-12-31T10:00:00Z',
           'userAgent': 'Browser',
         },
@@ -116,25 +128,36 @@ void main() {
     expect(api.requests[1].headers['x-invite-token'], 'secret');
   });
 
-  test('an invitation is read, accepted or registered', () async {
-    api.answers['GET /v1/invitations/abc'] = const Answer({
-      'organization': {'name': 'Rojava Press'},
+  test('an invitation is read, accepted or signed up with', () async {
+    api.answers['POST /v1/organization-invitations/inspect'] = const Answer({
+      'organizationName': 'Rojava Press',
+      'invitedByName': 'Aram',
       'email': 'sara@example.com',
-      'role': 'OWNER',
-      'hasAccount': true,
+      'role': 'ADMIN',
+      'status': 'PENDING',
+      'expiresAt': '2027-01-08T10:00:00Z',
+      'accountExists': true,
     });
+    const joined = Answer({'id': 'org-9', 'name': 'Rojava Press'});
+    api.answers['POST /v1/organization-invitations/sign-up'] = joined;
+    api.answers['POST /v1/organization-invitations/accept'] = joined;
 
     final invitation = await registration.invitation('abc');
     await registration.register('abc', 'Sara', 'long-password');
     await registration.accept('abc');
 
     expect(invitation.organizationName, 'Rojava Press');
-    expect(invitation.role, OrganizationRole.owner);
+    expect(invitation.role, OrganizationRole.admin);
     expect(invitation.hasAccount, isTrue);
+    expect(invitation.isOpen, isTrue);
     expect(api.calls.skip(1), [
-      'POST /v1/invitations/abc/register',
-      'POST /v1/invitations/abc/accept',
+      'POST /v1/organization-invitations/sign-up',
+      'POST /v1/organization-invitations/accept',
+      'POST /api/auth/organization/set-active',
     ]);
+    expect(api.requests.last.data, {'organizationId': 'org-9'});
+    // The secret of the link is never part of an address.
+    expect(api.requests.map((r) => '${r.uri}').join(), isNot(contains('abc')));
   });
 
   test('the reset link leads to the web app', () async {

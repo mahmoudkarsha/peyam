@@ -266,5 +266,224 @@
         "type": "int"
       }
     }
-  }
+  },
+  "addButton": "Add",
+  "addByHandle": "Add by handle, e.g. @sara",
+  "addContact": "Add contact",
+  "addMembers": "Add members",
+  "admin": "Admin",
+  "attachFile": "Attach files",
+  "callMissed": "Missed call",
+  "callRecorded": "Recorded",
+  "callTitle": "Call",
+  "callVideo": "Video call",
+  "callVoice": "Voice call",
+  "changePicture": "Change picture",
+  "channel": "Channel",
+  "channelHint": "In a channel only admins can post; members read.",
+  "channelReadOnly": "Only channel admins can post here.",
+  "connecting": "Connecting…",
+  "contactAdded": "Added to contacts",
+  "contactsHint": "Contacts are saved on this phone and deleted when you sign out.",
+  "conversationInfo": "Conversation info",
+  "conversationStart": "This is the beginning of the conversation",
+  "copied": "Copied",
+  "copyText": "Copy text",
+  "createButton": "Create",
+  "deleteButton": "Delete",
+  "deleteChannel": "Delete channel",
+  "deleteConversationConfirm": "Delete this conversation? All messages are deleted for every member. This cannot be undone.",
+  "deleteGroup": "Delete group",
+  "deleteMessageConfirm": "Delete this message for everyone?",
+  "discardMessage": "Discard",
+  "discardRecording": "Delete recording",
+  "editMessage": "Edit",
+  "editingMessage": "Editing message",
+  "fileActions": "Actions for {name}",
+  "@fileActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fileRefused": "The file was refused and not sent.",
+  "fileSaved": "File saved",
+  "fileTooLargeFor": "This file is too large. The limit is {limit}.",
+  "@fileTooLargeFor": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "fromCamera": "Camera",
+  "fromFiles": "File",
+  "fromGallery": "Photos and videos",
+  "group": "Group",
+  "groupHint": "Everyone in a group can write.",
+  "groupName": "Name",
+  "handleNotFound": "Nobody with this handle.",
+  "lastSeen": "last seen {time}",
+  "@lastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveButton": "Leave",
+  "leaveChannel": "Leave channel",
+  "leaveConfirm": "Leave this conversation?",
+  "leaveGroup": "Leave group",
+  "likeButton": "Send a like",
+  "linkNotOpened": "The link couldn't be opened.",
+  "loadOlder": "Load older messages",
+  "makeAdmin": "Make admin",
+  "memberActions": "Actions for {name}",
+  "@memberActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberCount": "{count, plural, =1{1 member} other{{count} members}}",
+  "@memberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "messageDeleted": "This message was deleted",
+  "messageEdited": "edited",
+  "messageFile": "File",
+  "messagePhoto": "Photo",
+  "messageUnknown": "This message needs a newer version of the app.",
+  "messageVideo": "Video",
+  "messageVoice": "Voice message",
+  "microphoneRefused": "Without the microphone no voice message can be recorded. You can allow it in the phone's settings.",
+  "newChannel": "New channel",
+  "newChat": "New chat",
+  "newConversation": "New conversation",
+  "newGroup": "New group",
+  "noMessages": "No messages yet",
+  "offline": "offline",
+  "online": "online",
+  "pauseButton": "Pause",
+  "pauseRecording": "Pause recording",
+  "permissionRefused": "The app isn't allowed to do this. You can allow it in the phone's settings.",
+  "playButton": "Play",
+  "playbackSpeed": "Playback speed {speed}×",
+  "@playbackSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "poke": "Poke",
+  "pokeSent": "Poke sent",
+  "pokedBy": "{name} poked you",
+  "@pokedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteUnavailable": "Message not available",
+  "recordVoice": "Record a voice message",
+  "recording": "Recording",
+  "recordingConfirm": "I understand",
+  "recordingOffBody": "Calls are no longer recorded. Earlier recordings are kept according to the organization's policy.",
+  "recordingOffTitle": "Calls are no longer recorded",
+  "recordingOnBody": "Calls in this organization are now recorded. Only the organization's owners can access recordings.",
+  "recordingOnTitle": "Calls are now recorded",
+  "removeAdmin": "Remove admin",
+  "removeButton": "Remove",
+  "removeContact": "Remove {name} from contacts",
+  "@removeContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeMemberConfirm": "Remove {name}?",
+  "@removeMemberConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removePicture": "Remove picture",
+  "renameButton": "Rename",
+  "reply": "Reply",
+  "replyingTo": "Replying to {name}",
+  "@replyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeRecording": "Resume recording",
+  "reviewRecording": "Stop and review",
+  "saveFile": "Save",
+  "searchHint": "Search",
+  "searchNothing": "No results",
+  "sendButton": "Send",
+  "shareFile": "Share",
+  "slideToCancel": "Slide to cancel",
+  "statusChecking": "Being checked for viruses",
+  "statusDelivered": "Delivered",
+  "statusRead": "Read",
+  "statusSending": "Sending",
+  "statusSent": "Sent",
+  "statusWaiting": "Waiting for a connection",
+  "typing": "typing…",
+  "typingOne": "{name} is typing…",
+  "@typingOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unreadCount": "{count, plural, =0{No unread messages} =1{1 unread message} other{{count} unread messages}}",
+  "@unreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "videoFailed": "The video can't be played.",
+  "voiceHoldHint": "Hold to record, release to send",
+  "voicePosition": "Position in the voice message",
+  "writeMessage": "Write a message…",
+  "errorPasswordNeeded": "Sign in with your password.",
+  "errorSecondFactorNeeded": "This needs the second step of signing in.",
+  "errorConfirmationFailed": "The password or the code is wrong.",
+  "errorMailServerMissing": "No emails can be sent at the moment.",
+  "errorFileStorageUnavailable": "Files can't be stored or read at the moment.",
+  "errorIdempotencyKeyReused": "This was already sent with other content.",
+  "errorOrganizationLimitReached": "No further organization is possible.",
+  "errorOrganizationSlugTaken": "Another organization has this short name.",
+  "errorCustomerNotFound": "Customer not found.",
+  "errorCustomerOwnerActive": "The owner has signed in already.",
+  "errorCustomerLimitBelowOrganizations": "The customer has more organizations than that.",
+  "errorPlatformUserNotFound": "User not found.",
+  "errorPlatformUserSelfBan": "You can't block yourself.",
+  "errorMailHostNotAllowed": "This mail server can't be used.",
+  "errorMailPasswordRequired": "The mail server needs its password.",
+  "errorMailTestFailed": "The test email wasn't sent.",
+  "errorJobNotFound": "Job not found.",
+  "errorJobNotFailed": "The job has not failed.",
+  "errorAccountInOtherCustomer": "This person belongs to another customer.",
+  "errorInvitationNotPending": "This invitation can't be used any more.",
+  "errorInvitationOtherAddress": "This invitation is for another email address."
 }

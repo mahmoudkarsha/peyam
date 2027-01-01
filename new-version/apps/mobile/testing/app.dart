@@ -2,8 +2,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/data/repositories/account/account_repository.dart';
+import 'package:mobile/data/repositories/chat/chat_repository.dart';
+import 'package:mobile/data/repositories/chat/conversation_repository.dart';
+import 'package:mobile/data/repositories/media/media_repository.dart';
+import 'package:mobile/data/repositories/notice/notice_repository.dart';
 import 'package:mobile/data/repositories/registration/registration_repository.dart';
 import 'package:mobile/data/repositories/session/session_repository.dart';
+import 'package:mobile/data/repositories/voice/voice_repository.dart';
+import 'package:mobile/data/services/chat_store.dart';
+import 'package:mobile/data/services/live_connection.dart';
 import 'package:mobile/domain/models/session.dart';
 import 'package:mobile/main.dart';
 import 'package:mobile/routing/router.dart';
@@ -16,8 +23,15 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'fakes/account_repository_fake.dart';
+import 'fakes/chat_repository_fake.dart';
+import 'fakes/chat_store_fake.dart';
+import 'fakes/conversation_repository_fake.dart';
+import 'fakes/live_connection_fake.dart';
+import 'fakes/media_repository_fake.dart';
+import 'fakes/notice_repository_fake.dart';
 import 'fakes/registration_repository_fake.dart';
 import 'fakes/session_repository_fake.dart';
+import 'fakes/voice_repository_fake.dart';
 
 /// A settings store in memory, with what was chosen before.
 Future<SharedPreferencesWithCache> testSettings([
@@ -42,6 +56,27 @@ class TestApp {
 
   /// Sign-up and invitations.
   final registration = RegistrationRepositoryFake();
+
+  /// The chats.
+  final chat = ChatRepositoryFake();
+
+  /// Conversations and contacts.
+  final conversations = ConversationRepositoryFake();
+
+  /// Files.
+  final media = MediaRepositoryFake();
+
+  /// Microphone and player.
+  final voice = VoiceRepositoryFake();
+
+  /// The recording notice.
+  final notices = NoticeRepositoryFake();
+
+  /// The live connection.
+  final live = LiveConnectionFake();
+
+  /// What is on the phone.
+  final phone = ChatStoreFake();
 
   /// The app's container, after [pump].
   late ProviderContainer container;
@@ -75,6 +110,13 @@ class TestApp {
         sessionRepositoryProvider.overrideWithValue(session),
         accountRepositoryProvider.overrideWithValue(account),
         registrationRepositoryProvider.overrideWithValue(registration),
+        chatStoreProvider.overrideWithValue(phone),
+        liveConnectionProvider.overrideWithValue(live),
+        chatRepositoryProvider.overrideWithValue(chat),
+        conversationRepositoryProvider.overrideWithValue(conversations),
+        mediaRepositoryProvider.overrideWithValue(media),
+        voiceRepositoryProvider.overrideWithValue(voice),
+        noticeRepositoryProvider.overrideWithValue(notices),
       ],
     );
     addTearDown(container.dispose);

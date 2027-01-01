@@ -1,0 +1,63 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:mobile/shared/files/attachment_source.dart';
+
+/// A file that the phone handed over.
+typedef PickedFile = ({String path, String name});
+
+/// The camera, the gallery, the file chooser and the share sheet of the phone.
+class DeviceFiles {
+  /// Asks for a permission only when the person picks something that needs it.
+  Future<List<PickedFile>> pick(AttachmentSource source) async {
+    final picker = ImagePicker();
+    try {
+      switch (source) {
+        case AttachmentSource.camera:
+          final photo = await picker.pickImage(
+            source: ImageSource.camera,
+            imageQuality: 85,
+          );
+          return [if (photo != null) (path: photo.path, name: photo.name)];
+        case AttachmentSource.gallery:
+          final media = await picker.pickMultipleMedia(
+            imageQuality: 85,
+            limit: 10,
+          );
+          return [for (final m in media) (path: m.path, name: m.name)];
+        case AttachmentSource.files:
+          final files = await FilePicker.pickFiles();
+          return [
+            for (final f in files)
+              if (f.path case final path?) (path: path, name: f.name),
+          ];
+      }
+    } on PlatformException catch (error) {
+      if (error.code.contains('denied') || error.code.contains('restricted')) {
+        throw const PermissionRefused();
+      }
+      rethrow;
+    }
+  }
+
+  /// Opens the share sheet.
+  Future<void> share(String path, String name) => SharePlus.instance.share(
+    ShareParams(files: [XFile(path)], fileNameOverrides: [name]),
+  );
+
+  /// Lets the person choose where to save it; false when they didn't.
+  Future<bool> save(String path, String name) async {
+    final saved = await FilePicker.saveFileFromStream(
+      fileName: name,
+      data: File(path).openRead().map(Uint8List.fromList),
+    );
+    return saved != null;
+  }
+}
+
+/// The device's files; tests override it.
+final deviceFilesProvider = Provider<DeviceFiles>((ref) => DeviceFiles());

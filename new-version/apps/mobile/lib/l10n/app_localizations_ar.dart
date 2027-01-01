@@ -680,4 +680,462 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get addButton => 'إضافة';
+
+  @override
+  String get addByHandle => 'أضف بالمعرّف، مثل @sara';
+
+  @override
+  String get addContact => 'إضافة جهة اتصال';
+
+  @override
+  String get addMembers => 'إضافة أعضاء';
+
+  @override
+  String get admin => 'مشرف';
+
+  @override
+  String get attachFile => 'إرفاق ملفات';
+
+  @override
+  String get callMissed => 'مكالمة فائتة';
+
+  @override
+  String get callRecorded => 'مسجّلة';
+
+  @override
+  String get callTitle => 'مكالمة';
+
+  @override
+  String get callVideo => 'مكالمة فيديو';
+
+  @override
+  String get callVoice => 'مكالمة صوتية';
+
+  @override
+  String get changePicture => 'تغيير الصورة';
+
+  @override
+  String get channel => 'قناة';
+
+  @override
+  String get channelHint =>
+      'في القناة يمكن للمشرفين فقط النشر، ويكتفي الأعضاء بالقراءة.';
+
+  @override
+  String get channelReadOnly => 'يمكن لمشرفي القناة فقط النشر هنا.';
+
+  @override
+  String get connecting => 'جارٍ الاتصال…';
+
+  @override
+  String get contactAdded => 'تمت الإضافة إلى جهات الاتصال';
+
+  @override
+  String get contactsHint =>
+      'تُحفظ جهات الاتصال على هذا الهاتف وتُحذف عند تسجيل الخروج.';
+
+  @override
+  String get conversationInfo => 'معلومات المحادثة';
+
+  @override
+  String get conversationStart => 'هذه بداية المحادثة';
+
+  @override
+  String get copied => 'تم النسخ';
+
+  @override
+  String get copyText => 'نسخ النص';
+
+  @override
+  String get createButton => 'إنشاء';
+
+  @override
+  String get deleteButton => 'حذف';
+
+  @override
+  String get deleteChannel => 'حذف القناة';
+
+  @override
+  String get deleteConversationConfirm =>
+      'حذف هذه المحادثة؟ ستُحذف جميع الرسائل لدى جميع الأعضاء. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get deleteGroup => 'حذف المجموعة';
+
+  @override
+  String get deleteMessageConfirm => 'حذف هذه الرسالة لدى الجميع؟';
+
+  @override
+  String get discardMessage => 'تجاهل';
+
+  @override
+  String get discardRecording => 'حذف التسجيل';
+
+  @override
+  String get editMessage => 'تعديل';
+
+  @override
+  String get editingMessage => 'تعديل الرسالة';
+
+  @override
+  String fileActions(String name) {
+    return 'إجراءات $name';
+  }
+
+  @override
+  String get fileRefused => 'رُفض الملف ولم يُرسل.';
+
+  @override
+  String get fileSaved => 'تم حفظ الملف';
+
+  @override
+  String fileTooLargeFor(String limit) {
+    return 'هذا الملف كبير جدًا. الحد الأقصى $limit.';
+  }
+
+  @override
+  String get fromCamera => 'الكاميرا';
+
+  @override
+  String get fromFiles => 'ملف';
+
+  @override
+  String get fromGallery => 'الصور ومقاطع الفيديو';
+
+  @override
+  String get group => 'مجموعة';
+
+  @override
+  String get groupHint => 'يمكن لكل من في المجموعة الكتابة.';
+
+  @override
+  String get groupName => 'الاسم';
+
+  @override
+  String get handleNotFound => 'لا يوجد أحد بهذا المعرّف.';
+
+  @override
+  String lastSeen(String time) {
+    return 'آخر ظهور $time';
+  }
+
+  @override
+  String get leaveButton => 'مغادرة';
+
+  @override
+  String get leaveChannel => 'مغادرة القناة';
+
+  @override
+  String get leaveConfirm => 'مغادرة هذه المحادثة؟';
+
+  @override
+  String get leaveGroup => 'مغادرة المجموعة';
+
+  @override
+  String get likeButton => 'إرسال إعجاب';
+
+  @override
+  String get linkNotOpened => 'تعذّر فتح الرابط.';
+
+  @override
+  String get loadOlder => 'تحميل الرسائل الأقدم';
+
+  @override
+  String get makeAdmin => 'تعيين كمشرف';
+
+  @override
+  String memberActions(String name) {
+    return 'إجراءات $name';
+  }
+
+  @override
+  String memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عضوًا',
+      few: '$count أعضاء',
+      two: 'عضوان',
+      one: 'عضو واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messageDeleted => 'تم حذف هذه الرسالة';
+
+  @override
+  String get messageEdited => 'معدّلة';
+
+  @override
+  String get messageFile => 'ملف';
+
+  @override
+  String get messagePhoto => 'صورة';
+
+  @override
+  String get messageUnknown => 'تحتاج هذه الرسالة إلى إصدار أحدث من التطبيق.';
+
+  @override
+  String get messageVideo => 'فيديو';
+
+  @override
+  String get messageVoice => 'رسالة صوتية';
+
+  @override
+  String get microphoneRefused =>
+      'لا يمكن تسجيل رسالة صوتية دون الميكروفون. يمكنك السماح به من إعدادات الهاتف.';
+
+  @override
+  String get newChannel => 'قناة جديدة';
+
+  @override
+  String get newChat => 'محادثة جديدة';
+
+  @override
+  String get newConversation => 'محادثة جديدة';
+
+  @override
+  String get newGroup => 'مجموعة جديدة';
+
+  @override
+  String get noMessages => 'لا توجد رسائل بعد';
+
+  @override
+  String get offline => 'غير متصل';
+
+  @override
+  String get online => 'متصل';
+
+  @override
+  String get pauseButton => 'إيقاف مؤقت';
+
+  @override
+  String get pauseRecording => 'إيقاف التسجيل مؤقتًا';
+
+  @override
+  String get permissionRefused =>
+      'لا يملك التطبيق الإذن بذلك. يمكنك السماح به من إعدادات الهاتف.';
+
+  @override
+  String get playButton => 'تشغيل';
+
+  @override
+  String playbackSpeed(String speed) {
+    return 'سرعة التشغيل $speed×';
+  }
+
+  @override
+  String get poke => 'نكز';
+
+  @override
+  String get pokeSent => 'تم إرسال النكزة';
+
+  @override
+  String pokedBy(String name) {
+    return '$name نكزك';
+  }
+
+  @override
+  String get quoteUnavailable => 'الرسالة غير متاحة';
+
+  @override
+  String get recordVoice => 'تسجيل رسالة صوتية';
+
+  @override
+  String get recording => 'جارٍ التسجيل';
+
+  @override
+  String get recordingConfirm => 'فهمت';
+
+  @override
+  String get recordingOffBody =>
+      'لم تعد المكالمات مسجّلة. يُحتفظ بالتسجيلات السابقة وفق سياسة المؤسسة.';
+
+  @override
+  String get recordingOffTitle => 'لم تعد المكالمات مسجّلة';
+
+  @override
+  String get recordingOnBody =>
+      'أصبحت المكالمات في هذه المؤسسة مسجّلة. لا يمكن الوصول إلى التسجيلات إلا لمالكي المؤسسة.';
+
+  @override
+  String get recordingOnTitle => 'أصبحت المكالمات مسجّلة';
+
+  @override
+  String get removeAdmin => 'إزالة الإشراف';
+
+  @override
+  String get removeButton => 'إزالة';
+
+  @override
+  String removeContact(String name) {
+    return 'إزالة $name من جهات الاتصال';
+  }
+
+  @override
+  String removeMemberConfirm(String name) {
+    return 'إزالة $name؟';
+  }
+
+  @override
+  String get removePicture => 'إزالة الصورة';
+
+  @override
+  String get renameButton => 'إعادة التسمية';
+
+  @override
+  String get reply => 'رد';
+
+  @override
+  String replyingTo(String name) {
+    return 'الرد على $name';
+  }
+
+  @override
+  String get resumeRecording => 'متابعة التسجيل';
+
+  @override
+  String get reviewRecording => 'إيقاف ومراجعة';
+
+  @override
+  String get saveFile => 'حفظ';
+
+  @override
+  String get searchHint => 'بحث';
+
+  @override
+  String get searchNothing => 'لا توجد نتائج';
+
+  @override
+  String get sendButton => 'إرسال';
+
+  @override
+  String get shareFile => 'مشاركة';
+
+  @override
+  String get slideToCancel => 'اسحب للإلغاء';
+
+  @override
+  String get statusChecking => 'يجري فحصه من الفيروسات';
+
+  @override
+  String get statusDelivered => 'وصلت';
+
+  @override
+  String get statusRead => 'قُرئت';
+
+  @override
+  String get statusSending => 'جارٍ الإرسال';
+
+  @override
+  String get statusSent => 'أُرسلت';
+
+  @override
+  String get statusWaiting => 'بانتظار الاتصال';
+
+  @override
+  String get typing => 'يكتب…';
+
+  @override
+  String typingOne(String name) {
+    return '$name يكتب…';
+  }
+
+  @override
+  String unreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رسالة غير مقروءة',
+      few: '$count رسائل غير مقروءة',
+      two: 'رسالتان غير مقروءتين',
+      one: 'رسالة غير مقروءة',
+      zero: 'لا رسائل غير مقروءة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoFailed => 'تعذّر تشغيل الفيديو.';
+
+  @override
+  String get voiceHoldHint => 'اضغط مطولًا للتسجيل وارفع إصبعك للإرسال';
+
+  @override
+  String get voicePosition => 'الموضع في الرسالة الصوتية';
+
+  @override
+  String get writeMessage => 'اكتب رسالة…';
+
+  @override
+  String get errorPasswordNeeded => 'سجّل الدخول بكلمة المرور.';
+
+  @override
+  String get errorSecondFactorNeeded =>
+      'يتطلب هذا الخطوة الثانية لتسجيل الدخول.';
+
+  @override
+  String get errorConfirmationFailed => 'كلمة المرور أو الرمز غير صحيح.';
+
+  @override
+  String get errorMailServerMissing => 'لا يمكن إرسال رسائل البريد حاليًا.';
+
+  @override
+  String get errorFileStorageUnavailable =>
+      'لا يمكن حفظ الملفات أو قراءتها حاليًا.';
+
+  @override
+  String get errorIdempotencyKeyReused => 'أُرسل هذا من قبل بمحتوى مختلف.';
+
+  @override
+  String get errorOrganizationLimitReached => 'لا يمكن إضافة مؤسسة أخرى.';
+
+  @override
+  String get errorOrganizationSlugTaken =>
+      'هذا الاسم المختصر مستخدم لمؤسسة أخرى.';
+
+  @override
+  String get errorCustomerNotFound => 'لم يُعثر على العميل.';
+
+  @override
+  String get errorCustomerOwnerActive => 'سجّل المالك دخوله من قبل.';
+
+  @override
+  String get errorCustomerLimitBelowOrganizations =>
+      'لدى العميل مؤسسات أكثر من ذلك.';
+
+  @override
+  String get errorPlatformUserNotFound => 'لم يُعثر على المستخدم.';
+
+  @override
+  String get errorPlatformUserSelfBan => 'لا يمكنك حظر نفسك.';
+
+  @override
+  String get errorMailHostNotAllowed => 'لا يمكن استخدام خادم البريد هذا.';
+
+  @override
+  String get errorMailPasswordRequired => 'يحتاج خادم البريد إلى كلمة مروره.';
+
+  @override
+  String get errorMailTestFailed => 'لم تُرسل الرسالة التجريبية.';
+
+  @override
+  String get errorJobNotFound => 'لم يُعثر على المهمة.';
+
+  @override
+  String get errorJobNotFailed => 'لم تفشل المهمة.';
+
+  @override
+  String get errorAccountInOtherCustomer => 'ينتمي هذا الشخص إلى عميل آخر.';
+
+  @override
+  String get errorInvitationNotPending =>
+      'لم يعد من الممكن استخدام هذه الدعوة.';
+
+  @override
+  String get errorInvitationOtherAddress => 'هذه الدعوة لعنوان بريد آخر.';
 }

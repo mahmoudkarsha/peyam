@@ -7,18 +7,27 @@ import 'package:sdk_api/src/generated/src/auth/api_key_auth.dart';
 import 'package:sdk_api/src/generated/src/auth/basic_auth.dart';
 import 'package:sdk_api/src/generated/src/auth/bearer_auth.dart';
 import 'package:sdk_api/src/generated/src/auth/oauth.dart';
+import 'package:sdk_api/src/generated/src/api/audit_log_api.dart';
 import 'package:sdk_api/src/generated/src/api/calls_api.dart';
 import 'package:sdk_api/src/generated/src/api/conversations_api.dart';
+import 'package:sdk_api/src/generated/src/api/customer_organizations_api.dart';
+import 'package:sdk_api/src/generated/src/api/customers_api.dart';
 import 'package:sdk_api/src/generated/src/api/files_api.dart';
+import 'package:sdk_api/src/generated/src/api/jobs_and_reports_api.dart';
 import 'package:sdk_api/src/generated/src/api/live_tickets_api.dart';
 import 'package:sdk_api/src/generated/src/api/members_api.dart';
 import 'package:sdk_api/src/generated/src/api/messages_api.dart';
 import 'package:sdk_api/src/generated/src/api/notifications_api.dart';
+import 'package:sdk_api/src/generated/src/api/operator_settings_api.dart';
 import 'package:sdk_api/src/generated/src/api/organization_export_api.dart';
+import 'package:sdk_api/src/generated/src/api/organization_invitations_api.dart';
 import 'package:sdk_api/src/generated/src/api/organization_overview_api.dart';
 import 'package:sdk_api/src/generated/src/api/organization_settings_api.dart';
+import 'package:sdk_api/src/generated/src/api/organizations_api.dart';
 import 'package:sdk_api/src/generated/src/api/presence_api.dart';
+import 'package:sdk_api/src/generated/src/api/profile_api.dart';
 import 'package:sdk_api/src/generated/src/api/recordings_api.dart';
+import 'package:sdk_api/src/generated/src/api/registration_api.dart';
 
 class SdkApi {
   static const String basePath = r'https://api.example.com';
@@ -129,6 +138,12 @@ class SdkApi {
     }
   }
 
+  /// Get AuditLogApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AuditLogApi getAuditLogApi() {
+    return AuditLogApi(dio);
+  }
+
   /// Get CallsApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   CallsApi getCallsApi() {
@@ -141,10 +156,28 @@ class SdkApi {
     return ConversationsApi(dio);
   }
 
+  /// Get CustomerOrganizationsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CustomerOrganizationsApi getCustomerOrganizationsApi() {
+    return CustomerOrganizationsApi(dio);
+  }
+
+  /// Get CustomersApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CustomersApi getCustomersApi() {
+    return CustomersApi(dio);
+  }
+
   /// Get FilesApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   FilesApi getFilesApi() {
     return FilesApi(dio);
+  }
+
+  /// Get JobsAndReportsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  JobsAndReportsApi getJobsAndReportsApi() {
+    return JobsAndReportsApi(dio);
   }
 
   /// Get LiveTicketsApi instance, base route and serializer can be overridden by a given but be careful,
@@ -171,10 +204,22 @@ class SdkApi {
     return NotificationsApi(dio);
   }
 
+  /// Get OperatorSettingsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  OperatorSettingsApi getOperatorSettingsApi() {
+    return OperatorSettingsApi(dio);
+  }
+
   /// Get OrganizationExportApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   OrganizationExportApi getOrganizationExportApi() {
     return OrganizationExportApi(dio);
+  }
+
+  /// Get OrganizationInvitationsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  OrganizationInvitationsApi getOrganizationInvitationsApi() {
+    return OrganizationInvitationsApi(dio);
   }
 
   /// Get OrganizationOverviewApi instance, base route and serializer can be overridden by a given but be careful,
@@ -189,15 +234,33 @@ class SdkApi {
     return OrganizationSettingsApi(dio);
   }
 
+  /// Get OrganizationsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  OrganizationsApi getOrganizationsApi() {
+    return OrganizationsApi(dio);
+  }
+
   /// Get PresenceApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   PresenceApi getPresenceApi() {
     return PresenceApi(dio);
   }
 
+  /// Get ProfileApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  ProfileApi getProfileApi() {
+    return ProfileApi(dio);
+  }
+
   /// Get RecordingsApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   RecordingsApi getRecordingsApi() {
     return RecordingsApi(dio);
+  }
+
+  /// Get RegistrationApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  RegistrationApi getRegistrationApi() {
+    return RegistrationApi(dio);
   }
 }

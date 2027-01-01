@@ -1307,6 +1307,816 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{yesterday} other{{count} days ago}}'**
   String timeDaysAgo(int count);
+
+  /// No description provided for @addButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addButton;
+
+  /// No description provided for @addByHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add by handle, e.g. @sara'**
+  String get addByHandle;
+
+  /// No description provided for @addContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Add contact'**
+  String get addContact;
+
+  /// No description provided for @addMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add members'**
+  String get addMembers;
+
+  /// No description provided for @admin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get admin;
+
+  /// No description provided for @attachFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach files'**
+  String get attachFile;
+
+  /// No description provided for @callMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed call'**
+  String get callMissed;
+
+  /// No description provided for @callRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get callRecorded;
+
+  /// No description provided for @callTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callTitle;
+
+  /// No description provided for @callVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video call'**
+  String get callVideo;
+
+  /// No description provided for @callVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice call'**
+  String get callVoice;
+
+  /// No description provided for @changePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Change picture'**
+  String get changePicture;
+
+  /// No description provided for @channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get channel;
+
+  /// No description provided for @channelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In a channel only admins can post; members read.'**
+  String get channelHint;
+
+  /// No description provided for @channelReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only channel admins can post here.'**
+  String get channelReadOnly;
+
+  /// No description provided for @connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get connecting;
+
+  /// No description provided for @contactAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to contacts'**
+  String get contactAdded;
+
+  /// No description provided for @contactsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts are saved on this phone and deleted when you sign out.'**
+  String get contactsHint;
+
+  /// No description provided for @conversationInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation info'**
+  String get conversationInfo;
+
+  /// No description provided for @conversationStart.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the beginning of the conversation'**
+  String get conversationStart;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @copyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get copyText;
+
+  /// No description provided for @createButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get createButton;
+
+  /// No description provided for @deleteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteButton;
+
+  /// No description provided for @deleteChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete channel'**
+  String get deleteChannel;
+
+  /// No description provided for @deleteConversationConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this conversation? All messages are deleted for every member. This cannot be undone.'**
+  String get deleteConversationConfirm;
+
+  /// No description provided for @deleteGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get deleteGroup;
+
+  /// No description provided for @deleteMessageConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this message for everyone?'**
+  String get deleteMessageConfirm;
+
+  /// No description provided for @discardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardMessage;
+
+  /// No description provided for @discardRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete recording'**
+  String get discardRecording;
+
+  /// No description provided for @editMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editMessage;
+
+  /// No description provided for @editingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing message'**
+  String get editingMessage;
+
+  /// No description provided for @fileActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {name}'**
+  String fileActions(String name);
+
+  /// No description provided for @fileRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The file was refused and not sent.'**
+  String get fileRefused;
+
+  /// No description provided for @fileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved'**
+  String get fileSaved;
+
+  /// No description provided for @fileTooLargeFor.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large. The limit is {limit}.'**
+  String fileTooLargeFor(String limit);
+
+  /// No description provided for @fromCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get fromCamera;
+
+  /// No description provided for @fromFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get fromFiles;
+
+  /// No description provided for @fromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and videos'**
+  String get fromGallery;
+
+  /// No description provided for @group.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get group;
+
+  /// No description provided for @groupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in a group can write.'**
+  String get groupHint;
+
+  /// No description provided for @groupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get groupName;
+
+  /// No description provided for @handleNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody with this handle.'**
+  String get handleNotFound;
+
+  /// No description provided for @lastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'last seen {time}'**
+  String lastSeen(String time);
+
+  /// No description provided for @leaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leaveButton;
+
+  /// No description provided for @leaveChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave channel'**
+  String get leaveChannel;
+
+  /// No description provided for @leaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this conversation?'**
+  String get leaveConfirm;
+
+  /// No description provided for @leaveGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave group'**
+  String get leaveGroup;
+
+  /// No description provided for @likeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a like'**
+  String get likeButton;
+
+  /// No description provided for @linkNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'The link couldn\'t be opened.'**
+  String get linkNotOpened;
+
+  /// No description provided for @loadOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Load older messages'**
+  String get loadOlder;
+
+  /// No description provided for @makeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Make admin'**
+  String get makeAdmin;
+
+  /// No description provided for @memberActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for {name}'**
+  String memberActions(String name);
+
+  /// No description provided for @memberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String memberCount(int count);
+
+  /// No description provided for @messageDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This message was deleted'**
+  String get messageDeleted;
+
+  /// No description provided for @messageEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'edited'**
+  String get messageEdited;
+
+  /// No description provided for @messageFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get messageFile;
+
+  /// No description provided for @messagePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get messagePhoto;
+
+  /// No description provided for @messageUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This message needs a newer version of the app.'**
+  String get messageUnknown;
+
+  /// No description provided for @messageVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get messageVideo;
+
+  /// No description provided for @messageVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice message'**
+  String get messageVoice;
+
+  /// No description provided for @microphoneRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Without the microphone no voice message can be recorded. You can allow it in the phone\'s settings.'**
+  String get microphoneRefused;
+
+  /// No description provided for @newChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'New channel'**
+  String get newChannel;
+
+  /// No description provided for @newChat.
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get newChat;
+
+  /// No description provided for @newConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get newConversation;
+
+  /// No description provided for @newGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get newGroup;
+
+  /// No description provided for @noMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get noMessages;
+
+  /// No description provided for @offline.
+  ///
+  /// In en, this message translates to:
+  /// **'offline'**
+  String get offline;
+
+  /// No description provided for @online.
+  ///
+  /// In en, this message translates to:
+  /// **'online'**
+  String get online;
+
+  /// No description provided for @pauseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseButton;
+
+  /// No description provided for @pauseRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause recording'**
+  String get pauseRecording;
+
+  /// No description provided for @permissionRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The app isn\'t allowed to do this. You can allow it in the phone\'s settings.'**
+  String get permissionRefused;
+
+  /// No description provided for @playButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playButton;
+
+  /// No description provided for @playbackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed {speed}×'**
+  String playbackSpeed(String speed);
+
+  /// No description provided for @poke.
+  ///
+  /// In en, this message translates to:
+  /// **'Poke'**
+  String get poke;
+
+  /// No description provided for @pokeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Poke sent'**
+  String get pokeSent;
+
+  /// No description provided for @pokedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} poked you'**
+  String pokedBy(String name);
+
+  /// No description provided for @quoteUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Message not available'**
+  String get quoteUnavailable;
+
+  /// No description provided for @recordVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice message'**
+  String get recordVoice;
+
+  /// No description provided for @recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get recording;
+
+  /// No description provided for @recordingConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand'**
+  String get recordingConfirm;
+
+  /// No description provided for @recordingOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls are no longer recorded. Earlier recordings are kept according to the organization\'s policy.'**
+  String get recordingOffBody;
+
+  /// No description provided for @recordingOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls are no longer recorded'**
+  String get recordingOffTitle;
+
+  /// No description provided for @recordingOnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls in this organization are now recorded. Only the organization\'s owners can access recordings.'**
+  String get recordingOnBody;
+
+  /// No description provided for @recordingOnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls are now recorded'**
+  String get recordingOnTitle;
+
+  /// No description provided for @removeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove admin'**
+  String get removeAdmin;
+
+  /// No description provided for @removeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeButton;
+
+  /// No description provided for @removeContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from contacts'**
+  String removeContact(String name);
+
+  /// No description provided for @removeMemberConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String removeMemberConfirm(String name);
+
+  /// No description provided for @removePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture'**
+  String get removePicture;
+
+  /// No description provided for @renameButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get renameButton;
+
+  /// No description provided for @reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get reply;
+
+  /// No description provided for @replyingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to {name}'**
+  String replyingTo(String name);
+
+  /// No description provided for @resumeRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume recording'**
+  String get resumeRecording;
+
+  /// No description provided for @reviewRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and review'**
+  String get reviewRecording;
+
+  /// No description provided for @saveFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveFile;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchHint;
+
+  /// No description provided for @searchNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get searchNothing;
+
+  /// No description provided for @sendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendButton;
+
+  /// No description provided for @shareFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareFile;
+
+  /// No description provided for @slideToCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to cancel'**
+  String get slideToCancel;
+
+  /// No description provided for @statusChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked for viruses'**
+  String get statusChecking;
+
+  /// No description provided for @statusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get statusDelivered;
+
+  /// No description provided for @statusRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get statusRead;
+
+  /// No description provided for @statusSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get statusSending;
+
+  /// No description provided for @statusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get statusSent;
+
+  /// No description provided for @statusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a connection'**
+  String get statusWaiting;
+
+  /// No description provided for @typing.
+  ///
+  /// In en, this message translates to:
+  /// **'typing…'**
+  String get typing;
+
+  /// No description provided for @typingOne.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is typing…'**
+  String typingOne(String name);
+
+  /// No description provided for @unreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No unread messages} =1{1 unread message} other{{count} unread messages}}'**
+  String unreadCount(int count);
+
+  /// No description provided for @videoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The video can\'t be played.'**
+  String get videoFailed;
+
+  /// No description provided for @voiceHoldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to record, release to send'**
+  String get voiceHoldHint;
+
+  /// No description provided for @voicePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position in the voice message'**
+  String get voicePosition;
+
+  /// No description provided for @writeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message…'**
+  String get writeMessage;
+
+  /// No description provided for @errorPasswordNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your password.'**
+  String get errorPasswordNeeded;
+
+  /// No description provided for @errorSecondFactorNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs the second step of signing in.'**
+  String get errorSecondFactorNeeded;
+
+  /// No description provided for @errorConfirmationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The password or the code is wrong.'**
+  String get errorConfirmationFailed;
+
+  /// No description provided for @errorMailServerMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No emails can be sent at the moment.'**
+  String get errorMailServerMissing;
+
+  /// No description provided for @errorFileStorageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Files can\'t be stored or read at the moment.'**
+  String get errorFileStorageUnavailable;
+
+  /// No description provided for @errorIdempotencyKeyReused.
+  ///
+  /// In en, this message translates to:
+  /// **'This was already sent with other content.'**
+  String get errorIdempotencyKeyReused;
+
+  /// No description provided for @errorOrganizationLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'No further organization is possible.'**
+  String get errorOrganizationLimitReached;
+
+  /// No description provided for @errorOrganizationSlugTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Another organization has this short name.'**
+  String get errorOrganizationSlugTaken;
+
+  /// No description provided for @errorCustomerNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer not found.'**
+  String get errorCustomerNotFound;
+
+  /// No description provided for @errorCustomerOwnerActive.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner has signed in already.'**
+  String get errorCustomerOwnerActive;
+
+  /// No description provided for @errorCustomerLimitBelowOrganizations.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer has more organizations than that.'**
+  String get errorCustomerLimitBelowOrganizations;
+
+  /// No description provided for @errorPlatformUserNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'User not found.'**
+  String get errorPlatformUserNotFound;
+
+  /// No description provided for @errorPlatformUserSelfBan.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t block yourself.'**
+  String get errorPlatformUserSelfBan;
+
+  /// No description provided for @errorMailHostNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This mail server can\'t be used.'**
+  String get errorMailHostNotAllowed;
+
+  /// No description provided for @errorMailPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The mail server needs its password.'**
+  String get errorMailPasswordRequired;
+
+  /// No description provided for @errorMailTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The test email wasn\'t sent.'**
+  String get errorMailTestFailed;
+
+  /// No description provided for @errorJobNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Job not found.'**
+  String get errorJobNotFound;
+
+  /// No description provided for @errorJobNotFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The job has not failed.'**
+  String get errorJobNotFailed;
+
+  /// No description provided for @errorAccountInOtherCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'This person belongs to another customer.'**
+  String get errorAccountInOtherCustomer;
+
+  /// No description provided for @errorInvitationNotPending.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation can\'t be used any more.'**
+  String get errorInvitationNotPending;
+
+  /// No description provided for @errorInvitationOtherAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation is for another email address.'**
+  String get errorInvitationOtherAddress;
 }
 
 class _AppLocalizationsDelegate

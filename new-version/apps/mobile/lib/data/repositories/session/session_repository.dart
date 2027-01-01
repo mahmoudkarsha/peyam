@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/data/repositories/session/session_repository_remote.dart';
 import 'package:mobile/data/services/account_api.dart';
 import 'package:mobile/data/services/api_client.dart';
+import 'package:mobile/data/services/chat_store.dart';
 import 'package:mobile/data/services/session_store.dart';
 import 'package:mobile/domain/models/session.dart';
 
@@ -36,6 +37,8 @@ abstract interface class SessionRepository {
 final sessionRepositoryProvider = Provider<SessionRepository>((ref) {
   final repository = SessionRepositoryRemote(
     api: ref.watch(accountApiProvider),
+    profile: ref.watch(apiClientProvider).sdk.getProfileApi(),
+    phone: ref.watch(chatStoreProvider),
     store: ref.watch(sessionStoreProvider),
     events: ref.watch(apiClientProvider).sessionEvents,
   );

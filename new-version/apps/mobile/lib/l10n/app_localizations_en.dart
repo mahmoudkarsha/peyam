@@ -692,4 +692,461 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get addButton => 'Add';
+
+  @override
+  String get addByHandle => 'Add by handle, e.g. @sara';
+
+  @override
+  String get addContact => 'Add contact';
+
+  @override
+  String get addMembers => 'Add members';
+
+  @override
+  String get admin => 'Admin';
+
+  @override
+  String get attachFile => 'Attach files';
+
+  @override
+  String get callMissed => 'Missed call';
+
+  @override
+  String get callRecorded => 'Recorded';
+
+  @override
+  String get callTitle => 'Call';
+
+  @override
+  String get callVideo => 'Video call';
+
+  @override
+  String get callVoice => 'Voice call';
+
+  @override
+  String get changePicture => 'Change picture';
+
+  @override
+  String get channel => 'Channel';
+
+  @override
+  String get channelHint => 'In a channel only admins can post; members read.';
+
+  @override
+  String get channelReadOnly => 'Only channel admins can post here.';
+
+  @override
+  String get connecting => 'Connecting…';
+
+  @override
+  String get contactAdded => 'Added to contacts';
+
+  @override
+  String get contactsHint =>
+      'Contacts are saved on this phone and deleted when you sign out.';
+
+  @override
+  String get conversationInfo => 'Conversation info';
+
+  @override
+  String get conversationStart => 'This is the beginning of the conversation';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get copyText => 'Copy text';
+
+  @override
+  String get createButton => 'Create';
+
+  @override
+  String get deleteButton => 'Delete';
+
+  @override
+  String get deleteChannel => 'Delete channel';
+
+  @override
+  String get deleteConversationConfirm =>
+      'Delete this conversation? All messages are deleted for every member. This cannot be undone.';
+
+  @override
+  String get deleteGroup => 'Delete group';
+
+  @override
+  String get deleteMessageConfirm => 'Delete this message for everyone?';
+
+  @override
+  String get discardMessage => 'Discard';
+
+  @override
+  String get discardRecording => 'Delete recording';
+
+  @override
+  String get editMessage => 'Edit';
+
+  @override
+  String get editingMessage => 'Editing message';
+
+  @override
+  String fileActions(String name) {
+    return 'Actions for $name';
+  }
+
+  @override
+  String get fileRefused => 'The file was refused and not sent.';
+
+  @override
+  String get fileSaved => 'File saved';
+
+  @override
+  String fileTooLargeFor(String limit) {
+    return 'This file is too large. The limit is $limit.';
+  }
+
+  @override
+  String get fromCamera => 'Camera';
+
+  @override
+  String get fromFiles => 'File';
+
+  @override
+  String get fromGallery => 'Photos and videos';
+
+  @override
+  String get group => 'Group';
+
+  @override
+  String get groupHint => 'Everyone in a group can write.';
+
+  @override
+  String get groupName => 'Name';
+
+  @override
+  String get handleNotFound => 'Nobody with this handle.';
+
+  @override
+  String lastSeen(String time) {
+    return 'last seen $time';
+  }
+
+  @override
+  String get leaveButton => 'Leave';
+
+  @override
+  String get leaveChannel => 'Leave channel';
+
+  @override
+  String get leaveConfirm => 'Leave this conversation?';
+
+  @override
+  String get leaveGroup => 'Leave group';
+
+  @override
+  String get likeButton => 'Send a like';
+
+  @override
+  String get linkNotOpened => 'The link couldn\'t be opened.';
+
+  @override
+  String get loadOlder => 'Load older messages';
+
+  @override
+  String get makeAdmin => 'Make admin';
+
+  @override
+  String memberActions(String name) {
+    return 'Actions for $name';
+  }
+
+  @override
+  String memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messageDeleted => 'This message was deleted';
+
+  @override
+  String get messageEdited => 'edited';
+
+  @override
+  String get messageFile => 'File';
+
+  @override
+  String get messagePhoto => 'Photo';
+
+  @override
+  String get messageUnknown => 'This message needs a newer version of the app.';
+
+  @override
+  String get messageVideo => 'Video';
+
+  @override
+  String get messageVoice => 'Voice message';
+
+  @override
+  String get microphoneRefused =>
+      'Without the microphone no voice message can be recorded. You can allow it in the phone\'s settings.';
+
+  @override
+  String get newChannel => 'New channel';
+
+  @override
+  String get newChat => 'New chat';
+
+  @override
+  String get newConversation => 'New conversation';
+
+  @override
+  String get newGroup => 'New group';
+
+  @override
+  String get noMessages => 'No messages yet';
+
+  @override
+  String get offline => 'offline';
+
+  @override
+  String get online => 'online';
+
+  @override
+  String get pauseButton => 'Pause';
+
+  @override
+  String get pauseRecording => 'Pause recording';
+
+  @override
+  String get permissionRefused =>
+      'The app isn\'t allowed to do this. You can allow it in the phone\'s settings.';
+
+  @override
+  String get playButton => 'Play';
+
+  @override
+  String playbackSpeed(String speed) {
+    return 'Playback speed $speed×';
+  }
+
+  @override
+  String get poke => 'Poke';
+
+  @override
+  String get pokeSent => 'Poke sent';
+
+  @override
+  String pokedBy(String name) {
+    return '$name poked you';
+  }
+
+  @override
+  String get quoteUnavailable => 'Message not available';
+
+  @override
+  String get recordVoice => 'Record a voice message';
+
+  @override
+  String get recording => 'Recording';
+
+  @override
+  String get recordingConfirm => 'I understand';
+
+  @override
+  String get recordingOffBody =>
+      'Calls are no longer recorded. Earlier recordings are kept according to the organization\'s policy.';
+
+  @override
+  String get recordingOffTitle => 'Calls are no longer recorded';
+
+  @override
+  String get recordingOnBody =>
+      'Calls in this organization are now recorded. Only the organization\'s owners can access recordings.';
+
+  @override
+  String get recordingOnTitle => 'Calls are now recorded';
+
+  @override
+  String get removeAdmin => 'Remove admin';
+
+  @override
+  String get removeButton => 'Remove';
+
+  @override
+  String removeContact(String name) {
+    return 'Remove $name from contacts';
+  }
+
+  @override
+  String removeMemberConfirm(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get removePicture => 'Remove picture';
+
+  @override
+  String get renameButton => 'Rename';
+
+  @override
+  String get reply => 'Reply';
+
+  @override
+  String replyingTo(String name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get resumeRecording => 'Resume recording';
+
+  @override
+  String get reviewRecording => 'Stop and review';
+
+  @override
+  String get saveFile => 'Save';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchNothing => 'No results';
+
+  @override
+  String get sendButton => 'Send';
+
+  @override
+  String get shareFile => 'Share';
+
+  @override
+  String get slideToCancel => 'Slide to cancel';
+
+  @override
+  String get statusChecking => 'Being checked for viruses';
+
+  @override
+  String get statusDelivered => 'Delivered';
+
+  @override
+  String get statusRead => 'Read';
+
+  @override
+  String get statusSending => 'Sending';
+
+  @override
+  String get statusSent => 'Sent';
+
+  @override
+  String get statusWaiting => 'Waiting for a connection';
+
+  @override
+  String get typing => 'typing…';
+
+  @override
+  String typingOne(String name) {
+    return '$name is typing…';
+  }
+
+  @override
+  String unreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread messages',
+      one: '1 unread message',
+      zero: 'No unread messages',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoFailed => 'The video can\'t be played.';
+
+  @override
+  String get voiceHoldHint => 'Hold to record, release to send';
+
+  @override
+  String get voicePosition => 'Position in the voice message';
+
+  @override
+  String get writeMessage => 'Write a message…';
+
+  @override
+  String get errorPasswordNeeded => 'Sign in with your password.';
+
+  @override
+  String get errorSecondFactorNeeded =>
+      'This needs the second step of signing in.';
+
+  @override
+  String get errorConfirmationFailed => 'The password or the code is wrong.';
+
+  @override
+  String get errorMailServerMissing => 'No emails can be sent at the moment.';
+
+  @override
+  String get errorFileStorageUnavailable =>
+      'Files can\'t be stored or read at the moment.';
+
+  @override
+  String get errorIdempotencyKeyReused =>
+      'This was already sent with other content.';
+
+  @override
+  String get errorOrganizationLimitReached =>
+      'No further organization is possible.';
+
+  @override
+  String get errorOrganizationSlugTaken =>
+      'Another organization has this short name.';
+
+  @override
+  String get errorCustomerNotFound => 'Customer not found.';
+
+  @override
+  String get errorCustomerOwnerActive => 'The owner has signed in already.';
+
+  @override
+  String get errorCustomerLimitBelowOrganizations =>
+      'The customer has more organizations than that.';
+
+  @override
+  String get errorPlatformUserNotFound => 'User not found.';
+
+  @override
+  String get errorPlatformUserSelfBan => 'You can\'t block yourself.';
+
+  @override
+  String get errorMailHostNotAllowed => 'This mail server can\'t be used.';
+
+  @override
+  String get errorMailPasswordRequired => 'The mail server needs its password.';
+
+  @override
+  String get errorMailTestFailed => 'The test email wasn\'t sent.';
+
+  @override
+  String get errorJobNotFound => 'Job not found.';
+
+  @override
+  String get errorJobNotFailed => 'The job has not failed.';
+
+  @override
+  String get errorAccountInOtherCustomer =>
+      'This person belongs to another customer.';
+
+  @override
+  String get errorInvitationNotPending =>
+      'This invitation can\'t be used any more.';
+
+  @override
+  String get errorInvitationOtherAddress =>
+      'This invitation is for another email address.';
 }

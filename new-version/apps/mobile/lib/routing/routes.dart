@@ -34,6 +34,15 @@ abstract final class Routes {
   /// The chats.
   static const chats = '/chats';
 
+  /// One conversation.
+  static String conversation(String id) => '$chats/${Uri.encodeComponent(id)}';
+
+  /// Everything about a conversation.
+  static String conversationInfo(String id) => '${conversation(id)}/info';
+
+  /// A new group, or with `?type=channel` a new channel.
+  static const newGroup = '/chats/new-group';
+
   /// The contacts.
   static const contacts = '/contacts';
 

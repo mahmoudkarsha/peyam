@@ -7,6 +7,9 @@ const themeModeKey = 'themeMode';
 /// The chosen language; missing while the phone's language decides.
 const languageKey = 'language';
 
+/// How fast voice notes play.
+const voiceSpeedKey = 'voiceSpeed';
+
 /// The small settings that stay on the device. Opened in `main()`, before the
 /// first frame.
 final settingsStoreProvider = Provider<SharedPreferencesWithCache>(
@@ -17,6 +20,6 @@ final settingsStoreProvider = Provider<SharedPreferencesWithCache>(
 Future<SharedPreferencesWithCache> openSettingsStore() =>
     SharedPreferencesWithCache.create(
       cacheOptions: const SharedPreferencesWithCacheOptions(
-        allowList: {themeModeKey, languageKey},
+        allowList: {themeModeKey, languageKey, voiceSpeedKey},
       ),
     );
