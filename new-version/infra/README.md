@@ -126,13 +126,13 @@ Coolify takes `infra/coolify/compose.yml` and gives each address to `caddy`. It 
 
 ### Ports that are open to the internet
 
-| Port             | For                      | Why it can't be closed                                                                   | With    |
-| ---------------- | ------------------------ | ---------------------------------------------------------------------------------------- | ------- |
-| 80, 443 TCP      | Coolify's proxy, `caddy` | Everything else: pages, API, files, joining a call                                       | always  |
-| 7882 UDP         | `livekit`                | Sound and picture of group calls. No web server passes UDP on                            | `calls` |
-| 7881 TCP         | `livekit`                | The same, for networks that block UDP                                                    | `calls` |
-| 3478 UDP and TCP | `coturn`                 | Asking for the relay, with a login of the API that is valid for two minutes              | `relay` |
-| 49160–49200 UDP  | `coturn`                 | What the relay passes on: one port for each connection, about ten calls at the same time | `relay` |
+| Port             | For                      | Why it can't be closed                                                                      | With    |
+| ---------------- | ------------------------ | ------------------------------------------------------------------------------------------- | ------- |
+| 80, 443 TCP      | Coolify's proxy, `caddy` | Everything else: pages, API, files, joining a call                                          | always  |
+| 7882 UDP         | `livekit`                | Sound and picture of group calls. No web server passes UDP on                               | `calls` |
+| 7881 TCP         | `livekit`                | The same, for networks that block UDP                                                       | `calls` |
+| 3478 UDP and TCP | `coturn`                 | Asking for the relay, with a login of the API that is valid for two minutes                 | `relay` |
+| 49160–49239 UDP  | `coturn`                 | What the relay passes on: one port for each connection, about twenty calls at the same time | `relay` |
 
 - **These ports pass UFW.** Docker opens published ports past it. That is wanted here, and the reason why nothing else may publish one. The firewall of the server's provider comes before Docker: there they have to be opened by hand, UDP and TCP one by one.
 - **Everything else is closed**: the media server's own address (7880, which can also make rooms and start recordings), the databases, the storage, and the API without the gateway.
@@ -223,7 +223,7 @@ What the relay does, seen there:
 
 - A call goes on after its login has ended. With a login of 2 minutes it still ran after 13, and the browsers had renewed their places 7 minutes after the end.
 - A browser took 2 to 4 places for one call: one over UDP and one over TCP for each network of the computer. `user-quota` counts them for the person, over all their logins.
-- A browser that is closed during a call keeps its UDP places for 10 minutes. With a quota of 4, that person then got no new one (`486`), so it is 10.
+- A browser that is closed during a call keeps its UDP places for 10 minutes. With a quota of 4, that person then got no new one (`486`). So it is 8: a call that broke off, and a new one. The total is ten times that, so that one person can't take the whole relay.
 
 ### What only a real server proves
 
@@ -234,7 +234,7 @@ Everything below was only read or tried on a computer.
 - **`SERVER_PUBLIC_IP` with a second network.** Coolify adds one. Docker leads the published ports into one network, and the way out can be in the other. The relay listens in both, which worked here in every order.
 - **The firewall of the provider**, and whether media still gets through after a redeploy: Docker sometimes keeps the old way of a UDP connection.
 - **Whether people with strict networks can call.** Where only 80 and 443 lead out, nothing does yet.
-- **Who really needs the relay**, and whether 41 ports are enough.
+- **Who really needs the relay**, and whether 80 ports are enough.
 - **Recording beside everything else**, on the processors of that server.
 - **A redeploy during a call**: Coolify starts every changed container again, and calls through that one end.
 - **ClamAV's memory** when it loads new signatures.

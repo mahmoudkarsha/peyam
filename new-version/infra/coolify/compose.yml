@@ -631,7 +631,7 @@ services:
     ports:
       - "3478:3478"
       - "3478:3478/udp"
-      - "49160-49200:49160-49200/udp"
+      - "49160-49239:49160-49239/udp"
     environment:
       SERVER_PUBLIC_IP: ${SERVER_PUBLIC_IP:-}
       TURN_SECRET: ${TURN_SECRET:-}

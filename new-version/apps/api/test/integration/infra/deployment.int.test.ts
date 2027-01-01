@@ -43,8 +43,9 @@ it("gives nobody the whole relay, and no more places than it has ports", () => {
   const ports = valueOf("max-port") - valueOf("min-port") + 1;
 
   expect(valueOf("total-quota")).toBeLessThanOrEqual(ports);
-  // Ten people at least, each with Wi-Fi, a VPN, and the relay over UDP and TCP.
-  expect(valueOf("user-quota")).toBe(4);
+  // Ten people at least, each with Wi-Fi, a VPN, and the relay over UDP and TCP: 4 places. Twice, because a call that
+  // broke off keeps its places for some minutes (infra/README.md, "Trials by hand").
+  expect(valueOf("user-quota")).toBe(8);
   expect(valueOf("total-quota") / valueOf("user-quota")).toBeGreaterThanOrEqual(
     10,
   );

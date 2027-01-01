@@ -19,7 +19,7 @@ date: 2027-01-01
 
 Chosen option: "They have networks of their own, and publish only the ports of the media", because everything else of them stays closed even when a firewall is missing: UFW doesn't stop ports that Docker publishes.
 
-- **Five ports are open beside the gateway's**, all written down in [infra/README.md](../../infra/README.md#ports-that-are-open-to-the-internet): LiveKit takes all media on one UDP port and one TCP port. The relay has 3478 and a range of 41 ports. This leaves DEP-SRV-02 and DEP-COOLIFY-01 of the guide, and `guide check` reports these five as problems. It has no way to allow them.
+- **Five ports are open beside the gateway's**, all written down in [infra/README.md](../../infra/README.md#ports-that-are-open-to-the-internet): LiveKit takes all media on one UDP port and one TCP port. The relay has 3478 and a range of 80 ports. This leaves DEP-SRV-02 and DEP-COOLIFY-01 of the guide, and `guide check` reports these five as problems. It has no way to allow them.
 - **Joining a call goes through the gateway**, with TLS. It passes on only `/rtc`. The addresses that make rooms, end them and start recordings answer `404` from outside. So does the address where LiveKit tells the API about a call.
 - **On this computer** they are in files of their own, `compose.calls.yml`, `compose.relay.yml` and `compose.recording.yml`, because `guide check` allows published ports there. On a server they are profiles in one file, because Coolify reads only one.
 - **Recording is reached through LiveKit only.** LiveKit and Egress talk through a small Redis of their own. The project's Redis lets a login reach only keys that begin with the name of its app, and LiveKit can't name its keys. One more login without that limit could read the jobs.
@@ -31,7 +31,7 @@ Chosen option: "They have networks of their own, and publish only the ports of t
 
 - Good, because the packets of strangers arrive in containers without rights, which reach no database
 - Bad, because a network that lets nothing out but the ports 80 and 443 has no calls. LiveKit could take port 443 only on an address of its own
-- Bad, because 41 ports are about ten calls at the same time that need the relay
+- Bad, because 80 ports are about twenty calls at the same time that need the relay, and Docker runs a small program for each of them
 - Bad, because Coolify adds one network that all services share. So on a server the own networks aren't a wall, and nothing there may answer without a login
 
 ### Confirmation
