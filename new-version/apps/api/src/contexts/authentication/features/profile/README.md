@@ -28,8 +28,8 @@ None.
 10. Every password reset by email ends all sessions: one of them may be stolen. A session ends after 30 days without use.
 11. A password has 12 to 128 characters.
 12. Whoever is logged in has five wrong tries in 15 minutes for the password, over everything that asks for it: changing it and the second factor. They are counted for the person, not for the computer.
-13. The second factor (authenticator app and backup codes) is each user's own choice, also for super admins.
-14. A super admin gets no session from the link of an email: only from the password, and the second factor when it is on.
+13. The second factor (authenticator app and backup codes) is each user's own choice, with two exceptions: a super admin always needs it, and so does everybody in an organization whose owner requires it. Until they have it and have logged in with it, they reach only their own account (`SECOND_STEP_REQUIRED`). They can't switch it off. Switching it on ends all of their other sessions, and a session counts only when it was made with the code.
+14. A super admin gets no session from the link of an email: only from the password, and the second factor.
 15. Every hour a job (`delete-ended-sessions`) deletes the sessions whose time is over, and the links and codes that nobody can use any more.
 
 ## Data

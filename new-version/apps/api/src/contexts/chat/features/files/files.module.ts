@@ -9,7 +9,7 @@ import { DbFileChecks } from "./adapters/driven/persistence/db-file-checks.js";
 import { DbFileRepository } from "./adapters/driven/persistence/db-file.repository.js";
 import { DbStorageLedger } from "./adapters/driven/persistence/db-storage-ledger.js";
 import { SharpPhotoMaker } from "./adapters/driven/photos/sharp-photo-maker.js";
-import { UnlimitedStorage } from "./adapters/driven/plans/unlimited-storage.js";
+import { CustomerStorageLimits } from "./adapters/driven/plans/customer-storage-limits.js";
 import { FileJobsConsumer } from "./adapters/driving/messaging/file-jobs.consumer.js";
 import { FileSchedules } from "./adapters/driving/schedules/file-schedules.js";
 import { FileUploadController } from "./adapters/driving/web/file-upload.controller.js";
@@ -48,7 +48,7 @@ const ADAPTERS = [
   { provide: ContentRemovals, useClass: DbContentRemovals },
   { provide: UploadRules, useClass: OrganizationUploadRules },
   { provide: PhotoMaker, useClass: SharpPhotoMaker },
-  { provide: StorageLimits, useClass: UnlimitedStorage },
+  { provide: StorageLimits, useClass: CustomerStorageLimits },
   { provide: FileNotices, useClass: LiveFileNotices },
 ];
 

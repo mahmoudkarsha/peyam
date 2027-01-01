@@ -4,6 +4,7 @@ import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import type { Page } from "@/shared/http/page.js";
 import { OrganizationSlugTakenError } from "../../../shared/organization.errors.js";
 import { MemberProfiles } from "../../member-profiles/index.js";
+import { type Beginning, Subscriptions } from "../../subscriptions/index.js";
 import {
   type CustomerOrder,
   type CustomerRecord,
@@ -21,6 +22,7 @@ export class Customers {
   constructor(
     private readonly customers: CustomerRepository,
     private readonly profiles: MemberProfiles,
+    private readonly subscriptions: Subscriptions,
     private readonly uow: UnitOfWork,
   ) {}
 
@@ -53,13 +55,13 @@ export class Customers {
   }
 
   /**
-   * Makes a customer, its first organization and the owner's membership.
+   * Makes a customer, its subscription, its first organization and the owner's membership.
    *
    * @param makeOwner - Makes the owner's account. The organization is there already, because it vouches for the address.
-   * @throws OrganizationSlugTakenError
+   * @throws OrganizationSlugTakenError, PlanNotFoundError, PlanRetiredError
    */
   async make(
-    order: CustomerOrder,
+    { planId, paidUntil, ...order }: CustomerOrder & Beginning,
     makeOwner: (organizationId: string) => Promise<string>,
   ): Promise<{ id: string; organizationId: string; ownerId: string }> {
     return this.uow.run(async () => {
@@ -67,6 +69,7 @@ export class Customers {
       const organizationId = randomUUIDv7();
       if (!(await this.customers.add({ ...order, id, organizationId })))
         throw new OrganizationSlugTakenError();
+      await this.subscriptions.begin(id, { planId, paidUntil });
       const ownerId = await makeOwner(organizationId);
       await this.customers.giveOwner(id, organizationId, ownerId);
       await this.profiles.giveLater(organizationId, ownerId);

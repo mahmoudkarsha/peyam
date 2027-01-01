@@ -44,6 +44,7 @@ import { LiveTickets } from "./tickets/live-tickets.js";
     LiveConversations,
     LiveConnections,
     ConnectionRegister,
+    ConnectionCheck,
   ],
 })
 export class LiveModule {}

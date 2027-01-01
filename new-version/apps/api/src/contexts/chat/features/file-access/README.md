@@ -10,9 +10,9 @@ Not responsible for: the files, and who uploaded them.
 
 ## Public API
 
-| Name                | Kind    | Purpose                              |
-| ------------------- | ------- | ------------------------------------ |
-| `FileAccess.maySee` | Service | For the feature that gives out files |
+| Name             | Kind    | Purpose                                                 |
+| ---------------- | ------- | ------------------------------------------------------- |
+| `ChatFileReader` | Service | Nobody calls it: it answers `FileAudience` of the files |
 
 ## Business rules
 
@@ -26,4 +26,4 @@ None of its own. Personal data: none.
 
 ## Dependencies
 
-None, so that the files can ask it and the messages can ask the files.
+- [files](../files/README.md): it gives them its answer when the app starts, because they come before the conversations.

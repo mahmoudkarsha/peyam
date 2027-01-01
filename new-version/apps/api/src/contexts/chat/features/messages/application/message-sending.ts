@@ -4,22 +4,23 @@ import type { MemberCaller } from "@/shared/authentication/caller.js";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { EventPublisher } from "@/shared/events/event-publisher.js";
 import { storableText } from "@/shared/storable-text/storable-text.js";
-import type { AfterCommit } from "../../../shared/chat-live.js";
+
 import { MessageSent } from "../../../shared/integration-events.js";
 import {
+  type MessageFile,
   type MessageResponse,
   type NewMessageType,
   peopleIn,
   type StoredMessage,
   toMessageResponse,
 } from "../../../shared/message.js";
-import { ReadyFiles } from "../../../shared/ready-files.js";
-import { LIMITS, SendingLimits } from "../../../shared/sending-limits.js";
+
 import {
   ChatPeople,
   ConversationAccess,
   type Membership,
 } from "../../conversations/index.js";
+import { FileUses } from "../../files/index.js";
 import {
   MessageClientIdTakenError,
   MessageQuoteNotFoundError,
@@ -37,13 +38,6 @@ export interface MessageValues {
   readonly replyToMessageId?: string | undefined;
 }
 
-/** A stored message. */
-export interface SentMessage {
-  readonly message: MessageResponse;
-  /** Tells everybody in the conversation. Called once, when the sender has the answer. Does nothing for a message that was there already. */
-  readonly tell: AfterCommit;
-}
-
 /** Takes what people write. The same over HTTP and over the live connection. */
 @Injectable()
 export class MessageSending {
@@ -52,9 +46,9 @@ export class MessageSending {
     private readonly messages: MessageRepository,
     private readonly access: ConversationAccess,
     private readonly people: ChatPeople,
-    private readonly files: ReadyFiles,
+    private readonly files: FileUses,
     private readonly news: MessageNews,
-    private readonly limits: SendingLimits,
+
     private readonly events: EventPublisher,
     private readonly uow: UnitOfWork,
   ) {}
@@ -62,58 +56,66 @@ export class MessageSending {
   /**
    * Stores it with the next number. Sent again with the same `clientMessageId`, it is the stored message, and nobody is told again.
    *
-   * @throws RateLimitedError
    * @throws ConversationNotFoundError
    * @throws ValidationFailedError when the text or the file doesn't fit the type.
    * @throws MessageClientIdTakenError when it is the ID of somebody else's message, or of one in another conversation.
    * @throws ConversationReadOnlyError for a member of a channel.
    * @throws MessageQuoteNotFoundError
-   * @throws FileNotUsableError and others of {@link ReadyFiles.take}.
+   * @throws FileNotUsableError and others of {@link FileUses.take}.
    */
   async send(
     { id, organizationId }: MemberCaller,
     conversationId: string,
     sent: MessageValues,
-  ): Promise<SentMessage> {
-    await this.limits.take(LIMITS.sendMessage, id);
-    return this.uow.runFor(organizationId, async () => {
-      const own = await this.access.hold(conversationId, id);
-      const values = {
-        ...sent,
-        ...(sent.text !== undefined && { text: storableText(sent.text) }),
-      };
-      assertFits(values);
-      const before = await this.messages.findByClientId(values.clientMessageId);
-      if (before !== undefined) return this.again(organizationId, own, before);
-      assertMayWrite(own);
-      const message = await this.store(organizationId, own, values);
-      await this.events.publishReliably([
-        new MessageSent(organizationId, conversationId, message.id),
-      ]);
-      const tell = await this.news.plan(
-        organizationId,
-        "MESSAGE_CREATED",
-        message,
-        own,
-      );
-      return { message: await this.show(organizationId, own, message), tell };
-    });
+  ): Promise<MessageResponse> {
+    const { message, tell } = await this.uow.runFor(
+      organizationId,
+      async () => {
+        const own = await this.access.hold(conversationId, id);
+        const values = {
+          ...sent,
+          ...(sent.text !== undefined && { text: storableText(sent.text) }),
+        };
+        assertFits(values);
+        const before = await this.messages.findByClientId(
+          values.clientMessageId,
+        );
+        if (before !== undefined)
+          return {
+            message: await this.again(organizationId, own, before),
+            tell: undefined,
+          };
+        assertMayWrite(own);
+        const stored = await this.store(organizationId, own, values);
+        await this.events.publishReliably([
+          new MessageSent(organizationId, conversationId, stored.id),
+        ]);
+        return {
+          message: await this.show(organizationId, own, stored),
+          tell: await this.news.plan(
+            organizationId,
+            "MESSAGE_CREATED",
+            stored,
+            own,
+          ),
+        };
+      },
+    );
+    await tell?.();
+    return message;
   }
 
   private async again(
     organizationId: string,
     own: Membership,
     message: StoredMessage,
-  ): Promise<SentMessage> {
+  ): Promise<MessageResponse> {
     const isTheSame =
       message.senderUserId === own.userId &&
       message.conversationId === own.conversationId &&
       message.number > own.joinedNumber;
     if (!isTheSame) throw new MessageClientIdTakenError();
-    return {
-      message: await this.show(organizationId, own, message),
-      tell: async () => Promise.resolve(),
-    };
+    return this.show(organizationId, own, message);
   }
 
   private async store(
@@ -129,12 +131,13 @@ export class MessageSending {
     const file =
       fileId === undefined
         ? undefined
-        : await this.files.take({
-            organizationId,
-            userId,
-            fileId,
-            purpose: "MESSAGE",
-          });
+        : fileOf(
+            await this.files.take(
+              { organizationId, userId },
+              fileId,
+              "MESSAGE",
+            ),
+          );
     const createdAt = new Date();
     const number = await this.access.takeNumber(conversationId, createdAt);
     const id = randomUUIDv7();
@@ -184,4 +187,14 @@ export class MessageSending {
     const people = await this.people.of(organizationId, peopleIn(message));
     return toMessageResponse(message, joinedNumber, people);
   }
+}
+
+/** What a message keeps of its file. */
+function fileOf({
+  id,
+  name,
+  contentType,
+  sizeBytes,
+}: MessageFile): MessageFile {
+  return { id, name, contentType, sizeBytes };
 }

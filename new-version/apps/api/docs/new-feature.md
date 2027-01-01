@@ -143,7 +143,7 @@ await this.live.toConversation(organizationId, conversationId, {
 });
 ```
 
-- There is also `toPeople` and `toOrganization`, and `exceptUserId` for who did it. It reaches the clients of every copy, and it works in a job too.
+- There is also `toPeople`, `toOrganization` and `toConnection`. `exceptUserId` leaves out who did it, and `exceptConnectionId` or `exceptSessionId` only the device. It reaches the clients of every copy, and it works in a job too.
 - It never fails. What it tells must also be saved, and in the answer of an HTTP operation: a client that was away asks there.
 
 **Who is in a conversation.** The feature that keeps the members says it for a new connection in its `onModuleInit`, with [`LiveConversations.findWith()`](../src/shared/live/live-conversations.ts), and calls `enter`, `leave` and `close` after each change.

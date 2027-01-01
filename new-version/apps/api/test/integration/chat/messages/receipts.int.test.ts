@@ -109,6 +109,17 @@ describe("what lasts only for a moment", () => {
     expect(test.live.takeOf(first.id)).toEqual([]);
   });
 
+  it("isn't told of somebody who can't write in a channel", async () => {
+    const channel = await group(owner, [first], "CHANNEL");
+    test.live.forget();
+
+    await attention().typing(callerOf(first), channel.id, true);
+    await attention().typing(callerOf(owner), channel.id, true);
+
+    expect(test.live.takeOf(owner.id)).toEqual([]);
+    expect(test.live.typesOf(first.id)).toEqual(["TYPING_CHANGED"]);
+  });
+
   it("asks the other person of a direct conversation for attention, and nobody in a group", async () => {
     const two = await direct(owner, first);
     test.live.forget();

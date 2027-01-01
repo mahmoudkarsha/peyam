@@ -23,7 +23,8 @@ Not responsible for: deleting an organization ([data-deletion](../data-deletion/
 2. A suspension has a reason. Suspending again replaces it.
 3. Suspending and lifting are written to the audit log (`organization.suspended`, `organization.unsuspended`). Lifting what isn't suspended does nothing.
 4. A deleted organization counts as suspended everywhere, with the day on which its data goes. Lifting a suspension undoes no deletion.
-5. An organization without a row isn't suspended.
+5. The organizations of a deleted customer are deleted with it, and open again with it.
+6. An organization without a row isn't suspended.
 
 ## Data
 

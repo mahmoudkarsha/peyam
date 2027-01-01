@@ -20,6 +20,18 @@ it("opens no port of the database, of Redis or of the API, and none to the netwo
   expect(ports.filter((port) => !port.startsWith("127.0.0.1:"))).toEqual([]);
 });
 
-it("keeps no query of an address in the log of the gateway, such as the token of a link", () => {
-  expect(read("docker/caddy/Caddyfile")).toContain('regexp `\\?.*` "?..."');
+it("keeps nothing secret of an address in the log of the gateway", () => {
+  const [, found = "", kept = ""] =
+    /request>uri regexp `([^`]+)` "([^"]+)"/.exec(
+      read("docker/caddy/Caddyfile"),
+    ) ?? [];
+  const pattern = new RegExp(found.replace("(?i)", ""), "i");
+  const logged = (address: string) => address.replace(pattern, kept);
+
+  expect(logged("/v1/live?ticket=secret")).toBe("/v1/live?...");
+  expect(logged("/api/auth/reset-password/secret?to=1")).toBe(
+    "/api/auth/reset-password/...",
+  );
+  expect(logged("/v1/recordings/one/links")).toBe("/v1/recordings/...");
+  expect(logged("/v1/messages")).toBe("/v1/messages");
 });

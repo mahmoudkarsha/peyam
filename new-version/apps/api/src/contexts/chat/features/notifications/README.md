@@ -26,7 +26,7 @@ Not responsible for: what open apps hear (`shared/live`), emails (also the one a
 4. What belongs to an ended login is deleted at once: after logging out, a new password, being signed out or blocked, and leaving the last organization. Every hour a job (`forget-ended-push-logins`) deletes what is left, such as logins that ended by their time. After a new password the app has a new login, and registers again.
 5. A login isn't of one organization: somebody who is in two hears of both. Whoever leaves one of them hears nothing of that one any more.
 6. A message is told to everybody in the conversation who is offline, came before it and hasn't read it, never to the sender. This is asked when it is sent, not when it was written. A deleted message and one of a call are told to nobody.
-7. The title is who wrote, and in a group where: `<conversation>: <person>`. The body has at most 140 characters. For a file without a text it says what kind it is, in the language of the person.
+7. The title is who wrote, and in a group where: `<conversation>: <person>`. The body has at most 140 characters. For a file without a text it is the name of the file, and for a voice message what it is, in the language of the person.
 8. Recording switched on or off is told to every member, also who is connected. When it was switched again meanwhile, only the newest is told. It is the only notification that says anything about recordings, except `recorded` of a call that rings ([ADR 0006](../../../../../../../docs/adr/0006-recordings-belong-to-the-organization.md)).
 9. They live 45 seconds (ringing and its end), 10 minutes (a call began) or an hour. What is older isn't sent.
 

@@ -7,6 +7,10 @@ import { LiveRelay } from "./relay/live-relay.js";
 export interface LiveExceptions {
   /** On all their devices. */
   readonly exceptUserId?: string | undefined;
+  /** On this one connection, when the message came from it. */
+  readonly exceptConnectionId?: string | undefined;
+  /** On this one device, when it did something over HTTP: all connections of its login. */
+  readonly exceptSessionId?: string | undefined;
 }
 
 /**
@@ -20,6 +24,14 @@ export abstract class LiveSender {
   abstract toPeople(
     organizationId: string,
     userIds: readonly string[],
+    message: LiveMessage,
+    exceptions?: LiveExceptions,
+  ): Promise<void>;
+
+  /** To one connection, for what belongs to it alone: the signals of a call. Nothing happens when it is gone. */
+  abstract toConnection(
+    organizationId: string,
+    connectionId: string,
     message: LiveMessage,
   ): Promise<void>;
 
@@ -49,14 +61,25 @@ export class RelayLiveSender extends LiveSender {
     super();
   }
 
+  // oxlint-disable-next-line max-params -- the same as the others, for these people
   async toPeople(
     organizationId: string,
     userIds: readonly string[],
     message: LiveMessage,
+    exceptions?: LiveExceptions,
   ): Promise<void> {
     const rooms = userIds.map((userId) =>
       roomOf.person({ organizationId, userId }),
     );
+    await this.send(organizationId, rooms, message, exceptions);
+  }
+
+  async toConnection(
+    organizationId: string,
+    connectionId: string,
+    message: LiveMessage,
+  ): Promise<void> {
+    const rooms = [roomOf.connection(organizationId, connectionId)];
     await this.send(organizationId, rooms, message);
   }
 
@@ -84,14 +107,34 @@ export class RelayLiveSender extends LiveSender {
     organizationId: string,
     rooms: readonly string[],
     message: LiveMessage,
-    { exceptUserId: userId }: LiveExceptions = {},
+    exceptions: LiveExceptions = {},
   ): Promise<void> {
     if (this.uow.organizationId !== undefined)
       throw new Error(
         `Send ${message.type} after the transaction, and not inside it`,
       );
-    const except =
-      userId === undefined ? [] : [roomOf.person({ organizationId, userId })];
+    const except = roomsOf(organizationId, exceptions);
     await this.relay.send({ organizationId, rooms, except }, message);
   }
+}
+
+function roomsOf(
+  organizationId: string,
+  {
+    exceptUserId: userId,
+    exceptConnectionId: connectionId,
+    exceptSessionId: sessionId,
+  }: LiveExceptions,
+): string[] {
+  return [
+    ...(userId === undefined
+      ? []
+      : [roomOf.person({ organizationId, userId })]),
+    ...(connectionId === undefined
+      ? []
+      : [roomOf.connection(organizationId, connectionId)]),
+    ...(sessionId === undefined
+      ? []
+      : [roomOf.session(organizationId, sessionId)]),
+  ];
 }

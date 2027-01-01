@@ -20,6 +20,7 @@ Not responsible for: what colleagues see of each other ([member-profiles](../mem
 | `Memberships.refuseNewcomer`, `hasAddress` | Service | Whether an address may be asked to come                                                                   |
 | `Memberships.roleOfCaller`, `findManaged`  | Service | What the caller is now, and somebody whom they may manage                                                 |
 | `MemberDirectory`                          | Service | All members, part by part, and the name of the organization: for an export or a notification to everybody |
+| `MailReaders`                              | Service | Whom an area writes to, in which language, and the name of the organization. Never shown to anybody       |
 | `MemberLeft`                               | Event   | Somebody is no longer in the organization                                                                 |
 
 ## Business rules
@@ -33,6 +34,7 @@ Not responsible for: what colleagues see of each other ([member-profiles](../mem
 7. Somebody of another organization is `MEMBER_NOT_FOUND`, before anything else is said about the request.
 8. An account is in the organizations of one customer only ([customers](../customers/README.md)). `join` holds this, whoever calls it.
 9. Owners and admins always make groups. The right is stored for the day when they become members.
+10. `join` is the only way in, and takes a place of the customer's plan first (`PLAN_LIMIT_REACHED`, [subscriptions](../subscriptions/README.md)). When the plan has ended, nobody new comes (`SUBSCRIPTION_ENDED`).
 
 ## Data
 

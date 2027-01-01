@@ -11,11 +11,6 @@ Everything that people upload: attachments of messages, voice messages, and the 
 
 Not responsible for: recordings (`calls`), which only count here as a number of bytes; who sees a message (`messages`, by the port below); the limits themselves (the settings of the organization, later its plan).
 
-**Still missing:**
-
-- Conversations and messages: see "How the chat and files fit together".
-- Plans. `UnlimitedStorage` says that there is no limit. The feature for plans replaces it.
-
 ## How a file becomes ready
 
 ```mermaid
@@ -37,6 +32,7 @@ The row is there before the content, and is gone before it: so the storage never
 | Name                                        | Kind    | Purpose                                                                                                                          |
 | ------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `FileUses.take(person, fileId, purpose)`    | Service | A message, a person or a conversation uses a file from now on, in the caller's transaction. Answers with its name, type and size |
+| `FileUses.hold(organizationId, fileIds)`    | Service | Nobody takes them until the transaction ends. Before looking whether something still uses them                                   |
 | `FileUses.release(organizationId, fileIds)` | Service | Nothing uses them any more: they are deleted                                                                                     |
 | `FileAudience.answerWith(reader)`           | Port    | The chat says here who sees a file                                                                                               |
 | `StorageRoom`                               | Service | `hasRoomFor`, and `countRecording` for `calls`                                                                                   |
@@ -46,10 +42,11 @@ The row is there before the content, and is gone before it: so the storage never
 
 Whoever uses a file keeps its ID, and knows when the last use ends. Files only know whether it is used at all.
 
-| Side of files                                        | Side of the chat                                                              | What joins them                           |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------- |
-| `FileAudience` (`ChatReader.maySee(person, fileId)`) | `FileAccess.maySee(organizationId, userId, fileId)` in `features/file-access` | An `onModuleInit` that calls `answerWith` |
-| `FileUses.take`, `release`                           | `ReadyFiles` in `shared/ready-files.ts`, now `NoFilesYet`                     | An adapter that passes both on            |
+| Side of files                                        | Side of the chat                            | What joins them                                                                           |
+| ---------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `FileAudience` (`ChatReader.maySee(person, fileId)`) | `ChatFileReader` in `features/file-access`  | It calls `answerWith` when the app starts                                                 |
+| `FileUses.take`                                      | Messages, and the pictures of conversations | They call it in their transaction                                                         |
+| `FileUses.hold`, `release`                           | `UnusedFiles` in `features/conversations`   | It holds the files first, and looks then whether another message or conversation has them |
 
 `organizations` can't ask this area, so the pictures of people go the other way: `MemberPictures` of `member-profiles` is answered by `member-picture-files.ts`.
 

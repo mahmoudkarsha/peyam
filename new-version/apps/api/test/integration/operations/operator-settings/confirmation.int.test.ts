@@ -60,13 +60,14 @@ const nothingHappened = async () => {
 
 describe.each(GUARDED)("%s", (_, method, path, body) => {
   it("is refused without a second factor, also with the right password", async () => {
-    const plain = await test.people.superAdmin();
+    const plain = await test.people.person("super-admin");
     const confirmation = { password: PASSWORD, code: "123456" };
 
     const answer = await plain[method](path, { ...body, confirmation });
 
     expect(answer.status).toBe(403);
-    expect(codeOf(answer)).toBe("SECOND_FACTOR_NEEDED");
+    // They don't even get as far as the confirmation.
+    expect(codeOf(answer)).toBe("SECOND_STEP_REQUIRED");
     await nothingHappened();
   });
 

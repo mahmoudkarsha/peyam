@@ -15,7 +15,13 @@ import { CurrentMember } from "@/shared/authentication/current-caller.js";
 import { Needs } from "@/shared/authorization/authorization.guard.js";
 import { LocationOf } from "@/shared/http/location-of.js";
 import { IdParam } from "@/shared/http/request-values.js";
+import { LiveLimits } from "@/shared/live/messages/live-limits.js";
+import {
+  NewMessageRequest,
+  ReceiptRequest,
+} from "../../../../../shared/message-forms.js";
 import type { MessageResponse } from "../../../../../shared/message.js";
+import { LIMITS } from "../../../application/message-limits.js";
 import { MessageSending } from "../../../application/message-sending.js";
 import {
   type MessageHistory,
@@ -28,8 +34,6 @@ import {
 import {
   MessageChangesRequest,
   MessageHistoryQuery,
-  NewMessageRequest,
-  ReceiptRequest,
 } from "./message.requests.js";
 
 /** The messages of a conversation, and how far somebody is in it. */
@@ -39,6 +43,7 @@ export class MessageController {
     private readonly messages: MessageService,
     private readonly sending: MessageSending,
     private readonly receipts: ReceiptService,
+    private readonly limits: LiveLimits,
   ) {}
 
   @Needs("message:read")
@@ -60,13 +65,8 @@ export class MessageController {
     @IdParam("conversationId") conversationId: string,
     @Body() values: NewMessageRequest,
   ): Promise<MessageResponse> {
-    const { message, tell } = await this.sending.send(
-      caller,
-      conversationId,
-      values,
-    );
-    await tell();
-    return message;
+    await this.limits.take(LIMITS.sendMessage, caller.id);
+    return this.sending.send(caller, conversationId, values);
   }
 
   /** The same as `RECEIPT_SEND` of the live connection. */
@@ -77,13 +77,8 @@ export class MessageController {
     @IdParam("conversationId") conversationId: string,
     @Body() values: ReceiptRequest,
   ): Promise<ReceiptResponse> {
-    const { receipt, tell } = await this.receipts.update(
-      caller,
-      conversationId,
-      values,
-    );
-    await tell();
-    return receipt;
+    await this.limits.take(LIMITS.updateReceipt, caller.id);
+    return this.receipts.update(caller, conversationId, values);
   }
 
   @Needs("message:create")
@@ -93,6 +88,7 @@ export class MessageController {
     @IdParam("messageId") messageId: string,
     @Body() { text }: MessageChangesRequest,
   ): Promise<MessageResponse> {
+    await this.limits.take(LIMITS.changeMessage, caller.id);
     return this.messages.edit(caller, messageId, text);
   }
 
@@ -103,6 +99,7 @@ export class MessageController {
     @CurrentMember() caller: MemberCaller,
     @IdParam("messageId") messageId: string,
   ): Promise<void> {
+    await this.limits.take(LIMITS.changeMessage, caller.id);
     await this.messages.delete(caller, messageId);
   }
 }

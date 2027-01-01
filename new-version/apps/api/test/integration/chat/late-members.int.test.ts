@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { FileAccess } from "@/contexts/chat/features/file-access/index.js";
+import { ChatFileReader } from "@/contexts/chat/features/file-access/index.js";
 import type { MessageResponse } from "@/contexts/chat/shared/message.js";
 import {
   add,
@@ -104,7 +104,7 @@ describe("somebody who joined later", () => {
 
 describe("who may see a file", () => {
   it("is whoever may read a message with it", async () => {
-    const access = test.app.get(FileAccess);
+    const access = test.app.get(ChatFileReader);
     const { organizationId } = owner;
     const before = test.files.add(owner.id);
     const after = test.files.add(owner.id);
@@ -115,7 +115,7 @@ describe("who may see a file", () => {
     await send(other.id, before.id);
     const sent = await send(id, after.id);
     const maySee = async (who: Member, fileId: string) =>
-      access.maySee(organizationId, who.id, fileId);
+      access.maySee({ organizationId, userId: who.id }, fileId);
 
     expect(await maySee(early, before.id)).toBe(true);
     expect(await maySee(late, before.id)).toBe(false);
@@ -127,7 +127,7 @@ describe("who may see a file", () => {
   });
 
   it("is everybody in a group for its picture, and nobody else", async () => {
-    const access = test.app.get(FileAccess);
+    const access = test.app.get(ChatFileReader);
     const picture = test.files.add(owner.id, "CONVERSATION_PICTURE");
     await owner
       .patch(`/v1/conversations/${id}`, { pictureFileId: picture.id })
@@ -136,7 +136,10 @@ describe("who may see a file", () => {
     const stranger = await test.people.member("owner");
 
     const maySee = async (who: Member) =>
-      access.maySee(who.organizationId, who.id, picture.id);
+      access.maySee(
+        { organizationId: who.organizationId, userId: who.id },
+        picture.id,
+      );
 
     expect(await maySee(late)).toBe(true);
     expect(await maySee(outside)).toBe(false);

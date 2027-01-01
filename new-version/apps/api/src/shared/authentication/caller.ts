@@ -10,6 +10,10 @@ export interface PersonCaller {
   /** Missing when no organization is chosen, or the person isn't a member of it any more. */
   readonly organizationId?: string;
   readonly permissions: readonly Permission[];
+  /** Those of them that the person has without any organization: the ones of a super admin. */
+  readonly ownPermissions?: readonly Permission[];
+  /** They must log in with a second step, and didn't. Only a few endpoints are open to them. */
+  readonly lacksSecondStep?: true;
 }
 
 /** A member in their organization. A use case for customers' data takes this one, so nobody can forget the organization. */

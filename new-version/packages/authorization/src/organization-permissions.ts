@@ -26,6 +26,7 @@ const things = {
   organizationOverview: ["read"],
   organizationSettings: ["read", "update"],
   recording: ["read", "delete"],
+  subscription: ["read"],
 } as const;
 
 const statements = { ...defaultStatements, ...things } as const;
@@ -50,6 +51,7 @@ const admin = {
   conversation: things.conversation,
   member: things.member,
   organizationOverview: things.organizationOverview,
+  subscription: things.subscription,
 } as const;
 
 /** The roles of a member. Each has everything that the one before it has. Recordings belong to the owners alone (ADR 0006). */

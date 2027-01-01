@@ -8,6 +8,8 @@ const snapshot = (xmin: bigint): Snapshot => ({
   xmax: xmin,
   inProgress: [],
 });
+const database = 7n;
+const at = (xmin: bigint) => ({ database, snapshot: snapshot(xmin) });
 const now = new Date("2027-01-08T12:00:00Z");
 const before = (ms: number) => new Date(now.getTime() - ms);
 const WEEK_MS = 7 * 24 * 60 * 60_000;
@@ -15,8 +17,8 @@ const WEEK_MS = 7 * 24 * 60 * 60_000;
 describe("a list of changes", () => {
   it("goes from the cursor up to now, and the next one begins there", () => {
     const window = windowOf(
-      { issuedAt: before(1000), since: snapshot(5n) },
-      snapshot(9n),
+      { issuedAt: before(1000), database, since: snapshot(5n) },
+      at(9n),
       now,
     );
 
@@ -28,19 +30,20 @@ describe("a list of changes", () => {
     });
     expect(cursorAfter(window, undefined, now)).toEqual({
       issuedAt: now,
+      database,
       since: snapshot(9n),
     });
   });
 
   it("keeps its end while it is read in parts", () => {
     const first = windowOf(
-      { issuedAt: before(1000), since: snapshot(5n) },
-      snapshot(9n),
+      { issuedAt: before(1000), database, since: snapshot(5n) },
+      at(9n),
       now,
     );
     const cursor = cursorAfter(first, { part: "MESSAGES" }, now);
 
-    expect(windowOf(cursor, snapshot(20n), now)).toEqual({
+    expect(windowOf(cursor, at(20n), now)).toEqual({
       ...first,
       position: { part: "MESSAGES" },
       isContinued: true,
@@ -50,7 +53,7 @@ describe("a list of changes", () => {
 
 describe("a cursor", () => {
   const open = (issuedAt: Date, since: Snapshot) => () =>
-    windowOf({ issuedAt, since }, snapshot(9n), now);
+    windowOf({ issuedAt, database, since }, at(9n), now);
 
   it("counts for 7 days", () => {
     expect(open(before(WEEK_MS), snapshot(5n))).not.toThrow();
@@ -59,7 +62,13 @@ describe("a cursor", () => {
     );
   });
 
-  it("doesn't count in another database, or when it is from the future", () => {
+  it("doesn't count in a new database, also when that has counted past it", () => {
+    const old = { issuedAt: before(0), database: 8n, since: snapshot(5n) };
+
+    expect(() => windowOf(old, at(9n), now)).toThrow(ChangesCursorExpiredError);
+  });
+
+  it("doesn't count in a database that was set back, or when it is from the future", () => {
     expect(open(before(0), snapshot(10n))).toThrow(ChangesCursorExpiredError);
     expect(open(before(-WEEK_MS), snapshot(5n))).toThrow(
       ChangesCursorExpiredError,

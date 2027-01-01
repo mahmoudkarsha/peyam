@@ -110,7 +110,7 @@ export abstract class ConversationRepository {
     conversationId: string,
     limit: number,
   ): Promise<string[] | undefined>;
-  /** Those of these files that no message has any more. */
+  /** Those of these files that no message and no conversation has any more. */
   abstract withoutUsed(fileIds: readonly string[]): Promise<string[]>;
   abstract idsOf(userId: string): Promise<string[]>;
   abstract member(

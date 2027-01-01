@@ -12,6 +12,8 @@ export interface ChangePosition {
 /** What an app keeps, to ask for the changes since. */
 export interface ChangeCursor {
   readonly issuedAt: Date;
+  /** The database whose transactions are counted here (`system_identifier` of Postgres). */
+  readonly database: bigint;
   /** Everything that was finished then is known to the app. */
   readonly since: Snapshot;
   /** In the middle of a list of several parts: up to when it goes, and where. */
@@ -33,10 +35,15 @@ const PARTS = {
 /** Writes a cursor: an app keeps it and understands nothing of it. */
 export function writeChangeCursor({
   issuedAt,
+  database,
   since,
   rest,
 }: ChangeCursor): string {
-  const start = [issuedAt.getTime().toString(36), writeSnapshot(since)];
+  const start = [
+    issuedAt.getTime().toString(36),
+    database.toString(36),
+    writeSnapshot(since),
+  ];
   return (
     rest === undefined
       ? start
@@ -51,11 +58,16 @@ export function writeChangeCursor({
  * @throws ValidationFailedError when it isn't one.
  */
 export function readChangeCursor(text: string): ChangeCursor {
-  const [time = "", since = "", until, position, ...more] = text.split(".");
+  const [time = "", database = "", since = "", until, position, ...more] =
+    text.split(".");
   if (more.length > 0) throw wrongCursor();
   const issuedAt = new Date(Number(numberIn(time)));
   if (Number.isNaN(issuedAt.getTime())) throw wrongCursor();
-  const start = { issuedAt, since: readSnapshot(since) };
+  const start = {
+    issuedAt,
+    database: numberIn(database),
+    since: readSnapshot(since),
+  };
   if (until === undefined) return start;
   return {
     ...start,

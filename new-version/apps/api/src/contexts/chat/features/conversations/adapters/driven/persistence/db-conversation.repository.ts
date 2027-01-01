@@ -288,7 +288,8 @@ export class DbConversationRepository extends ConversationRepository {
   async withoutUsed(fileIds: readonly string[]): Promise<string[]> {
     const rows = await this.uow.query<{ id: string }>(
       `select distinct value as id from jsonb_array_elements_text($1::jsonb)
-       where not exists (select from chat.messages where file_id = value::uuid)`,
+       where not exists (select from chat.messages where file_id = value::uuid)
+         and not exists (select from chat.conversations where picture_file_id = value::uuid)`,
       [JSON.stringify(fileIds)],
     );
     return rows.map(({ id }) => id);

@@ -1,3 +1,7 @@
+import { Injectable } from "@nestjs/common";
+import { LiveConversations } from "@/shared/live/live-conversations.js";
+import { type LiveExceptions, LiveSender } from "@/shared/live/live-sender.js";
+
 /** A message to clients, as `contracts/asyncapi.yaml` describes it. */
 export interface ChatNews {
   readonly type:
@@ -31,7 +35,7 @@ export abstract class ChatLive {
     organizationId: string,
     conversationId: string,
     news: ChatNews,
-    exceptions?: { readonly exceptUserId?: string },
+    exceptions?: LiveExceptions,
   ): Promise<void>;
 
   abstract enter(
@@ -48,21 +52,56 @@ export abstract class ChatLive {
   abstract close(organizationId: string, conversationId: string): Promise<void>;
 }
 
-/** Tells nobody. Until `shared/live` is here. */
-export class NobodyHears extends ChatLive {
-  async toPeople(): Promise<void> {
-    return Promise.resolve();
+/** Goes through Redis, to the clients of every copy. */
+@Injectable()
+export class RelayedChatLive extends ChatLive {
+  constructor(
+    private readonly sender: LiveSender,
+    private readonly rooms: LiveConversations,
+  ) {
+    super();
   }
-  async toConversation(): Promise<void> {
-    return Promise.resolve();
+
+  async toPeople(
+    organizationId: string,
+    userIds: readonly string[],
+    news: ChatNews,
+  ): Promise<void> {
+    await this.sender.toPeople(organizationId, userIds, news);
   }
-  async enter(): Promise<void> {
-    return Promise.resolve();
+
+  // oxlint-disable-next-line max-params -- the same as `LiveSender`
+  async toConversation(
+    organizationId: string,
+    conversationId: string,
+    news: ChatNews,
+    exceptions?: LiveExceptions,
+  ): Promise<void> {
+    await this.sender.toConversation(
+      organizationId,
+      conversationId,
+      news,
+      exceptions,
+    );
   }
-  async leave(): Promise<void> {
-    return Promise.resolve();
+
+  async enter(
+    organizationId: string,
+    conversationId: string,
+    userIds: readonly string[],
+  ): Promise<void> {
+    await this.rooms.enter(organizationId, conversationId, userIds);
   }
-  async close(): Promise<void> {
-    return Promise.resolve();
+
+  async leave(
+    organizationId: string,
+    conversationId: string,
+    userIds: readonly string[],
+  ): Promise<void> {
+    await this.rooms.leave(organizationId, conversationId, userIds);
+  }
+
+  async close(organizationId: string, conversationId: string): Promise<void> {
+    await this.rooms.close(organizationId, conversationId);
   }
 }

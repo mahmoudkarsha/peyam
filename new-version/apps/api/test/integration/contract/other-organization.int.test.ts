@@ -2,15 +2,17 @@ import { randomUUID } from "node:crypto";
 import { permissionsOfMember } from "@peyam/authorization";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { startApp, type TestApp } from "../../support/app.js";
+import { addRows, rowsOfCall } from "../../support/organizations/everything.js";
 import type { Member } from "../../support/people.js";
 import { addPhone, subscribe } from "../../support/push/push-app.js";
 import { call, type Operation, operationsOfContract } from "./contract.js";
 
 /** Whether an owner may call it. The rest is for super admins. */
-const isForOwners = ({ need = "nothing" }: Operation) =>
+const isForOwners = ({ need = "nothing", ofConsole }: Operation) =>
   need === "login" ||
   need === "organization" ||
-  permissionsOfMember("owner").some((permission) => permission === need);
+  (!ofConsole &&
+    permissionsOfMember("owner").some((permission) => permission === need));
 const operations = operationsOfContract().filter(isForOwners);
 
 /** One of each thing that a member can address, by the name of its place in an address. A new feature adds its own. */
@@ -42,6 +44,7 @@ const thingsOf = async (owner: Member): Promise<Record<string, string>> => {
     })
     .expect(201);
   return {
+    ...(await callOf(owner)),
     organizationId: owner.organizationId,
     conversationId,
     messageId: (sent.body as { id: string }).id,
@@ -52,6 +55,16 @@ const thingsOf = async (owner: Member): Promise<Record<string, string>> => {
     subscriptionId: (await subscribe(owner)).id,
     deviceId: (await addPhone(owner)).id,
   };
+};
+
+/** A call that the owner is in, with its recording. */
+const callOf = async ({ id, organizationId }: Member) => {
+  const [callId, recordingId] = [randomUUID(), randomUUID()];
+  await addRows(
+    organizationId,
+    rowsOfCall({ callId, recordingId, userId: id }),
+  );
+  return { callId, recordingId };
 };
 
 /** Operations that say the same whether something is there or not, so they tell nobody anything. They need a test of their own. */

@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { ConversationResponse } from "@/contexts/chat/features/conversations/index.js";
+import { FileUses } from "@/contexts/chat/features/files/index.js";
 import type { ChangeList } from "@/contexts/chat/features/changes/application/change.service.js";
 import type { MessageHistory } from "@/contexts/chat/features/messages/application/message.service.js";
 import { ChatLive } from "@/contexts/chat/shared/chat-live.js";
 import type { MessageResponse } from "@/contexts/chat/shared/message.js";
-import { ReadyFiles } from "@/contexts/chat/shared/ready-files.js";
+
 import { startApp, type TestApp } from "../app.js";
 import type { Member } from "../people.js";
 import { FakeFiles } from "./fake-files.js";
@@ -24,7 +25,7 @@ export async function startChat({ receives = false } = {}): Promise<ChatApp> {
     receives,
     fakes: [
       { of: ChatLive, value: live },
-      { of: ReadyFiles, value: files },
+      { of: FileUses, value: files },
     ],
   });
   live.watch(test);

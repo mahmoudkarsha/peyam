@@ -2,7 +2,10 @@ import { Injectable, Logger } from "@nestjs/common";
 import { AuditLog } from "@/shared/audit/audit-log.js";
 import { UnitOfWork } from "@/shared/database/unit-of-work.js";
 import { EventPublisher } from "@/shared/events/event-publisher.js";
-import { OrganizationDeleted } from "../../../shared/integration-events.js";
+import {
+  OrganizationDeleted,
+  PeopleLeftBehind,
+} from "../../../shared/integration-events.js";
 import {
   REMOVAL_DAYS,
   removalDateOf,
@@ -69,12 +72,19 @@ export class RemoveOrganizations {
       // Another server was faster, or an operator brought it back.
       const organization = await this.organizations.lock(id);
       if (!isDue(organization?.deletedAt, now)) return;
-      // Somebody looks into it. Its data is still there when they decide.
-      if ((await this.suspensions.suspensionOf(id)) !== undefined) return;
+      const isOfDeleted = organization?.customerDeletedAt !== undefined;
+      // Somebody looks into it. Its data is still there when they decide. Deleting the whole customer was such a decision.
+      if (
+        !isDue(organization?.customerDeletedAt, now) &&
+        (await this.suspensions.suspensionOf(id)) !== undefined
+      )
+        return;
+      const people = isOfDeleted ? await this.organizations.onlyHere(id) : [];
       await this.requests.note(id, now);
       await this.organizations.remove(id);
       await this.events.publishReliably([
         new OrganizationDeleted(id, now.toISOString()),
+        ...people.map((ids) => new PeopleLeftBehind(ids, now.toISOString())),
       ]);
       await this.audit.record({
         action: "organization.removed",

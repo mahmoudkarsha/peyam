@@ -10,4 +10,14 @@ export const UNPROTECTED: Readonly<Record<string, string>> = {
     "of a login and not of an organization: somebody in two has one phone. Every query names the person",
   "organizations.deletions":
     "read by the jobs, also when the organization is gone. IDs, times and the last error",
+  "organizations.storage_usages":
+    "added up for all organizations of a customer. One number for each",
+};
+
+/** The tables of the areas that belong to customers, who are above the organizations, and only hold what we agreed with them. */
+export const OF_CUSTOMERS: Readonly<Record<string, string>> = {
+  "organizations.plans": "the same for everybody",
+  "organizations.subscriptions":
+    "one for all organizations of a customer together",
+  "organizations.payments": "they stay when the organizations are gone",
 };

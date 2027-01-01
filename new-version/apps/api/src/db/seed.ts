@@ -5,14 +5,19 @@ import type { Pool } from "pg";
 import { AppModule } from "@/app.module.js";
 import { commandSettings } from "@/config/command.config.js";
 import { AUTH_POOL } from "@/shared/authentication/auth.js";
+import { Subscriptions } from "@/contexts/organizations/index.js";
+import { addExampleFactor } from "@/shared/authentication/example-second-factor.js";
 import { LoginLibrary } from "@/shared/authentication/login-library.js";
 import {
   EXAMPLE_MEMBERS,
   EXAMPLE_ORGANIZATION,
   EXAMPLE_PASSWORD,
+  EXAMPLE_SECOND_STEP,
   EXAMPLE_SUPER_ADMIN,
 } from "./seed-data.js";
 import { requireThisComputer } from "./seed-guard.js";
+
+const YEAR_MS = 365 * 24 * 60 * 60_000;
 
 /**
  * Fills the local database (DATA-SEED-02). It can run again: what is there already stays as it is. Every area adds its data here, through
@@ -32,7 +37,10 @@ const app = await NestFactory.createApplicationContext(AppModule, {
 const auth = app.get(LoginLibrary).auth;
 const pool = app.get<Pool>(AUTH_POOL);
 await addOrganization();
-await addPerson({ ...EXAMPLE_SUPER_ADMIN, role: "super-admin" });
+await addExampleFactor(auth, pool, {
+  userId: await addPerson({ ...EXAMPLE_SUPER_ADMIN, role: "super-admin" }),
+  secret: EXAMPLE_SECOND_STEP,
+});
 for (const { role, ...person } of EXAMPLE_MEMBERS)
   await addMember(await addPerson({ ...person, role: "user" }), role);
 await app.close();
@@ -40,10 +48,16 @@ process.stdout.write("The local database has its example data.\n");
 
 async function addOrganization(): Promise<void> {
   const { customerId, id, name, slug } = EXAMPLE_ORGANIZATION;
-  await pool.query(
+  const made = await pool.query(
     "insert into customers (id, name, organization_count) values ($1, $2, 1) on conflict do nothing",
     [customerId, name],
   );
+  // A year, so that nobody has to extend it in the middle of their work.
+  if (made.rowCount === 1)
+    await app.get(Subscriptions).begin(customerId, {
+      paidUntil: new Date(Date.now() + YEAR_MS),
+      actor: { type: "SYSTEM", id: "seed" },
+    });
   await pool.query(
     "insert into organizations (id, customer_id, name, slug) values ($1, $2, $3, $4) on conflict do nothing",
     [id, customerId, name, slug],

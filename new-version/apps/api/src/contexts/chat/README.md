@@ -34,18 +34,17 @@ Level 3: it may ask `organizations` and `authentication`. `calls` and `operation
 
 ## What other modules give and take
 
-| Module              | How they meet                                                                                                                                                                      |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The live connection | It binds `ChatLive` (`shared/chat-live.ts`): tell people, tell a conversation, let people in and out. Until then, `NobodyHears`                                                    |
-| Files               | It binds `ReadyFiles` (`shared/ready-files.ts`): `take` inside the transaction of a message or a picture, `release` when nothing in the chat uses a file. Until then, `NoFilesYet` |
-| Files               | It asks `FileAccess.maySee` who may see a file                                                                                                                                     |
-| Calls               | They call `CallMessages.write` after a call, and `CallMessages.markRecorded` when its recording is there                                                                           |
-| Calls               | They listen to `ConversationLeft` and `ConversationDeleted`, and ask `ConversationAccess` who is in a conversation                                                                 |
-| Notifications       | They listen to `MessageSent` (only IDs), and ask `MessageNotices.of` what to say and `MessageNotices.recipients` whom to tell                                                      |
-| Calls, for phones | They call `CallNotifications.ring`, `stopRinging` and `tellStarted` in their transaction. Without the settings of Firebase, nothing happens |
-| Plans | They bind `StorageLimits` of files. The overview then shows the limit too |
-| Export              | It reads `ChatExport.conversations` and `ChatExport.messages`, part by part                                                                                                        |
-| Erasing an account  | Nothing to do: the chat keeps IDs and no names. A person who isn't there any more has the name `""`, and the apps show their own text                                              |
-| Organizations       | `ChatDataOwner` removes everything of a deleted organization. `MemberLeft` takes somebody out of their groups                                                                      |
+| Module              | How they meet                                                                                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The live connection | `ChatLive` (`shared/chat-live.ts`) tells people and conversations, and lets people in and out. `ConversationRooms` says of which conversations a new connection hears, and `MessageHandler` takes what clients send |
+| Files               | Messages and pictures call `FileUses.take`. When one ends, `UnusedFiles.release` gives its files free, unless something else in the chat has them                                                                   |
+| Files               | They ask `ChatFileReader.maySee` who sees a file because of the chat                                                                                                                                                |
+| Calls               | They call `CallMessages.write` after a call, and `CallMessages.markRecorded` when its recording is there                                                                                                            |
+| Calls               | They listen to `ConversationLeft` and `ConversationDeleted`, and ask `ConversationAccess` who is in a conversation                                                                                                  |
+| Notifications       | They listen to `MessageSent` (only IDs), and ask `MessageNotices.of` what to say and `MessageNotices.recipients` whom to tell                                                                                       |
+| Calls, for phones   | They call `CallNotifications.ring`, `stopRinging` and `tellStarted` in their transaction. Without the settings of Firebase, nothing happens                                                                         |
+| Export              | It reads `ChatExport.conversations` and `ChatExport.messages`, part by part                                                                                                                                         |
+| Erasing an account  | Nothing to do: the chat keeps IDs and no names. A person who isn't there any more has the name `""`, and the apps show their own text                                                                               |
+| Organizations       | `ChatDataOwner` removes everything of a deleted organization. `MemberLeft` takes somebody out of their groups                                                                                                       |
 
 The text of a message is in no event, no job, no log and no audit entry. Whoever needs it asks for it with the ID.

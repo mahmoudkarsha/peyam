@@ -31,6 +31,7 @@ None.
 13. A new user has the language that the sign-up says, else the one of the browser or phone, else English.
 14. Making and revoking an account invitation are written to the audit log (`account-invitation.created`, `account-invitation.revoked`), and so is using one up (`account-invitation.accepted`).
 15. Every night a job (`delete-old-account-invitations`) deletes the account invitations that were accepted, revoked or over 30 days ago. Until then they stay in the list.
+16. An account alone is no customer. It becomes one with its first organization ([organization-creation](../../../organizations/features/organization-creation/README.md)), which asks here again: while the switch is off, only somebody who used an account invitation may.
 
 ## Lifecycle
 

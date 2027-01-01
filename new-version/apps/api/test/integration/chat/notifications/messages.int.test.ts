@@ -130,9 +130,11 @@ describe("what it says", () => {
     await tom.patch("/v1/me", { locale: "ar" }).expect(200);
     const { id } = await direct(mia, tom);
     const file = test.files.add(mia.id);
+    const voice = test.files.add(mia.id);
     const sent = [
       await post(mia, id, { type: "LIKE" }).expect(201),
       await post(mia, id, { type: "FILE", fileId: file.id }).expect(201),
+      await post(mia, id, { type: "VOICE", fileId: voice.id }).expect(201),
     ].map(({ body }) => (body as { id: string }).id);
 
     for (const messageId of sent)
@@ -141,7 +143,8 @@ describe("what it says", () => {
 
     expect(test.push.takeOf(tom).map(({ notice }) => notice.shown)).toEqual([
       { title: "Mia Test", body: "👍" },
-      { title: "Mia Test", body: "📎 ملف" },
+      { title: "Mia Test", body: "📎 plan.pdf" },
+      { title: "Mia Test", body: "📎 رسالة صوتية" },
     ]);
   });
 });

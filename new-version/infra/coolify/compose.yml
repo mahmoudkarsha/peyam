@@ -165,6 +165,8 @@ services:
       PII_KEYS: ${PII_KEYS:?}
       PII_KEY_CURRENT: ${PII_KEY_CURRENT:?}
       PLATFORM_NAME: ${PLATFORM_NAME:?}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      CONTACT_PHONE: ${CONTACT_PHONE:-}
       PUBLIC_URL: ${API_ORIGIN:?}
       WEB_ORIGIN: ${WEB_ORIGIN:?}
       OPERATIONS_CONSOLE_ORIGIN: ${OPERATIONS_CONSOLE_ORIGIN:?}
@@ -176,6 +178,8 @@ services:
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
       LIVE_CONNECTIONS_PER_ORGANIZATION: ${LIVE_CONNECTIONS_PER_ORGANIZATION:-2000}
       RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      # From here on no call starts that must be recorded. The same limit as for the backups.
+      DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
       TURN_URLS: ${TURN_URLS:-}
       TURN_SECRET: ${TURN_SECRET:-}
       # Notifications. Empty is off: without VAPID_… for browsers, and without FCM_SERVICE_ACCOUNT for phones.
@@ -252,6 +256,8 @@ services:
       PII_KEYS: ${PII_KEYS:?}
       PII_KEY_CURRENT: ${PII_KEY_CURRENT:?}
       PLATFORM_NAME: ${PLATFORM_NAME:?}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      CONTACT_PHONE: ${CONTACT_PHONE:-}
       PUBLIC_URL: ${API_ORIGIN:?}
       WEB_ORIGIN: ${WEB_ORIGIN:?}
       OPERATIONS_CONSOLE_ORIGIN: ${OPERATIONS_CONSOLE_ORIGIN:?}
@@ -262,6 +268,8 @@ services:
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
       LIVE_CONNECTIONS_PER_ORGANIZATION: ${LIVE_CONNECTIONS_PER_ORGANIZATION:-2000}
       RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      # From here on no call starts that must be recorded. The same limit as for the backups.
+      DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
       TURN_URLS: ${TURN_URLS:-}
       TURN_SECRET: ${TURN_SECRET:-}
       # Notifications. Empty is off: without VAPID_… for browsers, and without FCM_SERVICE_ACCOUNT for phones.
@@ -336,6 +344,8 @@ services:
       PII_KEYS: ${PII_KEYS:?}
       PII_KEY_CURRENT: ${PII_KEY_CURRENT:?}
       PLATFORM_NAME: ${PLATFORM_NAME:?}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      CONTACT_PHONE: ${CONTACT_PHONE:-}
       PUBLIC_URL: ${API_ORIGIN:?}
       WEB_ORIGIN: ${WEB_ORIGIN:?}
       OPERATIONS_CONSOLE_ORIGIN: ${OPERATIONS_CONSOLE_ORIGIN:?}
@@ -346,6 +356,8 @@ services:
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
       LIVE_CONNECTIONS_PER_ORGANIZATION: ${LIVE_CONNECTIONS_PER_ORGANIZATION:-2000}
       RECORDING_ENABLED: ${RECORDING_ENABLED:-false}
+      # From here on no call starts that must be recorded. The same limit as for the backups.
+      DISK_URGENT_PERCENT: ${DISK_URGENT_PERCENT:-90}
       TURN_URLS: ${TURN_URLS:-}
       TURN_SECRET: ${TURN_SECRET:-}
       # Notifications. Empty is off: without VAPID_… for browsers, and without FCM_SERVICE_ACCOUNT for phones.

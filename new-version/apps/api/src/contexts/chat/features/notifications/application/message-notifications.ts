@@ -94,11 +94,11 @@ function shownOf(
   locale: Locale,
   platformName: string,
 ): NonNullable<PushNotice["shown"]> {
-  const { conversationName, sender, type, text } = notice;
+  const { conversationName, sender, type, text, fileName } = notice;
   const writer = sender.name === "" ? platformName : sender.name;
   const title =
     conversationName === undefined ? writer : `${conversationName}: ${writer}`;
   if (type === "LIKE") return { title, body: "👍" };
   if (type === "TEXT" || type === "CALL") return { title, body: text ?? "" };
-  return { title, body: `📎 ${text ?? ATTACHMENTS[type][locale]}` };
+  return { title, body: `📎 ${text ?? fileName ?? ATTACHMENTS[type][locale]}` };
 }

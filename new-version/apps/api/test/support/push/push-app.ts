@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { FileUses } from "@/contexts/chat/features/files/index.js";
 import { OnlinePeople } from "@/contexts/chat/features/notifications/application/ports/online-people.js";
 import {
   BrowserPush,
   PhonePush,
 } from "@/contexts/chat/features/notifications/application/ports/push-channel.js";
 import { ChatLive } from "@/contexts/chat/shared/chat-live.js";
-import { ReadyFiles } from "@/contexts/chat/shared/ready-files.js";
-import { startApp, type TestApp } from "../app.js";
+import { type Fake, startApp, type TestApp } from "../app.js";
 import { FakeFiles } from "../chat/fake-files.js";
 import { RecordedLive } from "../chat/recorded-live.js";
 import { ask } from "../operations/console.js";
@@ -34,6 +34,10 @@ export interface PushApp extends TestApp {
 /** Without the jobs, unless a test is about the whole way. */
 export async function startPushApp({
   receives = false,
+  fakes = [],
+}: {
+  readonly receives?: boolean;
+  readonly fakes?: readonly Fake[];
 } = {}): Promise<PushApp> {
   const push = new FakePush();
   const presence = new FakeOnlinePeople();
@@ -46,7 +50,8 @@ export async function startPushApp({
       { of: PhonePush, value: push.phones },
       { of: OnlinePeople, value: presence },
       { of: ChatLive, value: live },
-      { of: ReadyFiles, value: files },
+      { of: FileUses, value: files },
+      ...fakes,
     ],
   });
   live.watch(test);

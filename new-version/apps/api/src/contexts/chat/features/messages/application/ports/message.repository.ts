@@ -49,6 +49,4 @@ export abstract class MessageRepository {
   /** Removes what it says. Its number stays. */
   abstract empty(messageId: string, at: Date): Promise<void>;
   abstract markRecorded(messageId: string, at: Date): Promise<void>;
-  /** Whether a message that isn't deleted has the file. */
-  abstract isFileUsed(fileId: string): Promise<boolean>;
 }

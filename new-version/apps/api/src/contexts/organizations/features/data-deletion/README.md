@@ -5,6 +5,7 @@ Switches an organization off when its owner deletes it, removes it 30 days later
 ## Responsibilities
 
 - Deleting an organization: at once for everybody who uses it, and 30 days later for its data.
+- Deleting a customer with all of its organizations, and bringing it back within 30 days.
 - Asking every area to delete its data of a removed organization, until nothing is left.
 
 Not responsible for: the data itself. Each area deletes its own.
@@ -14,6 +15,8 @@ Not responsible for: the data itself. Each area deletes its own.
 | Name                  | Kind    | Purpose                                                              |
 | --------------------- | ------- | -------------------------------------------------------------------- |
 | `DataOwners`          | Service | An area says how its data is removed after a deletion                |
+| `CustomerDeletion`    | Service | Deletes a customer, and brings it back. For the operations console   |
+| `PeopleLeftBehind`    | Event   | The people of a customer that is erased: their accounts can go       |
 | `OrganizationDeleted` | Event   | An organization is gone for good, 30 days after its owner deleted it |
 
 `DELETE /v1/organizations/{organizationId}` deletes the active organization (`deleteOrganization`).
@@ -29,10 +32,16 @@ Not responsible for: the data itself. Each area deletes its own.
 7. A removal that fails or is stopped goes on at the next pass, every minute. One failing removal stops no other. A request is done when a pass finds nothing.
 8. An organization that exists is never emptied: a request for it is closed with a note.
 9. A pass works in small steps, oldest first: 200 rows of a table at a time, at most one minute for one organization.
+10. **A customer** is deleted by a super admin who types its name. All of its organizations are switched off in one transaction, and everybody in them is signed out, except super admins.
+11. Within 30 days it can be brought back. An organization that its owner had deleted before stays deleted with its own day, and one that was suspended stays suspended.
+12. After 30 days its organizations are removed like any other, also suspended ones. Then the customer goes with its subscription. Accounts of its people go too, except of a super admin and of somebody who is in another organization by then.
+13. Its payments stay, with the name of the customer and nobody else's. How long the law wants them is for the owner of the platform to decide.
+14. The command of rule 4 can't bring back one organization of a deleted customer.
 
 ## Data
 
 - `public.organizations.deleted_at`: since when an organization is switched off. Its own rows wait there for the removal.
+- `public.customers.deleted_at`: since when a customer is deleted. `public.organizations.deleted_with_customer` marks what was closed with it, and comes back with it.
 - `organizations.deletions`: what was deleted, and whether its data is gone. The rows stay.
 
 A worker that takes a request has it for five minutes (`claim_expires_at`) and extends that while it works, so two workers never do the same. After a crash, the next one goes on.

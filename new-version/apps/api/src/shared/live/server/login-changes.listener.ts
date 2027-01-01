@@ -55,7 +55,8 @@ export class LoginChangesListener implements OnModuleInit {
 
   @OnEvent(LIVE_EVENTS.organizationSuspended, RELIABLY)
   @OnEvent(LIVE_EVENTS.organizationDeleted, RELIABLY)
-  async organizationClosed(event: OrganizationEvent): Promise<void> {
+  @OnEvent(LIVE_EVENTS.organizationSettingsChanged, RELIABLY)
+  async organizationChanged(event: OrganizationEvent): Promise<void> {
     const { organizationId } = event;
     await this.relay.order({ kind: "CHECK_ORGANIZATION", organizationId });
   }
