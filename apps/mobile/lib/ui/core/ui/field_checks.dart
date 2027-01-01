@@ -1,4 +1,4 @@
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 
 /// Looks at what is in a field, and returns the text of what is wrong, or null.
 ///

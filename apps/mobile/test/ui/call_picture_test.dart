@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/domain/models/call.dart';
 import 'package:mobile/domain/models/chat.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/ui/calls/widgets/call_picture.dart';
 import 'package:mobile/ui/core/themes/app_theme.dart';
 

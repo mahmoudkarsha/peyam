@@ -6,7 +6,7 @@ import 'package:mobile/data/services/call_texts.dart';
 import 'package:mobile/data/services/push_messaging.dart';
 import 'package:mobile/data/services/session_store.dart';
 import 'package:mobile/data/services/system_calls.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/shared/config/env.dart';
 import 'package:mobile/shared/i18n/languages.dart';
 import 'package:mobile/shared/settings/settings_store.dart';

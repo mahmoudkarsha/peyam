@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/domain/models/me.dart';
 import 'package:mobile/domain/models/registration.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/routing/routes.dart';
 import 'package:mobile/ui/core/themes/app_sizes.dart';
 import 'package:mobile/ui/core/themes/app_theme.dart';

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/data/repositories/media/media_repository.dart';
 import 'package:mobile/domain/models/chat.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/ui/messages/widgets/media_screens.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 

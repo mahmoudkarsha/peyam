@@ -1,6 +1,7 @@
-# Makes lib/l10n/app_localizations.dart from the .arb files. pubspec.yaml needs
+# Makes lib/l10n/generated/app_localizations.dart from the .arb files. pubspec.yaml needs
 # `generate: true` under `flutter:`.
 arb-dir: lib/l10n
 template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
 nullable-getter: false
+output-dir: lib/l10n/generated

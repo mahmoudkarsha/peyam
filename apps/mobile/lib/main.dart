@@ -9,7 +9,7 @@ import 'package:mobile/data/repositories/organization/organization_repository.da
 import 'package:mobile/data/services/call_media.dart';
 import 'package:mobile/data/services/call_texts.dart';
 import 'package:mobile/data/services/push_messaging.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/routing/call_wiring.dart';
 import 'package:mobile/routing/chat_wiring.dart';
 import 'package:mobile/routing/push_background.dart';

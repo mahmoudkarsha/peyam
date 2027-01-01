@@ -1,4 +1,4 @@
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/shared/errors/api_error.dart';
 import 'package:mobile/shared/errors/generated/error_code.dart';
 

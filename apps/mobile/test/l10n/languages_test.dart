@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/shared/errors/generated/error_code.dart';
 import 'package:mobile/shared/i18n/languages.dart';
 import 'package:mobile/ui/core/ui/dates.dart';

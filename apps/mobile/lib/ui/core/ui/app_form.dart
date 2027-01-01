@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/shared/errors/api_error.dart';
 import 'package:mobile/shared/errors/generated/error_code.dart';
 import 'package:mobile/shared/http/idempotency_key.dart';

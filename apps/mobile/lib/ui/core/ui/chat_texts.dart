@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/domain/models/chat.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 import 'package:mobile/ui/core/ui/dates.dart';
 
 /// A short word for a message without text.
