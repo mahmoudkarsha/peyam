@@ -4,10 +4,13 @@ import { isOpen, MENU, menuFor } from "./navigation";
 
 describe("the menu", () => {
   it.each([
-    ["owner", ["chats", "calls", "recordings", "administration"]],
+    [
+      "owner",
+      ["chats", "calls", "recordings", "administration", "organization"],
+    ],
     // ADR 0006: recordings are for owners only.
-    ["admin", ["chats", "calls", "administration"]],
-    ["member", ["chats", "calls"]],
+    ["admin", ["chats", "calls", "administration", "organization"]],
+    ["member", ["chats", "calls", "organization"]],
   ] as const)("shows an %s %j", (role, labels) => {
     const shown = menuFor(new Set(permissionsOfMember(role)));
     expect(shown.map(({ label }) => label)).toEqual(labels);
