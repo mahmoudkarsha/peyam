@@ -184,7 +184,7 @@ These sizes are a judgement. They come from the limits below and from what was m
 
 Instead of eight processors for everything, recording can have a server of its own. That isn't built yet.
 
-At rest, without people and right after the start, on a computer with Docker Desktop: each of the three API containers took 50 to 75 MB, `egress` 150, `livekit` 20 (110 after the first joins), `coturn` 10 to 30, `seaweedfs` 10 to 150, and every other one less than 25. ClamAV is the large one: a bit more than 1 GB, by the guide's own test. The databases grow with use, up to their limits.
+At rest, without people and right after the start, on a computer with Docker Desktop: each of the three API containers took 50 to 75 MB, `egress` 150, `livekit` 20 (110 after the first joins), `coturn` 10 to 30, `seaweedfs` 10 to 150, and every other one less than 25. ClamAV is the large one: 0.9 GB at rest and 1.3 GB while it loads its signatures, which took 80 seconds. The databases grow with use, up to their limits.
 
 The limits that count, added up. Not everything needs its limit at the same time, and the backups run at night:
 
@@ -209,13 +209,29 @@ The limits that count, added up. Not everything needs its limit at the same time
 
 **What the limits of Egress do.** It has 4 processors and 4 GB. It counts three processors for one recording and takes at most 80 % of what it has, so it does **one recording at a time**, and refuses a second one. With a limit below 3.75 processors it refuses every recording. On a server with fewer than 4 processors Docker doesn't start it at all. While it records, everything else on the server gets what is left. The file is written into the container first, and goes to the storage when the call ends: about 1 to 2 GB for an hour of video (an estimate), which the disk needs twice for a moment.
 
+Measured with two cameras, on a computer with 6 processors: 1.2 to 1.75 processors and up to 1.1 GB while it records, and the file was there 2 seconds after the call. When `egress` dies during a call, what it recorded until then is lost. The API notices it within about a minute and tells the owners.
+
+### Trials by hand
+
+`scripts/e2e.sh` runs without ClamAV, Egress and the relay: they are too large, or need a browser with a special setting. Do these again when one of their images gets a new version. All of them worked on 1 January 2027. With less than 4 GB for Docker, do one at a time.
+
+- **ClamAV** (`scripts/up.sh`): send a file, and one with the [EICAR test text](https://www.eicar.org/download-anti-malware-testfile/). Make that text in the page's memory, or the virus program of your own computer takes the file away. The first arrives after about 2 seconds, and a file of 100 MB after 9. The sender of the second reads "The file did not pass the virus check.", and nobody else sees it. Then stop `clamav` and send a file: it waits, and arrives some minutes after ClamAV is back.
+- **Recording** (`scripts/up.sh calls recording`, 4 processors): switch recording on as an owner, and hold a group call of 20 seconds with two browsers, started with `--use-fake-device-for-media-stream` and `--use-fake-ui-for-media-stream`. The owner can play it under Recordings, with picture and sound, and its size counts in the storage of the plan. Then hold another one and run `docker kill` on `egress`: the owner reads within about a minute that a call could not be recorded.
+- **The relay** (`scripts/up.sh relay`): hold a call between two people, in browsers where a script that runs before the page replaces `RTCPeerConnection` by one with `iceTransportPolicy: "relay"`. In `getStats()`, both candidates of the chosen pair are `relay`, and `framesDecoded` grows. With `log-min-level=info` in a trial's `turnserver.conf`, coturn says how many bytes it passed on.
+
+What the relay does, seen there:
+
+- A call goes on after its login has ended. With a login of 2 minutes it still ran after 13, and the browsers had renewed their places 7 minutes after the end.
+- A browser took 2 to 4 places for one call: one over UDP and one over TCP for each network of the computer. `user-quota` counts them for the person, over all their logins.
+- A browser that is closed during a call keeps its UDP places for 10 minutes. With a quota of 4, that person then got no new one (`486`).
+
 ### What only a real server proves
 
 Everything below was only read or tried on a computer.
 
 - **UDP through Coolify.** Its code passes `ports:` on to Docker as they are, and its documentation doesn't name UDP. A call with a phone outside shows it.
 - **Switches in Coolify.** Its code gives all variables to `docker compose --env-file`, and there `COMPOSE_PROFILES` works. Not tried: whether a container goes away when its name is taken out again (`docker ps`), and whether Coolify calls the app unhealthy because of it.
-- **`SERVER_PUBLIC_IP` with a second network.** Coolify adds one. The relay looks for the address that leads out, which worked with two networks here.
+- **`SERVER_PUBLIC_IP` with a second network.** Coolify adds one. Docker leads the published ports into one network, and the way out can be in the other. The relay listens in both, which worked here in every order.
 - **The firewall of the provider**, and whether media still gets through after a redeploy: Docker sometimes keeps the old way of a UDP connection.
 - **Whether people with strict networks can call.** Where only 80 and 443 lead out, nothing does yet.
 - **Who really needs the relay**, and whether 41 ports are enough.
@@ -266,7 +282,7 @@ Every night at three (UTC), PostgreSQL, the Redis with the jobs, and the files a
 `livekit`, `livekit-redis`, `coturn` and `egress` keep nothing, so they have no backup. ClamAV gets its signatures again.
 
 - **RPO:** up to 24 hours of changes can be lost.
-- **RTO:** not measured yet. It is written down here after the first practice, before anybody uses it.
+- **RTO:** not measured yet. It is written down here after the first practice on a server, before anybody uses it. With hardly any data, on a computer, and with the images there already, the steps with the data took one and a half minutes ([server-lost.md](../docs/runbooks/server-lost.md#practise-it)).
 
 How to restore: [PostgreSQL](../docs/runbooks/postgres-restore.md), [Redis](../docs/runbooks/redis-restore.md), [a lost server](../docs/runbooks/server-lost.md). How to change a password or a key: [secrets](../docs/runbooks/secret-rotation.md).
 
@@ -279,6 +295,6 @@ In the product only the owners of the organization ([ADR 0006](../docs/adr/0006-
 | Whoever can log in to the server, or to Coolify                               | The storage, its keys and `BACKUP_DIR` are there |
 | Whoever has the key of the backup bucket **and** `BACKUP_ENCRYPTION_PASSWORD` | The copies outside the server                    |
 
-Super admins of the platform don't belong to them, unless they are one of these people too. `egress` can write and delete recordings, and can't read them. Keep the list of these people short, and tell the customers that it exists.
+Super admins of the platform don't belong to them, unless they are one of these people too. `egress` can write recordings, and can't read, list or delete them. Keep the list of these people short, and tell the customers that it exists.
 
 A recording that a customer deletes, or that is deleted because its time is over, stays in the backups for 30 more days.

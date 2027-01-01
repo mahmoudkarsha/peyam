@@ -41,8 +41,9 @@ room:
   empty_timeout: 30
   departure_timeout: 20
   max_participants: 200
-# At "info", names of rooms, people and recordings and the addresses of people would be in the log (ADR 0006).
-logging: { level: warn, json: true }
+# At "info", names of rooms, people and recordings and the addresses of people would be in the log (ADR 0006), and at "warn" still
+# some: a recording that Egress refuses is named with its file.
+logging: { level: error, json: true }
 $redis
 YAML
 )

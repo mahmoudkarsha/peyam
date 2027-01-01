@@ -29,6 +29,13 @@ export abstract class Recorder {
   abstract start(order: RecordingOrder): Promise<string>;
   /** Nothing happens when it has stopped already. */
   abstract stop(reference: string): Promise<void>;
-  /** Undefined when it doesn't know it (any more). */
-  abstract ask(reference: string): Promise<RecorderReport | undefined>;
+  /**
+   * Undefined when it doesn't know it (any more).
+   *
+   * @param going - The call, while it goes on. A recorder that died says nothing itself, but it isn't in the room with the people.
+   */
+  abstract ask(
+    reference: string,
+    going?: CallPlace,
+  ): Promise<RecorderReport | undefined>;
 }

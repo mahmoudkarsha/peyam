@@ -13,5 +13,5 @@ load() {
   # Drops and recreates the whole database, so nothing newer than the backup is left behind.
   PGUSER=${RESTORE_USER:-postgres} PGPASSWORD=$RESTORE_PASSWORD \
     pg_restore --dbname=postgres --clean --if-exists --create --exit-on-error "$1" ||
-    { echo "is an app still connected? stop the apps first" >&2; return 1; }
+    { echo "are all apps stopped, and is the password right?" >&2; return 1; }
 }

@@ -28,7 +28,8 @@ Not responsible for: who may be in a call (`calls`), and what becomes of a recor
 4. LiveKit knows people by the ID of their account only.
 5. A recording goes to a place that begins with `recordings/`, as one MP4. No second file about it, and no key of the storage in what we send: Egress has its own.
 6. The signature of an event covers its body exactly as it came.
-7. What goes wrong is logged with the status only. LiveKit's own words can name a room or a file.
+7. A recorder that was killed stays "active" in LiveKit's list for ever. While a call goes on, one that isn't in the room with the people has failed.
+8. What goes wrong is logged with the status only. LiveKit's own words can name a room or a file.
 
 ## Data
 

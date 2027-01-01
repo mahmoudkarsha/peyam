@@ -203,7 +203,7 @@ export class CallRecorder {
     const report =
       reference === undefined || isTooOld
         ? undefined
-        : await this.recorder.ask(reference);
+        : await this.recorder.ask(reference, isCallOver ? undefined : of);
     await this.report(of, reference, report ?? { state: "FAILED" });
   }
 

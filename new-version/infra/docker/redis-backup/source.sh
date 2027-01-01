@@ -19,7 +19,17 @@ load() {
   mkdir "$tmp/server" && mv "$1" "$tmp/server/dump.rdb"
   redis-server --dir "$tmp/server" --port 6390 --bind 0.0.0.0 --save '' --requirepass "$secret" > "$tmp/server.log" 2>&1 &
   server=$!
-  target() { REDISCLI_AUTH=$RESTORE_PASSWORD redis-cli -h "$MEMORY_HOST" --user admin "$@"; }
+  copied=0
+  copy_from_second || copied=1
+  # Also after a mistake, or the next try finds its port taken.
+  kill "$server" 2> /dev/null || true
+  wait "$server" 2> /dev/null || true
+  return "$copied"
+}
+
+target() { REDISCLI_AUTH=$RESTORE_PASSWORD redis-cli -h "$MEMORY_HOST" --user admin "$@"; }
+
+copy_from_second() {
   loaded=1
   for _ in $(seq 60); do
     REDISCLI_AUTH=$secret redis-cli -p 6390 ping 2> /dev/null | grep -q PONG && { loaded=0; break; }
@@ -28,13 +38,12 @@ load() {
   [ "$loaded" = 0 ] || { tail -n 3 "$tmp/server.log" >&2; return 1; }
   [ "$(target config set masterauth "$secret")" = OK ] || { echo "the server refused: is the password right?" >&2; return 1; }
   target replicaof "$(hostname -i | cut -d ' ' -f 1)" 6390 > /dev/null
-  copied=1
+  linked=1
   for _ in $(seq 300); do
-    target info replication | grep -q 'master_link_status:up' && { copied=0; break; }
+    target info replication | grep -q 'master_link_status:up' && { linked=0; break; }
     sleep 1
   done
   target replicaof no one > /dev/null
   target config set masterauth '' > /dev/null
-  kill "$server"
-  [ "$copied" = 0 ] || { echo "the server didn't get the copy" >&2; return 1; }
+  [ "$linked" = 0 ] || { echo "the server didn't get the copy" >&2; return 1; }
 }

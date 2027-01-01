@@ -623,7 +623,7 @@ services:
       # Asks it for its address, as a browser does.
       test:
         - CMD-SHELL
-        - "turnutils_stunclient $$(sed -n 's/^listening-ip=//p' /tmp/turnserver.conf) | grep -q 'reflexive addr'"
+        - "turnutils_stunclient $$(sed -n 's/^listening-ip=//p' /tmp/turnserver.conf | head -n 1) | grep -q 'reflexive addr'"
       interval: 15s
       timeout: 5s
       start_period: 10s

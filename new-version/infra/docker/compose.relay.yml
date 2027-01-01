@@ -1,7 +1,7 @@
 # Adds the relay for calls between two people (ADR 0005). Start it with:
 #   scripts/up.sh relay
-# On this computer it shows that the logins work. A real call through it needs a browser that is told to use only the relay
-# (iceTransportPolicy: "relay"), because it refuses every private address, and this computer's are private.
+# Two browsers on this computer connect directly, so it is hardly used here. How to send a call through it: infra/README.md,
+# "Trials by hand".
 
 x-with-relay: &with-relay
   environment:
@@ -23,7 +23,7 @@ services:
     pids_limit: 128
     healthcheck:
       # Asks it for its address, as a browser does.
-      test: ["CMD-SHELL", "turnutils_stunclient $$(sed -n 's/^listening-ip=//p' /tmp/turnserver.conf) | grep -q 'reflexive addr'"]
+      test: ["CMD-SHELL", "turnutils_stunclient $$(sed -n 's/^listening-ip=//p' /tmp/turnserver.conf | head -n 1) | grep -q 'reflexive addr'"]
       interval: 15s
       timeout: 5s
       start_period: 10s

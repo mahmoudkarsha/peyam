@@ -1,5 +1,5 @@
 ---
-last-reviewed: YYYY-MM-DD
+last-reviewed: 2027-01-01
 ---
 
 # Postgres: restore a backup
@@ -57,6 +57,7 @@ apps() { for part in api api-realtime api-worker; do in_app $part; done; }
    ```
 
 3. Save the list of people who were deleted, because the restore brings them back ([SEC-PII-05g](../guide/rules/security/personal-data.md)). It is the table `authentication.erasures`.
+   It stays in the folder where you are. An empty file is fine: nobody was deleted.
 
    ```bash
    docker exec $(in_app postgres) psql -U postgres -d peyam -c "copy authentication.erasures to stdout csv" > erased-peyam.csv
@@ -69,13 +70,19 @@ apps() { for part in api api-realtime api-worker; do in_app $part; done; }
    docker exec -it $(in_app postgres-backup) backup restore latest --from s3 --confirm peyam   # asks for POSTGRES_PASSWORD
    ```
 
+   | It says                             | Then                                                                                                                                                                               |
+   | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `password authentication failed`    | Nothing was changed. Try again with the right password                                                                                                                             |
+   | `other sessions using the database` | Nothing was changed. An app still runs, or a backup: step 1                                                                                                                        |
+   | `destination s3 needs …`            | This server has no copy outside (`REMOTE_BACKUP_OFF`). Write `--from local` instead of `s3`, and the name from `backup list --from local`: since step 2, `latest` is refused there |
+
 5. Start everything. Newer migrations run first, by themselves:
 
    ```bash
    guide coolify redeploy peyam/production/peyam
    ```
 
-6. Delete the people on the saved list again. Each line has the ID of an account first. Then delete the list.
+6. Delete the people on the saved list again. Each line has the ID of an account first. `there is no such account` means that this one is gone already. Then delete the list.
 
    ```bash
    docker exec -it $(in_app api) node dist/scripts/delete-account.js paste-the-id-here
@@ -100,5 +107,9 @@ It worked when you can log in, and see the data that was missing. Then tell the 
 - Personal data was changed or read by a stranger: that is a break-in, with steps of its own ([server-lost.md](server-lost.md#somebody-broke-in)).
 
 ## Notes
+
+Followed on 2027-01-01 in a full stack on a computer, with a second storage as the bucket and little data: messages that were deleted after the backup came
+back, a person who was deleted after it was deleted again, and logins, files and the separation of the organizations worked. The restore took 5 seconds,
+all steps about a minute. Not tried: `guide coolify`, and a large database.
 
 Practise it every quarter in an empty place, never in production, and set `last-reviewed` ([DEP-BAK-10f](../guide/rules/backups/index.md)).

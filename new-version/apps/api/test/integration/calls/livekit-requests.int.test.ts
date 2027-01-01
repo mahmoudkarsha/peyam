@@ -109,6 +109,28 @@ describe("the recorder", () => {
     });
   });
 
+  it("has failed when it left the people alone, whatever the list says", async () => {
+    const person = { identity: USER, sid: "PA_1", kind: "STANDARD" };
+    const itself = { identity: "EG_1", sid: "PA_2", kind: "EGRESS" };
+    const says = async (participants: object[], status: string) => {
+      answers = {
+        ListParticipants: { body: { participants } },
+        ListEgress: { body: { items: [{ egress_id: "EG_1", status }] } },
+      };
+      return (await recorder.ask("EG_1", PLACE))?.state;
+    };
+    expect(await says([person, itself], "EGRESS_ACTIVE")).toBe("RUNNING");
+    expect(await says([person], "EGRESS_ACTIVE")).toBe("FAILED");
+    // It joins after it started, leaves before it is done, and an empty room is about to close.
+    expect(await says([person], "EGRESS_STARTING")).toBe("STARTING");
+    expect(await says([person], "EGRESS_ENDING")).toBe("RUNNING");
+    expect(await says([], "EGRESS_ACTIVE")).toBe("RUNNING");
+    // After the call, nobody is in the room.
+    asked.length = 0;
+    expect((await recorder.ask("EG_1"))?.state).toBe("RUNNING");
+    expect(asked.map(({ path }) => path)).toEqual(["ListEgress"]);
+  });
+
   it("has nothing to stop when it stopped already", async () => {
     answers = {
       StopEgress: {

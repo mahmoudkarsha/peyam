@@ -235,7 +235,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     pids_limit: 128
     healthcheck:
-      test: ["CMD-SHELL", "turnutils_stunclient $$(sed -n 's/^listening-ip=//p' /tmp/turnserver.conf) | grep -q 'reflexive addr'"]
+      test: ["CMD-SHELL", "turnutils_stunclient $$(sed -n 's/^listening-ip=//p' /tmp/turnserver.conf | head -n 1) | grep -q 'reflexive addr'"]
       interval: 15s
       timeout: 5s
       start_period: 10s

@@ -24,7 +24,7 @@ Not responsible for: whether calls are recorded (`organizations/organization-set
 
 1. Only owners (`recording:read`, `recording:delete`). An admin gets `403`, also for the list. `/v1/operations` has nothing about them, and the audit log neither, because admins and super admins read it.
 2. A call that must be recorded doesn't start without its recorder (`RECORDING_UNAVAILABLE`), or without room (`RECORDING_SPACE_FULL`). Room is asked for only at the start.
-3. When the recorder fails later, the call goes on. Everybody in the conversation hears that it isn't recorded any more, and the owners get a message and an email. It counts as failed too when the file isn't in the storage, is empty, or when the recorder doesn't know it any more.
+3. When the recorder fails later, the call goes on. Everybody in the conversation hears that it isn't recorded any more, and the owners get a message and an email. It counts as failed too when the file isn't in the storage, is empty, when the recorder doesn't know it any more, or when it isn't in the room with the people any more.
 4. The recorder says by itself how it goes. Once a minute during a call, and every 10 minutes after it, a job asks in case that got lost. After 6 hours it has failed.
 5. A call that nobody answered leaves no recording.
 6. A link is for 5 minutes. Each one is written down with the person and the use, before they get it. The same person who plays the same one again within 10 minutes is written down once. Downloads and deletions always.

@@ -89,7 +89,7 @@ docker exec -it $(in_app redis-store-backup) backup list --from s3
 docker exec -it $(in_app redis-store-backup) backup restore latest --from s3 --confirm redis-store   # asks for MEMORY_ADMIN_PASSWORD
 ```
 
-Each one ends with `restore finished`. Does it say `restore refused`, because there is a newer backup by hand? Then write the name of the one you want instead of `latest`, such as `manual/…`
+Each one ends with `restore finished`. `password authentication failed` or `is the password right?`: nothing was changed, try again. Does it say `restore refused`, because there is a newer backup by hand? Then write the name of the one you want instead of `latest`, such as `manual/…`
 ([DEP-BAK-10](../guide/rules/backups/index.md)).
 
 Jobs that were waiting at the time of the backup run again now. Is that bad here, because emails would go out twice? Then leave the store empty
@@ -113,8 +113,16 @@ file of your own.
 guide coolify redeploy peyam/production/peyam
 ```
 
-People who asked to be deleted after the day of the backup are back. Delete them again, as in step 6 of [postgres-restore.md](postgres-restore.md#mitigation)
-([SEC-PII-05g](../guide/rules/security/personal-data.md)).
+People who were deleted after the backup are back ([SEC-PII-05g](../guide/rules/security/personal-data.md)), and **no list of them is left**: it was in the database that is
+lost. An operator deletes each one by hand, because somebody asked for it. So look for these requests where they arrive, such as your emails, from the day of
+the backup on, and delete these people again:
+
+```bash
+docker exec -it $(in_app api) node dist/scripts/delete-account.js paste-the-id-here
+```
+
+Did you take an older backup than the newest one, as after a break-in? Then the newest one knows more of them. Restore it first, save its list as in step 3 of
+[postgres-restore.md](postgres-restore.md#mitigation), restore the one that you want, and delete the people on the list.
 
 ### 8. Check, before anybody comes
 
@@ -122,7 +130,7 @@ People who asked to be deleted after the day of the backup are back. Delete them
 guide coolify peyam/production/peyam
 ```
 
-It says `running, healthy`.
+It says `running, healthy`. That takes up to ten minutes: ClamAV gets its signatures from the internet first. Everything else works before that.
 
 Is the data there? The tables have a size, not all of them 8 kB:
 
@@ -130,7 +138,8 @@ Is the data there? The tables have a size, not all of them 8 kB:
 docker exec -it $(in_app postgres) psql -U postgres -d peyam -c "select schemaname, relname, pg_size_pretty(pg_total_relation_size(relid)) from pg_stat_user_tables order by pg_total_relation_size(relid) desc limit 10"
 ```
 
-Open an old file in the app, and upload a new one. `healthy` doesn't say whether that works. Then call somebody in another network, once alone and once with
+Open an old file in the app, and upload a new photo. Anything else than a photo says that it is being checked until ClamAV is ready, and opens after that.
+`healthy` doesn't say whether that works. Then call somebody in another network, once alone and once with
 a third person: `healthy` doesn't say either whether the ports of the calls are open.
 
 ### 9. DNS, last
@@ -197,6 +206,6 @@ At the end, delete the temporary server **and its disk**, because real data is
 on it. The time from the first step to the first login is what you can promise your clients. It is the RTO in
 [infra/README.md](../../infra/README.md).
 
-| Date | Time it took | What went wrong |
-| ---- | ------------ | --------------- |
-|      |              |                 |
+| Date       | Time it took                    | What went wrong                                                                                                                                                                                                                                                                                |
+| ---------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2027-01-01 | 85 seconds for the steps 4 to 7 | Not a real server: a stack on a computer, with the images there already, a second storage as the bucket, and hardly any data. It doesn't count as the time that you can promise. After a wrong password, the restore of Redis failed for good (repaired), and step 7 named a list that is lost |

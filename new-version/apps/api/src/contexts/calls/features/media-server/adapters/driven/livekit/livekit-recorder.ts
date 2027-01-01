@@ -1,8 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import {
   EgressClient,
+  EgressStatus,
   EncodedFileOutput,
   EncodedFileType,
+  RoomServiceClient,
   ServerError,
 } from "livekit-server-sdk";
 import {
@@ -11,7 +13,8 @@ import {
   type RecordingOrder,
 } from "../../../application/ports/recorder.js";
 import { MediaServerUnavailableError } from "../../../domain/media-server.errors.js";
-import { roomNameOf } from "../../../domain/room-name.js";
+import { type CallPlace, roomNameOf } from "../../../domain/room-name.js";
+import { isPerson } from "./livekit-media-rooms.js";
 import {
   isMissing,
   LiveKitServer,
@@ -27,14 +30,17 @@ const START_SECONDS = 15;
 @Injectable()
 export class LiveKitRecorder extends Recorder {
   private readonly egress: EgressClient | undefined;
+  private readonly rooms: RoomServiceClient | undefined;
 
   constructor({ account, records }: LiveKitServer) {
     super();
-    if (account !== undefined && records)
-      this.egress = new EgressClient(account.url, account.key, account.secret, {
-        ...PATIENCE,
-        requestTimeout: START_SECONDS,
-      });
+    if (account === undefined || !records) return;
+    const { url, key, secret } = account;
+    this.egress = new EgressClient(url, key, secret, {
+      ...PATIENCE,
+      requestTimeout: START_SECONDS,
+    });
+    this.rooms = new RoomServiceClient(url, key, secret, PATIENCE);
   }
 
   get isThere(): boolean {
@@ -66,11 +72,34 @@ export class LiveKitRecorder extends Recorder {
     });
   }
 
-  async ask(reference: string): Promise<RecorderReport | undefined> {
+  /**
+   * LiveKit says of a recorder that was killed that it records, for ever. So look into the room too, and there first: one that ends as it
+   * should says so before it leaves.
+   */
+  async ask(
+    reference: string,
+    going?: CallPlace,
+  ): Promise<RecorderReport | undefined> {
+    const hasLeft =
+      going !== undefined && (await this.hasLeft(reference, going));
     const [info] = await this.call(async (egress) =>
       egress.listEgress({ egressId: reference }),
     );
-    return info === undefined ? undefined : reportOf(info);
+    if (info === undefined) return undefined;
+    return hasLeft && info.status === EgressStatus.EGRESS_ACTIVE
+      ? { state: "FAILED" }
+      : reportOf(info);
+  }
+
+  /** People are in the room, and it isn't. An empty room says nothing: it is about to close. */
+  private async hasLeft(reference: string, of: CallPlace): Promise<boolean> {
+    const present = await this.call(
+      async () => (await this.rooms?.listParticipants(roomNameOf(of))) ?? [],
+    );
+    return (
+      present.some(isPerson) &&
+      !present.some(({ identity }) => identity === reference)
+    );
   }
 
   private async call<Answer>(
