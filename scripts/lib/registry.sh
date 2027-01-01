@@ -3,4 +3,5 @@
 
 REGISTRY_NAME_SETTINGS="REGISTRY_HOST"
 registry_address() { echo "$REGISTRY_HOST"; }
-image_prefix() { echo "$REGISTRY_HOST/$(project_name)/"; }
+# The folder is talk, shorter than the project's name (docs/adr/0012-talk-with-the-database-of-peyam.md).
+image_prefix() { echo "$REGISTRY_HOST/talk/"; }

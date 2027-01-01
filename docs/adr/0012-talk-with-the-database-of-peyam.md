@@ -19,15 +19,16 @@ Peyam is now called Newstarters Talk. The old name stood in the packages, images
 
 Chosen option: "Change everything except the database, the buckets and the local stacks", because merged migrations name the login `peyam_app`, and a merged migration is never changed. Nobody who uses the product sees these names.
 
-| What                                         | Name                                                |
-| -------------------------------------------- | --------------------------------------------------- |
-| What people see (`PLATFORM_NAME`)            | Newstarters Talk                                    |
-| Project, images, telemetry, paths on servers | `newstarters-talk`                                  |
-| Packages                                     | `@newstarters/talk-…`                               |
-| Phone app                                    | `de.newstarters.talk`                               |
-| Database and its logins (`DB_NAME`)          | `peyam`, `peyam_owner`, `peyam_app`, `peyam_backup` |
-| Buckets                                      | `peyam-files`, `peyam-files-public`                 |
-| Local stacks                                 | `peyam-v2`, `peyam-v2-dev`                          |
+| What                                 | Name                                                |
+| ------------------------------------ | --------------------------------------------------- |
+| What people see (`PLATFORM_NAME`)    | Newstarters Talk                                    |
+| Project, telemetry, paths on servers | `newstarters-talk`                                  |
+| Images in the registry               | `<registry>/talk/<app>`                             |
+| Packages                             | `@newstarters/talk-…`                               |
+| Phone app                            | `de.newstarters.talk`                               |
+| Database and its logins (`DB_NAME`)  | `peyam`, `peyam_owner`, `peyam_app`, `peyam_backup` |
+| Buckets                              | `peyam-files`, `peyam-files-public`                 |
+| Local stacks                         | `peyam-v2`, `peyam-v2-dev`                          |
 
 ### Consequences
 

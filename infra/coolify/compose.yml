@@ -1,5 +1,6 @@
 # Everything that runs on a server, from the images that were pushed (DEP-SRV-02). The settings and secrets are
 # environment variables there: whatever stands below as ${NAME:?}, and IMAGE_PREFIX and IMAGE_TAG.
+# The images are in the registry's folder talk: IMAGE_PREFIX=registry.example.com/talk/, with the / at the end.
 #
 # The media server, the relay and recording are switches, and off (ADR 0005). COMPOSE_PROFILES starts them, each by its name:
 # calls,relay,recording. The settings that belong to each are in infra/README.md.

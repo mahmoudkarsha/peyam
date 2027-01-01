@@ -201,7 +201,7 @@ anything in a hurry**. Delete only what belongs to Talk: other projects may be o
 3. Delete the old ones, one by one, by name. **Keep the version that runs and the one before.** They come back from the registry when somebody needs them:
 
    ```bash
-   docker image rm registry.example.com/newstarters-talk/api:1.2.0
+   docker image rm registry.example.com/talk/api:1.2.0
    ```
 
    Docker refuses to delete one that is in use. Never add `--force`.

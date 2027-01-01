@@ -4,10 +4,6 @@ What changed in each version, for the people who use it. The newest version is a
 
 ## [Unreleased]
 
-### Changed
-
-- The product is called Newstarters Talk. It was called Peyam before.
-
 ## [2.0.0] - 2027-01-01
 
 **Everybody signs in again after this update.** The phone app of the version before doesn't work with it: install the new one.
@@ -32,6 +28,7 @@ What changed in each version, for the people who use it. The newest version is a
 
 ### Changed
 
+- The product is called Newstarters Talk. It was called Peyam before.
 - A new look, in light and dark.
 - The first language is the one of the browser or phone, when it is Kurmanji, Arabic, Turkish or English. Otherwise it is English.
 - One email address belongs to one customer.
