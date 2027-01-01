@@ -3,6 +3,16 @@ import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { administrationAnswers, SETTINGS } from "../../support/administration";
 import { problem } from "../../support/answers";
+import {
+  aChat,
+  DILAN,
+  direct,
+  DIRECT_ID,
+  group,
+  GROUP_ID,
+  message,
+  ME,
+} from "../../support/chat";
 import { expectAccessible } from "../../support/expect-accessible";
 import { openApp } from "../../support/open-app";
 import { SUBSCRIPTION } from "../../support/plan";
@@ -122,6 +132,98 @@ describe("a read-only organization", () => {
     );
     await waitFor(() => {
       expect(sent).toEqual({ recordingEnabled: false });
+    });
+  });
+});
+
+describe("the chats of a read-only organization", () => {
+  it("offer no reply, edit or call, and still delete", async () => {
+    aChat({
+      messages: [message(1, { sender: ME }), message(2)],
+      conversations: [direct({ lastNumber: 2 })],
+    });
+    readOnly({ callsEnabled: true });
+    const { user } = openApp(`/chats/${DIRECT_ID}`);
+    expect(
+      await screen.findByText(/Not possible: the plan has ended/),
+    ).toBeInTheDocument();
+    await user.click(
+      await screen.findByRole("button", { name: /^Actions for .*Rojda/ }),
+    );
+    expect(
+      await screen.findByRole("menuitem", { name: "Delete" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: /Reply|Edit/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /call/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("change nothing of a group, and still remove from it and leave it", async () => {
+    aChat({ conversations: [group()] });
+    readOnly();
+    server.use(
+      http.get("*/v1/conversations/:id/members", () =>
+        HttpResponse.json({
+          items: [
+            { ...ME, role: "ADMIN" },
+            { ...DILAN, role: "MEMBER" },
+          ],
+        }),
+      ),
+    );
+    const { user } = openApp(`/chats/${GROUP_ID}`);
+    await user.click(
+      await screen.findByRole("button", { name: "Conversation info" }),
+    );
+    const sheet = await screen.findByRole("dialog");
+    expect(
+      within(sheet).queryByRole("button", {
+        name: /Add members|Change picture/,
+      }),
+    ).not.toBeInTheDocument();
+    expect(within(sheet).queryByRole("textbox")).not.toBeInTheDocument();
+    expect(
+      within(sheet).getByRole("button", { name: /Leave group/ }),
+    ).toBeEnabled();
+    await user.click(
+      await within(sheet).findByRole("button", { name: /Dilan/ }),
+    );
+    expect(
+      await screen.findByRole("menuitem", { name: /Remove/ }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("menuitem")).toHaveLength(1);
+  });
+
+  it("add no contact, and open only conversations that exist", async () => {
+    aChat();
+    readOnly();
+    server.use(
+      http.get("*/v1/me/contacts", () =>
+        HttpResponse.json({
+          items: [
+            { ...DILAN, role: "MEMBER" },
+            { userId: "u2", name: "Baran", role: "MEMBER" },
+          ],
+        }),
+      ),
+    );
+    const { user, address } = openApp("/chats");
+    await user.click(await screen.findByRole("tab", { name: "Contacts" }));
+    expect(
+      await screen.findByRole("button", { name: /^Baran/ }),
+    ).toBeDisabled();
+    expect(
+      screen.queryByRole("textbox", { name: "Add contact" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /^Remove .*Baran/ }),
+    ).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: /@dilan/ }));
+    await waitFor(() => {
+      expect(address()).toBe(`/chats/${DIRECT_ID}`);
     });
   });
 });

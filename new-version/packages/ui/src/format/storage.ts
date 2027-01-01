@@ -8,8 +8,9 @@ const UNITS = ["B", "KiB", "MiB", "GiB", "TiB"] as const;
 export const GIBIBYTE = STEP ** 3;
 
 /**
- * The storage of a plan and what is used of it: "10 GiB". The plans count in steps of 1,024, and the unit says so, so that
- * a limit of ten is shown as ten.
+ * The size of a file, a storage or a limit: "10 GiB". Everything counts in steps of 1,024, as the limits of plans and of
+ * uploads do, and the unit says so: a limit of ten is shown as ten, and what is compared with it is counted the same way.
+ * In an app it is `useFormat().bytes`.
  */
 export function formatStorage(bytes: number, language: Language): string {
   let size = 0;

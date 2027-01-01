@@ -492,7 +492,10 @@
     "cancel": "Geri al",
     "cancelTitle": "Bu ödeme geri alınsın mı?",
     "cancelText": "{{name}} adlı müşteriden {{amount}}, {{date}} tarihinde geldi. Yalnızca yanlışlıkla kaydedilen ve en yeni ödeme. Listede kalır.",
-    "cancelledDone": "Ödeme geri alındı"
+    "cancelledDone": "Ödeme geri alındı",
+    "reason": "Neden geri alınıyor (isteğe bağlı)",
+    "reasonHint": "Ödemeyle birlikte saklanır. Banka bilgisi yazmayın.",
+    "reasonLine": "Gerekçe:"
   },
   "deletion": {
     "title": "Bu müşteriyi sil",

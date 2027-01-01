@@ -32,6 +32,10 @@ export class AreaOrganizationMembers extends OrganizationMembers {
     return this.memberships.hasAddress(organizationId, email);
   }
 
+  async invitationsChanged(organizationId: string): Promise<void> {
+    await this.memberships.invitationsChanged(organizationId);
+  }
+
   async join(
     organizationId: string,
     userId: string,

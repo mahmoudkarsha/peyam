@@ -27,6 +27,19 @@ function showPresence(queries: QueryClient, presence: Presence): void {
   );
 }
 
+/** The list that the server says has changed, with the numbers that are counted from it. */
+function loadChanged(
+  queries: QueryClient,
+  list: "MEMBERS" | "INVITATIONS",
+): void {
+  const queryKeys =
+    list === "MEMBERS"
+      ? [getListMembersQueryKey(), getGetOrganizationOverviewQueryKey()]
+      : [getListOrganizationInvitationsQueryKey()];
+  for (const queryKey of queryKeys)
+    void queries.invalidateQueries({ queryKey });
+}
+
 /** What was missed while there was no connection. */
 function loadAgain(queries: QueryClient): void {
   for (const queryKey of [
@@ -46,12 +59,14 @@ function take(queries: QueryClient, event: ServerEvent): void {
     );
   else if (event.type === "PRESENCE_CHANGED")
     showPresence(queries, event.body.presence);
+  else if (event.type === "MANAGED_LIST_CHANGED")
+    loadChanged(queries, event.body.list);
   else if (event.type === "READY") loadAgain(queries);
 }
 
 /**
  * Keeps the pages of the administration as the server has them, as far as the live connection says. It tells nothing of
- * members who are added, changed or removed, nor of invitations.
+ * a changed name or handle of a member.
  */
 export function useLiveRefresh(): void {
   const queries = useQueryClient();

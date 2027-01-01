@@ -66,6 +66,14 @@ export class PaymentListRequest extends KeysetPageRequest {
   customerId?: string;
 }
 
+/** Why a payment is taken back. */
+export class CancelPaymentRequest {
+  @IfGiven()
+  @IsString()
+  @MaxLength(LONGEST_NOTE)
+  reason?: string;
+}
+
 /** Money that arrived. */
 export class RecordPaymentRequest {
   @IsUUID()

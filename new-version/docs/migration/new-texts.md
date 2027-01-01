@@ -42,6 +42,7 @@ One line is a file and the first part of its keys, with the number of new texts 
 | `apps/web/src/locales/`                | `voiceNotes.*`        | 1   | 1   | 1   |         |
 | `apps/web/src/locales/`                | `recordingNotice.*`   | 2   | 2   | 4   |         |
 | `apps/web/src/locales/`                | `notifications.*`     | 13  | 13  | 13  |         |
+| `apps/web/src/locales/`                | `administration.max*` | 2   | 2   | 2   |         |
 | `apps/operations-console/src/locales/` | `account.*`           | 5   | 5   | 5   |         |
 | `apps/operations-console/src/locales/` | `authentication.*`    | 15  | 15  | 15  |         |
 | `apps/operations-console/src/locales/` | `brand.*`             | 6   | 6   | 6   |         |
@@ -65,7 +66,7 @@ One line is a file and the first part of its keys, with the number of new texts 
 | `apps/operations-console/src/locales/` | `deletion.*`          | 15  | 15  | 15  |         |
 | `apps/operations-console/src/locales/` | `errors.*`            | 16  | 16  | 16  |         |
 | `apps/operations-console/src/locales/` | `menu.subscriptions`  | 1   | 1   | 1   |         |
-| `apps/operations-console/src/locales/` | `payments.*`          | 23  | 23  | 27  |         |
+| `apps/operations-console/src/locales/` | `payments.*`          | 26  | 26  | 30  |         |
 | `apps/operations-console/src/locales/` | `plans.*`             | 51  | 51  | 59  |         |
 | `apps/operations-console/src/locales/` | `secondStep.*`        | 6   | 6   | 6   |         |
 | `apps/operations-console/src/locales/` | `subscriptions.*`     | 39  | 39  | 39  |         |

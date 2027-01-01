@@ -80,6 +80,7 @@ export interface ServerMessages {
   RECORDING_FAILED: { callId: string; conversationId: string };
   RECORDING_NOTICE_CHANGED: { notice: RecordingNotice };
   ORGANIZATION_SETTINGS_CHANGED: { settings: OrganizationSettings };
+  MANAGED_LIST_CHANGED: { list: "MEMBERS" | "INVITATIONS" };
   ENDED: { reason: EndReason };
 }
 

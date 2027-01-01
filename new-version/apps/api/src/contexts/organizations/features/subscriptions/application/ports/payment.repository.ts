@@ -29,13 +29,15 @@ export interface PaymentRecord {
   /** Empty when the account is gone, or the customer was erased. */
   readonly recordedByName: string;
   readonly cancelledAt?: Date | undefined;
+  /** What whoever took it back wrote. */
+  readonly cancelReason?: string | undefined;
   readonly createdAt: Date;
 }
 
 /** A payment to keep. */
 export type NewPaymentRecord = Omit<
   PaymentRecord,
-  "recordedByName" | "cancelledAt" | "createdAt"
+  "recordedByName" | "cancelledAt" | "cancelReason" | "createdAt"
 > & {
   readonly recordedBy: string;
   readonly before: TermsBefore;
@@ -63,7 +65,7 @@ export abstract class PaymentRepository {
   abstract newestOf(
     customerId: string,
   ): Promise<{ readonly id: string; readonly before: TermsBefore } | undefined>;
-  abstract cancel(id: string, at: Date): Promise<void>;
+  abstract cancel(id: string, at: Date, reason?: string): Promise<void>;
   /** They stay, without what was written about them and by whom. */
   abstract forgetPeople(customerId: string): Promise<void>;
 }

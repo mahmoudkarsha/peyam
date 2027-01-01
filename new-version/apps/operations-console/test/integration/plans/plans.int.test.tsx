@@ -108,21 +108,25 @@ describe("the plan and the payments of a customer", () => {
     expect(key).toMatch(/.{8,}/);
   });
 
-  it("takes the newest payment back only after asking", async () => {
-    let cancelled = false;
+  it("takes the newest payment back only after asking, with why when somebody says it", async () => {
+    let sent: unknown;
     server.use(
-      http.post("*/v1/operations/payments/:id/cancel", () => {
-        cancelled = true;
+      http.post("*/v1/operations/payments/:id/cancel", async ({ request }) => {
+        sent = await request.json();
         return HttpResponse.json(PAYMENT);
       }),
     );
     const { user } = openApp(`/customers/${CUSTOMER_ID}`);
     await user.click(await screen.findByRole("button", { name: /^Take back/ }));
     const asked = await alert();
-    expect(cancelled).toBe(false);
+    await user.type(
+      within(asked).getByRole("textbox", { name: /^Why it is taken back/ }),
+      " Wrong customer ",
+    );
+    expect(sent).toBeUndefined();
     await user.click(within(asked).getByRole("button", { name: "Take back" }));
     await waitFor(() => {
-      expect(cancelled).toBe(true);
+      expect(sent).toEqual({ reason: "Wrong customer" });
     });
   });
 });
