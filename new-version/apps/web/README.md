@@ -63,10 +63,9 @@ only in a build: on a developer's computer, `pnpm build` and `pnpm preview`. See
 The manifest with the platform's name is answered by the app's Caddy, like `/config.js`
 ([`public/manifest.webmanifest`](public/manifest.webmanifest) is the developer's one).
 
-## Not there yet
+## Live and without a connection
 
-The overview of the administration isn't refreshed live, and neither are members and invitations: the contract has no event for
-them. The chat works without a connection while the app is open: the read history, the drafts, the contacts and what waits to
+The administration loads its lists again when the server says that members or invitations changed. The chat works without a connection while the app is open: the read history, the drafts, the contacts and what waits to
 be sent are in IndexedDB, until the logout.
 
 ## Contributing

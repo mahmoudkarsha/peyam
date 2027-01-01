@@ -8,7 +8,10 @@ import 'package:mobile/ui/core/themes/app_sizes.dart';
 class AppLayout extends StatelessWidget {
   /// [shell] comes from the router's `StatefulShellRoute`. It shows the screen
   /// of the chosen part.
-  const AppLayout({required this.shell, super.key});
+  const AppLayout({required this.shell, this.unread = 0, super.key});
+
+  /// The unread messages, shown at the chats.
+  final int unread;
 
   /// The parts of the app. Each keeps its own open screens.
   final StatefulNavigationShell shell;
@@ -21,6 +24,13 @@ class AppLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    Widget badged(IconData icon) => icon == Icons.chat_bubble_outline
+        ? Badge.count(
+            count: unread,
+            isLabelVisible: unread > 0,
+            child: Icon(icon, semanticLabel: l10n.unreadCount(unread)),
+          )
+        : Icon(icon);
     // In the order of the router's branches.
     final parts = [
       (icon: Icons.chat_bubble_outline, label: l10n.navChats),
@@ -42,7 +52,7 @@ class AppLayout extends StatelessWidget {
                 destinations: [
                   for (final (:icon, :label) in parts)
                     NavigationRailDestination(
-                      icon: Icon(icon),
+                      icon: badged(icon),
                       label: Text(label),
                     ),
                 ],
@@ -61,7 +71,7 @@ class AppLayout extends StatelessWidget {
         onDestinationSelected: _open,
         destinations: [
           for (final (:icon, :label) in parts)
-            NavigationDestination(icon: Icon(icon), label: label),
+            NavigationDestination(icon: badged(icon), label: label),
         ],
       ),
     );

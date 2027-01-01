@@ -31,6 +31,10 @@ OrganizationSettingsChanges _$OrganizationSettingsChangesFromJson(
       'recordingRetentionDays',
       (v) => (v as num?)?.toInt(),
     ),
+    secondStepRequired: $checkedConvert(
+      'secondStepRequired',
+      (v) => v as bool?,
+    ),
   );
   return val;
 });
@@ -47,4 +51,5 @@ Map<String, dynamic> _$OrganizationSettingsChangesToJson(
   'maxCallParticipants': ?instance.maxCallParticipants,
   'recordingEnabled': ?instance.recordingEnabled,
   'recordingRetentionDays': ?instance.recordingRetentionDays,
+  'secondStepRequired': ?instance.secondStepRequired,
 };

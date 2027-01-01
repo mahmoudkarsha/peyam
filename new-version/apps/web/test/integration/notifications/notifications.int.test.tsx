@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import { aChat, DIRECT_ID } from "../../support/chat";
@@ -116,6 +116,69 @@ describe("notifications", () => {
     });
     expect(told.deleted).toEqual(["old"]);
     expect(await screen.findByRole("switch", SWITCH)).toBeChecked();
+  });
+
+  describe("after a change that makes a new login", () => {
+    /** The app with notifications on, told to a server that gives the next subscription another ID. */
+    async function withPush(twoFactorEnabled: boolean) {
+      const browser = aBrowser("granted");
+      await browser.pushManager.subscribe();
+      localStorage.setItem(
+        "push",
+        JSON.stringify({ userId: me().user.id, id: SUBSCRIPTION }),
+      );
+      asUser({ twoFactorEnabled });
+      const told = sendsPush();
+      const { user } = openApp("/account");
+      await waitFor(() => {
+        expect(told.saved).toHaveLength(1);
+      });
+      server.use(
+        http.post("*/v1/push-subscriptions", async ({ request }) => {
+          told.saved.push(await request.json());
+          return HttpResponse.json({ id: "of-the-new-login" }, { status: 201 });
+        }),
+      );
+      return { told, user };
+    }
+
+    async function expectMoved(told: ReturnType<typeof sendsPush>) {
+      // The last thing that happens: the one of the login before is taken back.
+      await waitFor(() => {
+        expect(told.deleted).toContain(SUBSCRIPTION);
+      });
+      expect(localStorage.getItem("push")).toContain("of-the-new-login");
+    }
+
+    it("go on when it was the password", async () => {
+      server.use(
+        http.post("*/api/auth/change-password", () => HttpResponse.json({})),
+      );
+      const { told, user } = await withPush(false);
+      await user.type(
+        await screen.findByLabelText("Current password"),
+        "the-old-one",
+      );
+      await user.type(
+        screen.getByLabelText("New password"),
+        "a-new-long-password{Enter}",
+      );
+      await expectMoved(told);
+    });
+
+    it("go on when it was the second step", async () => {
+      server.use(
+        http.post("*/api/auth/two-factor/disable", () => HttpResponse.json({})),
+      );
+      const { told, user } = await withPush(true);
+      await user.click(await screen.findByRole("button", { name: "Turn off" }));
+      const dialog = await screen.findByRole("dialog");
+      await user.type(within(dialog).getByLabelText("Password"), "my-password");
+      await user.click(
+        within(dialog).getByRole("button", { name: "Turn off" }),
+      );
+      await expectMoved(told);
+    });
   });
 
   it("of somebody else are dropped, not taken over", async () => {

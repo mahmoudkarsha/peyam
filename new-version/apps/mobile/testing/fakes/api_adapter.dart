@@ -30,6 +30,9 @@ class ApiAdapter implements HttpClientAdapter {
   /// What to answer; a missing one is `200 {}`.
   final Map<String, Answer> answers;
 
+  /// No answer comes at all.
+  bool isOffline = false;
+
   /// Every request that came.
   final requests = <RequestOptions>[];
 
@@ -45,6 +48,12 @@ class ApiAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+    if (isOffline) {
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'offline',
+      );
+    }
     final answer =
         answers['${options.method} ${options.uri.path}'] ??
         const Answer(<String, Object>{});

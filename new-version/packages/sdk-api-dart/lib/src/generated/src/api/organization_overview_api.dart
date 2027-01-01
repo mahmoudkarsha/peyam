@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:sdk_api/src/generated/src/deserialize.dart';
 import 'package:dio/dio.dart';
+import 'package:sdk_api/src/unreadable.dart';
 
 import 'package:sdk_api/src/generated/src/model/organization_overview.dart';
 import 'package:sdk_api/src/generated/src/model/problem.dart';
@@ -51,6 +52,7 @@ class OrganizationOverviewApi {
             'keyName': 'better-auth.session_token',
             'where': '',
           },
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
         ],
         ...?extra,
       },
@@ -77,7 +79,7 @@ class OrganizationOverviewApi {
               growable: true,
             );
     } catch (error, stackTrace) {
-      throw DioException(
+      throw unreadableAnswer(
         requestOptions: _response.requestOptions,
         response: _response,
         type: DioExceptionType.unknown,
